@@ -4,20 +4,26 @@
   "code_path_hits_in_protocol_library": [],
   "mentions_outside_protocol_library": [
     {
+      "file": "README.md",
+      "line": 5,
+      "pattern": "P-?256",
+      "text": "Existing P-256 baseline: authorized and untouched. This package contains no P-256 path."
+    },
+    {
       "file": "run_qualification.py",
-      "line": 4,
+      "line": 5,
       "pattern": "P-?256",
       "text": "2. Unit/security tests (unittest), P-256 audit, memory inspection (3 runs), Genesis check, performance + M1..M4."
     },
     {
       "file": "run_qualification.py",
-      "line": 142,
+      "line": 183,
       "pattern": "P-?256",
       "text": "s, n = ut_status([\"T-P256\", \"T-HS-07\"])"
     },
     {
       "file": "run_qualification.py",
-      "line": 143,
+      "line": 184,
       "pattern": "P-?256",
       "text": "req(\"R-01\", \"Single suite, no P-256 enabled anywhere\","
     },
@@ -330,6 +336,14 @@
   ],
   "classification_rule": "Every pattern hit is listed. Hits inside zpqc/ (the protocol library) count as code paths; hits in documents, tests, tools and the runner are listed as mentions. Imports are checked separately for every .py file (AST allowlist), and calls are traced at run time.",
   "cryptography_imports": [
+    {
+      "file": "run_qualification.py",
+      "import": "cryptography.hazmat.primitives.asymmetric.mldsa"
+    },
+    {
+      "file": "run_qualification.py",
+      "import": "cryptography.hazmat.primitives.asymmetric.mlkem"
+    },
     {
       "file": "zpqc/crypto.py",
       "import": "cryptography.exceptions.InvalidSignature"

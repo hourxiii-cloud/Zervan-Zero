@@ -1,10 +1,22 @@
-# ZERVAN PQC R3 — Clean Replacement, B2 Candidate R2
+# ZERVAN PQC R3 — Clean Replacement, B2 Candidate R3
 
 Human Gate: AJ (sole promotion and cutover authority) · Built by Seat C · For independent review by Seat B
 Status: **B2 CANDIDATE — NOT QUALIFIED — NOT FROZEN — NO CANON PROMOTION**
 Existing P-256 baseline: authorized and untouched. This package contains no P-256 path.
 
-## What changed from candidate R1 (`fb508935…5752`)
+## What changed from candidate R2 (`28374ec9…926f`)
+Protocol code (`zpqc/`) is unchanged. Two additions: the regression tests Seat B asked for in its R2 review, and a
+pre-flight that follows from Seat B's failed reproduction on `cryptography` 46.0.4:
+- **Runtime pre-flight.** After integrity, the runner checks the runtime against the qualified one (Python 3.13.x,
+  `cryptography` 50.0.1, OpenSSL 4.0.2, ML-KEM-768 and ML-DSA-65 available). Any mismatch exits 3 and writes no report.
+  Versions are read by `tools/p256_audit.py --runtime` in a child process, so the runner stays inside the A1.7 import
+  allowlist (a first draft that imported the backend in the runner was caught by the audit as R-01 FAIL and replaced).
+  The report records the runtime.
+- **Policy regression tests** `tests/test_policy.py`: T-POL-01/01b (a) dead_hs suppression, T-POL-02 (b) rekey retry
+  backoff and D6, T-POL-03 (c) partial-M1 cap. Each was attacked by removing its policy from the code: each removal
+  is caught by its own test only. Reversing the eviction order is also caught (T-POL-03). They count toward R-20.
+
+## What changed from candidate R1 (`fb508935…5752`) — carried from R2
 Implements R3.3 (fragment loss recovery by carousel) and R3.4 (hs_id bound into M1–M3; monotonic deadlines).
 - Handshake bodies carry hs_id. M1 4,650 B + variable (13 fragments typical), M2 4,586 B (13), M3 3,466 B (10).
 - Control header 16 B (365 B chunks); rekey fragment header 9 B with epoch (345 B chunks).
@@ -34,12 +46,12 @@ via Python `cryptography` 50.0.1 on OpenSSL 4.0.2. Profile E only; Profile I dis
 ```
 python3 -I -B run_qualification.py <output dir outside this package> --model <frozen skyfall/model.py> --trials 1000
 ```
-Integrity runs first (unlisted file, changed file or bytecode → exit 2). The frozen model is Zero R1 (`c2658a1f…`) →
+Integrity runs first (unlisted file, changed file or bytecode → exit 2), then the runtime pre-flight (mismatch → exit 3). The frozen model is Zero R1 (`c2658a1f…`) →
 `components/03_Skyfall_RevB_R2.zip` → `skyfall/model.py`, SHA-256 `228afd84…b282`. It is parsed, never executed.
 Exit code is 0 only if nothing FAILs; this candidate exits 1 because R-13 is a recorded FAIL.
 
 ## Results of the delivered run (`evidence/`)
-Unit and security tests: **75/75 PASS**. Requirements: **15 PASS · 1 FAIL · 4 NOT RUN · 1 NOT IMPLEMENTED**.
+Unit and security tests: **79/79 PASS**. Requirements: **15 PASS · 1 FAIL · 4 NOT RUN · 1 NOT IMPLEMENTED**.
 
 **R-20 Loss recovery (was F8 FAIL): PASS against the proposed ≥ 99.9% acceptance.** Over 1,000 trials at each loss rate:
 

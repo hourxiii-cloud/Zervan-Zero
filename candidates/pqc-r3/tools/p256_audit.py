@@ -173,4 +173,10 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1:] == ["--runtime"]:
+        # Runtime inventory for the runner's pre-flight. Kept here because this audit is the one file permitted to
+        # read the backend for the dependency inventory; the runner itself stays inside the import allowlist.
+        d = dependency_inventory()[0]
+        print(json.dumps({"python": sys.version.split()[0], "cryptography": d["version"], "openssl": d["openssl"]}))
+    else:
+        main(sys.argv[1])

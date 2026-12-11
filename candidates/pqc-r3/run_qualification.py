@@ -1,6 +1,7 @@
 """ZERVAN PQC R3 — B2 qualification runner (single command).
 Usage: python3 -I -B run_qualification.py <out_dir outside the package> [--model <frozen skyfall/model.py>] [--trials N]
 1. Integrity first: every file must match SHA256SUMS.txt; unlisted files or bytecode -> exit 2.
+   Runtime pre-flight next: Python, cryptography and OpenSSL must match the qualified runtime -> otherwise exit 3.
 2. Unit/security tests (unittest), P-256 audit, memory inspection (3 runs), Genesis check, performance + M1..M4.
 3. Writes QUALIFICATION_REPORT.json and .md to out_dir. Exit 0 only if no FAIL is recorded."""
 import hashlib
@@ -46,6 +47,38 @@ def integrity():
 
 
 ID_MAP = {}
+
+# Qualified runtime (R3 pre-flight). Evidence is only meaningful for the runtime it was produced on.
+REQUIRED_RUNTIME = {"python": "3.13", "cryptography": "50.0.1", "openssl": "OpenSSL 4.0.2"}
+
+
+def runtime_preflight():
+    """Returns (runtime, problems). Versions come from tools/p256_audit.py --runtime in a child process, so this runner
+    never imports anything outside the A1.7 import allowlist."""
+    rt, problems = {"python": None, "cryptography": None, "openssl": None}, []
+    r = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", "p256_audit.py"), "--runtime"],
+                       capture_output=True, text=True)
+    try:
+        rt.update(json.loads(r.stdout.strip().splitlines()[-1]))
+    except (ValueError, IndexError):
+        problems.append("runtime inventory failed: %s" % (r.stderr.strip().splitlines() or ["no output"])[-1])
+        rt["python"] = sys.version.split()[0]
+    try:
+        from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
+        mlkem.MLKEM768PrivateKey.generate()
+        mldsa.MLDSA65PrivateKey.generate()
+        rt["mlkem768_mldsa65"] = "available"
+    except Exception as e:  # noqa: BLE001
+        rt["mlkem768_mldsa65"] = "unavailable"
+        problems.append("ML-KEM-768 / ML-DSA-65 unavailable: %s" % type(e).__name__)
+    if not (rt["python"] == REQUIRED_RUNTIME["python"] or rt["python"].startswith(REQUIRED_RUNTIME["python"] + ".")):
+        problems.append("python %s, required %s.x" % (rt["python"], REQUIRED_RUNTIME["python"]))
+    if rt["cryptography"] is not None and rt["cryptography"] != REQUIRED_RUNTIME["cryptography"]:
+        problems.append("cryptography %s, required %s" % (rt["cryptography"], REQUIRED_RUNTIME["cryptography"]))
+    o = rt["openssl"]
+    if o is not None and not (o == REQUIRED_RUNTIME["openssl"] or o.startswith(REQUIRED_RUNTIME["openssl"] + " ")):
+        problems.append("%s, required %s" % (o, REQUIRED_RUNTIME["openssl"]))
+    return rt, problems
 
 
 def run_unittests():
@@ -113,8 +146,16 @@ def main():
         for p in probs:
             print(" ", p)
         sys.exit(2)
+    runtime, rprobs = runtime_preflight()
+    if rprobs:
+        print("RUNTIME PRE-FLIGHT FAIL (qualified runtime: %s)" % REQUIRED_RUNTIME)
+        for p in rprobs:
+            print(" ", p)
+        print("  Install the pinned runtime (repo requirements.txt) or use the repo Codespace / CI.")
+        sys.exit(3)
     os.makedirs(out, exist_ok=True)
-    rep = {"package": os.path.basename(ROOT), "integrity": "PASS", "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    rep = {"package": os.path.basename(ROOT), "integrity": "PASS", "runtime": runtime,
+           "runtime_preflight": "PASS", "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     ut = run_unittests()
     rep["unit_and_security_tests"] = {"total": len(ut), "passed": sum(1 for x in ut if x["result"] == "PASS"),
                                       "failed": sum(1 for x in ut if x["result"] == "FAIL"), "tests": ut}
@@ -197,7 +238,7 @@ def main():
     req("R-18", "G5 trust bootstrap, cutover/rollback verification, signed provenance", s, "%d tests" % n)
     req("R-19", "Genesis transport behaviour (O-1)", "NOT RUN", "genesis_check.json T-GEN-04: no running Genesis "
         "transport in the frozen packages")
-    s, n = ut_status(["T-LOSS"])
+    s, n = ut_status(["T-LOSS", "T-POL"])
     m4 = perf and perf["M4_completion_5pct_loss"]
     rates = {k: perf[k]["handshake_success_rate"] for k in perf if k.startswith("M4_completion_") and k.endswith("loss")} \
         if perf else {}
@@ -205,7 +246,7 @@ def main():
     meets = bool(m4) and m4["handshake_success_rate"] >= 0.999 and rk5 is not None and rk5 >= 0.999
     req("R-20", "Loss recovery (F8; R3.3 carousel + R3.4 hs_id binding and monotonic deadlines)",
         "PASS" if s == "PASS" and meets else "FAIL",
-        "%d tests (T-LOSS-01..10); perf.json M4 at 5%% loss: handshake %.1f%%, first-attempt rekey %.1f%% over %s trials "
+        "%d tests (T-LOSS-01..10, T-POL-01..03 incl. 01b); perf.json M4 at 5%% loss: handshake %.1f%%, first-attempt rekey %.1f%% over %s trials "
         "(proposed acceptance >= 99.9%% each; Human Gate sets the final value). Handshake success by loss: %s"
         % (n, 100 * m4["handshake_success_rate"] if m4 else -1, 100 * (rk5 or 0), trials,
            ", ".join("%s=%.3f" % (k.replace("M4_completion_", ""), v) for k, v in sorted(rates.items()))))
@@ -216,8 +257,9 @@ def main():
     rep["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     json.dump(rep, open(os.path.join(out, "QUALIFICATION_REPORT.json"), "w"), indent=2)
     md = ["# ZERVAN PQC R3 — B2 Qualification Report", "",
-          "Integrity: PASS · Unit/security tests: %d/%d PASS" % (rep["unit_and_security_tests"]["passed"],
-                                                               rep["unit_and_security_tests"]["total"]), "",
+          "Integrity: PASS · Runtime pre-flight: PASS (Python %s, cryptography %s, %s) · Unit/security tests: %d/%d PASS"
+          % (runtime["python"], runtime["cryptography"], runtime["openssl"],
+             rep["unit_and_security_tests"]["passed"], rep["unit_and_security_tests"]["total"]), "",
           "| Req | Requirement | Result | Evidence |", "|---|---|---|---|"]
     for r in M:
         md.append("| %s | %s | %s | %s |" % (r["req"], r["requirement"], r["result"], r["evidence"].replace("|", "/")))

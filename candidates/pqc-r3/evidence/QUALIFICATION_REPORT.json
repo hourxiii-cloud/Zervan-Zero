@@ -1,10 +1,17 @@
 {
-  "package": "ZERVAN_PQC_R3_B2_Candidate_R2",
+  "package": "ZERVAN_PQC_R3_B2_Candidate_R3",
   "integrity": "PASS",
-  "started_utc": "2026-12-11T15:11:59Z",
+  "runtime": {
+    "python": "3.13.18",
+    "cryptography": "50.0.1",
+    "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+    "mlkem768_mldsa65": "available"
+  },
+  "runtime_preflight": "PASS",
+  "started_utc": "2026-12-11T17:39:14Z",
   "unit_and_security_tests": {
-    "total": 75,
-    "passed": 75,
+    "total": 79,
+    "passed": 79,
     "failed": 0,
     "tests": [
       {
@@ -528,6 +535,38 @@
         "detail": ""
       },
       {
+        "test": "test_policy.Policy.test_T_POL_01_dead_hs_suppressed_for_replay_window",
+        "ids": [
+          "T-POL-01"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_policy.Policy.test_T_POL_01b_other_hs_id_unaffected",
+        "ids": [
+          "T-POL-01b"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_policy.Policy.test_T_POL_02_rekey_retry_backoff",
+        "ids": [
+          "T-POL-02"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_policy.Policy.test_T_POL_03_partial_m1_cap",
+        "ids": [
+          "T-POL-03"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
         "test": "test_rekey.Rekey.test_T_RK_01_basic_rekey_data_continuity",
         "ids": [
           "T-RK-01"
@@ -615,13 +654,13 @@
       "rc": 0,
       "stdout": "PASS enabled_p256_paths=0",
       "stderr": "",
-      "seconds": 0.2
+      "seconds": 0.4
     },
     "memscan_1": {
       "rc": 0,
       "stdout": "PASS copies=0",
       "stderr": "",
-      "seconds": 0.3
+      "seconds": 0.4
     },
     "memscan_2": {
       "rc": 0,
@@ -639,13 +678,13 @@
       "rc": 0,
       "stdout": "PASS NOT RUN",
       "stderr": "",
-      "seconds": 0.0
+      "seconds": 0.1
     },
     "perf": {
       "rc": 0,
-      "stdout": "perf done 124.0 s",
+      "stdout": "perf done 187.5 s",
       "stderr": "",
-      "seconds": 124.1
+      "seconds": 187.6
     }
   },
   "requirements": [
@@ -767,7 +806,7 @@
       "req": "R-20",
       "requirement": "Loss recovery (F8; R3.3 carousel + R3.4 hs_id binding and monotonic deadlines)",
       "result": "PASS",
-      "evidence": "10 tests (T-LOSS-01..10); perf.json M4 at 5% loss: handshake 100.0%, first-attempt rekey 100.0% over 1000 trials (proposed acceptance >= 99.9% each; Human Gate sets the final value). Handshake success by loss: 10pct_loss=1.000, 1pct_loss=1.000, 20pct_loss=1.000, 5pct_loss=1.000, no_loss=1.000"
+      "evidence": "14 tests (T-LOSS-01..10, T-POL-01..03 incl. 01b); perf.json M4 at 5% loss: handshake 100.0%, first-attempt rekey 100.0% over 1000 trials (proposed acceptance >= 99.9% each; Human Gate sets the final value). Handshake success by loss: 10pct_loss=1.000, 1pct_loss=1.000, 20pct_loss=1.000, 5pct_loss=1.000, no_loss=1.000"
     },
     {
       "req": "DEV-1",
@@ -782,5 +821,5 @@
     "NOT RUN": 4,
     "NOT IMPLEMENTED": 1
   },
-  "finished_utc": "2026-12-11T15:14:07Z"
+  "finished_utc": "2026-12-11T17:42:29Z"
 }
