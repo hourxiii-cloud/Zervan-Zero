@@ -12,7 +12,7 @@ frozen exactly as approved, with candidate work kept separate and labeled.
 |---|---|---|
 | `zero/` | FROZEN-CURRENT | The instantiation set, extracted file by file from the frozen packages |
 | `manifests/` | FROZEN-CURRENT | R8 manifest, FULL AND CLEAN FREEZE (AJ), SHA-256 `e8039742…99c0` |
-| `candidates/pqc-r3/` | NONCANONICAL-CANDIDATE | PQC clean replacement, B2 candidate R2 (not qualified) |
+| `candidates/pqc-r3/` | NONCANONICAL-CANDIDATE | PQC clean replacement, B2 candidate R4, frozen as v52.0.0-rc.1 (not qualified) |
 | `tools/` | Repository tooling | `verify_zero.py` (frozen-package verification), `ci_gate.py` |
 
 Instantiation set (from the R8 manifest):
