@@ -1,0 +1,20 @@
+# Local evidence artifacts (do not commit by default)
+pmc_logs/
+pmc_seal/
+
+# Local/runtime artifacts
+__pycache__/
+*.pyc
+/runtime/
+hydration_receipt*.json
+*.log
+# Runtime build artifacts
+/runtime/build/
+# Secrets
+/crypto/private/
+# Editor junk (optional but common)
+*.swp
+*.tmp
+.DS_Store
+
+/zervan-current-main.tar.gz

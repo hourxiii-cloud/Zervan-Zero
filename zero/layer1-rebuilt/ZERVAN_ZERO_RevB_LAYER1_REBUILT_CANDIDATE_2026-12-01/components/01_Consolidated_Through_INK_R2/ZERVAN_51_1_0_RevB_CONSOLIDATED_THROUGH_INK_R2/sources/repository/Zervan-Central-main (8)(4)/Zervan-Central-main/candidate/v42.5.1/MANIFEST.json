@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "target_version": "vTemporal.42.5.1",
+  "status": "PROMOTION APPROVED",
+  "canonical": true,
+  "promotion_state": "CANONICAL",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "canonical_parent": "vTemporal.42.5.0",
+  "canonical_parent_commit": "de79c24aef044dc57f13a980c8ca0be25e14f4b6",
+  "source_objects": [
+    "candidate/v42.5.1/TEMPORAL_COMPUTE_AVAILABILITY_FROZEN_SOURCE.md",
+    "candidate/v42.5.1/ANALYTICAL_QUALITY_INVARIANT_COMPUTE_SUFFICIENCY_BOUNDARY.md",
+    "candidate/v42.5.1/TEMPORAL_COMPUTE_LEVERAGE_PRESERVED_STANDING_DEFERRED_OPERATIONAL_REUSE.md",
+    "candidate/v42.5.1/PRE_EXISTING_POSSIBILITY_GEOMETRY_QUESTION_LOCAL_POSITION_INDEPENDENT_TEMPORAL_CONTROL_PMC_MC_ROTATION.md",
+    "candidate/v42.5.1/OBJECT_TIME_RELATIONAL_ORIENTATION_QUALIFIED_TRAJECTORY_WARRANTED_NEXT_STATE_OUTPUT.md"
+  ],
+  "change_request": "change_requests/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md",
+  "candidate_implementation": "candidate/v42.5.1/TEMPORAL_COMPUTE_CANONICAL_IMPLEMENTATION.md",
+  "validation_plan": "verification/v42.5.1/V42_5_1_VALIDATION_PLAN.md",
+  "validation": "PASS",
+  "qualification": "PASS",
+  "canonical_promotion": "APPROVED",
+  "development_register": "candidate/v42.5.1/POST_V42_5_0_DEVELOPMENT_REGISTER.md",
+  "source_packages": [
+    "Zervan_v42.5.1_Transfer_Package.zip",
+    "Zervan_v42.5.1_Temporal_Leverage_Addition.zip",
+    "Zervan_v42.5.1_PreExisting_Possibility_Temporal_Rotation_Addition.zip",
+    "Zervan_v42.5.1_Object_Time_Relational_Trajectory_Addition.zip"
+  ],
+  "validation_commit": "c6d3327d9f5ccef976ad786c41777ef617a88c1e",
+  "qualification_commit": "131e05a70889348efb134d05011f57bd5fc64cd4",
+  "human_gate_decision": "APPROVE",
+  "human_gate_decision_reference": "verification/v42.5.1/HUMAN_GATE_DECISION.md"
+}

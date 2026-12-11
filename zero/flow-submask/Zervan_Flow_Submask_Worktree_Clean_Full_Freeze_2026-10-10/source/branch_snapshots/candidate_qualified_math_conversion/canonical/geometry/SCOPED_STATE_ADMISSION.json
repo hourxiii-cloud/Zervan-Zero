@@ -1,0 +1,88 @@
+{
+  "object": "Scoped state mathematics \u2014 bounded formal successor",
+  "release": "vTemporal.42.5.4",
+  "standing": "CANDIDATE; CANONICAL SUPPLEMENT ONLY AFTER VERIFIED MAIN PUBLICATION",
+  "baseline_commit": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "producer": "CHAT",
+  "work_id": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "original_modulus_recovered": false,
+  "physical_runtime_validated": false,
+  "bindings": [
+    {
+      "path": "change_requests/source/TEMPORAL_RESONANCE_EQUATIONS_2026_10_09.md",
+      "size_bytes": 10097,
+      "sha256": "5bb08373181cc4f34b6bdcb02f98bfd1ab2b5ce0dbfe07170a1a9bd0edb6cbff",
+      "sha512": "374bef8ecd9b6669c3490856a27d6b35ac20730801a57dd535bdc63ff1d07e0ead40b1ca5c32ac9dcca552a752ede6693d15f6dbae7b6a138da9aa1260d1639d"
+    },
+    {
+      "path": "contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md",
+      "size_bytes": 10390,
+      "sha256": "ec9e7453cf52572f9894890529b5b896ada0cbf19b56496b02f34e5ca799a27e",
+      "sha512": "2676f5af7639e1e39b877c89d94c19535a492267e05d9fe025b58a2b0f2a7d9665717e0784a16c8fa0979567073276f53ebaf70b3516379a7b93be76cc52c3d9"
+    },
+    {
+      "path": "canonical/geometry/RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+      "size_bytes": 10863,
+      "sha256": "79231ef5fbd10ef51761f84118edb0b3e32fd49321f0cbeda906fcf86a0bf28c",
+      "sha512": "77decb21d1aa06cdf5e21fe78db5d171afcbb2c76f6aa3794ac222b25eecfd559ae75fa17af2f087173263da5d79eecfa03ee260500ddedec927ded833d9f3d8"
+    },
+    {
+      "path": "canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md",
+      "size_bytes": 12074,
+      "sha256": "9681ea1cb2aa589a50953ae58cf28884da33d3ba66554af1c14225bcf8965df4",
+      "sha512": "a7cab7aa769900eec7c279ecdbd62a61a969e450f49eecc71bf5058d7fca207305b429c87dc17f09aca2895c802f73289186314729f6607164e228c627eb5536"
+    },
+    {
+      "path": "canonical/geometry/SCOPED_STATE_MATHEMATICS.md",
+      "size_bytes": 8760,
+      "sha256": "b1c6b5a04fd2d9c9fefddcbb706907214b51f7f1a4a5a4ac268b25d677f516ed",
+      "sha512": "a164cee3dd3a69884594a080776aded96e26afedb782d5c700bc0878d6535252108e65110c94d18fa6101e46f5731fe9d7990249461d00571a2e75c8012168e7"
+    },
+    {
+      "path": "tools/scoped_state_math.py",
+      "size_bytes": 4165,
+      "sha256": "8912df9add75ab6044984245870612d8fb8a5761725f48cf8b14f6d469953bb9",
+      "sha512": "80992d8cba6a71b702034544db983669a4e085d1542615a5ef2aac2a6374795d8b1555cb1006b90d53cefcb8a79e15f9c221ddb8984d3753c2cbc844f5439d38"
+    },
+    {
+      "path": "tools/validate_scoped_state_admission.py",
+      "size_bytes": 2965,
+      "sha256": "fd97f9d900db829ed4a8c2e9904744d4a1ae8c12dbb18c6f000bb4ba575e251e",
+      "sha512": "3a5aa0dd7f4c2f0331520d4b58e474709619df0209f48d80cb91864ad0b4d0a50054b42897f10804ea459afe08f6259b7cb34f6ea39794dfe4881865f08c49fa"
+    },
+    {
+      "path": "tests/test_scoped_state_math.py",
+      "size_bytes": 4639,
+      "sha256": "8e0a98e3330d17178cc6cf4afa3d175c3e0b6d9ec2a97db0e388ce386d4d9a48",
+      "sha512": "523caea7b4cab30886c5b11aad417fb9d74a0eb3a4be87cf37faff21c50b7948df1320b2ad756137b23151b6f7aa7dbcb12568f80be9d720a230c9accf1bbd25"
+    },
+    {
+      "path": "tests/test_scoped_state_admission.py",
+      "size_bytes": 2311,
+      "sha256": "39a929215008641c45ac534e1cf71b0366741e1c5ef89fb2ef5c871d0deee8b9",
+      "sha512": "ed934d234ed71523df50e309b88d7209a56b88fb7fa02af8ca82891f92bccbf53109f296ac24c2f339948d31d9bcdddbff91e5481c5199a4dff9d7df49e4cfe8"
+    },
+    {
+      "path": "tools/validate_world_box_v42_5_2.py",
+      "size_bytes": 12061,
+      "sha256": "4c51a2734f78d80449a4de3477fc2b7b0712e383a35c7eaaf235f105e62add21",
+      "sha512": "f9f3224bee1d70a8c1cf4dbfa65355495f611bdd78a8c6ef6c151be44aee235d97682fde22df8d022617b98b0060a2ea53a9e434be397fa372a5fa8d50ec03c8"
+    },
+    {
+      "path": "verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json",
+      "size_bytes": 5057,
+      "sha256": "e76d406c965ff421315459c2bc969e6f555ebc97064465628843dd981b3237e6",
+      "sha512": "fe38674e900318d615dff4cea406d3f8c9110d1b8e9ff369d1474b4786680a63f86542022110d97f1f990bd388114ab84f0f0b99796348968d57dcb4018b97ff"
+    }
+  ],
+  "load_order": [
+    "change_requests/source/TEMPORAL_RESONANCE_EQUATIONS_2026_10_09.md",
+    "contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md",
+    "canonical/geometry/RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+    "canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md",
+    "canonical/geometry/SCOPED_STATE_MATHEMATICS.md"
+  ]
+}

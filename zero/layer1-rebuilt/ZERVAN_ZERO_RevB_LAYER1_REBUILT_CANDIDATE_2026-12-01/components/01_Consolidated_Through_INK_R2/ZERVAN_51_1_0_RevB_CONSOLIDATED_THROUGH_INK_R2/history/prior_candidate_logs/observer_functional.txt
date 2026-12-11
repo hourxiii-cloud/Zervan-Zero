@@ -1,0 +1,13 @@
+animal_kingdom: 12/12 PASS
+armadillo: 12/12 PASS
+duck: 12/12 PASS
+eagle: 12/12 PASS
+mockingbird: 12/12 PASS
+mole: 12/12 PASS
+osprey: 12/12 PASS
+owl_hoot: 12/12 PASS
+platypus: 12/12 PASS
+wildflower: 12/12 PASS
+
+OR-10 FUNCTIONAL TESTS: 120/120 PASS
+OBSERVER SUITES: 10/10 PASS

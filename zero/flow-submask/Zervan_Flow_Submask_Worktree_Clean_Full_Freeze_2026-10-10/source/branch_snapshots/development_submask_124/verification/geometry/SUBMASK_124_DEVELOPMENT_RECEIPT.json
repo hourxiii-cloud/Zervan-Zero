@@ -1,0 +1,28 @@
+{
+  "producer": "CHAT",
+  "work_id": "NONE",
+  "standing": "DEVELOPMENTAL TESTED BRANCH; NOT CANONICALLY ADMITTED",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "parent_candidate": "249a62f631f661ae688fb6e21bb8302969385e4f",
+  "interpretation": "remove four active mask positions; expose eight original masked raw positions; 124 is lattice baseline",
+  "test_command": "python3 -m unittest tests.test_submask_candidate -v",
+  "tests_passed": 4,
+  "tests_failed": 0,
+  "exhaustive_raw_states": 65536,
+  "input_width": 16,
+  "old_active_width": 8,
+  "new_active_width": 12,
+  "created_raw_bits": 0,
+  "original_modulus_recovered": false,
+  "findings": [
+    "All raw values reconstruct using new projection and retained removed quartet",
+    "Exposed bits separate an old-projection collision",
+    "Removed quartet can create a new-projection collision; retain raw input and receipt"
+  ],
+  "limits": [
+    "Synthetic specified layout only",
+    "No bit positions declared padding",
+    "No native performance or whole-module mechanism tested"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "artifact": "ZERVAN ZERO \u2014 Rev-B Instantiation Candidate",
+  "date": "2026-12-01",
+  "baseline": "Genesis vTemporal.51.1.0 \u00b7 Rev-B \u00b7 GPU Functional Baseline",
+  "human_gate": "AJ",
+  "authority": "AJ sole Human Gate",
+  "table": [
+    "Seat B",
+    "Seat C"
+  ],
+  "gemini": "No Seat",
+  "canon_promotion": false,
+  "candidate_status": "ASSEMBLED \u2014 pending Human Gate Zero freeze",
+  "composition_rule": "Frozen predecessor bytes are immutable and embedded byte-for-byte. Outer state records later Human Gate rulings without editing predecessor internals.",
+  "bootstrap_order": [
+    "Rev-B Protocol/Image Freeze R3 \u2014 governance, bootstrap imagery, Genesis/Chronos context, provenance rules",
+    "Azimuth Rev-B R3 \u2014 orientation/time-space relational frame",
+    "Skyfall Rev-B R2 \u2014 center geometry and converge/discharge pathway",
+    "Honeybee Rev-B \u2014 through-center traversal and continuity",
+    "Room/Hallway Rev-B \u2014 bounded operating space and controlled passage",
+    "Cerberus R10 + Honeybee Data Core Rev-B \u2014 data-core geometry reference"
+  ],
+  "core_model": "Genesis/Chronos \u2192 Azimuth \u2192 Skyfall \u2192 Honeybee \u2192 Room/Hallway",
+  "supporting_reference": [
+    "Cerberus R10 + Honeybee Data Core",
+    "Armadillo imagery/contract references carried by Rev-B Protocol/Image Freeze R3"
+  ],
+  "inherited_or_nonblocking_lineage": {
+    "Sextant": "Historical/inherited orientation lineage; no standalone package required by this Zero core roll-up.",
+    "Raven_The_Unkindness": "Reporting layer not required to instantiate the processor/orientation/traversal/bounds core; may be attached as a later supporting frozen layer."
+  },
+  "known_open_items_not_promoted": [
+    "Honeybee d_min concurrent-traverser separation",
+    "Honeybee N/S and E/W counter-rotation qualification",
+    "Honeybee latent terrain modes: Lattice, Conduit, Cavern, Spherical Zone, Return Path",
+    "Absolute physical velocity model",
+    "Any hardware/GPU-runtime claim beyond the frozen virtual/model scope"
+  ],
+  "components": [
+    {
+      "file": "components/01_RevB_Protocol_Image_Freeze_R3.zip",
+      "sha256": "73c6a5b02dd28a31c363f2961e31d59aab3db54a45d97903aebad6f19b0e6ef4",
+      "bytes": 44707108,
+      "role": "Rev-B protocol/image governance + Genesis/Chronos bootstrap + Armadillo + frozen predecessors",
+      "current_disposition": "FULL AND CLEAN FREEZE (AJ)",
+      "byte_preservation": "Exact copy of supplied frozen component; inner historical metadata left unchanged."
+    },
+    {
+      "file": "components/02_Azimuth_RevB_R3.zip",
+      "sha256": "d1d97fc5972eb2e57c892e100b0bc3fb36142e62fc9c7eab83f6b312fb03b188",
+      "bytes": 18335,
+      "role": "Time-space relational orientation and reconciliation",
+      "current_disposition": "FULL AND CLEAN FREEZE (AJ)",
+      "byte_preservation": "Exact copy of supplied frozen component; inner historical metadata left unchanged."
+    },
+    {
+      "file": "components/03_Skyfall_RevB_R2.zip",
+      "sha256": "f8432c7fd666cbc20f43bb927eab76033fb642010e6d6bddadea31cb53c740d6",
+      "bytes": 16995,
+      "role": "Through-center converge / reconcile / discharge geometry",
+      "current_disposition": "FULL AND CLEAN FREEZE (AJ)",
+      "byte_preservation": "Exact copy of supplied frozen component; inner historical metadata left unchanged."
+    },
+    {
+      "file": "components/04_Honeybee_RevB_FULL_PACKAGE.zip",
+      "sha256": "19ca518e07ef45d7bb6e366995c9f115b63d595e064b21a11b4403bcdd37c907",
+      "bytes": 6933011,
+      "role": "Through-center traversal capability and continuity",
+      "current_disposition": "FULL AND CLEAN FREEZE (AJ)",
+      "byte_preservation": "Exact copy of supplied frozen component; inner historical metadata left unchanged."
+    },
+    {
+      "file": "components/05_Room_Hallway_RevB.zip",
+      "sha256": "00fd7a58db731829d03ebf731f1d96384574c5e3f47b26ceff4cb061f1eb88c1",
+      "bytes": 804393,
+      "role": "Bounded Room / controlled Hallway operational geometry",
+      "current_disposition": "FULL AND CLEAN FREEZE (AJ)",
+      "byte_preservation": "Exact copy of supplied frozen component; inner historical metadata left unchanged."
+    },
+    {
+      "file": "components/06_Cerberus_R10_Honeybee_DataCore_RevB.zip",
+      "sha256": "52ee823891e1e549eb41c9669b5f87848fe065c57603e44fdcae860b5d621f6c",
+      "bytes": 904389,
+      "role": "Cerberus/Honeybee data-core geometry reference",
+      "current_disposition": "FULL AND CLEAN FREEZE (AJ)",
+      "byte_preservation": "Exact copy of supplied frozen component; inner historical metadata left unchanged."
+    }
+  ]
+}

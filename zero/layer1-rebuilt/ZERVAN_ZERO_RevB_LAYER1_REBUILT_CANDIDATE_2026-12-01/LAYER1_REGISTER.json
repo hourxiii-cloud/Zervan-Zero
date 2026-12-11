@@ -1,0 +1,102 @@
+{
+  "artifact": "ZERVAN ZERO \u2014 Layer 1: Observers, Modules, Middleware Admission and Flow Math (Rev-B Rebuilt Candidate)",
+  "date": "2026-12-01",
+  "baseline": "Genesis vTemporal.51.1.0 \u00b7 Rev-B \u00b7 GPU Functional Baseline",
+  "human_gate": "AJ",
+  "authority": "AJ sole Human Gate",
+  "table": [
+    "Seat B",
+    "Seat C"
+  ],
+  "gemini": "No Seat",
+  "canon_promotion": false,
+  "candidate_status": "ASSEMBLED \u2014 pending Human Gate Layer 1 freeze",
+  "base": {
+    "name": "ZERVAN ZERO Rev-B (CORRECTED R1)",
+    "file": "ZERVAN_ZERO_RevB_Instantiation_Candidate_CORRECTED_R1_2026-12-01.zip",
+    "sha256": "c2658a1fbea43caf8c9c585b46f61ea80e7dcca9cbbf3633844e4a15a30fdc48",
+    "bytes": 53296550,
+    "disposition": "FULL AND CLEAN FREEZE (AJ)",
+    "rule": "Layer 1 instantiates only on top of this exact Zero. Layer 1 never modifies Zero."
+  },
+  "inclusion_rule": "Only what operates correctly ships. Operating means: runs from this package with no git history and passes its own tests. Being defined is not enough.",
+  "components": [
+    {
+      "file": "components/01_Consolidated_Through_INK_R2.zip",
+      "sha256": "4c53799d6285d1246b5e3ff74cf3cf09101012b13cc7e5fd11f7a3a21e04095a",
+      "role": "Animal Kingdom observer chain, corrected isolator gate, INK freeze/rollback/wrapper",
+      "disposition": "FULL AND CLEAN FREEZE (AJ)",
+      "byte_preservation": "Exact copy of frozen component; inner metadata left unchanged."
+    }
+  ],
+  "spine": {
+    "path": "spine/",
+    "source": "Zervan-Central-main snapshot",
+    "source_zip_sha256": "0a4a94485375e0ba6e99300359b2975ab2872354cf9ed4e8daf4f4fcdc216a72",
+    "selection": "Full source tree minus embedded *.zip archives and staged/ (except staged/middleware, which the middleware validator loads). Pruning was proven not to change the passing test set (1754 before, 1754 after, 0 lost).",
+    "removed_non_source": [
+      "l \\  (accidental terminal capture of `less` help text)",
+      "tatus --short  (accidental terminal capture of `less` help text)"
+    ],
+    "integration_correction": {
+      "active_release": "vTemporal.48.1.3",
+      "middleware_source_release": "vTemporal.42.5.4",
+      "flow_math_source_release": "vTemporal.47.8.0",
+      "rule": "Active release and inherited component source release are distinct identities. Layer 1 preserves both; it does not rewrite inherited components as v48.1.3.",
+      "files_changed": [
+        "canonical/ZERVAN_v48_1_3_CANONICAL_ENTRY.md",
+        "tools/validate_flow_math_admission.py",
+        "canonical/geometry/FLOW_MATH_ADMISSION.json",
+        "canonical/v48.1.3/COMPONENT_REGISTRY.json"
+      ]
+    }
+  },
+  "roles_in_spine": {
+    "rule": "Beagle, Retriever and Raven are evidence-engine roles that operate inside the full spine (ZERVAN_5_6_CANONICAL_DEFINITIONS.md). Their module folders are contracts; their behavior is carried and tested by the spine.",
+    "Beagle": "Secure intake, schema, provenance, contracts, boundary discipline. Contract: spine/Modules/Beagle/. Gate-0 contract check runs here; its own receipt line is carried verbatim: formal_beagle_component_receipt=NOT_VERIFIED.",
+    "Retriever": "Model execution, analysis, classification, evaluation, advisory refinement. Contract: spine/Modules/Retriever/. Operates through the spine; qualified by the spine regression.",
+    "Raven": "Reporting, reconstruction, evidence correlation. The Unkindness is reporting brand and output voice only. Contract: spine/Modules/Raven/. Publication-boundary, representation-binding and report-rendering tests are in the qualified set."
+  },
+  "qualified_operation": {
+    "observer_functional_suites": "10/10 suites, 120/120 controls",
+    "observer_capability_validator": "PASS",
+    "observer_operation_validator_self_test": "PASS",
+    "observer_completeness_validator": "30/30",
+    "beagle_gate0_contract_check": "PASS (formal component receipt NOT_VERIFIED, as recorded by the source)",
+    "middleware_revision2_validators": "2 x PASS (20 source-bound candidate cases each)",
+    "duck_middleware_stress": "100000 trials PASS",
+    "spine_regression": "1759/1759 qualified tests",
+    "candidate_v42_regression": "25/25 qualified tests",
+    "ink_r2_component_verifier": "Exact frozen component pin 4c53799d\u20264095a preserved; prior Seat B + Seat C 14/14 qualification carried forward. Fresh local rerun in this rebuild exceeded Seat B container execution window; no new PASS inferred from timeout.",
+    "middleware_admission": "PASS: inherited v42.5.4 admission bound through active v48.1.3 component registry",
+    "flow_math_admission": "PASS: inherited/ported v47.8 flow-math admission bound through active v48.1.3 component registry",
+    "total_qualified_regression": "1784/1784 qualified tests",
+    "flow_submask_source_verifier": "PASS: exact external source archive b7f4fd98\u20266b07; 3947 payload files match SHA-256/SHA-512",
+    "seat_b_rebuild_regression": "1784/1784 PASS in four independent shards; no bytecode written"
+  },
+  "excluded_from_layer1": {
+    "rule": "Only git-history-dependent and historical-version/dependent-chain tests remain excluded. Admission/flow-math exclusions were resolved in this rebuild.",
+    "list": "EXCLUDED_TESTS.json",
+    "counts": {
+      "GIT_HISTORY_REQUIRED": 47,
+      "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN": 39
+    },
+    "capabilities_not_shipped": []
+  },
+  "known_open_items_not_promoted": [
+    "Layer 1 / Zero semantic contract binding beyond exact Zero hash pinning (observers consume Room identity via room_id/room_revision)",
+    "Beagle formal component receipt",
+    "Repository version-reference inventory regeneration (VERSION vTemporal.48.1.3) \u2014 Central housekeeping",
+    "Historical/git-dependent test families remain preserved but are not Layer 1 behavior qualification"
+  ],
+  "provenance_dependencies": [
+    {
+      "name": "Zervan Flow Math and 124 Submask Local Worktree Capture",
+      "file": "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip",
+      "sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+      "bytes": 48946971,
+      "disposition": "CLEAN FULL FREEZE (historical source capture; no promotion)",
+      "rule": "Required external provenance dependency. Layer 1 verifier refuses wrong or missing source bytes and runs its verify_freeze.py before the spine qualification."
+    }
+  ]
+}

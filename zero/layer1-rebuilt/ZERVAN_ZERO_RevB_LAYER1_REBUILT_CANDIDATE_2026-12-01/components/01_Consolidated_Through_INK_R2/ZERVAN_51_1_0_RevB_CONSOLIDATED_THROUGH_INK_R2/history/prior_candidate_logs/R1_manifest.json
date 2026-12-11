@@ -1,0 +1,52 @@
+{
+  "sources": {
+    "genesis_animal_kingdom": {
+      "name": "ZERVAN_51.1.0_RevB_UNIFIED_CORRECTED.zip",
+      "sha256": "7fd620d3e9400c30028cb2dba270afab8ce6007342f047017c8f0e0cec17882d",
+      "entries": 96
+    },
+    "repository": {
+      "name": "Zervan-Central-main (8)(4).zip",
+      "sha256": "0a4a94485375e0ba6e99300359b2975ab2872354cf9ed4e8daf4f4fcdc216a72",
+      "entries": 1303
+    },
+    "bat": {
+      "name": "BAT_CR001_Rev5_SeatB_Patch_Package(2).zip",
+      "sha256": "c5bec19b0e3ca251fa717470802303bf680164ea559c0bb313ad0e161c683821",
+      "entries": 11
+    },
+    "ink_freeze": {
+      "name": "INK_Full_Engineering_Freeze_Validated_2026-11-22(4).zip",
+      "sha256": "6e1739f74a1ef413c151fdeedc030edff850939ea47cc38edeaab91df11372d2",
+      "entries": 16
+    },
+    "ink_rollback": {
+      "name": "INK_Rollback_Validation_Candidate_2026-11-22(2).zip",
+      "sha256": "43a7b2d74742d855d0dc79c78d819290a53c87c54e1753c9fb29dbd737d33f98",
+      "entries": 7
+    },
+    "ink_wrapper": {
+      "name": "INK_Instantiation_Wrapper_v1.0(1).zip",
+      "sha256": "ce611762bbcf3411444e8695827dcea93387601f4bd721bcc57e08c90a6a9628",
+      "entries": 3
+    }
+  },
+  "additional_images": {
+    "03F2CF24-0422-4DCB-8B95-FEAE493BABD3.jpeg": "ebafbcadf8df8fedab491b788be208283c6d90451b213d98795d9b31c76b1b9a",
+    "137AB8A6-89FB-4C15-8F35-2862D6141E39(3).jpeg": "eb5a2dd38d7a35b46a4155cc1617f0ad1830154479e63b6964b09a1ff878d632",
+    "3A5E6AA4-90C4-4D61-8182-0531AED3BA91(1).jpeg": "2c58f1d369a7022f1ba97f768873c4fa8bc7fcfb51c0bb76ce8c0fe0bd57cfa5",
+    "4A1C16CF-4979-467C-88C8-D6123D289007(2).jpeg": "a95a481bcf43ce44cf36235e6e8fe647642ba3d90cd836facd39e94a49548b26",
+    "55AE2999-A971-4095-B31C-CFC41D2CDAFA(1).jpeg": "5ee2ba5955b712ff2a37e3c2e285e00728e1d57e32f2c148aef6f26cb13683b4",
+    "6B39259E-6F76-454E-9E91-8B3A028BC92B(3).jpeg": "a6b05001eddd003aecbced25c48879eae5c39847f3ae4b4ea677ff970161c027",
+    "8362F605-2CA7-4662-87DE-D1DCCAFED5F3(1).jpeg": "996f887e63fbd6dcdc0e89dda44656020906c714b213ebdd8759a01ad67001c1",
+    "E86F8783-217E-4309-9937-50F4716B5897(2).jpeg": "1cf9b52ff9f9381ef31e7e5a9cf09842534ec8a33d20f3de5c6ad3470857ebcc",
+    "F9A646B8-AC5E-484D-803F-BBCEA4A30861(5).jpeg": "98da4d200337c4f61010f86c835fd6a16e330e68501f3684136a670ccdb3ba0e"
+  },
+  "qualification": {
+    "genesis_ak": -1,
+    "bat": 0,
+    "ink_freeze": 0,
+    "ink_rollback": 1,
+    "observer_functional": 0
+  }
+}

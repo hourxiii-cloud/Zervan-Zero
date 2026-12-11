@@ -1,0 +1,95 @@
+{
+ "package": "ZERVAN_51_1_0_RevB_CONSOLIDATED_THROUGH_INK_R2",
+ "status": "CANDIDATE - not frozen - no canon promotion",
+ "parent": {
+  "name": "ZERVAN_51_1_0_RevB_CONSOLIDATED_THROUGH_INK.zip",
+  "sha256": "bd6a09ba41fffcd303e1896d0eb5e9ac41f03517e3c83090bcab83f8c9ea49a2"
+ },
+ "pins": {
+  "corrected_isolator_sha256": "68c43edf651b00761987d7537ea62c8c42ffd8f540705b577c93319f29c9b868",
+  "superseded_isolator_note": "SUPERSEDED_ISOLATOR.md"
+ },
+ "sources": {
+  "genesis_animal_kingdom": {
+   "path": "sources/genesis_animal_kingdom/ZERVAN_51.1.0_RevB_UNIFIED_CORRECTED.zip",
+   "sha256": "7fd620d3e9400c30028cb2dba270afab8ce6007342f047017c8f0e0cec17882d",
+   "original_name": "ZERVAN_51.1.0_RevB_UNIFIED_CORRECTED.zip",
+   "status": "FROZEN (AJ, 2026-11-29)"
+  },
+  "repository": {
+   "path": "sources/repository/Zervan-Central-main (8)(4).zip",
+   "sha256": "0a4a94485375e0ba6e99300359b2975ab2872354cf9ed4e8daf4f4fcdc216a72",
+   "original_name": "Zervan-Central-main (8)(4).zip",
+   "status": "source, not promoted"
+  },
+  "bat": {
+   "path": "sources/bat/BAT_CR001_Rev5_SeatB_Patch_Package(2).zip",
+   "sha256": "c5bec19b0e3ca251fa717470802303bf680164ea559c0bb313ad0e161c683821",
+   "original_name": "BAT_CR001_Rev5_SeatB_Patch_Package(2).zip",
+   "status": "FROZEN (AJ, 2026-11-22)"
+  },
+  "ink_freeze": {
+   "path": "sources/ink_freeze/INK_Full_Engineering_Freeze_Validated_2026-11-22(4).zip",
+   "sha256": "6e1739f74a1ef413c151fdeedc030edff850939ea47cc38edeaab91df11372d2",
+   "original_name": "INK_Full_Engineering_Freeze_Validated_2026-11-22(4).zip",
+   "status": "FROZEN (engineering freeze, 2026-11-22)"
+  },
+  "ink_rollback": {
+   "path": "sources/ink_rollback/INK_Rollback_Validation_Candidate_2026-11-22(2).zip",
+   "sha256": "43a7b2d74742d855d0dc79c78d819290a53c87c54e1753c9fb29dbd737d33f98",
+   "original_name": "INK_Rollback_Validation_Candidate_2026-11-22(2).zip",
+   "status": "CANDIDATE"
+  },
+  "ink_wrapper": {
+   "path": "sources/ink_wrapper/INK_Instantiation_Wrapper_v1.0(1).zip",
+   "sha256": "ce611762bbcf3411444e8695827dcea93387601f4bd721bcc57e08c90a6a9628",
+   "original_name": "INK_Instantiation_Wrapper_v1.0(1).zip",
+   "status": "operational bootstrap, noncanonical"
+  }
+ },
+ "files": {
+  "QUALIFICATION_RESULTS.json": "cccde01d03c4fdbef0a476167a6b95041f5e0f6e007866a7b29c8e8921a1b7f4",
+  "START.md": "9d4e9a492587e20616c1da71c659a9dba98e4bc898dad7fb0be4295fc69c00fa",
+  "SUPERSEDED_ISOLATOR.md": "f8a3095a080d372a74bafdc57cc1bc6fcb05c9bc9ee0190716f57020bb241fd6",
+  "history/prior_candidate_logs/R1_START.md": "b4023adba7cba39a74dc6c98edfcf96b6af943d43acff3db1f441de4473f8d6f",
+  "history/prior_candidate_logs/R1_manifest.json": "f3326d7596936b47fcd8c0ea0daedfbb39ca46097ee50c8ff7102fcdf877d645",
+  "history/prior_candidate_logs/bat.txt": "1728f3f1a2533575913c1b08b1473c26101a44f5ae6b5068fb587e83f55024fd",
+  "history/prior_candidate_logs/genesis_ak.txt": "3f60ec557360ebe4c74729a6f39171f756b817626de9c57321a8a4626c1f0cdc",
+  "history/prior_candidate_logs/ink_freeze.txt": "422dd15ba29e96472e8e88ce001273b65d60f9e4d11f3f262a1e017a7af38c66",
+  "history/prior_candidate_logs/ink_rollback.txt": "8064848c6d48ee2cd0743ae1b0a874c6078bca025fc2ea72d6d8a7012c86b232",
+  "history/prior_candidate_logs/observer_functional.txt": "011f1891eb0cd634391dfa86476eab3fbceccedce9a014f114e115dddfa57f1e",
+  "records/BAT_CR001_Rev5_FREEZE_ATTESTATION(2).txt": "702e1fe7f1460187636070c2eae9d78856a6ed43451dba0ba34b191c4520f70e",
+  "records/CR_BAT_001_Rev3(1).md": "9b17abc74f418cbaf35fbbc6a76be9c2ebe6f2c333579235aa388431fdd038e5",
+  "records/CR_BAT_001_Rev5(2).md": "5f10e6c40879aab5f771b82c60c067b343f7dc7331d3bd9deef859108634774d",
+  "verify.py": "8a3d67a684deb0afbc7d3e2f210737765822e445fb659f5b869a8abb7f98af7e",
+  "visuals/additional/03F2CF24-0422-4DCB-8B95-FEAE493BABD3.jpeg": "ebafbcadf8df8fedab491b788be208283c6d90451b213d98795d9b31c76b1b9a",
+  "visuals/additional/137AB8A6-89FB-4C15-8F35-2862D6141E39(3).jpeg": "eb5a2dd38d7a35b46a4155cc1617f0ad1830154479e63b6964b09a1ff878d632",
+  "visuals/additional/3A5E6AA4-90C4-4D61-8182-0531AED3BA91(1).jpeg": "2c58f1d369a7022f1ba97f768873c4fa8bc7fcfb51c0bb76ce8c0fe0bd57cfa5",
+  "visuals/additional/4A1C16CF-4979-467C-88C8-D6123D289007(2).jpeg": "a95a481bcf43ce44cf36235e6e8fe647642ba3d90cd836facd39e94a49548b26",
+  "visuals/additional/55AE2999-A971-4095-B31C-CFC41D2CDAFA(1).jpeg": "5ee2ba5955b712ff2a37e3c2e285e00728e1d57e32f2c148aef6f26cb13683b4",
+  "visuals/additional/6B39259E-6F76-454E-9E91-8B3A028BC92B(3).jpeg": "a6b05001eddd003aecbced25c48879eae5c39847f3ae4b4ea677ff970161c027",
+  "visuals/additional/8362F605-2CA7-4662-87DE-D1DCCAFED5F3(1).jpeg": "996f887e63fbd6dcdc0e89dda44656020906c714b213ebdd8759a01ad67001c1",
+  "visuals/additional/E86F8783-217E-4309-9937-50F4716B5897(2).jpeg": "1cf9b52ff9f9381ef31e7e5a9cf09842534ec8a33d20f3de5c6ad3470857ebcc",
+  "visuals/additional/F9A646B8-AC5E-484D-803F-BBCEA4A30861(5).jpeg": "98da4d200337c4f61010f86c835fd6a16e330e68501f3684136a670ccdb3ba0e"
+ },
+ "qualification": {
+  "source": "QUALIFICATION_RESULTS.json (generated by verify.py)",
+  "overall": "PASS",
+  "steps": {
+   "genesis_animal_kingdom": "PASS",
+   "corrected_isolator_pin": "PASS",
+   "corrected_isolator_blocks_FACT": "PASS",
+   "repository_restoration_historical": "PASS",
+   "repository_isolator_gate": "PASS",
+   "repository_observer_functional": "PASS",
+   "repository_pressure_selftest": "PASS",
+   "repository_composer_selftest": "PASS",
+   "repository_router_selftest": "PASS",
+   "bat_rev5": "PASS",
+   "ink_freeze_tests": "PASS",
+   "ink_freeze_historical_audit": "PASS",
+   "ink_rollback_candidate": "PASS",
+   "ink_wrapper_end_to_end": "PASS"
+  }
+ }
+}

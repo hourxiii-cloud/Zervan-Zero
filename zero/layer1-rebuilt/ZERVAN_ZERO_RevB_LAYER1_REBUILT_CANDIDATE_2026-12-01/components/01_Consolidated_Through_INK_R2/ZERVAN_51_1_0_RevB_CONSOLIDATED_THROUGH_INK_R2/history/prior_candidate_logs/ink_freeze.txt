@@ -1,0 +1,25 @@
+test_concurrent_replay (test_hardened.HardenedTests.test_concurrent_replay) ... ok
+test_db_tamper_detected (test_hardened.HardenedTests.test_db_tamper_detected) ... ok
+test_event_binding (test_hardened.HardenedTests.test_event_binding) ... ok
+test_fake_digest (test_hardened.HardenedTests.test_fake_digest) ... ok
+test_forged_grant (test_hardened.HardenedTests.test_forged_grant) ... ok
+test_missing_evidence_even_signed (test_hardened.HardenedTests.test_missing_evidence_even_signed) ... ok
+test_post_commit_mutation_isolated (test_hardened.HardenedTests.test_post_commit_mutation_isolated) ... ok
+test_replay_after_restart (test_hardened.HardenedTests.test_replay_after_restart) ... ok
+test_rollback_after_rejection (test_hardened.HardenedTests.test_rollback_after_rejection) ... ok
+test_unsigned_source_impersonation (test_hardened.HardenedTests.test_unsigned_source_impersonation) ... ok
+test_valid (test_hardened.HardenedTests.test_valid) ... ok
+test_erase_ancestry (test_v2.SecurityV2.test_erase_ancestry) ... ok
+test_forged_event (test_v2.SecurityV2.test_forged_event) ... ok
+test_missing_event (test_v2.SecurityV2.test_missing_event) ... ok
+test_missing_evidence_on_reopen (test_v2.SecurityV2.test_missing_evidence_on_reopen) ... ok
+test_normal_and_reopen (test_v2.SecurityV2.test_normal_and_reopen) ... ok
+test_reorder (test_v2.SecurityV2.test_reorder) ... ok
+test_replay_restart (test_v2.SecurityV2.test_replay_restart) ... ok
+test_rollback_with_witness (test_v2.SecurityV2.test_rollback_with_witness) ... ok
+test_valid_hash_forged_event (test_v2.SecurityV2.test_valid_hash_forged_event) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.155s
+
+OK

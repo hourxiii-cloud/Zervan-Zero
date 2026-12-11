@@ -1,0 +1,13 @@
+ZERVAN | BAT CR-001 REV 5 — HUMAN GATE FREEZE RECORD
+Date (UTC): 2026-11-22T01:59:40.416410+00:00
+Authority: AJ, sole Human Gate (user instruction in conversation)
+Disposition: ABSOLUTE FULL FREEZE of Rev 5 reference-model review package.
+Canonical filename: BAT_CR001_Rev5_SeatB_Patch_Package.zip
+Canonical ZIP SHA-256: c5bec19b0e3ca251fa717470802303bf680164ea559c0bb313ad0e161c683821
+ZIP entries: 11, all passed archive CRC verification.
+Internal SHA256SUMS.txt: 10 of 10 hashes independently verified.
+Independent test rerun: 53 tests, OK (nonfatal SQLite ResourceWarnings).
+Scope: source, tests, evidence, CR, qualification report and manifest as packaged.
+No authorized in-place edits, rebuilds, renames, replacements, or silent requalification of this frozen artifact. Any subsequent work requires a separate version and AJ authorization.
+No Genesis/Sextant Canon promotion or production cryptographic qualification implied.
+This attestation is EXTERNAL to the canonical ZIP and does not alter its hash.

@@ -1,0 +1,432 @@
+{
+  "candidate/v42/tests::test_v42_regression.CandidateV42RegressionTests.test_promoted_identity": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "?            ^ ^^^"
+  },
+  "tests::setUpClass (test_post_promotion_integrity.PostPromotionIntegrityTests)": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'origin/candidate/v41-complete']' returned non-zero exit status 128."
+  },
+  "tests::setUpClass (test_pre_promotion_verification.PrePromotionVerificationTests)": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::setUpClass (test_promotion_candidate_binding.PromotionCandidateBindingTests)": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_validator": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'branch', '--show-current']' returned non-zero exit status 128."
+  },
+  "tests::test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_version_unchanged": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "?              ^"
+  },
+  "tests::test_closing_witness.ClosingWitnessTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_collapse_boundary.CollapseBoundaryTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ CANDIDATE"
+  },
+  "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate_branch": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "ERROR",
+    "reason": "KeyError: 'development_branch'"
+  },
+  "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_implementation_identity": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ v41 Complete"
+  },
+  "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_not_canonical": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "AssertionError: True is not false"
+  },
+  "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_validator": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "Diff is 903 characters long. Set self.maxDiff to None to see it."
+  },
+  "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_version": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "?              ^"
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_approval_not_canonical": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_approval_not_execution": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_approval_not_merged": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_approval_not_promoted": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_approve_granted": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_authority_none": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_binding_hash": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_candidate_exact": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_defer_deferred": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_human_gate_active": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_reject_denied": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_target_main": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_tree_exact": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{commit}']' returned non-zero exit status 128."
+  },
+  "tests::test_human_gate_authorization_receipt.HumanGateAuthorizationReceiptTests.test_validator": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "FAIL",
+    "reason": "-  \"'HEAD^{commit}']' returned non-zero exit status 128.\"]"
+  },
+  "tests::test_landing_witness.LandingWitnessTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_development_branch": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "ERROR",
+    "reason": "KeyError: 'development_branch'"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_entry_candidate_not_canonical": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "AssertionError: 'Canonical: FALSE' not found in '# Zervan v41 \u2014 Native Canonical Entry\\n\\nStatus: CONTROLLED CANONICAL ENTRY\\nVersion: vTemporal.41.0\\nImplementation Identity: v41 Complete\\nPromotion "
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_initiation_candidate": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "AssertionError: 'Promotion State: CANDIDATE' not found in '# Zervan Native v41 Initiation Statement\\n\\nVersion: vTemporal.41.0\\nImplementation Identity: v41 Complete\\nPromotion State: CANONICAL\\nCanon"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_readme_does_not_own_version_authority": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "AssertionError: 'README does not own version authority.' not found in '# Zervan\\n\\nZervan is a governed analytical ecology for evidence, provenance,\\nrelational analysis, verification, and human-gated"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_readme_has_active_version": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "AssertionError: 'vTemporal.41.0' not found in '# Zervan\\n\\nZervan is a governed analytical ecology for evidence, provenance,\\nrelational analysis, verification, and human-gated decisions.\\n\\n## Releas"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_readme_is_orientation": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "AssertionError: 'README owns orientation.' not found in '# Zervan\\n\\nZervan is a governed analytical ecology for evidence, provenance,\\nrelational analysis, verification, and human-gated decisions.\\n\\"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_validator_positive": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "Diff is 3357 characters long. Set self.maxDiff to None to see it."
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_version_file": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "?              ^"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_version_json_candidate": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ CANDIDATE"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_version_json_not_canonical": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "AssertionError: True is not false"
+  },
+  "tests::test_native_v41_entry.NativeV41EntryTests.test_version_json_version": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "?              ^"
+  },
+  "tests::test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_main": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'branch', '--show-current']' returned non-zero exit status 128."
+  },
+  "tests::test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_validator": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'branch', '--show-current']' returned non-zero exit status 128."
+  },
+  "tests::test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_version": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "?              ^"
+  },
+  "tests::test_promotion_completion_receipt.PromotionCompletionReceiptTests.test_validator": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'branch', '--show-current']' returned non-zero exit status 128."
+  },
+  "tests::test_reflight_trigger.ReflightTriggerTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_replay_envelope.ReplayEnvelopeTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_restriction_constriction.RestrictionConstrictionTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_ring3_closure.Ring3ClosureTests.test_repository_closure": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_ring4_closure.Ring4ClosureTests.test_repository_closure": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "-  'R4-I tests failed']"
+  },
+  "tests::test_ring7_aggregate_closure.Ring7AggregateClosureTests.test_static_validator": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "-  'documentation closure missing: README.md']"
+  },
+  "tests::test_ring8_aggregate_promotion_closure.Ring8AggregatePromotionClosureTests.test_validator": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'branch', '--show-current']' returned non-zero exit status 128."
+  },
+  "tests::test_runtime_state_continuity.RuntimeStateContinuityTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_scar_record.ScarRecordTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_scar_replay.ScarReplayTests.test_repository_contract": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ []"
+  },
+  "tests::test_stability_receipt.StabilityReceiptTests.test_validator": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "-  'candidate falsely canonical']"
+  },
+  "tests::test_transition_receipt.TransitionReceiptTests.test_validator_positive": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "-  'VERSION.json falsely marks candidate canonical']"
+  },
+  "tests::test_v40_candidate_continuity.ContinuityRegressionBoundaryFixtures.test_fixture_37_default_validation_leaves_repository_tree_unchanged": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'status', '--porcelain=v1']' returned non-zero exit status 128."
+  },
+  "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_17_structured_repeating_one_third_terminates_and_requires_scar": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_18_structured_repeating_two_thirds_terminates_and_requires_scar": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_19_normal_numeric_one_third_does_not_trigger": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_20_free_form_prose_does_not_trigger": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_22_unknown_thirds_condition_terminates_without_fabrication": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_activation_rejects_unbound_action_handler_registry": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ CONTRACT_NONCONFORMANCE"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_01_valid_activation_enters_active_and_writes_event_one": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_02_authority_drift_during_initialization_stops": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "+ CONTRACT_NONCONFORMANCE"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_05_permitted_action_writes_intent_and_result": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_06_explicit_route_replacement_latches_gate_without_execution": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_07_direct_route_drift_invokes_audit_stop": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_08_prohibited_action_latches_gate_without_execution": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_09_undeclared_action_invokes_audit_stop": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_10_explicit_audit_fail_interrupts_active_contract": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_11_human_gate_latch_blocks_permitted_action": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_12_human_gate_denial_enters_terminal_stopped": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_13_human_gate_approval_requires_new_contract": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_14_runtime_cannot_synthesize_human_gate_approval": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_19_missing_completion_criterion_stops": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_20_complete_criteria_enter_terminal_complete": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_21_reentry_from_stopped_is_rejected": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_22_reentry_from_complete_is_rejected": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_23_default_control_route_has_no_repository_side_effect": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', 'status', '--porcelain=v1']' returned non-zero exit status 128."
+  },
+  "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_registered_action_handler_failure_invokes_audit_stop": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "candidate.v40.runtime.control_plane.AuditInterrupted: unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exit status 128.; canonical binding commit is unava"
+  },
+  "tests::test_v40_candidate_controls.OperationalContractTests.test_active_contract_is_bound_to_current_canonical_head": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "Diff is 722 characters long. Set self.maxDiff to None to see it."
+  },
+  "tests::test_v40_candidate_controls.OperationalContractTests.test_contract_rejects_canonical_hash_drift": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "FAIL",
+    "reason": "AssertionError: 'canonical artifact hash mismatch: call/INITIATION_STATEMENT_V39_0.md' not found in [\"unable to resolve origin/main: Command '['git', 'rev-parse', 'origin/main']' returned non-zero exi"
+  },
+  "tests::test_v40_candidate_controls.OperationalContractTests.test_historical_contract_is_not_reclassified_as_active": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "-  'ZERVAN_5_6_CANONICAL_DEFINITIONS.md']"
+  },
+  "tests::test_v40_candidate_controls.OperationalContractTests.test_historical_wave0_contract_remains_immutable_and_bound": {
+    "category": "HISTORICAL_VERSION_OR_DEPENDENT_CHAIN",
+    "outcome": "FAIL",
+    "reason": "-  'ZERVAN_5_6_CANONICAL_DEFINITIONS.md']"
+  },
+  "tests::test_version_identity.VersionIdentityTests.test_repository_version_identity": {
+    "category": "GIT_HISTORY_REQUIRED",
+    "outcome": "ERROR",
+    "reason": "subprocess.CalledProcessError: Command '['git', '-C', '/home/claude/L1/pr/Zervan-Central-main', 'ls-files', '--cached']' returned non-zero exit status 128."
+  }
+}

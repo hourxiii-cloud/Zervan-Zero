@@ -1,0 +1,50 @@
+{
+  "object": "Relational Flow Mathematics — additive formal successor",
+  "release": "vTemporal.42.5.4",
+  "canonical": true,
+  "standing": "CANONICAL SUPPLEMENT UPON AUTHORIZED MAIN PUBLICATION",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "originating_data_mutation": "DISALLOWED",
+  "baseline_commit": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "human_authorization": "2026-10-05 America/New_York: patch the MATHS, restack and redeploy",
+  "runtime_validation": "NOT PERFORMED",
+  "independent_component_execution": false,
+  "frozen_parent": {
+    "path": "canonical/geometry/RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+    "size_bytes": 10863,
+    "sha256": "79231ef5fbd10ef51761f84118edb0b3e32fd49321f0cbeda906fcf86a0bf28c"
+  },
+  "payloads": [
+    {
+      "path": "canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md",
+      "size_bytes": 12074,
+      "sha256": "9681ea1cb2aa589a50953ae58cf28884da33d3ba66554af1c14225bcf8965df4"
+    },
+    {
+      "path": "tools/relational_flow_math.py",
+      "size_bytes": 3990,
+      "sha256": "caf1fde4caf65e72f11d6f883a18222e376d0c82eb9c8b5876e7f3aece07ed4f"
+    },
+    {
+      "path": "tests/test_relational_flow_math.py",
+      "size_bytes": 3750,
+      "sha256": "f8d3fb1813e149d8e8399f489b439939b4f381e2e2604c569369d0c891626dd9"
+    },
+    {
+      "path": "tools/validate_flow_math_admission.py",
+      "size_bytes": 1856,
+      "sha256": "1227886c69773565fc8fb1ce9edc9cdcfa5cd5cb289bba4df4492c08a9c98bca"
+    },
+    {
+      "path": "tests/test_flow_math_admission.py",
+      "size_bytes": 2069,
+      "sha256": "3a075c72ec196a08f6ae72c9d90798c52f96aa4df5130073846c2271917ee525"
+    }
+  ],
+  "load_order": [
+    "canonical/geometry/RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+    "canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "all_local_refs": [
+    "refs/heads/candidate/qualified-math-conversion 249a62f631f661ae688fb6e21bb8302969385e4f",
+    "refs/heads/development/submask-124 54462e5727b71657ed106dbce2ef714fb90cd14c",
+    "refs/heads/main bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+    "refs/remotes/origin/HEAD bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+    "refs/remotes/origin/main bf8c82dfb911ba4eac4b984c77ace741c4e81c6f"
+  ],
+  "authority": "NONE",
+  "candidate_worktree_head": "54462e5727b71657ed106dbce2ef714fb90cd14c",
+  "candidate_worktree_path": "canon_conversion",
+  "candidate_worktree_status": [],
+  "canonical_main_worktree_status": [],
+  "canonical_repo_head": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "canonical_repo_is_shallow": true,
+  "captured_at_utc": "2026-10-10T11:50:31.605171+00:00",
+  "git_bundle_disposition": "A thin bundle was rejected during clone verification because baseline parent history is outside the shallow source; it was removed and replaced with the repository mirror.",
+  "git_capture": "bare mirror tar preserving object pack, refs, logs/config state, and shallow boundary",
+  "human_gate": "ACTIVE",
+  "promotion": "NONE",
+  "publication": "NOT_PERFORMED",
+  "remote_network_refreshed_during_freeze": false,
+  "repository_mutation": "NONE",
+  "schema": "zervan-local-worktree-capture/v1",
+  "shallow_boundary_commits": [
+    "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f"
+  ],
+  "source_repo_origin_ref_matches_main": true,
+  "uncommitted_modified_or_untracked_paths": [
+    "Makefile",
+    "VERSION.json",
+    "VERSION_REFERENCES.json",
+    "call/INITIATION_STATEMENT_V42_5_4.md",
+    "canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md",
+    "canonical/geometry/FLOW_MATH_ADMISSION.json",
+    "canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md",
+    "tests/test_flow_math_admission.py",
+    "tests/test_relational_flow_math.py",
+    "tools/relational_flow_math.py",
+    "tools/validate_flow_math_admission.py",
+    "verification/geometry/FLOW_MATH_QUALIFICATION_RECEIPT.md"
+  ],
+  "uncommitted_staged_paths": [],
+  "uncommitted_worktree_head": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "uncommitted_worktree_is_shallow": true,
+  "uncommitted_worktree_status": [
+    " M Makefile",
+    " M VERSION.json",
+    " M VERSION_REFERENCES.json",
+    " M call/INITIATION_STATEMENT_V42_5_4.md",
+    " M canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md",
+    "?? canonical/geometry/FLOW_MATH_ADMISSION.json",
+    "?? canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md",
+    "?? tests/test_flow_math_admission.py",
+    "?? tests/test_relational_flow_math.py",
+    "?? tools/relational_flow_math.py",
+    "?? tools/validate_flow_math_admission.py",
+    "?? verification/geometry/FLOW_MATH_QUALIFICATION_RECEIPT.md"
+  ],
+  "unreachable_object_scan_exit_code": 0,
+  "unreachable_object_scan_output": "No unreachable objects reported.",
+  "verified_mirror_clone": true
+}

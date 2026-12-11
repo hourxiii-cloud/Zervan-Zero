@@ -1,0 +1,3 @@
+* 54462e5727b71657ed106dbce2ef714fb90cd14c	249a62f631f661ae688fb6e21bb8302969385e4f	2026-10-10T11:33:13+09:00	Test explicit 124-unit four-out eight-exposed submask branch
+* 249a62f631f661ae688fb6e21bb8302969385e4f	bf8c82dfb911ba4eac4b984c77ace741c4e81c6f	2026-10-10T11:28:25+09:00	Prepare bounded flow and scoped-state mathematical canon candidate
+* bf8c82dfb911ba4eac4b984c77ace741c4e81c6f		2026-10-04T13:22:06Z	Promote mandatory Zervan middleware routing contract

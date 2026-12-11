@@ -1,0 +1,180 @@
+{
+ "package": "ZERVAN_51_1_0_RevB_CONSOLIDATED_THROUGH_INK_R2",
+ "a1": {
+  "package_files": "22/22",
+  "sources": "6/6",
+  "crc": "PASS"
+ },
+ "b2": [
+  {
+   "step": "genesis_animal_kingdom",
+   "exit": 0,
+   "seconds": 8.5,
+   "tests_ran": 19,
+   "result": "PASS",
+   "tail": [
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 12 tests in 1.220s",
+    "",
+    "OK",
+    "PASS manifest, archives, Genesis freeze, image aliases, registry, 8 visual sequences"
+   ]
+  },
+  {
+   "step": "corrected_isolator_pin",
+   "result": "PASS",
+   "sha256": "68c43edf651b00761987d7537ea62c8c42ffd8f540705b577c93319f29c9b868",
+   "expected": "68c43edf651b00761987d7537ea62c8c42ffd8f540705b577c93319f29c9b868"
+  },
+  {
+   "step": "corrected_isolator_blocks_FACT",
+   "exit": 0,
+   "seconds": 0.1,
+   "tests_ran": null,
+   "result": "PASS",
+   "tail": [
+    "BLOCKED CONFIDENCE_CEILING_VIOLATION"
+   ]
+  },
+  {
+   "step": "repository_restoration_historical",
+   "exit": 0,
+   "seconds": 0.4,
+   "tests_ran": null,
+   "result": "PASS",
+   "tail": [
+    "CONTROLLED SUB-OBSERVERS: 3/3 PASS",
+    "TOTAL OBSERVERS: 10/10 PASS",
+    "FUNCTIONAL CONTROLS: 120/120 PASS",
+    "AUTHORITY: NONE",
+    "HUMAN GATE: ACTIVE",
+    "CANONICAL PROMOTION: NOT PERFORMED"
+   ]
+  },
+  {
+   "step": "repository_isolator_gate",
+   "result": "PASS",
+   "superseded_sha256": "9c574ae0103bbc20386bb0612b581e0ab8ed05f57a87fd12234561610314ca90",
+   "loaded_sha256": "68c43edf651b00761987d7537ea62c8c42ffd8f540705b577c93319f29c9b868"
+  },
+  {
+   "step": "repository_observer_functional",
+   "exit": 0,
+   "seconds": 0.1,
+   "tests_ran": null,
+   "result": "PASS",
+   "tail": [
+    "owl_hoot: 12/12 PASS",
+    "platypus: 12/12 PASS",
+    "wildflower: 12/12 PASS",
+    "",
+    "OR-10 FUNCTIONAL TESTS: 120/120 PASS",
+    "OBSERVER SUITES: 10/10 PASS"
+   ]
+  },
+  {
+   "step": "repository_pressure_selftest",
+   "exit": 0,
+   "seconds": 0.1,
+   "tests_ran": null,
+   "result": "PASS",
+   "tail": [
+    "OR-8 PRESSURE SELF-TEST: 15/15 PASS"
+   ]
+  },
+  {
+   "step": "repository_composer_selftest",
+   "exit": 0,
+   "seconds": 0.0,
+   "tests_ran": null,
+   "result": "PASS",
+   "tail": [
+    "OR-6 COMPOSER SELF-TEST: 12/12 PASS"
+   ]
+  },
+  {
+   "step": "repository_router_selftest",
+   "exit": 0,
+   "seconds": 0.0,
+   "tests_ran": null,
+   "result": "PASS",
+   "tail": [
+    "OR-5 ROUTER SELF-TEST: 14/14 PASS"
+   ]
+  },
+  {
+   "step": "bat_rev5",
+   "exit": 0,
+   "seconds": 0.2,
+   "tests_ran": 53,
+   "result": "PASS",
+   "tail": [
+    ".....................................................",
+    "----------------------------------------------------------------------",
+    "Ran 53 tests in 0.158s",
+    "",
+    "OK"
+   ]
+  },
+  {
+   "step": "ink_freeze_tests",
+   "exit": 0,
+   "seconds": 0.2,
+   "tests_ran": 20,
+   "result": "PASS",
+   "tail": [
+    "....................",
+    "----------------------------------------------------------------------",
+    "Ran 20 tests in 0.112s",
+    "",
+    "OK"
+   ]
+  },
+  {
+   "step": "ink_freeze_historical_audit",
+   "exit": 0,
+   "seconds": 0.1,
+   "tests_ran": 8,
+   "result": "PASS",
+   "tail": [
+    "........",
+    "----------------------------------------------------------------------",
+    "Ran 8 tests in 0.001s",
+    "",
+    "OK"
+   ]
+  },
+  {
+   "step": "ink_rollback_candidate",
+   "exit": 0,
+   "seconds": 0.2,
+   "tests_ran": 8,
+   "result": "PASS",
+   "tail": [
+    "........",
+    "----------------------------------------------------------------------",
+    "Ran 8 tests in 0.097s",
+    "",
+    "OK"
+   ]
+  },
+  {
+   "step": "ink_wrapper_end_to_end",
+   "exit": 0,
+   "seconds": 0.3,
+   "tests_ran": null,
+   "result": "PASS",
+   "tail": [
+    "      \"tests_run\": 8,",
+    "      \"passed\": true,",
+    "      \"output_tail\": \"test_expiry_boundary (full_stack_audit.Audit.test_expiry_boundary) ... ok\\ntest_fabricated_digest_accepted_gap (full_stack_audit.Audit.test_fabricated_digest_accepted_gap) ... ok\\ntest_fake_issuer_rejected (full_stack_audit.Audit.test_fake_issuer_rejected) ... ok\\ntest_post_commit_mutation_gap (full_stack_audit.Audit.test_post_commit_mutation_gap) ... ok\\ntest_rejected_event_does_not_commit (full_stack_audit.Audit.test_rejected_event_does_not_commit) ... ok\\ntest_restart_replay_gap (full_stack_audit.Audit.test_restart_replay_gap) ... ok\\ntest_unsigned_source_impersonation_gap (full_stack_audit.Audit.test_unsigned_source_impersonation_gap) ... ok\\ntest_valid_grant_cannot_authorize_other_subject (full_stack_audit.Audit.test_valid_grant_cannot_authorize_other_subject) ... ok\\n\\n----------------------------------------------------------------------\\nRan 8 tests in 0.001s\\n\\nOK\\n\"",
+    "    }",
+    "  }",
+    "}"
+   ]
+  }
+ ],
+ "overall": "PASS",
+ "failed_steps": []
+}

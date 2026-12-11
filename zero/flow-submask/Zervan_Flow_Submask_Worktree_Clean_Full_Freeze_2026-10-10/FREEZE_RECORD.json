@@ -1,0 +1,40 @@
+{
+  "archive_method": "ZIP_STORED",
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "git_capture": "Bare Git mirror snapshot; preserves all currently reachable refs and objects, including shallow boundary. The mirror clone was verified.",
+  "history_boundary": "Source Git repository is shallow at bf8c82dfb911ba4eac4b984c77ace741c4e81c6f. All commits currently reachable from every local ref are captured; no unreachable objects were reported. Parent history before the shallow boundary is absent.",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan Flow Math and 124 Submask Local Worktree Capture",
+  "payload_standing": "Source and test results are captured as observed. The freeze does not claim physical runtime validation, remote freshness, or promotion.",
+  "promotion": "NONE",
+  "publication": "NOT_PERFORMED",
+  "repository_mutation": "NONE",
+  "schema": "zervan-clean-full-freeze/v1",
+  "scope": "Complete baseline source snapshot plus all uncommitted flow-math changes; all local refs/commit objects in a verified Git bundle; exact branch snapshots; prior 124 submask freeze and code-economy package preserved as lineage.",
+  "standing": "LOCAL_DEVELOPMENT_CAPTURE",
+  "tests": [
+    {
+      "count": 43,
+      "exhaustive_submask_states": 65536,
+      "result": "PASS",
+      "target": "canon_conversion branch scoped-state, flow-math, admission, and submask tests"
+    },
+    {
+      "count": 19,
+      "result": "PASS",
+      "target": "uncommitted package_replay/flow flow-math and admission tests"
+    },
+    {
+      "result": "PASS",
+      "target": "uncommitted package_replay/flow admission validator"
+    },
+    {
+      "reason": "jsonschema unavailable in environment; observer capability validation stops before flow-math test target",
+      "result": "BLOCKED_BEFORE_TESTS",
+      "target": "full current-canon make target"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "object": "Relational Flow Mathematics \u2014 additive formal successor",
+  "release": "vTemporal.47.8.0",
+  "canonical": true,
+  "standing": "CANONICAL ADDITIVE MATHEMATICAL SUPPLEMENT; RUNTIME NOT QUALIFIED",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "originating_data_mutation": "DISALLOWED",
+  "baseline_commit": "1e2847133eb69c925dcb85fa91bf1fe17919e4b2",
+  "human_authorization": "2026-10-11 America/New_York: user explicitly approved the origin-bound flow-math package for Canon integration; see canonical/v47.8/HUMAN_GATE_DECISION.md",
+  "runtime_validation": "NOT PERFORMED",
+  "independent_component_execution": false,
+  "frozen_parent": {
+    "path": "canonical/geometry/RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+    "size_bytes": 10863,
+    "sha256": "79231ef5fbd10ef51761f84118edb0b3e32fd49321f0cbeda906fcf86a0bf28c"
+  },
+  "payloads": [
+    {
+      "path": "canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md",
+      "size_bytes": 12172,
+      "sha256": "ec3c62ac9754ee0f70686ccd0834e6f5ad3fccea5a8bf27a2fa2fe198f2e8f36"
+    },
+    {
+      "path": "tools/relational_flow_math.py",
+      "size_bytes": 3990,
+      "sha256": "caf1fde4caf65e72f11d6f883a18222e376d0c82eb9c8b5876e7f3aece07ed4f"
+    },
+    {
+      "path": "tests/test_relational_flow_math.py",
+      "size_bytes": 3750,
+      "sha256": "f8d3fb1813e149d8e8399f489b439939b4f381e2e2604c569369d0c891626dd9"
+    },
+    {
+      "path": "tools/validate_flow_math_admission.py",
+      "size_bytes": 4203,
+      "sha256": "4e6be63fc08a91920f485fdd6817a481bee95f7097fcf5df392cea2556bfb652"
+    },
+    {
+      "path": "tests/test_flow_math_admission.py",
+      "size_bytes": 2198,
+      "sha256": "0bbbca02f81acb621f4839a9eaa16802ce8581dc478373ba71f9cb0430908ac2"
+    },
+    {
+      "path": "verification/v47.8/FLOW_MATH_PORT_RECEIPT.md",
+      "size_bytes": 1095,
+      "sha256": "b09edc1626bc32c816114a72dec94bf42f7efb005c131f06c8e50e282914a986"
+    },
+    {
+      "path": "canonical/geometry/FLOW_MATH_ORIGIN_CONTRACT.md",
+      "size_bytes": 2573,
+      "sha256": "27ec46f561c2d1680039f0a92e32f7a713b377ddaeac9c08fb82cfa5c0b0e1ce"
+    },
+    {
+      "path": "verification/v47.8/PROMOTION_RECEIPT.json",
+      "size_bytes": 2251,
+      "sha256": "eff7cb60604c31cfdcd258a7a2310f16376065fa8fb10125a8f09ee27b673f45"
+    }
+  ],
+  "load_order": [
+    "canonical/geometry/RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+    "canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md"
+  ],
+  "originating_candidate_commit": "249a62f631f661ae688fb6e21bb8302969385e4f",
+  "transport_artifact_sha256": "b9f25ee53f604ec731412bc72db56bb4870c880633e835137efbbb788729f330",
+  "origin_contract": "canonical/geometry/FLOW_MATH_ORIGIN_CONTRACT.md",
+  "promotion_receipt": "verification/v47.8/PROMOTION_RECEIPT.json"
+}

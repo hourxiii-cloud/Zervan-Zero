@@ -1,0 +1,67 @@
+test_bad_die (test_bat.TestBAT.test_bad_die) ... ok
+test_checkpoint_epoch_rollback (test_bat.TestBAT.test_checkpoint_epoch_rollback) ... ok
+test_checkpoint_rollback (test_bat.TestBAT.test_checkpoint_rollback) ... ok
+test_checkpoint_tamper (test_bat.TestBAT.test_checkpoint_tamper) ... ok
+test_cross_session (test_bat.TestBAT.test_cross_session) ... ok
+test_duplicate_id (test_bat.TestBAT.test_duplicate_id) ... ok
+test_epoch_rollback (test_bat.TestBAT.test_epoch_rollback) ... ok
+test_epoch_rotation (test_bat.TestBAT.test_epoch_rotation) ... ok
+test_event_state_progression (test_bat.TestBAT.test_event_state_progression) ... ok
+test_forged_event (test_bat.TestBAT.test_forged_event) ... ok
+test_genesis_baseline (test_bat.TestBAT.test_genesis_baseline) ... ok
+test_hkdf_rfc5869_vector (test_bat.TestBAT.test_hkdf_rfc5869_vector) ... ok
+test_key_purpose_separation (test_bat.TestBAT.test_key_purpose_separation) ... ok
+test_no_key_without_event (test_bat.TestBAT.test_no_key_without_event) ... ok
+test_noncanonical_numbers (test_bat.TestBAT.test_noncanonical_numbers) ... ok
+test_randomized_event_chain (test_bat.TestBAT.test_randomized_event_chain) ... ok
+test_reorder_rejected (test_bat.TestBAT.test_reorder_rejected) ... ok
+test_replay_rejected (test_bat.TestBAT.test_replay_rejected) ... ok
+test_rest_no_phantom_key (test_bat.TestBAT.test_rest_no_phantom_key) ... ok
+test_resume (test_bat.TestBAT.test_resume) ... ok
+test_schema_extra_field (test_bat.TestBAT.test_schema_extra_field) ... ok
+test_state_determinism (test_bat.TestBAT.test_state_determinism) ... ok
+test_state_history_sensitivity (test_bat.TestBAT.test_state_history_sensitivity) ... ok
+test_wrong_predecessor (test_bat.TestBAT.test_wrong_predecessor) ... ok
+test_wrong_secret (test_bat.TestBAT.test_wrong_secret) ... ok
+test_checkpoint_floor (test_rev3.Rev3.test_checkpoint_floor) ... ok
+test_cross_connection_race (test_rev3.Rev3.test_cross_connection_race) ... ok
+test_epoch_monotonic (test_rev3.Rev3.test_epoch_monotonic) ... ok
+test_epoch_reissue_blocks_open (test_rev3.Rev3.test_epoch_reissue_blocks_open) ... ok
+test_event_key_does_not_derive_keys (test_rev3.Rev3.test_event_key_does_not_derive_keys) ... ok
+test_floor_mandatory (test_rev3.Rev3.test_floor_mandatory) ... ok
+test_full_store_rollback_blocks_open (test_rev3.Rev3.test_full_store_rollback_blocks_open) ... ok
+test_jcs_escaping (test_rev3.Rev3.test_jcs_escaping) ... ok
+test_jcs_utf16_order (test_rev3.Rev3.test_jcs_utf16_order) ... ok
+test_negative_integer_rejected (test_rev3.Rev3.test_negative_integer_rejected) ... ok
+test_restart_valid (test_rev3.Rev3.test_restart_valid) ... ok
+test_rollback_after_open_blocks_ingest_rotate (test_rev3.Rev3.test_rollback_after_open_blocks_ingest_rotate) ... ok
+test_safe_integer_boundary (test_rev3.Rev3.test_safe_integer_boundary) ... ok
+test_separate_sessions (test_rev3.Rev3.test_separate_sessions) ... ok
+test_subkey_separation (test_rev3.Rev3.test_subkey_separation) ... ok
+test_duplicate_id_does_not_strand (test_rev4.Rev4.test_duplicate_id_does_not_strand) ... ok
+test_event_log_tamper_rejected (test_rev4.Rev4.test_event_log_tamper_rejected) ... ok
+test_floor_advance_failure_rolls_back_db (test_rev4.Rev4.test_floor_advance_failure_rolls_back_db) ... ok
+test_floor_state_matches (test_rev4.Rev4.test_floor_state_matches) ... ok
+test_invalid_rotation_does_not_advance (test_rev4.Rev4.test_invalid_rotation_does_not_advance) ... ok
+test_meta_forgery_rejected_on_open (test_rev4.Rev4.test_meta_forgery_rejected_on_open) ... ok
+test_meta_forgery_without_floor_match_rejected (test_rev4.Rev4.test_meta_forgery_without_floor_match_rejected) ... ok
+test_event_mac_is_stored_and_verified (test_rev5.Rev5.test_event_mac_is_stored_and_verified) ... ok
+test_keyless_forgery_beyond_floor_rejected (test_rev5.Rev5.test_keyless_forgery_beyond_floor_rejected) ... ok
+test_old_schema_explicitly_rejected (test_rev5.Rev5.test_old_schema_explicitly_rejected) ... ok
+test_prefix_mismatch_even_with_valid_macs (test_rev5.Rev5.test_prefix_mismatch_even_with_valid_macs) ... ok
+test_replay_duplicate_is_protocol_error_and_recovers (test_rev5.Rev5.test_replay_duplicate_is_protocol_error_and_recovers) ... ok
+test_valid_history_beyond_floor (test_rev5.Rev5.test_valid_history_beyond_floor) ... /tmp/tmpgabks65q/bat/bat_rev5.py:27: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0713892110>
+  def emit(x):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/tmpgabks65q/bat/bat_rev5.py:27: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0713892200>
+  def emit(x):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/tmpgabks65q/bat/bat_rev5.py:27: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f07138914e0>
+  def emit(x):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 0.261s
+
+OK

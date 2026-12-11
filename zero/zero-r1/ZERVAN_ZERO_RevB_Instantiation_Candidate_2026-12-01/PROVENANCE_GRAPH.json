@@ -1,0 +1,61 @@
+{
+  "nodes": [
+    {
+      "id": "genesis_chronos",
+      "type": "baseline",
+      "label": "Genesis vTemporal.51.1.0 Rev-B / Chronos"
+    },
+    {
+      "id": "azimuth",
+      "type": "component",
+      "label": "Azimuth Rev-B R3"
+    },
+    {
+      "id": "skyfall",
+      "type": "component",
+      "label": "Skyfall Rev-B R2"
+    },
+    {
+      "id": "honeybee",
+      "type": "component",
+      "label": "Honeybee Rev-B"
+    },
+    {
+      "id": "room_hallway",
+      "type": "component",
+      "label": "Room/Hallway Rev-B"
+    },
+    {
+      "id": "cerberus_honeybee",
+      "type": "reference",
+      "label": "Cerberus R10 + Honeybee Data Core Rev-B"
+    }
+  ],
+  "edges": [
+    {
+      "from": "genesis_chronos",
+      "to": "azimuth",
+      "relation": "supplies timing / baseline / reference frame"
+    },
+    {
+      "from": "azimuth",
+      "to": "skyfall",
+      "relation": "supplies orientation / cardinal frame"
+    },
+    {
+      "from": "skyfall",
+      "to": "honeybee",
+      "relation": "supplies center and stroke geometry"
+    },
+    {
+      "from": "honeybee",
+      "to": "room_hallway",
+      "relation": "traverses within supplied bounds / passage"
+    },
+    {
+      "from": "cerberus_honeybee",
+      "to": "honeybee",
+      "relation": "supports data-core geometry reference"
+    }
+  ]
+}
