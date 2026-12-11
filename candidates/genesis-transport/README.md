@@ -1,0 +1,105 @@
+# ZERVAN Genesis Transport — Rev-B Candidate R2
+
+Human Gate: AJ (sole authority) · Built by Seat C · For independent review by Seat B
+Status: **NONCANONICAL CANDIDATE — NOT FROZEN — NO CANON PROMOTION**
+Baseline: Genesis vTemporal.51.1.0 · Rev-B · GPU Functional Baseline. Virtualized runtime, AI-native.
+Repository path: `candidates/genesis-transport/`. Supersedes candidate R1 (`0cdb5f71…1f77`, never committed).
+
+## What changed from R1
+- **B-GTX-R1-01 closed.** `Link` refuses to start without provisioned keys for exactly both streams (each bytes,
+  ≥ 32 B). R1 silently made predictable gate keys from the simulation seed when none were given. Simulator keys now
+  come only from `tests/testkeys.py` (TEST ONLY), which the library never imports. The seed drives only the simulated
+  channel. New G-02 checks (4 families, 21 checks): missing/partial/short/wrong-type/extra keys refused; the gate uses
+  the provisioned key, not a seed-derived one; no `randbytes`/`getrandbits` in `gtx/`; `gtx/` never imports the test
+  keys. New mutant **M10** restores the seeded default keys and is caught by G-02.
+- **R-19 re-pinned to the frozen PQC v52.0.0-rc.2** (candidate R5, native vault): `SHA256SUMS.txt` pin
+  `5a666782…5036`, all 54 listed files verified before import. The runner builds that package's vault (production
+  build, `cargo build --locked`) into the output directory and records its hash; pre-flight adds rustc/cargo 1.97.0.
+  R1 was pinned to v52.0.0-rc.1, which main no longer carries.
+- Loss acceptance is now the Human Gate threshold (≥ 99.9% handshake and first-attempt rekey), no longer a proposal.
+- CI: Rust toolchain step, lockable-memory limit for the vault, CI depth 200 trials (Human Gate ruling), reports only
+  in the artifact. The delivered evidence uses the same 200-trial depth, so CI is an exact-depth reproduction.
+- Observation for the Human Gate (not changed, out of B-GTX-R1-01 scope): `Link` still defaults the link id to a fixed
+  test value when none is given. The link id is not secret, but a provisioned id could be required the same way.
+
+Everything below is carried from R1 unless marked.
+
+## What this is
+The Nov 21 Genesis–Sextant AUTH-FIRST candidate, rebased to Rev-B and requalified from scratch, then used as the
+transport for the frozen PQC candidate (R1: v52.0.0-rc.1; R2: v52.0.0-rc.2) to run R-19 / O-1.
+
+Human Gate decision (2026-12-11): **full 512 B envelope per direction per revolution.**
+
+| | Nov 21 candidate | This candidate (Rev-B) |
+|---|---|---|
+| Frame | 128 B per direction (32 B id + 96 B payload), 256 B exchange | 512 B per direction, 4 × 128 B (T1–T4); 128 slots × 4 B; 381 / 127 / 4 |
+| Clock | none (step function) | 1,542 movements/s; 32 per revolution = 48.1875 Hz; transactions 192.75 Hz; strokes 96.375 Hz; exact rationals |
+| Phases | 0–31, IN 0–15 / OUT 16–31 | P01–P32 per stream; quarters N E S W carry T1 T2 T3 T4; CONVERGE P01–16, DISCHARGE P17–32 inside each stream |
+| Directions | one frame each way, same machine | two clock-locked streams, one per direction |
+| Gate | HMAC-SHA-256, auth first | HMAC-SHA-384, auth first; binds stream, link id, revolution, phase, nonce, loaded-envelope SHA-384 and declared SHA-384 |
+| Retired figures | 4,060 / 4,064 bits, 460 Hz | absent (checked in code) |
+
+## Transport contract under qualification
+- One envelope per revolution per direction, loaded at P01. A transaction is emitted when its quarter completes.
+- Every movement that carries an envelope is authorized by the gate first. A denial changes no state; the clock
+  still turns, and that revolution's envelope is withdrawn.
+- Delivery at the next revolution boundary, only if all four transactions arrived (fail-closed, no partial
+  envelope); at most once and in order per stream. Nothing is added to the 512 B envelope; assembly uses the
+  revolution index from the shared clock.
+- Lossy by contract: per-transaction loss q gives envelope loss 1 − (1 − q)⁴.
+
+## Run
+```
+python3 -I -B run_qualification.py <out dir outside the package> --model <frozen skyfall/model.py> --pqc <candidates/pqc-r3> --trials 1000
+```
+Integrity first (exit 2), then runtime pre-flight (Python 3.13.x; cryptography 50.0.1 with --pqc; exit 3).
+Exit 0 only if every item PASSes. Suites 1–4 need only the Python standard library.
+`ci/genesis-transport.yml` is the CI workflow (place it in `.github/workflows/`; package at
+`candidates/genesis-transport-r1/`).
+
+## R1 results (history; R2 results are in `evidence/QUALIFICATION_REPORT.md`, 200 trials)
+| Item | Result | Evidence |
+|---|---|---|
+| G-01 Reference, timing, closure, frozen-model cross-check, retired figures absent | PASS | 1,039 checks; frozen Skyfall model `228afd84…b282` parsed, not executed |
+| G-02 Transport and delivery contract | PASS | 80,089 checks, 42 families |
+| G-03 Authenticated interaction (rebased) | PASS | 74,400 assertions, 27 families, 200 scenarios |
+| G-04 Authentication-first regressions (rebased) + live-link denial | PASS | 38,580 assertions, 35 families, 250 scenarios |
+| G-05 Mutation check | PASS | 9 of 9 injected defects caught by their suite |
+| R-19 Frozen PQC v52.0.0-rc.1 over this transport | PASS | below |
+
+The mutation check found one gap during the build: emitting transactions at the wrong phase was not caught.
+A test was added (`transaction_emitted_when_quarter_completes`) and the mutant is now caught.
+
+**R-19 / O-1.** The PQC package is imported read-only after its `SHA256SUMS.txt` matches the pin `d55a1a19…6e57`
+and every listed file matches. All seven shared constants agree.
+- Rate, order, content: 1,542 records I→R, one per revolution, delivered in order and byte-exact;
+  48.1875 envelopes/s measured on the stream.
+- Loss (1,000 trials per row; handshake and first-attempt rekey success, p99 / max seconds):
+
+| Envelope loss | Transaction loss | Handshake | Rekey | Handshake p99 / max | Rekey p99 / max |
+|---|---|---|---|---|---|
+| 0% | 0 | 100% | 100% | 0.789 / 0.789 | 1.868 / 1.868 |
+| 1% | 0.251% | 100% | 100% | 1.162 / 1.287 | 2.304 / 2.490 |
+| 5% | 1.274% | 100% | 100% | 1.556 / 1.951 | 2.656 / 2.968 |
+| 10% | 2.600% | 100% | 100% | 1.847 / 2.179 | 3.092 / 3.466 |
+| 20% | 5.426% | 100% | 100% | 2.594 / 3.030 | 3.818 / 4.649 |
+
+  Every maximum is inside T_HS 15 s and T_RK_TOTAL 45 s. ≥ 99.9% is the proposed acceptance; the Human Gate sets it.
+- Duplication (50%): no record delivered twice. Delay (0–2 revolutions): in order, no duplicates, session stays
+  admitted; 32 late envelopes dropped by the transport, so 175 of 200 records arrived (Profile E does not resend
+  application data; that is end-to-end loss, recorded, not a transport failure).
+- Restart: both streams restarted mid-session, session survives (99 of 100 records); restart mid-handshake recovers.
+- Live gate denial: one corrupted gate tag withdraws exactly one envelope; session continues (49 of 50).
+
+**O-1 answer from this transport:** one stream per direction at 48.1875 Hz; in order; at most once; lossy.
+Profile I stays disabled (I-1 requires no loss).
+
+## Scope and open items
+- Virtualized runtime, qualified against the virtualized model. Loss, duplication, delay and restart are injected
+  into the virtual link to exercise the contract. Single-threaded; no crash atomicity or durable nonce store.
+- Gate key: a provisioned per-stream link key. It cannot be derived from the PQC session, because the PQC
+  handshake travels over this transport before any session key exists. Key custody joins O-6 (Human Gate).
+- Correction to the Nov 21 wrapper (not used here): it marked B2 PASS before running the tests, so a timeout
+  reported PASS with an error and exit 3.
+- R-19 is recorded here. The frozen PQC report (v52.0.0-rc.2) keeps R-19 NOT RUN; carrying this result into a
+  future PQC report is a Human Gate decision.

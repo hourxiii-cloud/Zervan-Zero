@@ -1,0 +1,71 @@
+{
+  "baseline": {
+    "test_reference.py": "PASS",
+    "test_transport.py": "PASS",
+    "test_authenticated_interaction.py": "PASS",
+    "test_auth_first_regressions.py": "PASS"
+  },
+  "mutants": [
+    {
+      "mutant": "M1 authentication checked after policy",
+      "suite": "test_auth_first_regressions.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M2 replay check removed",
+      "suite": "test_authenticated_interaction.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M3 loaded envelope not bound into HMAC",
+      "suite": "test_authenticated_interaction.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M4 nonce committed on denial",
+      "suite": "test_authenticated_interaction.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M5 partial envelope delivered",
+      "suite": "test_transport.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M6 duplicate/late suppression removed",
+      "suite": "test_transport.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M7 transaction emitted at the wrong phase",
+      "suite": "test_transport.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M8 denial leaves revolution intact (idle does not withdraw)",
+      "suite": "test_auth_first_regressions.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M9 retired 4,060-bit figure reintroduced",
+      "suite": "test_reference.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M10 seeded default keys restored (B-GTX-R1-01)",
+      "suite": "test_transport.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS"
+}
