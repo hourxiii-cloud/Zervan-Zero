@@ -19,8 +19,12 @@ Repository path: `candidates/genesis-transport/`. Supersedes candidate R1 (`0cdb
 - Loss acceptance is now the Human Gate threshold (≥ 99.9% handshake and first-attempt rekey), no longer a proposal.
 - CI: Rust toolchain step, lockable-memory limit for the vault, CI depth 200 trials (Human Gate ruling), reports only
   in the artifact. The delivered evidence uses the same 200-trial depth, so CI is an exact-depth reproduction.
-- Observation for the Human Gate (not changed, out of B-GTX-R1-01 scope): `Link` still defaults the link id to a fixed
-  test value when none is given. The link id is not secret, but a provisioned id could be required the same way.
+- **Link id required (Human Gate, 2026-12-11).** `Link` refuses to start without a provisioned 48-byte link id. R1
+  defaulted it to a fixed placeholder, so every unnamed link carried the same identity and the gate's IDENTITY check
+  passed everywhere. The link id is bound into every gate tag; it names the link so traffic can be attributed to the
+  link it came from and responses routed back over it. New G-02 checks (4 families): missing/short/long/wrong-type id
+  refused; the gate and signers use the provisioned id; a tag made on one link is denied IDENTITY on another link with
+  the same keys; no default id in `gtx/`. New mutant **M11** restores the shared default id and is caught by G-02.
 
 Everything below is carried from R1 unless marked.
 

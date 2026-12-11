@@ -65,6 +65,12 @@
       "suite": "test_transport.py",
       "suite_exit": 1,
       "result": "PASS"
+    },
+    {
+      "mutant": "M11 shared default link id restored",
+      "suite": "test_transport.py",
+      "suite_exit": 1,
+      "result": "PASS"
     }
   ],
   "result": "PASS"

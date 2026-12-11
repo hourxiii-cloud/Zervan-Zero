@@ -4,7 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tests/testkeys.py (test only)
 from dataclasses import replace
-from testkeys import test_keys
+from testkeys import test_link
 from gtx import constants as C, envelope as E, transport as T
 from gtx.gate import Gate, Signer, envelope_hash
 
@@ -73,7 +73,7 @@ class Ep:
     def receive(self, i, p, t): self.got.append(int.from_bytes(t, "big"))
 for seed in range(20):
     a, b = Ep("A"), Ep("B")
-    L = T.Link(a, b, seed=seed, keys=test_keys(seed))
+    L = T.Link(a, b, seed=seed, **test_link(seed))
     bad = seed % 40 + 5
     hit = rng.randrange(1, 33)
     def tamper(s, req, bad=bad, hit=hit):

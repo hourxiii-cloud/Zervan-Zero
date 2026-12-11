@@ -7,10 +7,10 @@ Integrity: PASS · Runtime: python 3.13.18, cryptography 50.0.1, rustc rustc 1.9
 | Item | Title | Result | Evidence |
 |---|---|---|---|
 | G-01 | Reference figures, timing, closure, frozen-model cross-check, retired figures absent | PASS | checks 1039 |
-| G-02 | Transport: movement machine, transactions, clock, per-direction streams, delivery contract | PASS | checks 80110, families 46 |
+| G-02 | Transport: movement machine, transactions, clock, per-direction streams, delivery contract | PASS | checks 80122, families 50 |
 | G-03 | Authenticated interaction (rebased Nov 21 suite) | PASS | assertions 74400, families 27 |
 | G-04 | Authentication-first adversarial regressions (rebased) + live-link denial | PASS | assertions 38580, families 35 |
-| G-05 | Mutation check: each injected defect caught by its suite | PASS | PASS [('M1', 'PASS'), ('M2', 'PASS'), ('M3', 'PASS'), ('M4', 'PASS'), ('M5', 'PASS'), ('M6', 'PASS'), ('M7', 'PASS'), ('M8', 'PASS'), ('M9', 'PASS'), ('M10', 'PASS')] |
+| G-05 | Mutation check: each injected defect caught by its suite | PASS | PASS [('M1', 'PASS'), ('M2', 'PASS'), ('M3', 'PASS'), ('M4', 'PASS'), ('M5', 'PASS'), ('M6', 'PASS'), ('M7', 'PASS'), ('M8', 'PASS'), ('M9', 'PASS'), ('M10', 'PASS'), ('M11', 'PASS')] |
 | R-19 | Genesis transport behaviour (O-1): frozen PQC v52.0.0-rc.2 over this transport | PASS | {"R-19": "PASS", "rate_order_content": "PASS", "loss_recovery": "PASS", "duplication": "PASS", "delay": "PASS", "restart": "PASS", "live_gate_denial": "PASS"} |
 
 Summary: PASS 6

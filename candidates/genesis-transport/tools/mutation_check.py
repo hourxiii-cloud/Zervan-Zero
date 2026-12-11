@@ -32,6 +32,10 @@ MUTANTS = [
      "            raise ValueError(\"Link requires provisioned keys for exactly both streams (no default keys)\")\n",
      "        _r = random.Random(seed)\n"
      "        keys = keys or {C.STREAM_AB: _r.randbytes(48), C.STREAM_BA: _r.randbytes(48)}\n", "test_transport.py"),
+    ("M11 shared default link id restored", "gtx/transport.py",
+     "        if not isinstance(link_id, bytes) or len(link_id) != 48:\n"
+     "            raise ValueError(\"Link requires a provisioned 48-byte link id (no default id)\")\n",
+     "        link_id = link_id or bytes(range(48))\n", "test_transport.py"),
 ]
 
 

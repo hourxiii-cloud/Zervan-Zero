@@ -1,7 +1,8 @@
 """R-19 / O-1: the frozen PQC candidate (v52.0.0-rc.2, B2 candidate R5, native vault) run over this Rev-B transport.
 The PQC package is imported read-only, after its own SHA256SUMS is checked and that file's hash matches the pin.
 The PQC vault library is taken from ZPQC_VAULT_LIB (the runner builds it from the pinned package, production build).
-Gate keys for the simulated links come from tests/testkeys.py (TEST ONLY); the transport refuses to run without keys.
+Gate keys and link ids for the simulated links come from tests/testkeys.py (TEST ONLY); the transport refuses to run
+without them.
 Usage: r19_integration.py <pqc package dir> <out.json> [trials]"""
 import hashlib, json, os, random, statistics, sys
 
@@ -10,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 from gtx import constants as GC, transport as GT  # noqa: E402
-from testkeys import test_keys  # noqa: E402  (TEST ONLY)
+from testkeys import test_link  # noqa: E402  (TEST ONLY)
 from fractions import Fraction  # noqa: E402
 
 
@@ -55,7 +56,7 @@ def main(pqc_dir, out, trials):
 
     def pair(seed, **chan):
         p = Pair(seed=seed)  # builds its own simulator link, which is replaced before any envelope moves
-        p.L = GT.Link(p.I, p.R, p.clock, seed=seed, keys=test_keys(seed), **chan)
+        p.L = GT.Link(p.I, p.R, p.clock, seed=seed, **test_link(seed), **chan)
         return p
 
     # 1. Rate, order and content: one data record per revolution I->R over 1,542 revolutions (32 s)
@@ -141,7 +142,7 @@ def main(pqc_dir, out, trials):
     rs = [int.from_bytes(d[1:], "big") for _, d in p.R.delivered]
     restart_ok = ok_r and p.I.state == "ADMITTED" and p.R.state == "ADMITTED" and rs == sorted(set(rs)) and len(rs) >= 98
     p2 = Pair(seed=10)
-    p2.L = GT.Link(p2.I, p2.R, p2.clock, seed=10, keys=test_keys(10), restarts={GC.STREAM_AB: {2 * 32 + 5}, GC.STREAM_BA: {4 * 32 + 5}})
+    p2.L = GT.Link(p2.I, p2.R, p2.clock, seed=10, **test_link(10), restarts={GC.STREAM_AB: {2 * 32 + 5}, GC.STREAM_BA: {4 * 32 + 5}})
     hs_restart_ok = p2.establish()
     results["restart"] = {"result": "PASS" if restart_ok and hs_restart_ok else "FAIL",
                           "mid_session_session_survives": restart_ok, "records_delivered_of_100": len(rs),

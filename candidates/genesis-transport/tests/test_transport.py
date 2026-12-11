@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tests/testkeys
 from fractions import Fraction
 from gtx import constants as C, envelope as E, transport as T
 from gtx.gate import Gate, Signer, envelope_hash
-from testkeys import test_keys
+from testkeys import test_keys, test_link_id, test_link
 
 checks = 0
 families = set()
@@ -82,7 +82,7 @@ class Ep:
 
 def run(revs, seed, **chan):
     a, b = Ep("A"), Ep("B")
-    L = T.Link(a, b, seed=seed, keys=test_keys(seed), **chan)
+    L = T.Link(a, b, seed=seed, **test_link(seed), **chan)
     L.run(n=revs)
     return a, b, L
 
@@ -141,7 +141,7 @@ ck(len(a.got) == 99, "restart_other_direction_unaffected")
 
 # Idle revolutions: nothing sent, clock still turns
 a, b = Ep("A", idle_every=3), Ep("B")
-L = T.Link(a, b, seed=19, keys=test_keys(19)); L.run(n=300)
+L = T.Link(a, b, seed=19, **test_link(19)); L.run(n=300)
 ck(L.loaded[C.STREAM_AB] == 200 and L.tx[1].m == 300 * 32 and L.ch[1].stats["txn_sent"] == 800, "idle_revolution_turns_without_sending")
 
 # B-GTX-R1-01: the link refuses to start without provisioned keys; key material never comes from the channel seed
@@ -151,16 +151,38 @@ for bad in (None, {}, {C.STREAM_AB: good[C.STREAM_AB]}, {C.STREAM_BA: good[C.STR
             {C.STREAM_AB: "x" * 48, C.STREAM_BA: good[C.STREAM_BA]},
             {**good, 3: bytes(48)}):
     try:
-        T.Link(Ep("A"), Ep("B"), seed=1, keys=bad)
+        T.Link(Ep("A"), Ep("B"), seed=1, keys=bad, link_id=test_link_id(1))
         ck(False, "link_refuses_missing_or_bad_keys")
     except ValueError:
         ck(True, "link_refuses_missing_or_bad_keys")
 for s in range(4):  # same seed, different keys: the gate key is whatever was provisioned, not seed-derived
     k1, k2 = test_keys(100 + s), test_keys(200 + s)
-    L1 = T.Link(Ep("A"), Ep("B"), seed=s, keys=k1)
-    L2 = T.Link(Ep("A"), Ep("B"), seed=s, keys=k2)
+    L1 = T.Link(Ep("A"), Ep("B"), seed=s, keys=k1, link_id=test_link_id(s))
+    L2 = T.Link(Ep("A"), Ep("B"), seed=s, keys=k2, link_id=test_link_id(s))
     ck(L1.tx[1].gate._key == k1[1] and L2.tx[1].gate._key == k2[1] and L1.signers[2]._key == k1[2],
        "link_uses_provisioned_keys_only")
+# Link id required (Human Gate 2026-12-11): it names the link in every gate tag; no shared default
+for bad in (None, b"", bytes(47), bytes(49), "x" * 48, bytearray(48)):
+    try:
+        T.Link(Ep("A"), Ep("B"), seed=1, keys=test_keys(1), link_id=bad)
+        ck(False, "link_refuses_missing_or_bad_link_id")
+    except ValueError:
+        ck(True, "link_refuses_missing_or_bad_link_id")
+for s in range(4):
+    lid = test_link_id(300 + s)
+    L1 = T.Link(Ep("A"), Ep("B"), seed=s, keys=test_keys(s), link_id=lid)
+    ck(L1.link_id == lid and all(L1.tx[x].gate.trusted_link_id == lid and L1.signers[x].link_id == lid
+                                 for x in C.STREAMS), "link_uses_provisioned_link_id")
+# Two links with the same keys but different ids: a tag made on one is denied IDENTITY on the other
+kk = test_keys(7)
+LA = T.Link(Ep("A"), Ep("B"), seed=7, keys=kk, link_id=test_link_id(70))
+LB = T.Link(Ep("A"), Ep("B"), seed=7, keys=kk, link_id=test_link_id(71))
+envx = E.pack(bytes(127), bytes(381), bytes(4))
+LB.tx[1].load(envx)
+reqA = LA.signers[1].sign(LB.tx[1].revolution, LB.tx[1].phase, LB.tx[1].env_hash)
+dB = LB.tx[1].gate.decide(LB.tx[1].revolution, LB.tx[1].phase, LB.tx[1].env_hash, reqA)
+ck(not dB.allowed and dB.reason == "IDENTITY", "cross_link_tag_denied_identity")
+ck("bytes(range(48))" not in open(os.path.join(ROOT, "gtx", "transport.py")).read(), "no_default_link_id_in_library")
 import ast
 for fn in sorted(os.listdir(os.path.join(ROOT, "gtx"))):
     if fn.endswith(".py"):

@@ -176,16 +176,20 @@ class Link:
     step() runs one revolution (32 movements). clock (optional) gets .slot = revolution.
     keys: REQUIRED provisioned per-stream gate keys {STREAM_AB: bytes, STREAM_BA: bytes}, each >= 32 bytes
     (B-GTX-R1-01: R1 silently made predictable keys from the simulation seed when none were given; R2 refuses).
-    seed drives only the simulated channel (loss, duplication, delay), never key material."""
+    link_id: REQUIRED provisioned 48-byte link identity, bound into every gate tag and checked by the gate (IDENTITY).
+    R1 defaulted it to a fixed placeholder, which made every unnamed link look the same; R2 refuses.
+    seed drives only the simulated channel (loss, duplication, delay), never key material or identity."""
     def __init__(self, a, b, clock=None, seed=1, keys=None, link_id=None, **chan):
         if not isinstance(keys, dict) or set(keys) != set(C.STREAMS):
             raise ValueError("Link requires provisioned keys for exactly both streams (no default keys)")
         for s in C.STREAMS:
             if not isinstance(keys[s], bytes) or len(keys[s]) < 32:
                 raise ValueError("Link key for stream %d must be bytes, >= 32 bytes" % s)
+        if not isinstance(link_id, bytes) or len(link_id) != 48:
+            raise ValueError("Link requires a provisioned 48-byte link id (no default id)")
         rng = random.Random(seed)
         self.a, self.b, self.clock = a, b, clock
-        link_id = link_id or bytes(range(48))
+        self.link_id = link_id
         self.tx = {s: Stream(s, Gate(link_id, keys[s], s)) for s in C.STREAMS}
         self.signers = {s: Signer(keys[s], link_id, s) for s in C.STREAMS}
         self.rx = {s: Receiver() for s in C.STREAMS}
