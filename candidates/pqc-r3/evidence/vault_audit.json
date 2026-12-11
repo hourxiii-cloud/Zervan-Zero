@@ -1,6 +1,6 @@
 {
   "test": "production vault audit",
-  "library": "/home/claude/r5/out_final/target-production/release/libzvault.so",
+  "library": "/home/claude/r6/out/target-production/release/libzvault.so",
   "library_sha256": "9467dddffed1873e9c83cbdb4d43f4f614474ffcf434d4b21c46d61d947a728e",
   "result": "PASS",
   "checks": {
@@ -39,9 +39,9 @@
     },
     "session_ok": true,
     "before": {
-      "arena_addr": 140159094190080,
+      "arena_addr": 139740705447936,
       "arena_len": 589824,
-      "stack_addr": 140159093141504,
+      "stack_addr": 139740704399360,
       "stack_len": 1048576,
       "slots_in_use": 0,
       "vault_thread_heap_allocs": 0,
@@ -50,9 +50,9 @@
       "init_rc": 0
     },
     "after": {
-      "arena_addr": 140159094190080,
+      "arena_addr": 139740705447936,
       "arena_len": 589824,
-      "stack_addr": 140159093141504,
+      "stack_addr": 139740704399360,
       "stack_len": 1048576,
       "slots_in_use": 0,
       "vault_thread_heap_allocs": 0,

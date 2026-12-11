@@ -1,6 +1,6 @@
 {
   "test": "T-FS-02 (E2 memory inspection, E3 core dumps, Z3 locked vault memory) NEGATIVE CONTROL: stack scrub disabled",
-  "library": "/home/claude/r5/out_final/target-control-no-scrub/release/libzvault.so",
+  "library": "/home/claude/r6/out/target-control-no-scrub/release/libzvault.so",
   "result": "DETECTS RESIDUE",
   "targets_checked": [
     "epoch0_key_i2r",
@@ -39,7 +39,7 @@
     "elsewhere": 0
   },
   "positive_control_rule": "the live key must be found in the vault arena (both endpoints of the control session live in this process: expect 2) and nowhere else; a copy on the vault stack would mean the post-operation scrub did not run",
-  "regions_scanned": 66,
+  "regions_scanned": 65,
   "error": null,
   "core_dump_hard_limit_in_child": 0,
   "vault_arena": {

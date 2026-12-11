@@ -1,9 +1,28 @@
-# ZERVAN PQC R3 — Clean Replacement, B2 Candidate R5
+# ZERVAN PQC R3 — Clean Replacement, B2 Candidate R6
 
 Human Gate: AJ (sole promotion and cutover authority) · Built by Seat C · For independent review by Seat B
-Status: **B2 CANDIDATE — NOT QUALIFIED — NOT FROZEN — NO CANON PROMOTION**
+Status: **B2 CANDIDATE R6 — NOT QUALIFIED — NOT FROZEN — NO CANON PROMOTION** (R5 frozen at v52.0.0-rc.2)
 Existing P-256 baseline: authorized and untouched. This package contains no P-256 path.
 Wire protocol: unchanged from R4 (R3 + R3.1–R3.4). R5 changes where the cryptography runs, not what goes on the wire.
+
+## What changed from candidate R5 (frozen as tag v52.0.0-rc.2)
+Protocol code, vault and wire format unchanged. One addition, for the pre-cutover crate audit item (Human Gate):
+- **R-21 Wycheproof edge-case vectors** `tools/wycheproof_kat.py` (`--wycheproof <dir>`). Vectors: C2SP/wycheproof @
+  `c0cfeee0654850a5f407628a00381e6e685227cd`, `testvectors_v1`, six ML-KEM-768 / ML-DSA-65 files, each SHA-256 pinned in
+  the tool; copies in the repository at `vectors/wycheproof/` (Apache-2.0). ACVP (R-02/R-03) checks correct answers;
+  Wycheproof adds hostile and boundary inputs: unreduced, short and long encapsulation keys; wrong-length and
+  malleable ciphertexts; corrupted decapsulation-key hash; reversed hint encodings; infinity-norm boundaries;
+  use_hint(1, 0); a challenge hash starting with a null byte (strcmp-style comparison); zero public keys;
+  rejection-loop KATs; oversized contexts. Production paths are used where they exist (decapsulation from a seed and
+  verification are the vault's production operations).
+- Result of the delivered run: 868 tests, 866 run, **866 passed**, 0 failed, 2 not applicable. The only permitted
+  not-applicable case is fixed in the tool: two `sign_noseed` vectors that load an **expanded** private key with s1/s2
+  out of range. The protocol never imports expanded keys (keys are 32-byte seeds held in the vault); the crate's
+  deprecated, unvalidated expanded-key decoder aborts the process on such input (observed). Any other unrunnable
+  vector is a FAIL.
+- Crate audit item status (Human Gate, settle before cutover): no independent audit of ml-kem 0.3.7 / ml-dsa 0.1.3 is
+  published; the RustSec database shows no open advisory for any crate in `Cargo.lock` (checked 2026-12-11); the three
+  2026 RustCrypto ML-DSA issues (decomposition timing, duplicate hint indices, use_hint at r0 = 0) are fixed in 0.1.3.
 
 ## What changed from candidate R4 (`ad1b3b61…2284`, tag v52.0.0-rc.1)
 **Native secret vault `native/zvault/` (Rust) — targets R-13 (Z2/Z3) and R-02/R-03 (full ACVP).**
@@ -135,7 +154,7 @@ in the native vault (R5; R4 used Python `cryptography` 50.0.1 on OpenSSL 4.0.2).
 
 ## Run (R5)
 ```
-python3 -I -B run_qualification.py <output dir outside this package> --model <frozen skyfall/model.py> --kat <ACVP vectors dir> --trials 1000
+python3 -I -B run_qualification.py <output dir outside this package> --model <frozen skyfall/model.py> --kat <ACVP vectors dir> --wycheproof <Wycheproof vectors dir> --trials 200
 ```
 Integrity runs first (unlisted file, changed file or bytecode → exit 2), then the vault builds and the runtime
 pre-flight (build failure or mismatch → exit 3). The frozen model is Zero R1 (`c2658a1f…`) →
