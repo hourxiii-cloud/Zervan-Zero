@@ -1,4 +1,5 @@
-"""Rev-B Genesis transport, candidate R1 (NONCANONICAL, virtual).
+"""Rev-B Genesis transport, candidate R2 (NONCANONICAL, virtual). Single-threaded by contract: one caller drives a
+Link; concurrent calls into the same Stream are not supported.
 
 Contract under qualification (Human Gate 2026-12-11: full 512 B per direction):
 - One envelope stream per direction. Each stream turns at 1,542 movements/s, 32 movements per revolution
@@ -13,6 +14,7 @@ Contract under qualification (Human Gate 2026-12-11: full 512 B per direction):
 - Nothing is added to the 512 B envelope: the revolution index used for assembly comes from the shared clock.
 Impairments (loss per transaction, duplication, delay, restart) are injected into the virtual link for
 qualification."""
+import collections
 import random
 from dataclasses import dataclass
 from fractions import Fraction
@@ -20,6 +22,9 @@ from fractions import Fraction
 from . import constants as C
 from . import envelope as E
 from .gate import Decision, Gate, Signer, envelope_hash
+
+TRACE_KEEP = 4096        # bounded diagnostic histories (R2 correction 2): long-running links do not grow memory
+DELIVERY_LOG_KEEP = 4096
 
 
 def phase_info(p: int):
@@ -55,7 +60,7 @@ class Stream:
         self.env = self.env_hash = None
         self.parts = None
         self.broken = False
-        self.trace = []
+        self.trace = collections.deque(maxlen=TRACE_KEEP)
 
     @property
     def revolution(self):
@@ -93,8 +98,8 @@ class Stream:
         if self.env is None or self.broken:
             return Decision(False, "NO_ENVELOPE"), None, None
         d = self.gate.decide(self.revolution, self.phase, self.env_hash, req)
-        if not d.allowed:
-            self.gate.audit.append((self.revolution, self.phase, req.nonce, False, d.reason))
+        if not d.allowed:  # a malformed request may lack fields: record what is there, never raise
+            self.gate.audit.append((self.revolution, self.phase, getattr(req, "nonce", None), False, d.reason))
             return d, None, None
         self.gate.commit(req)
         self.gate.audit.append((self.revolution, self.phase, req.nonce, True, "ALLOW"))
@@ -160,6 +165,8 @@ class Channel:
 
     def carry(self, rx: Receiver, sent_rev, tid, part):
         self.stats["txn_sent"] += 1
+        if sent_rev not in self.delay_of and len(self.delay_of) > 8:  # only the current revolution is ever needed
+            self.delay_of = {r: v for r, v in self.delay_of.items() if r >= sent_rev}
         d = self.delay_of.setdefault(sent_rev, self.rng.randint(0, self.max_delay) if self.max_delay else 0)
         if self.rng.random() < self.txn_loss:
             self.stats["txn_lost"] += 1
@@ -203,7 +210,7 @@ class Link:
         self.rev = 0
         self.loaded = {s: 0 for s in C.STREAMS}
         self.denied = {s: 0 for s in C.STREAMS}
-        self.delivery_log = {s: [] for s in C.STREAMS}  # delivery revolution of each delivered envelope
+        self.delivery_log = {s: collections.deque(maxlen=DELIVERY_LOG_KEEP) for s in C.STREAMS}  # recent deliveries
         self.tamper = None  # optional fn(stream, req) -> req, for gate tests on a live link
 
     def step(self):

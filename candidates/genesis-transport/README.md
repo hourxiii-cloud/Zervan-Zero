@@ -21,10 +21,36 @@ Repository path: `candidates/genesis-transport/`. Supersedes candidate R1 (`0cdb
   in the artifact. The delivered evidence uses the same 200-trial depth, so CI is an exact-depth reproduction.
 - **Link id required (Human Gate, 2026-12-11).** `Link` refuses to start without a provisioned 48-byte link id. R1
   defaulted it to a fixed placeholder, so every unnamed link carried the same identity and the gate's IDENTITY check
-  passed everywhere. The link id is bound into every gate tag; it names the link so traffic can be attributed to the
-  link it came from and responses routed back over it. New G-02 checks (4 families): missing/short/long/wrong-type id
+  passed everywhere. The link id is bound into every gate tag and names the link. (Correction 2: inside R2 each link
+  has its own endpoints, so attribution to a link is implicit; passing the link id to a receiver shared by several
+  links is a table-design item, because it changes the frozen PQC receive interface.) New G-02 checks (4 families): missing/short/long/wrong-type id
   refused; the gate and signers use the provisioned id; a tag made on one link is denied IDENTITY on another link with
   the same keys; no default id in `gtx/`. New mutant **M11** restores the shared default id and is caught by G-02.
+
+## Correction 2 (Sourcery review of PR #2, every finding checked against the code)
+Fixed:
+- **PQC verified before it is built.** The runner checks the pinned PQC package (every listed file, and now also
+  nothing unlisted, e.g. a planted `build.rs`) before cargo touches it; a mismatch exits 2 with nothing built.
+- **Bounded memory.** Replay protection is a sliding window (REPLAY_WINDOW = 4,096 above the highest committed
+  nonce; older nonces are REPLAY); stream trace, gate audit and delivery log keep the last 4,096 entries; the
+  channel's delay map keeps only the current revolution. G-02 runs 12,800 movements and checks every bound.
+- **Malformed requests fail closed.** A request object missing fields is denied and recorded; it no longer raises.
+- **Signer has no identity override.** `Signer.sign` always uses its own stream and link id; attack tests build their
+  requests with `tests/testkeys.py`.
+- **Gate validity windows validated** at construction (integers, from ≤ until).
+- **R-19 checks tightened:** rekey success needs both sides admitted, both switched, both drains done, no rekey
+  failure; delay needs ≥ 100 of 200 records, in order, only sent records; live gate denial needs exactly the 49
+  expected records (the withdrawn one is the record of the denied revolution). Transport delay test needs a
+  non-empty delivery.
+- **Pre-flight:** `cryptography` is no longer required (R-19 uses only the PQC vault). CI installs Rust 1.97.0 by name.
+- **README:** run command and package paths corrected.
+- New mutants M12–M15 (window pruning removed, malformed-request dereference, window not validated, signer override
+  restored); all 15 caught.
+Recorded, not changed:
+- **Provisioning rule:** every link needs its own keys AND its own link id. The link id separates links only because
+  keys differ: a holder of a shared key can sign any id (now shown by a G-02 check). Belongs to O-6.
+- **Single-threaded by contract:** concurrent calls into one Stream are not supported (Sourcery: concurrent replay).
+- **opengrep subprocess alerts (4):** argument lists, no shell, runner-owned paths: no injection path.
 
 Everything below is carried from R1 unless marked.
 
@@ -52,14 +78,15 @@ Human Gate decision (2026-12-11): **full 512 B envelope per direction per revolu
   revolution index from the shared clock.
 - Lossy by contract: per-transaction loss q gives envelope loss 1 − (1 − q)⁴.
 
-## Run
+## Run (from the repository root)
 ```
-python3 -I -B run_qualification.py <out dir outside the package> --model <frozen skyfall/model.py> --pqc <candidates/pqc-r3> --trials 1000
+python3 -I -B candidates/genesis-transport/run_qualification.py <out dir outside the package> --model <frozen skyfall/model.py> --pqc candidates/pqc-r3 --trials 200
 ```
-Integrity first (exit 2), then runtime pre-flight (Python 3.13.x; cryptography 50.0.1 with --pqc; exit 3).
+Integrity first (exit 2); runtime pre-flight (Python 3.13.x; exit 3); with --pqc the PQC package is verified against
+its pin before anything in it is built (exit 2), then rustc/cargo 1.97.0 and the vault build (exit 3).
 Exit 0 only if every item PASSes. Suites 1–4 need only the Python standard library.
-`ci/genesis-transport.yml` is the CI workflow (place it in `.github/workflows/`; package at
-`candidates/genesis-transport-r1/`).
+`ci/genesis-transport.yml` is the CI workflow (a copy lives at `.github/workflows/genesis-transport.yml`; package at
+`candidates/genesis-transport/`).
 
 ## R1 results (history; R2 results are in `evidence/QUALIFICATION_REPORT.md`, 200 trials)
 | Item | Result | Evidence |

@@ -15,7 +15,7 @@ jobs:
       - run: python3 -m pip install --no-cache-dir -r requirements.txt
       - name: Rust toolchain (pinned by candidates/pqc-r3/native/zvault/rust-toolchain.toml)
         working-directory: candidates/pqc-r3/native/zvault
-        run: rustup show active-toolchain || rustup toolchain install; rustc --version; cargo --version
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
       - name: Frozen Skyfall model (read from the frozen zip; hash-pinned)
         run: |
           Z=$(find zero -name "03_Skyfall_RevB_R2.zip" | head -1)

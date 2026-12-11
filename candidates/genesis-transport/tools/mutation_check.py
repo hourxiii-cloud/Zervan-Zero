@@ -9,7 +9,7 @@ MUTANTS = [
      "        # 1. Authentication first. Nothing else is evaluated or revealed before it.\n",
      "        if req.revolution != revolution or req.phase != phase:\n            return Decision(False, \"PHASE_MISMATCH\")\n", "test_auth_first_regressions.py"),
     ("M2 replay check removed", "gtx/gate.py",
-     "        if req.nonce in self.used_nonces:\n            return Decision(False, \"REPLAY\")\n", "", "test_authenticated_interaction.py"),
+     "        if req.nonce in self.used_nonces or req.nonce <= self.highest - REPLAY_WINDOW:\n            return Decision(False, \"REPLAY\")\n", "", "test_authenticated_interaction.py"),
     ("M3 loaded envelope not bound into HMAC", "gtx/gate.py",
      "req.nonce, env_hash, req.env_hash), \"sha384\")", "req.nonce, req.env_hash, req.env_hash), \"sha384\")", "test_authenticated_interaction.py"),
     ("M4 nonce committed on denial", "gtx/transport.py",
@@ -36,6 +36,16 @@ MUTANTS = [
      "        if not isinstance(link_id, bytes) or len(link_id) != 48:\n"
      "            raise ValueError(\"Link requires a provisioned 48-byte link id (no default id)\")\n",
      "        link_id = link_id or bytes(range(48))\n", "test_transport.py"),
+    ("M12 replay window pruning removed (unbounded memory)", "gtx/gate.py",
+     "        if len(self.used_nonces) > 2 * REPLAY_WINDOW:", "        if False:", "test_transport.py"),
+    ("M13 malformed request dereferenced in the denial audit", "gtx/transport.py",
+     "getattr(req, \"nonce\", None), False, d.reason))", "req.nonce, False, d.reason))", "test_auth_first_regressions.py"),
+    ("M14 gate validity window not validated", "gtx/gate.py",
+     "        if not (_uint(valid_from, U64) and _uint(valid_until, U64)) or valid_from > valid_until:\n",
+     "        if False:\n", "test_transport.py"),
+    ("M15 signer identity override restored", "gtx/gate.py",
+     "    def sign(self, revolution, phase, env_hash, nonce=None) -> Request:",
+     "    def sign(self, revolution, phase, env_hash, nonce=None, link_id=None) -> Request:", "test_transport.py"),
 ]
 
 

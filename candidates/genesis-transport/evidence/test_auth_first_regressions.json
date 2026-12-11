@@ -1,8 +1,8 @@
 {
   "suite": "auth_first_regressions",
   "status": "PASS",
-  "assertions": 38580,
-  "families": 35,
+  "assertions": 42580,
+  "families": 36,
   "family_names": [
     "denial_state_preservation",
     "envelope_bit_flip",
@@ -22,6 +22,7 @@
     "malformed_env_hash",
     "malformed_link_id",
     "malformed_nonce",
+    "malformed_object_denied_without_exception",
     "malformed_phase",
     "malformed_revolution",
     "malformed_stream",

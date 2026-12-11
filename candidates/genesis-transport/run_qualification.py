@@ -1,8 +1,10 @@
 """ZERVAN Genesis transport Rev-B candidate R2 — qualification runner (single command).
 Usage: python3 -I -B run_qualification.py <out dir outside this package> --model <frozen skyfall/model.py> --pqc <candidates/pqc-r3> [--trials N]
 1. Integrity: every file must match SHA256SUMS.txt; unlisted files or bytecode -> exit 2.
-2. Runtime pre-flight: Python 3.13.x; with --pqc, cryptography 50.0.1 (PQC test reference) and rustc/cargo 1.97.0,
-   then the PQC vault (production build) is built from the pinned PQC package into the output directory -> else exit 3.
+2. Runtime pre-flight: Python 3.13.x -> else exit 3. With --pqc: the PQC package is verified against its pin (every
+   listed file, nothing unlisted) BEFORE anything in it is built or run -> else exit 2; then rustc/cargo 1.97.0 and
+   the production build of its vault into the output directory -> else exit 3. (R2 correction 2: R-19 no longer uses
+   the cryptography package, so it is no longer required.)
 3. Suites 1-4, mutation check, R-19 integration (frozen PQC v52.0.0-rc.2 over this transport).
 Writes QUALIFICATION_REPORT.json and .md. Exit 0 only if every item PASSes; a NOT RUN item gives exit 1."""
 import argparse, hashlib, json, os, platform, subprocess, sys, time
@@ -41,19 +43,23 @@ def integrity():
     return problems
 
 
-def preflight(need_crypto):
+def preflight():
     v = sys.version_info
     rt = {"python": platform.python_version()}
     bad = []
     if (v.major, v.minor) != (3, 13):
         bad.append("python %s (qualified: 3.13.x)" % rt["python"])
-    if need_crypto:
-        r = subprocess.run([sys.executable, "-I", "-B", "-c", "import cryptography; print(cryptography.__version__)"],
-                           capture_output=True, text=True)
-        rt["cryptography"] = r.stdout.strip()
-        if r.returncode != 0 or rt["cryptography"] != "50.0.1":
-            bad.append("cryptography %r (qualified: 50.0.1)" % rt["cryptography"])
     return rt, bad
+
+
+def verify_pqc(pqc):
+    """The same pinned check R-19 applies, run before cargo touches the tree. Returns (files, problem)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import r19_integration as R19
+    try:
+        return R19.verify_pqc(os.path.abspath(pqc)), None
+    except (SystemExit, OSError, ValueError) as e:
+        return 0, str(e)
 
 
 def build_vault(pqc, out, rt):
@@ -100,11 +106,15 @@ def main():
     probs = integrity()
     if probs:
         print("INTEGRITY FAIL"); print("\n".join(probs)); return 2
-    rt, bad = preflight(bool(a.pqc))
+    rt, bad = preflight()
     if bad:
         print("RUNTIME MISMATCH: " + "; ".join(bad)); return 3
     os.makedirs(out, exist_ok=True)
     if a.pqc:
+        files, problem = verify_pqc(a.pqc)
+        if problem:
+            print("PQC INTEGRITY FAIL (nothing built or run): " + problem); return 2
+        rt["pqc_files_verified_before_build"] = files
         vlib, bad = build_vault(a.pqc, out, rt)
         if bad:
             print("RUNTIME MISMATCH: " + "; ".join(bad)); return 3

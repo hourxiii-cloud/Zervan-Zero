@@ -5,7 +5,7 @@
   "integrity": "PASS",
   "runtime": {
     "python": "3.13.18",
-    "cryptography": "50.0.1",
+    "pqc_files_verified_before_build": 54,
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "pqc_vault_sha256": "9467dddffed1873e9c83cbdb4d43f4f614474ffcf434d4b21c46d61d947a728e"
@@ -26,9 +26,9 @@
     "G-02": {
       "title": "Transport: movement machine, transactions, clock, per-direction streams, delivery contract",
       "result": "PASS",
-      "seconds": 23.5,
-      "checks": 80122,
-      "families": 50
+      "seconds": 28.2,
+      "checks": 80134,
+      "families": 57
     },
     "G-03": {
       "title": "Authenticated interaction (rebased Nov 21 suite)",
@@ -40,20 +40,20 @@
     "G-04": {
       "title": "Authentication-first adversarial regressions (rebased) + live-link denial",
       "result": "PASS",
-      "seconds": 1.1,
-      "assertions": 38580,
-      "families": 35
+      "seconds": 1.3,
+      "assertions": 42580,
+      "families": 36
     },
     "G-05": {
       "title": "Mutation check: each injected defect caught by its suite",
       "result": "PASS",
-      "seconds": 109.2,
-      "summary": "PASS [('M1', 'PASS'), ('M2', 'PASS'), ('M3', 'PASS'), ('M4', 'PASS'), ('M5', 'PASS'), ('M6', 'PASS'), ('M7', 'PASS'), ('M8', 'PASS'), ('M9', 'PASS'), ('M10', 'PASS'), ('M11', 'PASS')]"
+      "seconds": 184.2,
+      "summary": "PASS [('M1', 'PASS'), ('M2', 'PASS'), ('M3', 'PASS'), ('M4', 'PASS'), ('M5', 'PASS'), ('M6', 'PASS'), ('M7', 'PASS'), ('M8', 'PASS'), ('M9', 'PASS'), ('M10', 'PASS'), ('M11', 'PASS'), ('M12', 'PASS'), ('M13', 'PASS'), ('M14', 'PASS'), ('M15', 'PASS')]"
     },
     "R-19": {
       "title": "Genesis transport behaviour (O-1): frozen PQC v52.0.0-rc.2 over this transport",
       "result": "PASS",
-      "seconds": 127.7,
+      "seconds": 135.2,
       "summary": "{\"R-19\": \"PASS\", \"rate_order_content\": \"PASS\", \"loss_recovery\": \"PASS\", \"duplication\": \"PASS\", \"delay\": \"PASS\", \"restart\": \"PASS\", \"live_gate_denial\": \"PASS\"}",
       "stderr_tail": ""
     }

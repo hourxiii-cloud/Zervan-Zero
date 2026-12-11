@@ -71,6 +71,30 @@
       "suite": "test_transport.py",
       "suite_exit": 1,
       "result": "PASS"
+    },
+    {
+      "mutant": "M12 replay window pruning removed (unbounded memory)",
+      "suite": "test_transport.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M13 malformed request dereferenced in the denial audit",
+      "suite": "test_auth_first_regressions.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M14 gate validity window not validated",
+      "suite": "test_transport.py",
+      "suite_exit": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "M15 signer identity override restored",
+      "suite": "test_transport.py",
+      "suite_exit": 1,
+      "result": "PASS"
     }
   ],
   "result": "PASS"

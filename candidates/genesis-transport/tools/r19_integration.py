@@ -19,12 +19,18 @@ def verify_pqc(d):
     sums_path = os.path.join(d, "SHA256SUMS.txt")
     if hashlib.sha256(open(sums_path, "rb").read()).hexdigest() != PQC_SUMS_PIN:
         raise SystemExit("PQC SHA256SUMS.txt does not match the pinned v52.0.0-rc.2 value")
-    n = 0
+    n, listed = 0, set()
     for line in open(sums_path, encoding="utf-8"):
         h, p = line.rstrip("\n").split("  ", 1)
         if hashlib.sha256(open(os.path.join(d, p), "rb").read()).hexdigest() != h:
             raise SystemExit("PQC file changed: " + p)
+        listed.add(p)
         n += 1
+    for dp, dn, fn in os.walk(d):  # R2 correction 2: nothing unlisted (e.g. a planted build.rs) may sit in the tree
+        for f in fn:
+            rel = os.path.relpath(os.path.join(dp, f), d).replace(os.sep, "/")
+            if rel != "SHA256SUMS.txt" and rel not in listed:
+                raise SystemExit("PQC tree has an unlisted file: " + rel)
     return n
 
 
@@ -97,8 +103,11 @@ def main(pqc_dir, out, trials):
             t = p.clock.now()
             p.I.start_rekey()
             p.run_until(lambda: p.I.state == "TERMINATED" or p.R.state == "TERMINATED" or p.I.rk_fails > 0 or p.R.rk_fails > 0
-                        or (p.I.send.epoch == 1 and p.R.send.epoch == 1 and p.I.drain is None), limit=4000)
-            if p.I.state == "ADMITTED" and p.I.send.epoch == 1 and p.R.send.epoch == 1:
+                        or (p.I.send.epoch == 1 and p.R.send.epoch == 1 and p.I.drain is None and p.R.drain is None),
+                        limit=4000)
+            # R2 correction 2: success only if both stay admitted, both switched, both drains done, no rekey failure
+            if (p.I.state == "ADMITTED" and p.R.state == "ADMITTED" and p.I.send.epoch == 1 and p.R.send.epoch == 1
+                    and p.I.drain is None and p.R.drain is None and p.I.rk_fails == 0 and p.R.rk_fails == 0):
                 rk.append(p.clock.now() - t)
             else:
                 rk_fail += 1
@@ -125,9 +134,11 @@ def main(pqc_dir, out, trials):
         p.I.send_app(1, k.to_bytes(4, "big")); p.run(1)
     p.run(12)
     dl = [int.from_bytes(d[1:], "big") for _, d in p.R.delivered]
-    delay_ok = ok_l and dl == sorted(set(dl)) and p.I.state == "ADMITTED"
+    delay_ok = (ok_l and len(dl) >= 100 and dl == sorted(set(dl)) and set(dl) <= set(range(200))
+                and p.I.state == "ADMITTED")  # R2 correction 2: an empty or foreign delivery is not a pass
     results["duplication"] = {"result": "PASS" if dup_ok else "FAIL", "no_duplicate_delivery": dup_ok}
     results["delay"] = {"result": "PASS" if delay_ok else "FAIL", "in_order_no_duplicates": delay_ok,
+                        "acceptance": "in order, no duplicates, only sent records, at least 100 of 200 delivered",
                         "delivered_of_200": len(dl), "late_dropped_by_transport": p.L.rx[GC.STREAM_AB].stats["duplicate_or_late"],
                         "session_state": p.I.state}
 
@@ -154,12 +165,16 @@ def main(pqc_dir, out, trials):
     target = p.L.rev + 5
     from dataclasses import replace
     p.L.tamper = lambda s, req: replace(req, tag=bytes(48)) if (s == GC.STREAM_AB and req.revolution == target and req.phase == 20) else req
+    r0 = p.L.rev
     for k in range(50):
         p.I.send_app(1, k.to_bytes(4, "big")); p.run(1)
     p.run(10)
     gd = [int.from_bytes(d[1:], "big") for _, d in p.R.delivered]
-    gate_ok = ok_g and p.L.denied[GC.STREAM_AB] == 1 and p.I.state == "ADMITTED" and gd == sorted(set(gd)) and len(gd) == 49
+    withdrawn = target - r0  # the record carried in the denied revolution's envelope
+    gate_ok = (ok_g and p.L.denied[GC.STREAM_AB] == 1 and p.I.state == "ADMITTED"
+               and gd == [k for k in range(50) if k != withdrawn])  # R2 correction 2: exact expected records
     results["live_gate_denial"] = {"result": "PASS" if gate_ok else "FAIL", "records_delivered_of_50": len(gd),
+                                   "withdrawn_record": withdrawn, "exact_expected_records": gate_ok,
                                    "denials": p.L.denied[GC.STREAM_AB]}
 
     rep["results"] = results

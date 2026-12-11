@@ -5,6 +5,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from dataclasses import replace
 from fractions import Fraction
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tests/testkeys.py (test only)
+from testkeys import test_sign
 from gtx import constants as C, envelope as E, transport as T
 from gtx.gate import Gate, Signer, envelope_hash
 
@@ -53,12 +55,12 @@ for trial in range(200):
     ck(not d.allowed and d.reason == "AUTHENTICATION", "tampered_envelope_denial")
     d, orient = attempt(st, replace(good, tag=bytes([good.tag[0] ^ 1]) + good.tag[1:]), orient)
     ck(not d.allowed and d.reason == "AUTHENTICATION", "tag_tamper_denial")
-    d, orient = attempt(st, sg.sign(0, 1, h, nonce=13, stream=C.STREAM_BA), orient)
+    d, orient = attempt(st, test_sign(key, link, C.STREAM_BA, 0, 1, 13, h), orient)
     ck(not d.allowed and d.reason == "DIRECTION", "authenticated_direction_denial")
     st_x = T.Stream(C.STREAM_AB, Gate(link, key, C.STREAM_AB, valid_from=5)); st_x.load(env)
     d, _ = attempt(st_x, sg.sign(0, 1, h, nonce=14), I3)
     ck(not d.allowed and d.reason == "TIME", "authenticated_expiry_denial")
-    d, orient = attempt(st, sg.sign(0, 1, h, nonce=15, declared=h2), orient)
+    d, orient = attempt(st, test_sign(key, link, C.STREAM_AB, 0, 1, 15, h, declared=h2), orient)
     ck(not d.allowed and d.reason == "INTEGRITY", "authenticated_integrity_denial")
     for name, value in [("nonce", 999), ("phase", 2), ("stream", C.STREAM_BA), ("revolution", 1), ("link_id", rng.randbytes(48)), ("env_hash", h2)]:
         d, orient = attempt(st, replace(good, **{name: value}), orient)
@@ -87,7 +89,7 @@ for trial in range(200):
         if st2.phase == 1 and st2.env is None:
             st2.load(env if st2.revolution == 0 else env2)
         d, o2 = attempt(st2, sg.sign(st2.revolution, st2.phase, st2.env_hash, nonce=100 + k), o2)
-    ck(st2.trace == moves and st2.gate.used_nonces == st.gate.used_nonces, "deterministic_replay")
+    ck(list(st2.trace) == moves and st2.gate.used_nonces == st.gate.used_nonces, "deterministic_replay")
 
 print(json.dumps({"suite": "authenticated_interaction", "status": "PASS", "assertions": checks,
                   "families": len(families), "family_names": sorted(families), "scenarios": 200,

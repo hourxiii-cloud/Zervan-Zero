@@ -4,7 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tests/testkeys.py (test only)
 from dataclasses import replace
-from testkeys import test_link
+from testkeys import test_link, test_sign
 from gtx import constants as C, envelope as E, transport as T
 from gtx.gate import Gate, Signer, envelope_hash
 
@@ -48,9 +48,17 @@ for trial in range(250):
     probe(replace(good, tag=b"\x00" * 48), "AUTHENTICATION")    # bad tag on a used nonce: AUTHENTICATION, not REPLAY
     probe(good, "PHASE_MISMATCH")                                # authenticated, now out of phase
     probe(sg.sign(0, 2, h, nonce=100), "REPLAY")                 # authenticated, in phase, reused nonce
-    probe(sg.sign(0, 2, h, nonce=300, declared=ho), "INTEGRITY")
-    probe(sg.sign(0, 2, h, nonce=301, stream=C.STREAM_BA), "DIRECTION")
-    probe(sg.sign(0, 2, h, nonce=302, link_id=rng.randbytes(48)), "IDENTITY")
+    probe(test_sign(key, link, C.STREAM_AB, 0, 2, 300, h, declared=ho), "INTEGRITY")
+    probe(test_sign(key, link, C.STREAM_BA, 0, 2, 301, h), "DIRECTION")
+    probe(test_sign(key, rng.randbytes(48), C.STREAM_AB, 0, 2, 302, h), "IDENTITY")
+    # R2 correction 2: a malformed request without fields is denied and recorded, never raises
+    class Bare: pass
+    for bad in (Bare(), None, 7, "req"):
+        try:
+            probe(bad)
+            ck(True, "malformed_object_denied_without_exception")
+        except AttributeError:
+            ck(False, "malformed_object_denied_without_exception")
     ex = T.Stream(C.STREAM_AB, Gate(link, key, C.STREAM_AB, valid_until=0)); ex.m = 32; ex.load(env)
     probe(sg.sign(1, 1, h, nonce=303), "TIME", s=ex)
     for k in range(2, 33):

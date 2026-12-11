@@ -4,7 +4,12 @@ loaded in the stream, and the request's declared envelope hash (both bound, as i
 with the envelope or with the declared hash fails authentication). The tag is checked FIRST; a malformed or unauthenticated request returns AUTHENTICATION and nothing more.
 Only authenticated requests receive a specific reason. A denial changes no state.
 Key: a provisioned per-stream link key (>= 32 B). It cannot come from the PQC session, because the PQC handshake
-itself travels over this transport before any session key exists. Key custody is Human Gate item O-6."""
+itself travels over this transport before any session key exists. Key custody is Human Gate item O-6.
+Provisioning rule (R2 correction 2): every link has its own keys AND its own link id. The link id names the link in
+every tag; it separates links only because their keys differ (a holder of a shared key can sign any id).
+Replay (R2 correction 2): a sliding window of REPLAY_WINDOW nonces above the highest committed nonce; anything at or
+below (highest - REPLAY_WINDOW) is REPLAY. Memory is bounded; within the window every reuse is caught as before."""
+import collections
 import hashlib
 import hmac
 import struct
@@ -17,6 +22,8 @@ LINK_ID_BYTES = 48
 ENV_HASH_BYTES = 48
 TAG_BYTES = 48
 U64 = 1 << 64
+REPLAY_WINDOW = 4096
+AUDIT_KEEP = 4096  # bounded diagnostic history
 
 
 @dataclass(frozen=True)
@@ -67,15 +74,14 @@ class Signer:
         self._key, self.link_id, self.stream = key, link_id, stream
         self.next_nonce = 0
 
-    def sign(self, revolution, phase, env_hash, nonce=None, stream=None, link_id=None, declared=None) -> Request:
-        """env_hash: SHA-384 of the envelope the signer is sending. declared: the hash field (defaults to env_hash)."""
+    def sign(self, revolution, phase, env_hash, nonce=None) -> Request:
+        """env_hash: SHA-384 of the envelope the signer is sending. The signer always uses its own stream and link id
+        (R2 correction 2: no override; attack tests build their own requests with tests/testkeys.py)."""
         if nonce is None:
             nonce, self.next_nonce = self.next_nonce, self.next_nonce + 1
-        stream = self.stream if stream is None else stream
-        link_id = self.link_id if link_id is None else link_id
-        declared = env_hash if declared is None else declared
-        msg = signed_bytes(stream, link_id, revolution, phase, nonce, env_hash, declared)
-        return Request(stream, link_id, revolution, phase, nonce, declared, hmac.digest(self._key, msg, "sha384"))
+        msg = signed_bytes(self.stream, self.link_id, revolution, phase, nonce, env_hash, env_hash)
+        return Request(self.stream, self.link_id, revolution, phase, nonce, env_hash,
+                       hmac.digest(self._key, msg, "sha384"))
 
 
 class Gate:
@@ -86,10 +92,13 @@ class Gate:
             raise ValueError("key length")
         if stream not in C.STREAMS:
             raise ValueError("stream")
+        if not (_uint(valid_from, U64) and _uint(valid_until, U64)) or valid_from > valid_until:
+            raise ValueError("validity window must be integers 0 <= valid_from <= valid_until < 2^64")
         self.trusted_link_id, self._key, self.stream = trusted_link_id, key, stream
         self.valid_from, self.valid_until = valid_from, valid_until
         self.used_nonces = set()
-        self.audit = []
+        self.highest = -1
+        self.audit = collections.deque(maxlen=AUDIT_KEEP)
 
     def decide(self, revolution: int, phase: int, env_hash, req: Request) -> Decision:
         """revolution/phase: the stream's live position. env_hash: SHA-384 of the envelope loaded in the stream."""
@@ -112,9 +121,14 @@ class Gate:
             return Decision(False, "DIRECTION")
         if not self.valid_from <= revolution <= self.valid_until:
             return Decision(False, "TIME")
-        if req.nonce in self.used_nonces:
+        if req.nonce in self.used_nonces or req.nonce <= self.highest - REPLAY_WINDOW:
             return Decision(False, "REPLAY")
         return Decision(True, "ALLOW")
 
     def commit(self, req: Request):
         self.used_nonces.add(req.nonce)
+        if req.nonce > self.highest:
+            self.highest = req.nonce
+        if len(self.used_nonces) > 2 * REPLAY_WINDOW:  # amortised pruning keeps memory bounded
+            floor = self.highest - REPLAY_WINDOW
+            self.used_nonces = {n for n in self.used_nonces if n > floor}

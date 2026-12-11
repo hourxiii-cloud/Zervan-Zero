@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # tests/testkeys
 from fractions import Fraction
 from gtx import constants as C, envelope as E, transport as T
 from gtx.gate import Gate, Signer, envelope_hash
-from testkeys import test_keys, test_link_id, test_link
+from testkeys import test_keys, test_link_id, test_link, test_sign
 
 checks = 0
 families = set()
@@ -102,7 +102,7 @@ for seed in range(5):
     ck(in_order_once(a) and in_order_once(b), "in_order_at_most_once")
     ck(L.tx[1].m == L.tx[2].m == 1542 * 32, "streams_clock_locked")
     ck(all(L.ch[s].stats["txn_sent"] == 1542 * 4 for s in C.STREAMS), "transactions_192_75_per_second")
-    ck(L.delivery_log[C.STREAM_AB] == list(range(1, 1542)), "delivery_at_revolution_boundary")
+    ck(list(L.delivery_log[C.STREAM_AB]) == list(range(1, 1542)), "delivery_at_revolution_boundary")  # 1,541 < DELIVERY_LOG_KEEP
     ck(L.denied == {1: 0, 2: 0}, "no_denials_clean_link")
 
 # Independent directions: loss on A->B only
@@ -129,6 +129,7 @@ ck(L.ch[1].stats["txn_dup"] > 0, "duplication_was_injected")
 
 # Delay: late envelopes dropped, never reordered
 a, b, L = run(3000, 13, max_delay=3)
+ck(len(a.got) > 0 and len(b.got) > 0, "delay_delivers_something")  # R2 correction 2: empty delivery is not a pass
 ck(in_order_once(a) and in_order_once(b) and exact(a, b), "delay_no_reorder")
 ck(L.rx[1].stats["duplicate_or_late"] > 0, "late_envelopes_dropped_and_counted")
 ck(L.rx[1].stats["delivered"] + L.rx[1].stats["duplicate_or_late"] + L.rx[1].stats["incomplete"] + len(L.rx[1].due) == 3000, "every_envelope_accounted")
@@ -173,7 +174,7 @@ for s in range(4):
     L1 = T.Link(Ep("A"), Ep("B"), seed=s, keys=test_keys(s), link_id=lid)
     ck(L1.link_id == lid and all(L1.tx[x].gate.trusted_link_id == lid and L1.signers[x].link_id == lid
                                  for x in C.STREAMS), "link_uses_provisioned_link_id")
-# Two links with the same keys but different ids: a tag made on one is denied IDENTITY on the other
+# Two links with the same keys but different ids: an honest signer's tag made on one is denied IDENTITY on the other
 kk = test_keys(7)
 LA = T.Link(Ep("A"), Ep("B"), seed=7, keys=kk, link_id=test_link_id(70))
 LB = T.Link(Ep("A"), Ep("B"), seed=7, keys=kk, link_id=test_link_id(71))
@@ -181,7 +182,41 @@ envx = E.pack(bytes(127), bytes(381), bytes(4))
 LB.tx[1].load(envx)
 reqA = LA.signers[1].sign(LB.tx[1].revolution, LB.tx[1].phase, LB.tx[1].env_hash)
 dB = LB.tx[1].gate.decide(LB.tx[1].revolution, LB.tx[1].phase, LB.tx[1].env_hash, reqA)
-ck(not dB.allowed and dB.reason == "IDENTITY", "cross_link_tag_denied_identity")
+ck(not dB.allowed and dB.reason == "IDENTITY", "cross_link_honest_tag_denied_identity")
+# ...but a holder of the SHARED key can sign link B's id: separation needs distinct keys per link (provisioning rule)
+forged = test_sign(kk[1], LB.link_id, 1, LB.tx[1].revolution, LB.tx[1].phase, 9, LB.tx[1].env_hash)
+dF = LB.tx[1].gate.decide(LB.tx[1].revolution, LB.tx[1].phase, LB.tx[1].env_hash, forged)
+ck(dF.allowed, "shared_keys_do_not_separate_links_precondition_documented")
+# The production signer cannot be told to use another stream, link id or declared hash
+import inspect
+ck(list(inspect.signature(Signer.sign).parameters) == ["self", "revolution", "phase", "env_hash", "nonce"],
+   "signer_has_no_identity_override")
+# Gate validity windows are validated at construction
+for vf, vu in ((5, 4), (-1, 3), (0, 1 << 64), (True, 9), (0, "9"), (1.0, 2)):
+    try:
+        Gate(test_link_id(1), test_keys(1)[1], 1, valid_from=vf, valid_until=vu)
+        ck(False, "gate_window_validated")
+    except ValueError:
+        ck(True, "gate_window_validated")
+# Bounded memory on a long-running stream: replay window, trace, audit, delay map, delivery log
+from gtx import gate as G
+key1, lid1 = test_keys(5)[1], test_link_id(5)
+stm, sgm = T.Stream(1, Gate(lid1, key1, 1)), Signer(key1, lid1, 1)
+envm = E.pack(bytes(127), bytes(381), bytes(4))
+for r in range(400):  # 12,800 committed movements > 3 x REPLAY_WINDOW
+    stm.load(envm)
+    for _ in range(32):
+        d, mv, em = stm.move(sgm.sign(stm.revolution, stm.phase, stm.env_hash))
+        assert d.allowed
+ck(len(stm.gate.used_nonces) <= 2 * G.REPLAY_WINDOW and len(stm.trace) <= T.TRACE_KEEP and
+   len(stm.gate.audit) <= G.AUDIT_KEEP, "long_run_memory_bounded")
+stm.load(envm)
+old = sgm.sign(stm.revolution, stm.phase, stm.env_hash, nonce=5)       # long-pruned nonce: still REPLAY
+recent = sgm.sign(stm.revolution, stm.phase, stm.env_hash, nonce=400 * 32 - 3)  # in window: REPLAY
+ck(stm.gate.decide(stm.revolution, stm.phase, stm.env_hash, old).reason == "REPLAY" and
+   stm.gate.decide(stm.revolution, stm.phase, stm.env_hash, recent).reason == "REPLAY", "replay_caught_after_pruning")
+a, b, L = run(5000, 23, max_delay=2)
+ck(len(L.ch[1].delay_of) <= 9 and len(L.delivery_log[1]) <= T.DELIVERY_LOG_KEEP, "link_histories_bounded")
 ck("bytes(range(48))" not in open(os.path.join(ROOT, "gtx", "transport.py")).read(), "no_default_link_id_in_library")
 import ast
 for fn in sorted(os.listdir(os.path.join(ROOT, "gtx"))):
