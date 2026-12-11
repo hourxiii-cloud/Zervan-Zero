@@ -1,0 +1,174 @@
+{
+  "pqc_package": {
+    "sha256sums_pin": "5a666782654c5a7e5fa9afe0075456dc8f2ccb367d17c55a5388a6ef7fac5036",
+    "tag": "v52.0.0-rc.2",
+    "files_verified": 54,
+    "modified": false,
+    "vault_library": "/home/claude/t2/out/target-vault/release/libzvault.so",
+    "vault_library_sha256": "9467dddffed1873e9c83cbdb4d43f4f614474ffcf434d4b21c46d61d947a728e"
+  },
+  "transport": "gtx Rev-B candidate R2 (full 512 B per direction)",
+  "constants_agree": {
+    "ENVELOPE": true,
+    "IDENTITY": true,
+    "PAYLOAD": true,
+    "TURNOVER": true,
+    "TURNOVER_SLOT": true,
+    "MOVEMENT_HZ": true,
+    "REVOLUTION_HZ": true
+  },
+  "results": {
+    "rate_order_content": {
+      "result": "PASS",
+      "session_established": true,
+      "records_sent": 1542,
+      "records_delivered_in_order_exact": true,
+      "envelopes_per_second_I_to_R": 48.1875,
+      "expected": 48.1875
+    },
+    "loss_recovery": {
+      "result": "PASS",
+      "acceptance": "Human Gate threshold >= 99.9% (ruled 2026-12-11); maxima within T_HS 15 s / T_RK_TOTAL 45 s",
+      "rows": {
+        "0%_envelope_loss": {
+          "transaction_loss": 0.0,
+          "trials": 200,
+          "handshake_success": 1.0,
+          "rekey_first_attempt_success": 1.0,
+          "handshake_s": {
+            "n": 200,
+            "mean": 0.7885862516212712,
+            "p50": 0.788586251621271,
+            "p99": 0.788586251621271,
+            "max": 0.788586251621271
+          },
+          "rekey_s": {
+            "n": 200,
+            "mean": 1.8884565499351489,
+            "p50": 1.888456549935149,
+            "p99": 1.888456549935149,
+            "max": 1.888456549935149
+          },
+          "meets_human_gate_99_9": true
+        },
+        "1%_envelope_loss": {
+          "transaction_loss": 0.002509430066318874,
+          "trials": 200,
+          "handshake_success": 1.0,
+          "rekey_first_attempt_success": 1.0,
+          "handshake_s": {
+            "n": 200,
+            "mean": 0.8456549935149157,
+            "p50": 0.788586251621271,
+            "p99": 1.1828793774319066,
+            "max": 1.2243839169909208
+          },
+          "rekey_s": {
+            "n": 200,
+            "mean": 1.9602594033722438,
+            "p50": 1.888456549935149,
+            "p99": 2.3657587548638133,
+            "max": 2.3865110246433203
+          },
+          "meets_human_gate_99_9": true
+        },
+        "5%_envelope_loss": {
+          "transaction_loss": 0.012741455098566168,
+          "trials": 200,
+          "handshake_success": 1.0,
+          "rekey_first_attempt_success": 1.0,
+          "handshake_s": {
+            "n": 200,
+            "mean": 1.0134370946822309,
+            "p50": 1.0168612191958495,
+            "p99": 1.4319066147859922,
+            "max": 1.577172503242542
+          },
+          "rekey_s": {
+            "n": 200,
+            "mean": 2.1258625162127105,
+            "p50": 2.116731517509727,
+            "p99": 2.656290531776913,
+            "max": 2.7600518806744487
+          },
+          "meets_human_gate_99_9": true
+        },
+        "10%_envelope_loss": {
+          "transaction_loss": 0.025996253574703254,
+          "trials": 200,
+          "handshake_success": 1.0,
+          "rekey_first_attempt_success": 1.0,
+          "handshake_s": {
+            "n": 200,
+            "mean": 1.1940856031128404,
+            "p50": 1.1621271076523993,
+            "p99": 1.7846952010376134,
+            "max": 2.033722438391699
+          },
+          "rekey_s": {
+            "n": 200,
+            "mean": 2.3904539559014264,
+            "p50": 2.345006485084306,
+            "p99": 3.1543450064850838,
+            "max": 3.673151750972762
+          },
+          "meets_human_gate_99_9": true
+        },
+        "20%_envelope_loss": {
+          "transaction_loss": 0.05425839099682417,
+          "trials": 200,
+          "handshake_success": 1.0,
+          "rekey_first_attempt_success": 1.0,
+          "handshake_s": {
+            "n": 200,
+            "mean": 1.6200259403372244,
+            "p50": 1.6186770428015564,
+            "p99": 2.5732814526588843,
+            "max": 2.697795071335927
+          },
+          "rekey_s": {
+            "n": 200,
+            "mean": 2.8682749675745782,
+            "p50": 2.843060959792477,
+            "p99": 3.714656290531777,
+            "max": 3.9429312581063556
+          },
+          "meets_human_gate_99_9": true
+        }
+      }
+    },
+    "duplication": {
+      "result": "PASS",
+      "no_duplicate_delivery": true
+    },
+    "delay": {
+      "result": "PASS",
+      "in_order_no_duplicates": true,
+      "acceptance": "in order, no duplicates, only sent records, at least 100 of 200 delivered",
+      "delivered_of_200": 175,
+      "late_dropped_by_transport": 32,
+      "session_state": "ADMITTED"
+    },
+    "restart": {
+      "result": "PASS",
+      "mid_session_session_survives": true,
+      "records_delivered_of_100": 99,
+      "mid_handshake_recovers": true
+    },
+    "live_gate_denial": {
+      "result": "PASS",
+      "records_delivered_of_50": 49,
+      "withdrawn_record": 5,
+      "exact_expected_records": true,
+      "denials": 1
+    }
+  },
+  "O-1_answer": {
+    "streams": "one envelope stream per direction at 48.1875 Hz (Human Gate 2026-12-11)",
+    "order": "in order per stream (late envelopes dropped by the transport, never reordered)",
+    "duplication": "at most once per stream (duplicates suppressed by revolution)",
+    "loss": "lossy: an envelope is delivered only if all four transactions arrive; per-transaction loss q gives envelope loss 1-(1-q)^4",
+    "profile_I": "stays disabled: I-1 requires no loss, and this transport is lossy by contract"
+  },
+  "R-19": "PASS"
+}

@@ -1,0 +1,13 @@
+{
+  "suite": "reference",
+  "status": "PASS",
+  "checks": 1039,
+  "passed": 1039,
+  "per_axis_degrees": 6.628001690075711,
+  "frozen_model": {
+    "result": "PASS",
+    "file": "model.py",
+    "sha256": "228afd848aee399779b867c7174208fd77a25124da81964bcf610e878533b282",
+    "version": "Genesis vTemporal.51.1.0 \u00b7 Rev-B"
+  }
+}
