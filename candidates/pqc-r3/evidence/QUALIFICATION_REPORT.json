@@ -1,5 +1,5 @@
 {
-  "package": "pqc-r3",
+  "package": "ZERVAN_PQC_R3_B2_Candidate_R5",
   "integrity": "PASS",
   "runtime": {
     "python": "3.13.18",
@@ -11,19 +11,19 @@
   "runtime_preflight": "PASS",
   "vault_builds": {
     "production": {
-      "path": "/home/claude/r6/out/target-production/release/libzvault.so",
+      "path": "/home/claude/r5/out_final/target-production/release/libzvault.so",
       "sha256": "9467dddffed1873e9c83cbdb4d43f4f614474ffcf434d4b21c46d61d947a728e"
     },
     "test-export": {
-      "path": "/home/claude/r6/out/target-test-export/release/libzvault.so",
+      "path": "/home/claude/r5/out_final/target-test-export/release/libzvault.so",
       "sha256": "96e3b432f1b7329162ddb22bf073a581af5d7e107c755e6640ccf76c30c51b3b"
     },
     "control-no-scrub": {
-      "path": "/home/claude/r6/out/target-control-no-scrub/release/libzvault.so",
+      "path": "/home/claude/r5/out_final/target-control-no-scrub/release/libzvault.so",
       "sha256": "2905a6d1fbb279749f8177dcfe000cb150d301c41a0e605739448d2f6605b09b"
     }
   },
-  "started_utc": "2026-12-11T23:28:44Z",
+  "started_utc": "2026-12-11T20:41:29Z",
   "unit_and_security_tests": {
     "total": 87,
     "passed": 87,
@@ -763,7 +763,7 @@
       "rc": 0,
       "stdout": "DETECTS RESIDUE copies=0 control=4",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.3
     },
     "genesis_check": {
       "rc": 0,
@@ -777,23 +777,17 @@
       "stderr": "",
       "seconds": 1.4
     },
-    "wycheproof_kat": {
-      "rc": 0,
-      "stdout": "PASS {'tests': 868, 'ran': 866, 'passed': 866, 'failed': 0, 'not_applicable': 2}",
-      "stderr": "",
-      "seconds": 0.4
-    },
     "mutation_check": {
       "rc": 0,
       "stdout": "PASS 5/5",
       "stderr": "",
-      "seconds": 0.5
+      "seconds": 0.6
     },
     "perf": {
       "rc": 0,
-      "stdout": "perf done 45.1 s",
+      "stdout": "perf done 211.2 s",
       "stderr": "",
-      "seconds": 45.2
+      "seconds": 211.3
     }
   },
   "requirements": [
@@ -855,13 +849,13 @@
       "req": "R-10",
       "requirement": "Revocation T = D + E within proposed targets",
       "result": "PASS",
-      "evidence": "3 tests; perf.json M1/M2 over 200 trials (protocol time on simulator)"
+      "evidence": "3 tests; perf.json M1/M2 over 1000 trials (protocol time on simulator)"
     },
     {
       "req": "R-11",
       "requirement": "Fail-closed on every failure path",
       "result": "PASS",
-      "evidence": "5 tests; perf.json M3 200/200 trials"
+      "evidence": "5 tests; perf.json M3 1000/1000 trials"
     },
     {
       "req": "R-12",
@@ -915,13 +909,7 @@
       "req": "R-20",
       "requirement": "Loss recovery (F8; R3.3 carousel + R3.4 hs_id binding and monotonic deadlines)",
       "result": "PASS",
-      "evidence": "14 tests (T-LOSS-01..10, T-POL-01..03 incl. 01b); mutation_check.json PASS; perf.json M4 at 5% loss: handshake 100.0%, first-attempt rekey 100.0% over 200 trials (proposed acceptance >= 99.9% each; Human Gate sets the final value). Handshake success by loss: 10pct_loss=1.000, 1pct_loss=1.000, 20pct_loss=1.000, 5pct_loss=1.000, no_loss=1.000"
-    },
-    {
-      "req": "R-21",
-      "requirement": "Wycheproof ML-KEM-768 / ML-DSA-65 edge-case vectors (supports the pre-cutover crate audit item)",
-      "result": "PASS",
-      "evidence": "Wycheproof edge cases through the native vault (C2SP/wycheproof @ c0cfeee0654850a5f407628a00381e6e685227cd (testvectors_v1); vectors PASS): 868 tests, 866 run, 866 passed, 0 failed, 2 not applicable (expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2). wycheproof_kat.json"
+      "evidence": "14 tests (T-LOSS-01..10, T-POL-01..03 incl. 01b); mutation_check.json PASS; perf.json M4 at 5% loss: handshake 100.0%, first-attempt rekey 100.0% over 1000 trials (proposed acceptance >= 99.9% each; Human Gate sets the final value). Handshake success by loss: 10pct_loss=1.000, 1pct_loss=1.000, 20pct_loss=1.000, 5pct_loss=1.000, no_loss=1.000"
     },
     {
       "req": "DEV-1",
@@ -931,10 +919,10 @@
     }
   ],
   "summary": {
-    "PASS": 19,
+    "PASS": 18,
     "FAIL": 0,
     "NOT RUN": 2,
     "NOT IMPLEMENTED": 1
   },
-  "finished_utc": "2026-12-11T23:29:39Z"
+  "finished_utc": "2026-12-11T20:45:10Z"
 }

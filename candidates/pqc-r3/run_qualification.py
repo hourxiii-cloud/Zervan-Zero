@@ -1,5 +1,5 @@
-"""ZERVAN PQC R3 — B2 qualification runner, candidate R6 (single command).
-Usage: python3 -I -B run_qualification.py <out_dir outside the package> [--model <frozen skyfall/model.py>] [--kat <ACVP vectors dir>] [--wycheproof <Wycheproof vectors dir>] [--trials N]
+"""ZERVAN PQC R3 — B2 qualification runner, candidate R5 (single command).
+Usage: python3 -I -B run_qualification.py <out_dir outside the package> [--model <frozen skyfall/model.py>] [--kat <ACVP vectors dir>] [--trials N]
 1. Integrity first: every file must match SHA256SUMS.txt; unlisted files or bytecode -> exit 2.
 2. Native vault build (R5): cargo build --release --locked of native/zvault, three times, into out_dir (never into the
    package): production, test-export (unit tests, memory inspection, KATs, mutation check) and the scrub-disabled
@@ -180,7 +180,6 @@ def main():
         sys.exit(2)
     model = a[a.index("--model") + 1] if "--model" in a else ""
     kat = a[a.index("--kat") + 1] if "--kat" in a else ""
-    wyc = a[a.index("--wycheproof") + 1] if "--wycheproof" in a else ""
     trials = int(a[a.index("--trials") + 1]) if "--trials" in a else 1000
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     sys.dont_write_bytecode = True
@@ -217,8 +216,6 @@ def main():
                                            lib=test_lib, env_extra={"ZPQC_VAULT_CONTROL_LIB": ctl_lib})
     rep["tools"]["genesis_check"] = tool("genesis_check.py", model, os.path.join(out, "genesis_check.json"))
     rep["tools"]["acvp_kat"] = tool("acvp_kat.py", kat, os.path.join(out, "acvp_kat.json"), lib=test_lib)
-    rep["tools"]["wycheproof_kat"] = tool("wycheproof_kat.py", wyc, os.path.join(out, "wycheproof_kat.json"),
-                                          lib=test_lib)
     rep["tools"]["mutation_check"] = tool("mutation_check.py", os.path.join(out, "mutation_check.json"), lib=test_lib)
     rep["tools"]["perf"] = tool("perf.py", os.path.join(out, "perf.json"), str(trials), lib=prod)
     load = lambda f: json.load(open(os.path.join(out, f))) if os.path.exists(os.path.join(out, f)) else None  # noqa
@@ -226,7 +223,6 @@ def main():
     katr, mut = load("acvp_kat.json"), load("mutation_check.json")
     mem = [load("memscan_run%d.json" % k) for k in (1, 2, 3)]
     memc, vaud = load("memscan_control.json"), load("vault_audit.json")
-    wyr = load("wycheproof_kat.json")
 
     def ut_status(prefixes):
         sel = [x for x in ut if any(i.startswith(p) for i in x["ids"] for p in prefixes)]
@@ -344,26 +340,13 @@ def main():
         "(proposed acceptance >= 99.9%% each; Human Gate sets the final value). Handshake success by loss: %s"
         % (n, mut["result"] if mut else "NOT RUN", 100 * m4["handshake_success_rate"] if m4 else -1, 100 * (rk5 or 0), trials,
            ", ".join("%s=%.3f" % (k.replace("M4_completion_", ""), v) for k, v in sorted(rates.items()))))
-    if not wyr or wyr.get("result") is None:
-        r21, e21 = "NOT RUN", "Wycheproof tool produced no result"
-    elif wyr.get("reason"):
-        r21, e21 = wyr["result"], "Wycheproof %s: %s" % (wyr["result"], wyr["reason"])
-    else:
-        sm = wyr["summary"]
-        r21 = wyr["result"]
-        e21 = ("Wycheproof edge cases through the native vault (%s; vectors %s): %d tests, %d run, %d passed, %d failed, "
-               "%d not applicable (%s). wycheproof_kat.json" % (wyr["source"], wyr["vectors_integrity"], sm["tests"],
-                                                               sm["ran"], sm["passed"], sm["failed"],
-                                                               sm["not_applicable"], "; ".join(wyr["na_allowed"].values())))
-    req("R-21", "Wycheproof ML-KEM-768 / ML-DSA-65 edge-case vectors (supports the pre-cutover crate audit item)",
-        r21, e21)
     req("DEV-1", "In-session scope narrowing (A1.5 authorization refresh 0x04)", "NOT IMPLEMENTED",
         "A 0x04 record terminates the session; narrowing requires a new handshake. Fail-safe deviation.")
     rep["requirements"] = M
     rep["summary"] = {k: sum(1 for r in M if r["result"] == k) for k in ("PASS", "FAIL", "NOT RUN", "NOT IMPLEMENTED")}
     rep["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     json.dump(rep, open(os.path.join(out, "QUALIFICATION_REPORT.json"), "w"), indent=2)
-    md = ["# ZERVAN PQC R3 — B2 Qualification Report (candidate R6)", "",
+    md = ["# ZERVAN PQC R3 — B2 Qualification Report (candidate R5)", "",
           "Integrity: PASS · Runtime pre-flight: PASS (Python %s, %s, test reference cryptography %s / %s) · "
           "Unit/security tests: %d/%d PASS"
           % (runtime["python"], runtime["rustc"], runtime["cryptography"], runtime["openssl"],
