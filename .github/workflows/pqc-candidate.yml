@@ -1,7 +1,7 @@
 name: pqc-candidate-qualification
 on:
   push:
-    paths: ["candidates/pqc-r3/**", "tools/ci_gate.py", ".github/workflows/pqc-candidate.yml", "requirements.txt", "zero/**", "vectors/**"]
+    paths: ["candidates/pqc-r6/**", "tools/ci_gate.py", ".github/workflows/pqc-candidate.yml", "requirements.txt", "zero/**", "vectors/**"]
   workflow_dispatch:
 jobs:
   qualify:
@@ -12,9 +12,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: python3 -m pip install --no-cache-dir -r requirements.txt
-      - name: Rust toolchain (pinned by candidates/pqc-r3/native/zvault/rust-toolchain.toml)
-        working-directory: candidates/pqc-r3/native/zvault
-        run: rustup show active-toolchain || rustup toolchain install; rustc --version; cargo --version
+      - name: Rust toolchain (pinned by candidates/pqc-r6/native/zvault/rust-toolchain.toml)
+        working-directory: candidates/pqc-r6/native/zvault
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
       - name: Runtime versions
         run: |
           python3 -I -B -c "import sys, cryptography; print('python', sys.version.split()[0]); print('cryptography', cryptography.__version__)
@@ -36,7 +36,7 @@ jobs:
         run: |
           sudo prlimit --pid $$ --memlock=67108864:67108864
           echo "memlock limit (KiB): $(ulimit -l)"
-          python3 -I -B candidates/pqc-r3/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --kat vectors/acvp --trials 200 || true
+          python3 -I -B candidates/pqc-r6/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --kat vectors/acvp --wycheproof vectors/wycheproof --trials 200 || true
       - run: python3 -I -B tools/ci_gate.py "$RUNNER_TEMP/out/QUALIFICATION_REPORT.json"
       - uses: actions/upload-artifact@v4
         if: always()

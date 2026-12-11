@@ -1,0 +1,1 @@
+C2SP/wycheproof @ c0cfeee0654850a5f407628a00381e6e685227cd (testvectors_v1). Files copied unmodified; SHA-256 pinned in candidates/pqc-r6/tools/wycheproof_kat.py. License: Apache-2.0 (C2SP/wycheproof LICENSE).

@@ -1,0 +1,28 @@
+{
+  "T-GEN-03": {
+    "result": "PASS",
+    "checks": {
+      "envelope_bytes": true,
+      "transaction_bytes": true,
+      "slots_per_transaction_x4": true,
+      "slot_bytes": true,
+      "identity_per_slot": true,
+      "payload_per_slot": true,
+      "turnover_slot": true,
+      "identity_bits": true,
+      "payload_bits": true,
+      "turnover_bits": true,
+      "movement_hz": true,
+      "revolution_hz": true,
+      "per_transaction_layout": true
+    },
+    "frozen_model": "model.py",
+    "frozen_model_sha256": "228afd848aee399779b867c7174208fd77a25124da81964bcf610e878533b282",
+    "note": "Frozen REV_B constants read by parsing the frozen source (not executed); nothing was modified."
+  },
+  "T-GEN-04": {
+    "result": "NOT RUN",
+    "reason": "The frozen packages contain the Genesis model (geometry, timing, allocation) but no running envelope transport, so per-direction rate, ordering, loss, duplication and restart behavior cannot be measured here. O-1 remains open; all rates stay conditional; Profile I stays disabled.",
+    "simulation_note": "All protocol tests ran on a simulated link with one envelope per slot per direction at 48.1875 Hz, including injected loss, delay (reorder) and duplication. That is an assumption under test, not a measurement of Genesis."
+  }
+}
