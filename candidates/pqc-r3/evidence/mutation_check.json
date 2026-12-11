@@ -7,6 +7,8 @@
       "expected_fail": [],
       "failed": [],
       "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 0,
       "result": "PASS"
     },
     {
@@ -18,6 +20,8 @@
         "test_T_POL_01_dead_hs_suppressed_for_replay_window"
       ],
       "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 1,
       "result": "PASS"
     },
     {
@@ -29,6 +33,8 @@
         "test_T_POL_02_rekey_retry_backoff"
       ],
       "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 1,
       "result": "PASS"
     },
     {
@@ -40,6 +46,8 @@
         "test_T_POL_03_partial_m1_cap"
       ],
       "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 1,
       "result": "PASS"
     },
     {
@@ -51,6 +59,8 @@
         "test_T_POL_03_partial_m1_cap"
       ],
       "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 1,
       "result": "PASS"
     }
   ]

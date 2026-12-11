@@ -1,6 +1,6 @@
 import unittest
 
-from helpers import Pair, crypto, C, S  # noqa
+from helpers import Pair, crypto, C, S, secret_bytes  # noqa
 from zpqc import handshake as H, sim
 from zpqc.authority import scope_bytes
 
@@ -21,9 +21,9 @@ class Handshake(unittest.TestCase):
         p = Pair()
         self.assertTrue(p.establish())
         self.assertEqual(p.I.sid, p.R.sid)
-        self.assertEqual(p.I.send.key.get(), p.R.recv[0].key.get())
-        self.assertEqual(p.R.send.key.get(), p.I.recv[0].key.get())
-        self.assertNotEqual(p.I.send.key.get(), p.R.send.key.get())  # direction separation
+        self.assertEqual(secret_bytes(p.I.send.key), secret_bytes(p.R.recv[0].key))
+        self.assertEqual(secret_bytes(p.R.send.key), secret_bytes(p.I.recv[0].key))
+        self.assertNotEqual(secret_bytes(p.I.send.key), secret_bytes(p.R.send.key))  # direction separation
         # 37 handshake slots + session-ready
         self.assertLessEqual(p.I.metrics["ready_at"] / C.SLOT_SECONDS, 37 + 2)
 

@@ -2,8 +2,9 @@
   "name": "Zervan-Zero",
   "image": "mcr.microsoft.com/devcontainers/python:3.13",
   "features": {
-    "ghcr.io/devcontainers/features/rust:1": {}
+    "ghcr.io/devcontainers/features/rust:1": { "version": "1.97.0", "profile": "minimal" }
   },
+  "runArgs": ["--ulimit", "memlock=67108864:67108864"],
   "containerEnv": { "PYTHONDONTWRITEBYTECODE": "1" },
-  "postCreateCommand": "python3 -m pip install --no-cache-dir -r requirements.txt && python3 -c \"import cryptography; print('cryptography', cryptography.__version__)\""
+  "postCreateCommand": "python3 -m pip install --no-cache-dir -r requirements.txt && python3 -c \"import cryptography; print('cryptography', cryptography.__version__)\" && rustc --version && echo memlock_kib=$(ulimit -l)"
 }

@@ -37,3 +37,35 @@ class Pair:
 
     def run_until(self, f, limit=200000):
         self.L.run(until=f, limit=limit)
+
+
+# ---- R5 test-build helpers (need the test-export vault library; the production library has no such symbols) ----
+import ctypes  # noqa: E402
+from zpqc import vault as V  # noqa: E402
+
+
+def _tl():
+    L = V.lib()
+    if not hasattr(L, "zv_test_export_masked"):
+        raise AssertionError("unit tests need the test-export vault build (ZPQC_VAULT_LIB)")
+    u64, sz, p = ctypes.c_uint64, ctypes.c_size_t, ctypes.c_char_p
+    L.zv_test_import.argtypes = [u64, p, sz, ctypes.POINTER(u64)]
+    L.zv_test_export_masked.argtypes = [u64, p, sz, p, sz]
+    L.zv_test_import.restype = L.zv_test_export_masked.restype = ctypes.c_int32
+    return L
+
+
+def import_secret(kind, data):
+    """Load known bytes into the vault (published vectors, reference cross-checks)."""
+    h = ctypes.c_uint64(0)
+    V.check(_tl().zv_test_import(kind, data, len(data), ctypes.byref(h)), "test import")
+    return V.Secret(h.value, kind)
+
+
+def secret_bytes(s):
+    """Read a secret back through a one-time mask (test build only)."""
+    n = {V.K_SS: 32, V.K_PRK: 48, V.K_KEY: 32, V.K_PFX: 4, V.K_REKEY: 48, V.K_KEMSEED: 64, V.K_DSASEED: 32}[s.kind]
+    mask = os.urandom(n)
+    out = ctypes.create_string_buffer(n)
+    V.check(_tl().zv_test_export_masked(V.handle(s, s.kind), mask, n, out, n), "test export")
+    return bytes(a ^ b for a, b in zip(out.raw, mask))

@@ -1,10 +1,13 @@
-"""ZERVAN PQC R3 — B2 qualification runner (single command).
+"""ZERVAN PQC R3 — B2 qualification runner, candidate R5 (single command).
 Usage: python3 -I -B run_qualification.py <out_dir outside the package> [--model <frozen skyfall/model.py>] [--kat <ACVP vectors dir>] [--trials N]
 1. Integrity first: every file must match SHA256SUMS.txt; unlisted files or bytecode -> exit 2.
-   Runtime pre-flight next: Python, cryptography and OpenSSL must match the qualified runtime -> otherwise exit 3.
-2. Unit/security tests (unittest), P-256 audit, memory inspection (3 runs), Genesis check, ACVP known-answer tests,
-   policy mutation check, performance + M1..M4.
-3. Writes QUALIFICATION_REPORT.json and .md to out_dir. Exit 0 only if no FAIL is recorded."""
+2. Native vault build (R5): cargo build --release --locked of native/zvault, three times, into out_dir (never into the
+   package): production, test-export (unit tests, memory inspection, KATs, mutation check) and the scrub-disabled
+   negative control for the memory test. Runtime pre-flight: Python, rustc/cargo, and the reference cryptography/OpenSSL
+   used by tests must match the qualified runtime; a failed build or mismatch -> exit 3.
+3. Unit/security tests, P-256 audit, production vault audit, memory inspection (3 runs + negative control), Genesis
+   check, ACVP known-answer tests, policy mutation check, performance + M1..M4.
+4. Writes QUALIFICATION_REPORT.json and .md to out_dir. Exit 0 only if no FAIL is recorded."""
 import hashlib
 import json
 import os
@@ -49,8 +52,10 @@ def integrity():
 
 ID_MAP = {}
 
-# Qualified runtime (R3 pre-flight). Evidence is only meaningful for the runtime it was produced on.
-REQUIRED_RUNTIME = {"python": "3.13", "cryptography": "50.0.1", "openssl": "OpenSSL 4.0.2"}
+# Qualified runtime (R3 pre-flight, R5 adds the Rust toolchain). Evidence is only meaningful for the runtime it was
+# produced on. cryptography/OpenSSL are test references only in R5 (independent HKDF cross-check).
+REQUIRED_RUNTIME = {"python": "3.13", "cryptography": "50.0.1", "openssl": "OpenSSL 4.0.2", "rustc": "1.97.0",
+                    "cargo": "1.97.0"}
 
 
 def check_runtime(rt):
@@ -64,13 +69,45 @@ def check_runtime(rt):
     if not (isinstance(ossl, str) and (ossl == REQUIRED_RUNTIME["openssl"] or
                                        ossl.startswith(REQUIRED_RUNTIME["openssl"] + " "))):
         problems.append("openssl %r, required %s" % (ossl, REQUIRED_RUNTIME["openssl"]))
+    for tool_name in ("rustc", "cargo"):
+        v = rt.get(tool_name)
+        if not (isinstance(v, str) and v.startswith(tool_name + " " + REQUIRED_RUNTIME[tool_name] + " ")):
+            problems.append("%s %r, required %s" % (tool_name, v, REQUIRED_RUNTIME[tool_name]))
     return problems
 
 
-def runtime_preflight():
+BUILDS = (("production", []), ("test-export", ["--features", "test-export"]),
+          ("control-no-scrub", ["--features", "control-no-scrub"]))
+
+
+def build_vault(out):
+    """cargo build --release --locked, run from native/zvault so rust-toolchain.toml applies. Returns (libs, problems,
+    toolchain versions). Build output goes to out/target-<name>; the package itself is never written."""
+    src = os.path.join(ROOT, "native", "zvault")
+    libs, problems, ver = {}, [], {}
+    for t in ("rustc", "cargo"):
+        try:
+            r = subprocess.run([t, "--version"], cwd=src, capture_output=True, text=True)
+            ver[t] = r.stdout.strip() or None
+        except OSError:
+            ver[t] = None
+    for name, feat in BUILDS:
+        tdir = os.path.join(out, "target-" + name)
+        r = subprocess.run(["cargo", "build", "--release", "--locked", "--target-dir", tdir] + feat, cwd=src,
+                           capture_output=True, text=True)
+        lib = os.path.join(tdir, "release", "libzvault.so")
+        if r.returncode != 0 or not os.path.isfile(lib):
+            problems.append("vault build %s failed: %s" % (name, (r.stderr.strip().splitlines() or ["?"])[-1]))
+            continue
+        libs[name] = {"path": lib, "sha256": hashlib.sha256(open(lib, "rb").read()).hexdigest()}
+    return libs, problems, ver
+
+
+def runtime_preflight(ver):
     """Returns (runtime, problems). Versions come from tools/p256_audit.py --runtime in a child process, so this runner
-    never imports anything outside the A1.7 import allowlist."""
+    imports no cryptography module at all (A1.7)."""
     rt, problems = {"python": None, "cryptography": None, "openssl": None}, []
+    rt.update(ver)
     r = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", "p256_audit.py"), "--runtime"],
                        capture_output=True, text=True)
     try:
@@ -78,14 +115,6 @@ def runtime_preflight():
     except (ValueError, IndexError):
         problems.append("runtime inventory failed: %s" % (r.stderr.strip().splitlines() or ["no output"])[-1])
         rt["python"] = sys.version.split()[0]
-    try:
-        from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
-        mlkem.MLKEM768PrivateKey.generate()
-        mldsa.MLDSA65PrivateKey.generate()
-        rt["mlkem768_mldsa65"] = "available"
-    except Exception as e:  # noqa: BLE001
-        rt["mlkem768_mldsa65"] = "unavailable"
-        problems.append("ML-KEM-768 / ML-DSA-65 unavailable: %s" % type(e).__name__)
     problems += check_runtime(rt)
     return rt, problems
 
@@ -128,10 +157,14 @@ def run_unittests():
     return out
 
 
-def tool(script, *args):
+def tool(script, *args, lib=None, env_extra=None):
     t = time.time()
+    env = dict(os.environ)
+    if lib:
+        env["ZPQC_VAULT_LIB"] = lib
+    env.update(env_extra or {})
     r = subprocess.run([sys.executable, "-I", "-B", os.path.join(ROOT, "tools", script), *args],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, env=env)
     return {"rc": r.returncode, "stdout": r.stdout.strip()[-400:], "stderr": r.stderr.strip()[-800:],
             "seconds": round(time.time() - t, 1)}
 
@@ -156,31 +189,40 @@ def main():
         for p in probs:
             print(" ", p)
         sys.exit(2)
-    runtime, rprobs = runtime_preflight()
-    if rprobs:
-        print("RUNTIME PRE-FLIGHT FAIL (qualified runtime: %s)" % REQUIRED_RUNTIME)
-        for p in rprobs:
-            print(" ", p)
-        print("  Install the pinned runtime (repo requirements.txt) or use the repo Codespace / CI.")
-        sys.exit(3)
     os.makedirs(out, exist_ok=True)
+    libs, bprobs, ver = build_vault(out)
+    runtime, rprobs = runtime_preflight(ver)
+    if rprobs or bprobs:
+        print("RUNTIME PRE-FLIGHT FAIL (qualified runtime: %s)" % REQUIRED_RUNTIME)
+        for p in bprobs + rprobs:
+            print(" ", p)
+        print("  Install the pinned runtime (repo requirements.txt, native/zvault/rust-toolchain.toml) or use the repo "
+              "Codespace / CI.")
+        sys.exit(3)
+    prod, test_lib, ctl_lib = (libs[n]["path"] for n in ("production", "test-export", "control-no-scrub"))
     rep = {"package": os.path.basename(ROOT), "integrity": "PASS", "runtime": runtime,
-           "runtime_preflight": "PASS", "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+           "runtime_preflight": "PASS", "vault_builds": libs,
+           "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    os.environ["ZPQC_VAULT_LIB"] = test_lib  # unit tests run in this process against the test-export build
     ut = run_unittests()
     rep["unit_and_security_tests"] = {"total": len(ut), "passed": sum(1 for x in ut if x["result"] == "PASS"),
                                       "failed": sum(1 for x in ut if x["result"] == "FAIL"), "tests": ut}
     rep["tools"] = {}
-    rep["tools"]["p256_audit"] = tool("p256_audit.py", os.path.join(out, "p256_audit.json"))
+    rep["tools"]["p256_audit"] = tool("p256_audit.py", os.path.join(out, "p256_audit.json"), lib=prod)
+    rep["tools"]["vault_audit"] = tool("vault_audit.py", prod, os.path.join(out, "vault_audit.json"))
     for k in (1, 2, 3):
-        rep["tools"]["memscan_%d" % k] = tool("memscan.py", os.path.join(out, "memscan_run%d.json" % k))
+        rep["tools"]["memscan_%d" % k] = tool("memscan.py", os.path.join(out, "memscan_run%d.json" % k), lib=test_lib)
+    rep["tools"]["memscan_control"] = tool("memscan.py", os.path.join(out, "memscan_control.json"), "--control",
+                                           lib=test_lib, env_extra={"ZPQC_VAULT_CONTROL_LIB": ctl_lib})
     rep["tools"]["genesis_check"] = tool("genesis_check.py", model, os.path.join(out, "genesis_check.json"))
-    rep["tools"]["acvp_kat"] = tool("acvp_kat.py", kat, os.path.join(out, "acvp_kat.json"))
-    rep["tools"]["mutation_check"] = tool("mutation_check.py", os.path.join(out, "mutation_check.json"))
-    rep["tools"]["perf"] = tool("perf.py", os.path.join(out, "perf.json"), str(trials))
+    rep["tools"]["acvp_kat"] = tool("acvp_kat.py", kat, os.path.join(out, "acvp_kat.json"), lib=test_lib)
+    rep["tools"]["mutation_check"] = tool("mutation_check.py", os.path.join(out, "mutation_check.json"), lib=test_lib)
+    rep["tools"]["perf"] = tool("perf.py", os.path.join(out, "perf.json"), str(trials), lib=prod)
     load = lambda f: json.load(open(os.path.join(out, f))) if os.path.exists(os.path.join(out, f)) else None  # noqa
     p256, gen, perf = load("p256_audit.json"), load("genesis_check.json"), load("perf.json")
     katr, mut = load("acvp_kat.json"), load("mutation_check.json")
     mem = [load("memscan_run%d.json" % k) for k in (1, 2, 3)]
+    memc, vaud = load("memscan_control.json"), load("vault_audit.json")
 
     def ut_status(prefixes):
         sel = [x for x in ut if any(i.startswith(p) for i in x["ids"] for p in prefixes)]
@@ -207,9 +249,12 @@ def main():
         sm = katr["summary_" + k]
         nr = sorted({r["reason"] for r in katr["rows"] if r["set"].startswith("ML-KEM" if k == "fips203" else "ML-DSA")
                      and r["not_runnable"]})
-        return res, ("ACVP KATs (%s; vectors %s): %d run, %d passed, %d failed, %d not runnable, %d unhandled%s"
-                     % (katr["source"], katr["vectors_integrity"], sm["ran"], sm["passed"], sm["failed"],
-                        sm["not_runnable"], sm["unhandled"], (". Not runnable: " + "; ".join(nr)) if nr else ""))
+        xc = (", sigGen cross-check (expected signature verifies) %d/%d" % (sm["crosscheck_passed"], sm["crosscheck_ran"])
+              if sm.get("crosscheck_ran") else "")
+        return res, ("ACVP KATs through the native vault (%s; vectors %s): %d vectors, %d run, %d passed, %d failed, "
+                     "%d not runnable, %d unhandled%s%s"
+                     % (katr["source"], katr["vectors_integrity"], sm["vectors"], sm["ran"], sm["passed"], sm["failed"],
+                        sm["not_runnable"], sm["unhandled"], xc, (". Not runnable: " + "; ".join(nr)) if nr else ""))
 
     def combine(unit_status, kat_status):
         if unit_status == "FAIL" or kat_status == "FAIL":
@@ -224,8 +269,10 @@ def main():
         "Round-trip/size, invalid ek, implicit rejection %s (%d). %s. acvp_kat.json" % (s, n, e3))
     s, n = ut_status(["T-KDF", "T-AEAD"])
     req("R-04", "HKDF-SHA-384 and AES-256-GCM conformance", s,
-        "AES-256-GCM published vectors (McGrew-Viega cases 13/14); HKDF-SHA-384 cross-checked against an independent "
-        "implementation (RFC 5869 publishes no SHA-384 vectors). %d tests" % n)
+        "Run in the native vault. AES-256-GCM published vectors (McGrew-Viega cases 13/14) and tag/AAD/sequence "
+        "rejection; the whole key schedule (PRK_hs, PRK_rk, PRK_app, session id, finished MACs, all epoch outputs) "
+        "cross-checked against an independent reference (hashlib HMAC extract + cryptography HKDFExpand; RFC 5869 "
+        "publishes no SHA-384 vectors). %d tests" % n)
     s, n = ut_status(["T-HS", "T-AUTH-01", "T-AUTH-03", "T-LOSS-10"])
     req("R-05", "Mutual authentication, MITM/substitution/replay rejection", s, "%d tests" % n)
     s, n = ut_status(["T-ENV-01", "T-ENV-03", "T-GEN-01", "T-GEN-02"])
@@ -248,11 +295,23 @@ def main():
     req("R-12", "Rekey, interrupted rekey, drain, epoch boundary", s,
         "%d tests (no loss, reorder/duplication cases); loss cases under R-20" % n)
     e2 = all(m and m["result"] == "PASS" for m in mem)
-    req("R-13", "Secrets zeroized, never persisted (Z2/Z3, E1-E3)", "FAIL",
-        "E2 memory inspection %s in %d/3 runs (positive control found live keys each run); E3 core dumps disabled in "
-        "the test process; Z2 guaranteed cleansing NOT MET in Python by design; Z3 page locking NOT IMPLEMENTED. "
-        "Forward secrecy remains INTENDED, not QUALIFIED." % ("found no surviving copies" if e2 else "found copies",
-                                                             sum(1 for m in mem if m and m["result"] == "PASS")))
+    ctl_ok = bool(memc) and memc["result"] == "DETECTS RESIDUE"
+    va_ok = bool(vaud) and vaud["result"] == "PASS"
+    s, n = ut_status(["T-VLT"])
+    r13 = "PASS" if e2 and ctl_ok and va_ok and s == "PASS" else "FAIL"
+    req("R-13", "Secrets zeroized, never persisted (Z2/Z3, E1-E3)", r13,
+        "Native vault (Rust, RustCrypto crates pinned in Cargo.lock): secrets only in an mlock'd, MADV_DONTDUMP, "
+        "MADV_WIPEONFORK arena and on an mlock'd, MADV_DONTDUMP vault-thread stack that is overwritten after every "
+        "operation (fork only while the vault is idle: pthread_atfork); "
+        "slots zeroized on release; Python holds opaque typed handles only. E2 memory inspection: %d/3 runs PASS "
+        "(12 targets incl. KEM seeds, shared secrets, PRKs, epoch 0 and 1 keys and rekey secrets; 0 copies; positive "
+        "control found only in the vault arena); negative control with the stack scrub disabled: %s. Production audit "
+        "(vault_audit.json): %s (no test/KAT entry points, arena and stack Locked == Size, VmFlags arena lo/dd/wf and "
+        "stack lo/dd, zero "
+        "vault-thread heap allocations over a full session, no secret left after teardown). Vault unit tests T-VLT "
+        "%s (%d). E3: core dumps disabled in the test process and the vault memory is excluded from dumps."
+        % (sum(1 for m in mem if m and m["result"] == "PASS"), memc and memc["result"],
+           vaud and vaud["result"], s, n))
     g3 = gen and gen["T-GEN-03"]["result"]
     req("R-14", "Genesis integration unchanged (1,542 / 48.1875 / 4 x 128 / 381-127-4)",
         "PASS" if g3 == "PASS" else ("NOT RUN" if g3 == "NOT RUN" else "FAIL"),
@@ -266,8 +325,9 @@ def main():
     req("R-17", "Session start and readiness recovery", s, "%d tests" % n)
     s, n = ut_status(["T-G5", "T-COMP", "T-PROV"])
     req("R-18", "G5 trust bootstrap, cutover/rollback verification, signed provenance", s, "%d tests" % n)
-    req("R-19", "Genesis transport behaviour (O-1)", "NOT RUN", "genesis_check.json T-GEN-04: no running Genesis "
-        "transport in the frozen packages")
+    req("R-19", "Genesis transport behaviour (O-1)", "NOT RUN", "Not re-run by this package. Qualified separately in "
+        "candidates/genesis-transport-r1 (6/6 PASS; Human Gate accepted the evidence; independent GitHub reproduction "
+        "deferred, not waived).")
     s, n = ut_status(["T-LOSS", "T-POL"])
     m4 = perf and perf["M4_completion_5pct_loss"]
     rates = {k: perf[k]["handshake_success_rate"] for k in perf if k.startswith("M4_completion_") and k.endswith("loss")} \
@@ -286,9 +346,10 @@ def main():
     rep["summary"] = {k: sum(1 for r in M if r["result"] == k) for k in ("PASS", "FAIL", "NOT RUN", "NOT IMPLEMENTED")}
     rep["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     json.dump(rep, open(os.path.join(out, "QUALIFICATION_REPORT.json"), "w"), indent=2)
-    md = ["# ZERVAN PQC R3 — B2 Qualification Report", "",
-          "Integrity: PASS · Runtime pre-flight: PASS (Python %s, cryptography %s, %s) · Unit/security tests: %d/%d PASS"
-          % (runtime["python"], runtime["cryptography"], runtime["openssl"],
+    md = ["# ZERVAN PQC R3 — B2 Qualification Report (candidate R5)", "",
+          "Integrity: PASS · Runtime pre-flight: PASS (Python %s, %s, test reference cryptography %s / %s) · "
+          "Unit/security tests: %d/%d PASS"
+          % (runtime["python"], runtime["rustc"], runtime["cryptography"], runtime["openssl"],
              rep["unit_and_security_tests"]["passed"], rep["unit_and_security_tests"]["total"]), "",
           "| Req | Requirement | Result | Evidence |", "|---|---|---|---|"]
     for r in M:

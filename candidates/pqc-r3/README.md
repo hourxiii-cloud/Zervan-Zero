@@ -1,8 +1,80 @@
-# ZERVAN PQC R3 — Clean Replacement, B2 Candidate R4
+# ZERVAN PQC R3 — Clean Replacement, B2 Candidate R5
 
 Human Gate: AJ (sole promotion and cutover authority) · Built by Seat C · For independent review by Seat B
 Status: **B2 CANDIDATE — NOT QUALIFIED — NOT FROZEN — NO CANON PROMOTION**
 Existing P-256 baseline: authorized and untouched. This package contains no P-256 path.
+Wire protocol: unchanged from R4 (R3 + R3.1–R3.4). R5 changes where the cryptography runs, not what goes on the wire.
+
+## What changed from candidate R4 (`ad1b3b61…2284`, tag v52.0.0-rc.1)
+**Native secret vault `native/zvault/` (Rust) — targets R-13 (Z2/Z3) and R-02/R-03 (full ACVP).**
+- Primitives only from RustCrypto crates, versions pinned in `Cargo.lock` (crates.io, checksummed): `ml-kem` 0.3.7
+  (FIPS 203), `ml-dsa` 0.1.3 (FIPS 204), `aes-gcm` 0.11.1, `hkdf` 0.13.0 / `hmac` 0.13.0 / `sha2` 0.11.3, `zeroize`
+  1.9.2, `getrandom` 0.3.4, `libc`. No primitive is implemented here. The Python HKDF from R4 is removed. Note for the
+  Human Gate: the `ml-kem` and `ml-dsa` READMEs state they have never been independently audited. The alternative is
+  `libcrux` (formally verified with hax/F*), whose ML-DSA does not expose the external-μ interface, so 45 ACVP vectors
+  (30 sigGen, 15 sigVer) could not run through it.
+- **Secrets never exist in Python.** The vault returns opaque, typed 64-bit handles (kind + generation; a stale
+  handle never names a new secret). Every operation that needs a secret runs in the vault: ML-KEM keygen/encaps/
+  decaps, ML-DSA keygen/sign (hedged, rnd drawn in the vault), HKDF extract/expand, finished MACs, session id,
+  AES-256-GCM (nonce = prefix ‖ u64(seq) built in the vault). Derivations are bound to their labels: a traffic-key
+  label can only produce a traffic-key handle, and only the "session id" label can produce public output.
+- **Z3:** secrets live only in a 576 KiB slot arena that is `mmap`'d, `mlock`'d, `MADV_DONTDUMP` and
+  `MADV_WIPEONFORK`. All secret operations run on one vault thread whose 1 MiB stack is our own `mmap`'d, `mlock`'d,
+  `MADV_DONTDUMP` memory (plus a guard page). If locking is refused the vault does not start: no unlocked fallback.
+- **Fork (correction 1, from the first GitHub CI run).** R5 as first delivered also marked the vault stack
+  wipe-on-fork. glibc keeps the vault thread's own descriptor and TLS at the top of a caller-supplied stack and walks
+  it in a fork child; on glibc 2.43 (CI) the wiped descriptor crashed the child (T-VLT-05, SIGSEGV). The sandbox runs
+  glibc 2.39 and did not show it. Now the stack is not wipe-on-fork; instead a `pthread_atfork` handler holds the call
+  lock across `fork()`, so a fork only happens while the vault is idle and its stack already scrubbed. The arena stays
+  wipe-on-fork, and a fork child's vault refuses every call. T-VLT-05 now forks 20 times while another thread keeps
+  the vault busy.
+- **Z2:** a released slot is overwritten with `zeroize`; after **every** operation the vault thread overwrites its
+  whole used stack with volatile writes. The vault thread performs zero heap allocations (counted by the library's
+  allocator and checked), so no secret can reach the heap.
+- Protocol code: `zpqc/crypto.py` and the key schedule in `zpqc/handshake.py` now call the vault; `zpqc/session.py`
+  holds handles and zeroizes the KEM decapsulation key and every PRK explicitly (including on abort/abandon/terminate).
+  `zpqc/vault.py` is the ctypes binding. Message formats, state machines and policies (a)–(c) are unchanged.
+
+**Evidence tools.**
+- `tools/vault_audit.py` (production library): no test/KAT entry point exported; arena and stack Locked == Size,
+  VmFlags `lo dd wf` on the arena and `lo dd` on the stack; full session with zero vault-thread heap allocations and no secret left after teardown; no
+  elliptic-curve crate in `Cargo.lock`.
+- `tools/memscan.py` rewritten: 12 targets (both KEM decapsulation seeds, both KEM shared secrets, PRK_hs, PRK_rk,
+  epoch 0 and epoch 1 traffic keys and rekey secrets), obtained only XOR-masked; whole-process scan after teardown;
+  positive control must be found in the vault arena and nowhere else. **Negative control:** the same scan against a
+  build with the post-operation stack scrub switched off must detect residue on the vault stack, which shows the scan
+  can see what the scrub removes.
+- `tools/acvp_kat.py` rewritten: **all** ML-KEM-768 and ML-DSA-65 vectors run through the vault's test build —
+  keyGen (ek and dk / pk and sk compared), encapsulation with m, decapsulation, decapsulation-key check,
+  encapsulation-key check, signing for every interface (external pure via the protocol's own signing function,
+  external pre-hash and internal via M′, external μ) and sigVer for every interface.
+- **B-R4-01:** each vector is counted once (run + not runnable = vectors, checked per set); "expected signature
+  verifies under pk" is a separate cross-check, reported apart.
+- **B-R4-02:** the mutation check requires the full policy-test count (counted from `test_policy.py` by AST) and the
+  matching exit code (0 baseline, non-zero for each mutant).
+- `tools/p256_audit.py`: import allowlist is now exact-match (R4's `cryptography.hazmat.primitives` entry admitted
+  every module below it, including `asymmetric.ec`); adds the vault's crate set and a binary scan for EC identifiers.
+- New unit tests `tests/test_vault.py` T-VLT-01..05; T-KDF-01 now cross-checks the whole key schedule; T-AEAD-01/02
+  run in the vault. Unit tests that must read a secret use the test build's one-time-masked export.
+
+**Three builds, one source.** The runner builds `native/zvault` three times into the output directory (never into
+the package), `cargo build --release --locked`: production (no features; used by the protocol audit, P-256 audit and
+performance), `test-export` (adds `zv_test_*` import/masked export and `zv_kat_*` ACVP entry points; used by unit tests,
+memory inspection, KATs, mutation check) and `control-no-scrub` (negative control only). The production audit checks
+that none of the test symbols is exported.
+
+**Runtime.** Python 3.13.x; rustc/cargo 1.97.0 (pinned by `native/zvault/rust-toolchain.toml`); `cryptography` 50.0.1
+on OpenSSL 4.0.2 is now a **test reference only** (independent HKDF cross-check) — the protocol imports none of it.
+The vault needs about 1.6 MiB of lockable memory: CI raises `RLIMIT_MEMLOCK`, and the devcontainer sets
+`--ulimit memlock`. Outside those, check `ulimit -l` (≥ 2048 KiB).
+
+**Still open (not changed by R5):** R-16 frozen-component regression (Human Gate disposition) · R-19 Genesis transport
+(qualified separately in `candidates/genesis-transport-r1`; not re-run here) · DEV-1 in-session scope narrowing
+(NOT IMPLEMENTED, fail-safe). Carried to transport R2: B-GTX-R1-01. Key custody: O-6.
+
+## Results
+See `evidence/QUALIFICATION_REPORT.md` (single run, `--kat` with the pinned vectors, 1,000 trials). This README was
+written before that run and is not changed by it.
 
 ## What changed from candidate R3 (`41ea6b8a…2249`)
 Protocol code (`zpqc/`) is unchanged. Three additions:
@@ -59,17 +131,18 @@ Implements R3.3 (fragment loss recovery by carousel) and R3.4 (hs_id bound into 
 | R3.4 | see `SHA256SUMS.txt` (`spec/ZERVAN_PQC_R3_A1_Correction_R3-4_SeatC_2026-12-11.txt`) |
 
 Suite 0x0001 only: ML-KEM-768, ML-DSA-65 (hedged, context strings), AES-256-GCM, HKDF-SHA-384, SHA-384,
-via Python `cryptography` 50.0.1 on OpenSSL 4.0.2. Profile E only; Profile I disabled in code.
+in the native vault (R5; R4 used Python `cryptography` 50.0.1 on OpenSSL 4.0.2). Profile E only; Profile I disabled.
 
-## Run
+## Run (R5)
 ```
 python3 -I -B run_qualification.py <output dir outside this package> --model <frozen skyfall/model.py> --kat <ACVP vectors dir> --trials 1000
 ```
-Integrity runs first (unlisted file, changed file or bytecode → exit 2), then the runtime pre-flight (mismatch → exit 3). The frozen model is Zero R1 (`c2658a1f…`) →
+Integrity runs first (unlisted file, changed file or bytecode → exit 2), then the vault builds and the runtime
+pre-flight (build failure or mismatch → exit 3). The frozen model is Zero R1 (`c2658a1f…`) →
 `components/03_Skyfall_RevB_R2.zip` → `skyfall/model.py`, SHA-256 `228afd84…b282`. It is parsed, never executed.
-Exit code is 0 only if nothing FAILs; this candidate exits 1 because R-13 is a recorded FAIL.
+Exit code is 0 only if nothing FAILs.
 
-## Results of the delivered run (`evidence/`)
+## History: results of the R4 run (superseded by `evidence/` of this package)
 Unit and security tests: **82/82 PASS**. Requirements: **15 PASS · 1 FAIL · 4 NOT RUN · 1 NOT IMPLEMENTED**.
 
 **R-20 Loss recovery (was F8 FAIL): PASS against the proposed ≥ 99.9% acceptance.** Over 1,000 trials at each loss rate:
