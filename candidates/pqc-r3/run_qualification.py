@@ -301,11 +301,13 @@ def main():
     r13 = "PASS" if e2 and ctl_ok and va_ok and s == "PASS" else "FAIL"
     req("R-13", "Secrets zeroized, never persisted (Z2/Z3, E1-E3)", r13,
         "Native vault (Rust, RustCrypto crates pinned in Cargo.lock): secrets only in an mlock'd, MADV_DONTDUMP, "
-        "MADV_WIPEONFORK arena and on an equally locked vault-thread stack that is overwritten after every operation; "
+        "MADV_WIPEONFORK arena and on an mlock'd, MADV_DONTDUMP vault-thread stack that is overwritten after every "
+        "operation (fork only while the vault is idle: pthread_atfork); "
         "slots zeroized on release; Python holds opaque typed handles only. E2 memory inspection: %d/3 runs PASS "
         "(12 targets incl. KEM seeds, shared secrets, PRKs, epoch 0 and 1 keys and rekey secrets; 0 copies; positive "
         "control found only in the vault arena); negative control with the stack scrub disabled: %s. Production audit "
-        "(vault_audit.json): %s (no test/KAT entry points, arena and stack Locked == Size with VmFlags lo/dd/wf, zero "
+        "(vault_audit.json): %s (no test/KAT entry points, arena and stack Locked == Size, VmFlags arena lo/dd/wf and "
+        "stack lo/dd, zero "
         "vault-thread heap allocations over a full session, no secret left after teardown). Vault unit tests T-VLT "
         "%s (%d). E3: core dumps disabled in the test process and the vault memory is excluded from dumps."
         % (sum(1 for m in mem if m and m["result"] == "PASS"), memc and memc["result"],

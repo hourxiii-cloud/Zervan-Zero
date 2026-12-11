@@ -19,8 +19,15 @@ Wire protocol: unchanged from R4 (R3 + R3.1–R3.4). R5 changes where the crypto
   AES-256-GCM (nonce = prefix ‖ u64(seq) built in the vault). Derivations are bound to their labels: a traffic-key
   label can only produce a traffic-key handle, and only the "session id" label can produce public output.
 - **Z3:** secrets live only in a 576 KiB slot arena that is `mmap`'d, `mlock`'d, `MADV_DONTDUMP` and
-  `MADV_WIPEONFORK`. All secret operations run on one vault thread whose 1 MiB stack is our own memory with the same
-  four properties (plus a guard page). If locking is refused the vault does not start: no unlocked fallback.
+  `MADV_WIPEONFORK`. All secret operations run on one vault thread whose 1 MiB stack is our own `mmap`'d, `mlock`'d,
+  `MADV_DONTDUMP` memory (plus a guard page). If locking is refused the vault does not start: no unlocked fallback.
+- **Fork (correction 1, from the first GitHub CI run).** R5 as first delivered also marked the vault stack
+  wipe-on-fork. glibc keeps the vault thread's own descriptor and TLS at the top of a caller-supplied stack and walks
+  it in a fork child; on glibc 2.43 (CI) the wiped descriptor crashed the child (T-VLT-05, SIGSEGV). The sandbox runs
+  glibc 2.39 and did not show it. Now the stack is not wipe-on-fork; instead a `pthread_atfork` handler holds the call
+  lock across `fork()`, so a fork only happens while the vault is idle and its stack already scrubbed. The arena stays
+  wipe-on-fork, and a fork child's vault refuses every call. T-VLT-05 now forks 20 times while another thread keeps
+  the vault busy.
 - **Z2:** a released slot is overwritten with `zeroize`; after **every** operation the vault thread overwrites its
   whole used stack with volatile writes. The vault thread performs zero heap allocations (counted by the library's
   allocator and checked), so no secret can reach the heap.
@@ -29,8 +36,8 @@ Wire protocol: unchanged from R4 (R3 + R3.1–R3.4). R5 changes where the crypto
   `zpqc/vault.py` is the ctypes binding. Message formats, state machines and policies (a)–(c) are unchanged.
 
 **Evidence tools.**
-- `tools/vault_audit.py` (production library): no test/KAT entry point exported; arena and stack Locked == Size with
-  VmFlags `lo dd wf`; full session with zero vault-thread heap allocations and no secret left after teardown; no
+- `tools/vault_audit.py` (production library): no test/KAT entry point exported; arena and stack Locked == Size,
+  VmFlags `lo dd wf` on the arena and `lo dd` on the stack; full session with zero vault-thread heap allocations and no secret left after teardown; no
   elliptic-curve crate in `Cargo.lock`.
 - `tools/memscan.py` rewritten: 12 targets (both KEM decapsulation seeds, both KEM shared secrets, PRK_hs, PRK_rk,
   epoch 0 and epoch 1 traffic keys and rekey secrets), obtained only XOR-masked; whole-process scan after teardown;

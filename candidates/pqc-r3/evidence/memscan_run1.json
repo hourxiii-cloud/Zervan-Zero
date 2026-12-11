@@ -39,7 +39,7 @@
     "elsewhere": 0
   },
   "positive_control_rule": "the live key must be found in the vault arena (both endpoints of the control session live in this process: expect 2) and nowhere else; a copy on the vault stack would mean the post-operation scrub did not run",
-  "regions_scanned": 66,
+  "regions_scanned": 65,
   "error": null,
   "core_dump_hard_limit_in_child": 0,
   "vault_arena": {
@@ -56,6 +56,11 @@
       "wf",
       "wr"
     ],
+    "required_vmflags": [
+      "dd",
+      "lo",
+      "wf"
+    ],
     "locked_and_not_dumped": true
   },
   "vault_stack": {
@@ -69,8 +74,11 @@
       "mr",
       "mw",
       "rd",
-      "wf",
       "wr"
+    ],
+    "required_vmflags": [
+      "dd",
+      "lo"
     ],
     "locked_and_not_dumped": true
   },

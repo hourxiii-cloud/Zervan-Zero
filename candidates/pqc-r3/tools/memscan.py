@@ -8,7 +8,8 @@ KEM decapsulation seed, the epoch-0 KEM shared secret and PRK_hs, both epoch-0 t
 KEM shared secret and PRK_rk, both epoch-1 traffic keys and rekey secret. After teardown a second, live session is
 created as a positive control. The parent unmasks each value in its OWN memory and scans every readable region of the
 child through /proc/<pid>/mem: any hit is a surviving copy. The parent also reads the child's /proc/<pid>/smaps for
-the vault arena and vault stack: Z3 needs Locked == Size and VmFlags lo (locked), dd (no core dump), wf (wipe on fork).
+the vault arena and vault stack: Z3 needs Locked == Size and VmFlags lo (locked) and dd (no core dump) on both, and
+wf (wipe on fork) on the arena.
 
 Usage: memscan.py <out.json> [--control]   (--control: run against the scrub-disabled control library given in
 ZPQC_VAULT_CONTROL_LIB and report whether stack residue is detected; this is the negative control for Z2.)"""
@@ -116,7 +117,7 @@ def where(addrs, st):
     return out
 
 
-def smaps(pid, lo, length):
+def smaps(pid, lo, length, need):
     size = locked = 0
     flags, cur = set(), False
     with open("/proc/%d/smaps" % pid) as f:
@@ -131,8 +132,9 @@ def smaps(pid, lo, length):
                 locked += int(line.split()[1])
             elif cur and line.startswith("VmFlags:"):
                 flags |= set(line.split()[1:])
-    ok = size * 1024 >= length and locked * 1024 >= length and {"lo", "dd", "wf"} <= flags
-    return {"size_kb": size, "locked_kb": locked, "vmflags": sorted(flags), "locked_and_not_dumped": ok}
+    ok = size * 1024 >= length and locked * 1024 >= length and set(need) <= flags
+    return {"size_kb": size, "locked_kb": locked, "vmflags": sorted(flags), "required_vmflags": sorted(need),
+            "locked_and_not_dumped": ok}
 
 
 def main(out, control=False):
@@ -167,8 +169,8 @@ def main(out, control=False):
         ctl_hits, ctl_loc = len(caddrs), where(caddrs, st)
         for i in range(len(k)):
             k[i] = 0
-        arena = smaps(child.pid, st["arena_addr"], st["arena_len"])
-        stack = smaps(child.pid, st["stack_addr"], st["stack_len"])
+        arena = smaps(child.pid, st["arena_addr"], st["arena_len"], ("lo", "dd", "wf"))
+        stack = smaps(child.pid, st["stack_addr"], st["stack_len"], ("lo", "dd"))
         hits = sum(per.values())
     except PermissionError as e:
         hits, regions, ctl_hits, ctl_loc, arena, stack, err = None, 0, None, {}, None, None, \

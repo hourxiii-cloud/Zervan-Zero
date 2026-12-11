@@ -1,14 +1,14 @@
 {
   "test": "production vault audit",
   "library": "/home/claude/r5/out_final/target-production/release/libzvault.so",
-  "library_sha256": "6858aa42a1a7642edb7f1797a04ee0d73892ed618f22b8e564d3bee5b9a3e7a6",
+  "library_sha256": "9467dddffed1873e9c83cbdb4d43f4f614474ffcf434d4b21c46d61d947a728e",
   "result": "PASS",
   "checks": {
     "no_test_or_kat_entry_points": true,
     "all_protocol_entry_points": true,
     "vault_started": true,
     "arena_locked_not_dumped_wiped_on_fork": true,
-    "stack_locked_not_dumped_wiped_on_fork": true,
+    "stack_locked_not_dumped": true,
     "full_session_ran": true,
     "no_secret_left_after_teardown": true,
     "zero_vault_thread_heap_allocations": true,
@@ -39,9 +39,9 @@
     },
     "session_ok": true,
     "before": {
-      "arena_addr": 140299017134080,
+      "arena_addr": 140159094190080,
       "arena_len": 589824,
-      "stack_addr": 140299016085504,
+      "stack_addr": 140159093141504,
       "stack_len": 1048576,
       "slots_in_use": 0,
       "vault_thread_heap_allocs": 0,
@@ -50,9 +50,9 @@
       "init_rc": 0
     },
     "after": {
-      "arena_addr": 140299017134080,
+      "arena_addr": 140159094190080,
       "arena_len": 589824,
-      "stack_addr": 140299016085504,
+      "stack_addr": 140159093141504,
       "stack_len": 1048576,
       "slots_in_use": 0,
       "vault_thread_heap_allocs": 0,
@@ -74,6 +74,11 @@
         "wf",
         "wr"
       ],
+      "required_vmflags": [
+        "dd",
+        "lo",
+        "wf"
+      ],
       "locked_and_not_dumped": true
     },
     "stack": {
@@ -87,8 +92,11 @@
         "mr",
         "mw",
         "rd",
-        "wf",
         "wr"
+      ],
+      "required_vmflags": [
+        "dd",
+        "lo"
       ],
       "locked_and_not_dumped": true
     }

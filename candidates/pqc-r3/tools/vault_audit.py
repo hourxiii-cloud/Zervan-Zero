@@ -2,7 +2,8 @@
 
 In a child process that loads ONLY the production library:
   1. no test or KAT entry point is exported (zv_test_*, zv_kat_*), and the expected protocol entry points are;
-  2. the vault starts, and its arena and stack are locked, excluded from core dumps and wiped on fork (smaps);
+  2. the vault starts; its arena is locked, excluded from core dumps and wiped on fork, and its stack is locked and
+     excluded from core dumps (smaps; the stack is deliberately not wipe-on-fork, see native/zvault/src/lib.rs);
   3. a full session (handshake, data, rekey x2, drain, teardown) runs; afterwards no secret is left in the vault
      (slots back to the baseline) and the vault thread made zero heap allocations;
   4. the Rust dependency set (Cargo.lock) contains no elliptic-curve crate (A1.7)."""
@@ -41,7 +42,7 @@ p.I.start_rekey(); p.run(200); p.R.start_rekey(); p.run(200)
 ok = ok and p.I.send.epoch == 2 and p.R.send.epoch == 2 and len(p.R.delivered) >= 10
 p.I.terminate("audit"); p.R.terminate("audit"); del p; gc.collect()
 after = V.stats()
-def smaps(lo, n):
+def smaps(lo, n, need):
     size = locked = 0; flags = set(); cur = False
     for line in open("/proc/self/smaps"):
         m = re.match(r"([0-9a-f]+)-([0-9a-f]+) ", line)
@@ -51,10 +52,11 @@ def smaps(lo, n):
         elif cur and line.startswith("Locked:"): locked += int(line.split()[1])
         elif cur and line.startswith("VmFlags:"): flags |= set(line.split()[1:])
     return {"size_kb": size, "locked_kb": locked, "vmflags": sorted(flags),
-            "locked_and_not_dumped": size * 1024 >= n and locked * 1024 >= n and {"lo", "dd", "wf"} <= flags}
+            "required_vmflags": sorted(need),
+            "locked_and_not_dumped": size * 1024 >= n and locked * 1024 >= n and set(need) <= flags}
 print(json.dumps({"symbols": sym, "session_ok": ok, "before": before, "after": after,
-                  "arena": smaps(after["arena_addr"], after["arena_len"]),
-                  "stack": smaps(after["stack_addr"], after["stack_len"])}))
+                  "arena": smaps(after["arena_addr"], after["arena_len"], ("lo", "dd", "wf")),
+                  "stack": smaps(after["stack_addr"], after["stack_len"], ("lo", "dd"))}))
 '''
 
 
@@ -101,7 +103,7 @@ def main(lib, out):
         "all_protocol_entry_points": sorted(c["symbols"]["present"]) == sorted(EXPECTED),
         "vault_started": c["after"]["init_rc"] == 0,
         "arena_locked_not_dumped_wiped_on_fork": c["arena"]["locked_and_not_dumped"],
-        "stack_locked_not_dumped_wiped_on_fork": c["stack"]["locked_and_not_dumped"],
+        "stack_locked_not_dumped": c["stack"]["locked_and_not_dumped"],
         "full_session_ran": c["session_ok"],
         "no_secret_left_after_teardown": c["after"]["slots_in_use"] == c["before"]["slots_in_use"],
         "zero_vault_thread_heap_allocations": c["after"]["vault_thread_heap_allocs"] == 0,

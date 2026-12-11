@@ -85,27 +85,51 @@ class Vault(unittest.TestCase):
 
     def test_T_VLT_04_vault_memory_locked_and_not_dumped(self):
         st = V.stats()
-        for lo, n in ((st["arena_addr"], st["arena_len"]), (st["stack_addr"], st["stack_len"])):
+        # the stack is deliberately not wipe-on-fork: glibc keeps the thread descriptor there (see lib.rs)
+        for lo, n, need in ((st["arena_addr"], st["arena_len"], ("lo", "dd", "wf")),
+                            (st["stack_addr"], st["stack_len"], ("lo", "dd"))):
             size, locked, flags = smaps_for(lo, n)
             self.assertGreaterEqual(size * 1024, n)
             self.assertGreaterEqual(locked * 1024, n, "not fully locked: %d of %d kB" % (locked, n // 1024))
-            for f in ("lo", "dd", "wf"):
+            for f in need:
                 self.assertIn(f, flags, "VmFlags missing %s" % f)
 
     def test_T_VLT_05_fork_child_sees_wiped_vault(self):
+        """Forks while another thread keeps the vault busy (R5 correction 1: a fork child crashed on glibc 2.43).
+        Every child must exit normally, see an all-zero arena and get a refusal from the vault."""
+        import threading
+        import warnings
         live = import_secret(K_KEY, b"\xa5" * 32)
+        pfx = import_secret(K_PFX, bytes(4))
         st = V.stats()
-        pid = os.fork()
-        if pid == 0:  # child: the arena reads as all zeros (MADV_WIPEONFORK) and the vault refuses to operate
-            try:
-                b = ctypes.string_at(st["arena_addr"], st["arena_len"])
-                refused = V.lib().zv_kind(live.h) == V.E_INIT
-                os._exit(0 if b.count(0) == len(b) and refused else 1)
-            except BaseException:  # noqa: BLE001
-                os._exit(2)
-        _, status = os.waitpid(pid, 0)
-        self.assertEqual(os.waitstatus_to_exitcode(status), 0)
+        stop = threading.Event()
+
+        def busy():
+            while not stop.is_set():
+                crypto.aead_seal(live, pfx, 1, b"x" * 64, b"a")
+        t = threading.Thread(target=busy)
+        t.start()
+        codes = []
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)  # fork() with threads: intended here
+                for _ in range(20):
+                    pid = os.fork()
+                    if pid == 0:
+                        try:
+                            b = ctypes.string_at(st["arena_addr"], st["arena_len"])
+                            refused = V.lib().zv_kind(live.h) == V.E_INIT
+                            os._exit(0 if b.count(0) == len(b) and refused else 1)
+                        except BaseException:  # noqa: BLE001
+                            os._exit(2)
+                    _, status = os.waitpid(pid, 0)
+                    codes.append(os.waitstatus_to_exitcode(status))
+        finally:
+            stop.set()
+            t.join()
+        self.assertEqual(codes, [0] * 20)
         self.assertTrue(live.alive)
+        self.assertEqual(V.lib().zv_kind(live.h), K_KEY)  # parent vault still works after the forks
 
 
 if __name__ == "__main__":

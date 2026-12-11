@@ -9,6 +9,11 @@
 //! writes (Z2 for transients); freeing a handle overwrites its slot with `zeroize` (Z2 for stored secrets). The vault
 //! thread is checked to perform zero heap allocations after start-up, so no secret can reach the heap.
 //!
+//! Fork (R5 correction 1): the vault stack is NOT wipe-on-fork. glibc keeps the vault thread's descriptor and TLS at the
+//! top of a caller-supplied stack and walks it in the fork child; a wiped descriptor crashed the child (seen on glibc
+//! 2.43). Instead a pthread_atfork handler takes the call lock before fork, so a fork can only happen while the vault is
+//! idle, i.e. after its stack has been scrubbed. The arena (the only place secrets rest) stays wipe-on-fork.
+//!
 //! Primitives come only from RustCrypto crates pinned in Cargo.lock: ml-kem (FIPS 203), ml-dsa (FIPS 204), aes-gcm,
 //! hkdf/hmac/sha2. Nothing here implements a primitive. The protocol's encodings (lp, labels, nonce layout) are the
 //! only logic, and they are checked byte-for-byte against the Python reference in the test build.
@@ -131,7 +136,7 @@ static INIT_PID: AtomicI32 = AtomicI32::new(0); // a forked child has no vault t
 static INIT_LOCK: Mutex<()> = Mutex::new(());
 static mut CURSOR: usize = 0; // vault thread only
 
-unsafe fn locked_map(len: usize, guard: bool) -> Result<usize, i32> {
+unsafe fn locked_map(len: usize, guard: bool, wipe_on_fork: bool) -> Result<usize, i32> {
     let total = len + if guard { PAGE } else { 0 };
     let p = unsafe {
         libc::mmap(ptr::null_mut(), total, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_PRIVATE | libc::MAP_ANONYMOUS, -1, 0)
@@ -153,7 +158,9 @@ unsafe fn locked_map(len: usize, guard: bool) -> Result<usize, i32> {
         unsafe { libc::munmap(p, total) };
         return Err(E_LOCK);
     }
-    if unsafe { libc::madvise(u, len, libc::MADV_DONTDUMP) } != 0 || unsafe { libc::madvise(u, len, libc::MADV_WIPEONFORK) } != 0 {
+    if unsafe { libc::madvise(u, len, libc::MADV_DONTDUMP) } != 0
+        || (wipe_on_fork && unsafe { libc::madvise(u, len, libc::MADV_WIPEONFORK) } != 0)
+    {
         unsafe { libc::munlock(u, len); libc::munmap(p, total) };
         return Err(E_INIT);
     }
@@ -271,7 +278,23 @@ struct Chan {
 }
 static CHAN: Mutex<Chan> = Mutex::new(Chan { req: 0, state: 0 });
 static CV: Condvar = Condvar::new();
-static CALL: Mutex<()> = Mutex::new(());
+/// Serialises callers for the whole of an operation. A raw pthread mutex (not std) so the fork handlers can hold it
+/// across fork() and release it in both parent and child.
+struct CallLock(core::cell::UnsafeCell<libc::pthread_mutex_t>);
+unsafe impl Sync for CallLock {}
+static CALL: CallLock = CallLock(core::cell::UnsafeCell::new(libc::PTHREAD_MUTEX_INITIALIZER));
+fn call_lock() {
+    unsafe { libc::pthread_mutex_lock(CALL.0.get()) };
+}
+fn call_unlock() {
+    unsafe { libc::pthread_mutex_unlock(CALL.0.get()) };
+}
+extern "C" fn fork_prepare() {
+    call_lock(); // waits for any operation in flight: at fork the vault is idle and its stack already scrubbed
+}
+extern "C" fn fork_release() {
+    call_unlock();
+}
 
 fn submit(r: &mut Req) -> i32 {
     let rc = init();
@@ -281,7 +304,8 @@ fn submit(r: &mut Req) -> i32 {
     if unsafe { libc::getpid() } != INIT_PID.load(SeqCst) {
         return E_INIT; // forked child: refuse instead of waiting for a thread that does not exist here
     }
-    let _call = CALL.lock().unwrap_or_else(|e| e.into_inner());
+    // (checked before taking the call lock; the lock is released by the child fork handler)
+    call_lock();
     let mut g = CHAN.lock().unwrap_or_else(|e| e.into_inner());
     g.req = r as *mut Req as usize;
     g.state = 1;
@@ -292,6 +316,7 @@ fn submit(r: &mut Req) -> i32 {
     g.state = 0;
     g.req = 0;
     drop(g);
+    call_unlock();
     r.rc
 }
 
@@ -358,16 +383,19 @@ fn init() -> i32 {
 }
 
 unsafe fn init_inner() -> i32 {
-    let arena = match unsafe { locked_map(ARENA_LEN, false) } {
+    let arena = match unsafe { locked_map(ARENA_LEN, false, true) } {
         Ok(a) => a,
         Err(e) => return e,
     };
     ARENA_ADDR.store(arena, SeqCst);
-    let stack = match unsafe { locked_map(STACK_LEN, true) } {
+    let stack = match unsafe { locked_map(STACK_LEN, true, false) } {
         Ok(a) => a,
         Err(e) => return e,
     };
     STACK_ADDR.store(stack, SeqCst);
+    if unsafe { libc::pthread_atfork(Some(fork_prepare), Some(fork_release), Some(fork_release)) } != 0 {
+        return E_INIT;
+    }
     let mut attr: libc::pthread_attr_t = unsafe { core::mem::zeroed() };
     let mut tid: libc::pthread_t = 0;
     unsafe {
