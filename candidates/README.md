@@ -17,7 +17,7 @@ full test count and the matching exit code). Wire protocol unchanged.
 Correction 1 (first GitHub CI run): vault stack no longer wipe-on-fork; fork is held off while the vault is busy
 (pthread_atfork). The R5 fork test crashed on glibc 2.43 in CI and passed on the sandbox's glibc 2.39.
 
-Status: B2 NOT QUALIFIED. Awaiting Seat B review of the R5 delta.
+Status: B2 NOT QUALIFIED. FROZEN as tag v52.0.0-rc.2 (Human Gate). Seat B: conditional concurrence; B-R5-01 closed (CI depth 200).
 Delivered run: 87/87 tests; requirements 18 PASS · 0 FAIL · 2 NOT RUN · 1 NOT IMPLEMENTED (R-13, R-02, R-03 now PASS).
 Open: R-16 frozen-component regression NOT RUN (Human Gate disposition) · R-19 Genesis transport NOT RUN here
 (qualified in `genesis-transport-r1`) · DEV-1 scope narrowing NOT IMPLEMENTED. Existing P-256 baseline remains
