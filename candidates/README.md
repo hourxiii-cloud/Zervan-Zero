@@ -22,3 +22,8 @@ Delivered run: 87/87 tests; requirements 18 PASS · 0 FAIL · 2 NOT RUN · 1 NOT
 Open: R-16 frozen-component regression NOT RUN (Human Gate disposition) · R-19 Genesis transport NOT RUN here
 (qualified in `genesis-transport-r1`) · DEV-1 scope narrowing NOT IMPLEMENTED. Existing P-256 baseline remains
 authorized until a Human-Gate-signed cutover.
+
+## genesis-transport/
+Genesis Transport Rev-B, candidate R2 (+ corrections 1-3). FROZEN as tag gtx-revB-r2 (Human Gate). NOT QUALIFIED.
+B-GTX-R1-01 closed (keys required); link id required; Sourcery findings fixed; R-19 runs frozen PQC v52.0.0-rc.2.
+Provisioning rule (O-6): each link has its own keys and its own link id. Seat B + Seat C concur; CI green.
