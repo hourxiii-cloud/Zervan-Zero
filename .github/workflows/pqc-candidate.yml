@@ -1,0 +1,26 @@
+name: pqc-candidate-qualification
+on:
+  push:
+    paths: ["candidates/pqc-r3/**", "tools/ci_gate.py", ".github/workflows/pqc-candidate.yml", "requirements.txt"]
+  workflow_dispatch:
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt
+      - name: Qualification run (exit 1 is expected while R-13 is open; the gate below decides)
+        run: |
+          MODEL=""
+          F=$(find zero -path "*03_Skyfall_RevB_R2*/skyfall/model.py" | head -1 || true)
+          [ -n "$F" ] && MODEL="--model $F"
+          python3 -I -B candidates/pqc-r3/run_qualification.py "$RUNNER_TEMP/out" $MODEL --trials 200 || true
+      - run: python3 -I -B tools/ci_gate.py "$RUNNER_TEMP/out/QUALIFICATION_REPORT.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-report
+          path: ${{ runner.temp }}/out

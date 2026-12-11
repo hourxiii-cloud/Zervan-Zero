@@ -1,0 +1,9 @@
+{
+  "name": "Zervan-Zero",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {}
+  },
+  "containerEnv": { "PYTHONDONTWRITEBYTECODE": "1" },
+  "postCreateCommand": "python3 -m pip install --no-cache-dir -r requirements.txt && python3 -c \"import cryptography; print('cryptography', cryptography.__version__)\""
+}

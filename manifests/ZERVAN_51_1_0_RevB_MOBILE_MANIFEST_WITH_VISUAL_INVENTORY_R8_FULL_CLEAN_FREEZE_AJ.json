@@ -1,0 +1,489 @@
+{
+  "title": "ZERVAN vTemporal.51.1.0 Rev-B — exact six mobile ZIP build manifest",
+  "generated_utc": "2026-12-08T02:16:57.665396+00:00",
+  "source_index": "ZERVAN_51_1_0_GENESIS_SEXTANT_ASSEMBLY_INDEX.json",
+  "purpose": "Exact mapping and hashes for the six previously created independent mobile ZIP files",
+  "authority": "Human Gate only",
+  "canonical_promotion": "NONE",
+  "mobile_archives": [
+    {
+      "filename": "ZERVAN_51_1_0_MOBILE_01_OF_06.zip",
+      "bytes": 55090732,
+      "sha256": "4c9494e0d6c99d61d8fc8103b5f973fb127fc9b8e180a10c2a7d5b44aa3055cd",
+      "zip_integrity": "PASS",
+      "source_files": [
+        {
+          "role": "01_GENESIS",
+          "archive_path": "sources/ZERVAN_Genesis_RevB_Full_Clean_Freeze(3).zip",
+          "original_filename": "ZERVAN_Genesis_RevB_Full_Clean_Freeze(3).zip",
+          "bytes": 1788519,
+          "sha256": "553f4a2d630f273cf3bc1a261762a59e19c0f3d6d26cba1e9ebad1a2530b28cf",
+          "status": "FROZEN-CURRENT"
+        },
+        {
+          "role": "02_GENESIS_SEXTANT_AUTH_FIRST_WRAPPER",
+          "archive_path": "sources/Genesis_Sextant_AUTH_FIRST_Instantiation_Wrapper_v1.0(2).zip",
+          "original_filename": "Genesis_Sextant_AUTH_FIRST_Instantiation_Wrapper_v1.0(2).zip",
+          "bytes": 4955,
+          "sha256": "72f3aaf865068d9dce91b63233f993f31cf5c3ddca2c6bf7b31077f281bbba97",
+          "status": "NONCANONICAL-CANDIDATE"
+        },
+        {
+          "role": "04_ZERO_R1",
+          "archive_path": "sources/ZERVAN_ZERO_RevB_Instantiation_Candidate_CORRECTED_R1_2026-12-01(2).zip",
+          "original_filename": "ZERVAN_ZERO_RevB_Instantiation_Candidate_CORRECTED_R1_2026-12-01(2).zip",
+          "bytes": 53296550,
+          "sha256": "c2658a1fbea43caf8c9c585b46f61ea80e7dcca9cbbf3633844e4a15a30fdc48",
+          "status": "FROZEN-CURRENT"
+        }
+      ]
+    },
+    {
+      "filename": "ZERVAN_51_1_0_MOBILE_02_OF_06.zip",
+      "bytes": 244792116,
+      "sha256": "edf1b84d700be3ab8e7a9548caee6348907e4a6aa0fa4d538976c1b699b42daf",
+      "zip_integrity": "PASS",
+      "source_files": [
+        {
+          "role": "03_INK_R2",
+          "archive_path": "sources/ZERVAN_51_1_0_RevB_CONSOLIDATED_THROUGH_INK_R2(1).zip",
+          "original_filename": "ZERVAN_51_1_0_RevB_CONSOLIDATED_THROUGH_INK_R2(1).zip",
+          "bytes": 244791876,
+          "sha256": "4c53799d6285d1246b5e3ff74cf3cf09101012b13cc7e5fd11f7a3a21e04095a",
+          "status": "FROZEN-CURRENT"
+        }
+      ]
+    },
+    {
+      "filename": "ZERVAN_51_1_0_MOBILE_03_OF_06.zip",
+      "bytes": 250032909,
+      "sha256": "88d24ddadcb0c8e87f95431bfb7f7c5d11a740446bef4d2b4b80246c48d7cf45",
+      "zip_integrity": "PASS",
+      "source_files": [
+        {
+          "role": "05_LAYER1_OBSERVERS_ORIGINAL",
+          "archive_path": "sources/ZERVAN_ZERO_RevB_LAYER1_Observers_Modules_Candidate_2026-12-01(2).zip",
+          "original_filename": "ZERVAN_ZERO_RevB_LAYER1_Observers_Modules_Candidate_2026-12-01(2).zip",
+          "bytes": 250032637,
+          "sha256": "c003854ea0e10420880ec6904d62ae52d18ff037ff9516b28d7eed3e87b56d77",
+          "status": "SUPERSEDED-HISTORY"
+        }
+      ]
+    },
+    {
+      "filename": "ZERVAN_51_1_0_MOBILE_04_OF_06.zip",
+      "bytes": 249674660,
+      "sha256": "2d527972d97edbdff38590df8e0118f914d78ead4a3d161aaacf71eb36b289ec",
+      "zip_integrity": "PASS",
+      "source_files": [
+        {
+          "role": "06_LAYER1_REBUILT",
+          "archive_path": "sources/ZERVAN_ZERO_RevB_LAYER1_REBUILT_COMPLETE_CANDIDATE_2026-12-01(4).zip",
+          "original_filename": "ZERVAN_ZERO_RevB_LAYER1_REBUILT_COMPLETE_CANDIDATE_2026-12-01(4).zip",
+          "bytes": 249674390,
+          "sha256": "9b6e913ea39cc09a32264e672e948b439e94e995fa45320ac57baf57b20dceff",
+          "status": "FROZEN-CURRENT"
+        }
+      ]
+    },
+    {
+      "filename": "ZERVAN_51_1_0_MOBILE_05_OF_06.zip",
+      "bytes": 102886189,
+      "sha256": "29dec062bcc30669103bb5e4bea372228c600048b6df2e0425d2e019fe50a6b2",
+      "zip_integrity": "PASS",
+      "source_files": [
+        {
+          "role": "07_FLOW_SUBMASK",
+          "archive_path": "sources/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10(3).zip",
+          "original_filename": "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10(3).zip",
+          "bytes": 48946971,
+          "sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+          "status": "FROZEN-CURRENT"
+        },
+        {
+          "role": "08_PROTOCOL_IMAGES",
+          "archive_path": "sources/ZERVAN_RevB_Full_Clean_Protocol_Image_Freeze_R3_2026-12-01(5).zip",
+          "original_filename": "ZERVAN_RevB_Full_Clean_Protocol_Image_Freeze_R3_2026-12-01(5).zip",
+          "bytes": 44707108,
+          "sha256": "73c6a5b02dd28a31c363f2961e31d59aab3db54a45d97903aebad6f19b0e6ef4",
+          "status": "FROZEN-CURRENT"
+        },
+        {
+          "role": "09_HONEYBEE",
+          "archive_path": "sources/ZERVAN_Honeybee_RevB_FULL_PACKAGE(5).zip",
+          "original_filename": "ZERVAN_Honeybee_RevB_FULL_PACKAGE(5).zip",
+          "bytes": 6933011,
+          "sha256": "19ca518e07ef45d7bb6e366995c9f115b63d595e064b21a11b4403bcdd37c907",
+          "status": "FROZEN-CURRENT"
+        },
+        {
+          "role": "10_TELEPLAY_R3",
+          "archive_path": "sources/PROJECT_TELEPLAY_ZERO_REBASE_EXECUTABLE_CANDIDATE_CORRECTED_R3_2026-12-01(1).zip",
+          "original_filename": "PROJECT_TELEPLAY_ZERO_REBASE_EXECUTABLE_CANDIDATE_CORRECTED_R3_2026-12-01(1).zip",
+          "bytes": 2271770,
+          "sha256": "77e690d50ba47b2b6c0a183cd76fb26d59cc1b85a885657f7559c034e4b202ec",
+          "status": "FROZEN-CURRENT"
+        },
+        {
+          "role": "11_ANIMALKINGDOM_R3",
+          "archive_path": "sources/AnimalKingdom_CR009_R3_FULL_CLEAN_FREEZE_2026-12-07.zip",
+          "original_filename": "AnimalKingdom_CR009_R3_FULL_CLEAN_FREEZE_2026-12-07.zip",
+          "bytes": 26139,
+          "sha256": "9a3d7554dc3ac25c05d2cb29a5f04c51b507c3ea8f8491001168197652bf891e",
+          "status": "FROZEN-CURRENT"
+        }
+      ]
+    },
+    {
+      "filename": "ZERVAN_51_1_0_MOBILE_06_OF_06.zip",
+      "bytes": 193482461,
+      "sha256": "2d3a5f425cd784c5bbf8f9a5e3793d1068aeb0ffca1482332bd62ad15770ab87",
+      "zip_integrity": "PASS",
+      "source_files": [
+        {
+          "role": "12_CENTRAL",
+          "archive_path": "sources/Zervan-Central_GIT_20260712.zip",
+          "original_filename": "Zervan-Central_GIT_20260712.zip",
+          "bytes": 193482265,
+          "sha256": "0a4a94485375e0ba6e99300359b2975ab2872354cf9ed4e8daf4f4fcdc216a72",
+          "status": "PLAYGROUND-REFERENCE"
+        }
+      ]
+    }
+  ],
+  "source_package_count": 12,
+  "verification": "All six ZIP CRC checks passed; each embedded original source ZIP SHA-256 matched the source assembly index.",
+  "instantiation_set": [
+    "c2658a1fbea43caf8c9c585b46f61ea80e7dcca9cbbf3633844e4a15a30fdc48",
+    "9b6e913ea39cc09a32264e672e948b439e94e995fa45320ac57baf57b20dceff",
+    "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07"
+  ],
+  "visual_reference_inventory": {
+    "revision": "R8",
+    "inventory_scope": "15 image references accounted for by Seat B and Seat C; VIS-10 received by Seat C; VIS-14 CS Room; VIS-15 Visual Handoff Protocol added",
+    "images": [
+      {
+        "image_id": "VIS-01",
+        "uploaded_filename": "705F6FA1-DD9F-4DFF-85D0-4CD7499F0179(4).jpeg",
+        "subject": "Honeybee — East/West Traversal Velocity",
+        "bytes": 671985,
+        "sha256": "c08f359d5960da7102c707346d1dbfaff68f67eb2ea4b946134dd9c48da9cf2e",
+        "role": "visual_reference",
+        "freeze_authority": "frozen master source verified; uploaded variant not frozen",
+        "package_membership": "sources/ZERVAN_Honeybee_RevB_FULL_PACKAGE(5).zip → ZERVAN_Honeybee_RevB_FULL_PACKAGE/images/03_Honeybee_EW_Traversal_Velocity.png (frozen master); uploaded variant ≠ frozen master",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "REMAKE-REQUIRED",
+        "seat_c_evidence_note": "Seat C reports later variant; pixel difference 30.4 versus frozen Honeybee image, hash prefix 44e08437. Not frozen board.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "44e0843720bd6f08001563db71dd7a9029ce8d7083f56f428412996f03b1c901",
+        "reconciliation_authority": "Seat C reported; Seat B independent source verification PASS",
+        "frozen_master_source": "sources/ZERVAN_Honeybee_RevB_FULL_PACKAGE(5).zip → ZERVAN_Honeybee_RevB_FULL_PACKAGE/images/03_Honeybee_EW_Traversal_Velocity.png",
+        "frozen_master_verification": "SEAT-B-INDEPENDENT-BYTE-PASS"
+      },
+      {
+        "image_id": "VIS-02",
+        "uploaded_filename": "1B67C750-41C3-41E6-B7DF-A787306E6119(4).jpeg",
+        "subject": "Honeybee — Through-Center Traversal",
+        "bytes": 735625,
+        "sha256": "e745690f4464f700c65568fcf80e10e686137d50a2d4b578cf2d6fe3e65289a7",
+        "role": "visual_reference",
+        "freeze_authority": "frozen master, dual-seat verified",
+        "package_membership": "sources/ZERVAN_Honeybee_RevB_FULL_PACKAGE(5).zip → ZERVAN_Honeybee_RevB_FULL_PACKAGE/images/02_Honeybee_Through_Center_Traversal.png",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "FROZEN-CURRENT (Seat C reported)",
+        "seat_c_evidence_note": "Seat C reports byte-identical frozen Honeybee original, hash prefix 6faff6ae; source Honeybee package hash prefix 19ca518e.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "6faff6ae01ef8334c0af2424716f3e83e5d3d155d6e1111d5dc7a6af91c3a77a",
+        "reconciliation_authority": "Seat C reported; Seat B independent source verification PASS",
+        "frozen_master_source": "sources/ZERVAN_Honeybee_RevB_FULL_PACKAGE(5).zip → ZERVAN_Honeybee_RevB_FULL_PACKAGE/images/02_Honeybee_Through_Center_Traversal.png",
+        "frozen_master_verification": "SEAT-B-INDEPENDENT-BYTE-PASS + SEAT-C-RECEIVED-BYTES-PASS"
+      },
+      {
+        "image_id": "VIS-03",
+        "uploaded_filename": "933B4D03-2D67-45B9-ABBC-561FA09E87EA(6).jpeg",
+        "subject": "Cerberus R10 + Honeybee — Room and Hallway",
+        "bytes": 818165,
+        "sha256": "444137a4b069c5e3bc362a837742de872b920e24068f92bf54178fa4987f2154",
+        "role": "visual_reference",
+        "freeze_authority": "frozen master, dual-seat verified",
+        "package_membership": "Zero R1 → 05_Room_Hallway_RevB.zip → ZERVAN_Room_Hallway_RevB_FROZEN.jpeg",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "FROZEN-MASTER-LINKED (Seat C reported)",
+        "seat_c_evidence_note": "Seat C reports R1 hash 444137a4 matches frozen master; Room/Hallway package hash prefix 00fd7a58 inside Zero.",
+        "sha256_semantics": "frozen master (also identical to uploaded copy)",
+        "frozen_master_sha256": "444137a4b069c5e3bc362a837742de872b920e24068f92bf54178fa4987f2154",
+        "reconciliation_authority": "Seat C reported; Seat B independent source verification PASS",
+        "frozen_master_source": "sources/ZERVAN_ZERO_RevB_Instantiation_Candidate_CORRECTED_R1_2026-12-01(2).zip → ZERVAN_ZERO_RevB_Instantiation_Candidate_2026-12-01/components/05_Room_Hallway_RevB.zip → ZERVAN_Room_Hallway_RevB_FROZEN.jpeg",
+        "frozen_master_verification": "SEAT-B-INDEPENDENT-BYTE-PASS"
+      },
+      {
+        "image_id": "VIS-04",
+        "uploaded_filename": "2953A193-F777-4AA7-A9D6-DAFDA06EC3D5(8).jpeg",
+        "subject": "Skyfall — Outward Reflection Discharge Pathway",
+        "bytes": 790802,
+        "sha256": "ab57909038e372ba508a6df1d646fb7b9b42455d12ebe64181d44f5df4484e83",
+        "role": "visual_reference",
+        "freeze_authority": "index-verified; bytes not held",
+        "package_membership": "Protocol R3 index (Skyfall R2)",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "SEMANTIC-MATCH; BYTE-UNVERIFIED",
+        "seat_c_evidence_note": "Semantic match to Protocol R3 index (Skyfall R2); byte identity of received image not established.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "688d997d6b6baa3ff34d93c06cb77a583cd01b99b9727ee1f08594e8cd681abb",
+        "reconciliation_authority": "Seat C reported; Seat B independent source verification PENDING",
+        "frozen_master_source": "Protocol R3 index reference only",
+        "frozen_master_verification": "INDEX-ONLY-NOT-BYTE-VERIFIED"
+      },
+      {
+        "image_id": "VIS-05",
+        "uploaded_filename": "Azimuth_RevB_ring_fixed(1).webp",
+        "subject": "Azimuth — Time-Space Relational Resolution Engine",
+        "bytes": 378994,
+        "sha256": "4f16f6ac179dcfdcc587604da4a82d3b44195a06c5340c8267b0f5876d5dfbf1",
+        "role": "visual_reference",
+        "freeze_authority": "frozen master, dual-seat verified",
+        "package_membership": "Protocol R3 05_IMAGE_INDEX.md (Azimuth R3 d1d97fc5)",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "FROZEN-CURRENT (Seat C reported)",
+        "seat_c_evidence_note": "Seat C reports byte-identical Azimuth original hash prefix 464c06e0; Protocol R3 index; Azimuth R3 package prefix d1d97fc5.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "464c06e04d30a29b4dafb559b1519dc3672dc26f4e4c6f61574170c485a6b1b1",
+        "reconciliation_authority": "Seat B independent index verification PASS; Seat C received-bytes PASS",
+        "frozen_master_source": "Protocol R3 index reference only",
+        "frozen_master_verification": "INDEX-MATCH + SEAT-C-RECEIVED-BYTES-PASS"
+      },
+      {
+        "image_id": "VIS-06",
+        "uploaded_filename": "3CEA09BE-6634-4E43-9B67-8B591EF45568(2).webp",
+        "subject": "Dynamic Context Engine and Reinstantiation",
+        "bytes": 426808,
+        "sha256": "82db2d28670693a3991a1fa28f2abf180e1e27cdf1091f942e8e3e625eb5e291",
+        "role": "visual_reference",
+        "freeze_authority": "not independently adjudicated",
+        "package_membership": "not reconciled",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "REMAKE-REQUIRED; ARCHITECTURAL-ILLUSTRATION",
+        "seat_c_evidence_note": "Seat C reports conflicting Seat G labeling, Genall typo, and unimplemented context drawdown/reinstantiation behavior.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "NOT AVAILABLE IN FULL FROM SEAT C MESSAGE",
+        "reconciliation_authority": "Seat C reported; pending independent Seat B confirmation",
+        "approved_production": {
+          "status": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+          "sha256": "4aef405cbed604707198884350b8c4702a36a87d026a934861147282424b5d6f",
+          "source_sha256": "95c5175979a4972a515e29972e04a6399b6058f83acabc232fbd4954f03d4402",
+          "source_status": "SUPERSEDED-HISTORY",
+          "production_filename": "VIS-06_production.png"
+        }
+      },
+      {
+        "image_id": "VIS-07",
+        "uploaded_filename": "4A1C16CF-4979-467C-88C8-D6123D289007(9).jpeg",
+        "subject": "Amplitude — Integrated Wave Cycle / Ring and Space (Slide 2)",
+        "bytes": 605022,
+        "sha256": "a95a481bcf43ce44cf36235e6e8fe647642ba3d90cd836facd39e94a49548b26",
+        "role": "visual_reference",
+        "freeze_authority": "not independently adjudicated",
+        "package_membership": "not reconciled",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "REMAKE-REQUIRED",
+        "seat_c_evidence_note": "Seat C reports n=12 frequency/time errors and n=14 frequency/time errors in harmonic table.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "NOT AVAILABLE IN FULL FROM SEAT C MESSAGE",
+        "reconciliation_authority": "Seat C reported; pending independent Seat B confirmation",
+        "approved_production": {
+          "status": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+          "sha256": "1fa2305d288a613eadb442435ab83a5af8733f9d6f17266f950c62306c8249e0",
+          "source_sha256": "da88cd92f3cab2ecb342886bcddcd2ea71e69a49e0adb5e325598238aca08812",
+          "source_status": "SUPERSEDED-HISTORY",
+          "production_filename": "VIS-07_production.png"
+        }
+      },
+      {
+        "image_id": "VIS-08",
+        "uploaded_filename": "IMG_2588(7).jpeg",
+        "subject": "Amplitude — Pump/Event Time (Slide 1, primary)",
+        "bytes": 650439,
+        "sha256": "50ce4a022107e1722f2c4794d3fe45c93d1bc7f51c97f135d439a05ea1ea8bd0",
+        "role": "primary_visual_candidate",
+        "freeze_authority": "not independently adjudicated",
+        "package_membership": "not reconciled",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "PRIMARY-LAYOUT-CANDIDATE",
+        "seat_c_evidence_note": "Seat C reports corrected neutral OBJECT / QUESTION label; primary versus VIS-09 subject to Human Gate.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "NOT AVAILABLE IN FULL FROM SEAT C MESSAGE",
+        "reconciliation_authority": "Seat C reported; pending independent Seat B confirmation",
+        "approved_production": {
+          "status": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+          "sha256": "7affaef25dc9ddc917975aee9b6a090edb313a661023f697808c8963becfdc6f",
+          "source_sha256": "7852a7eefabe36c79667478eb03f5756c0300ad5c506082c6d795b1c4a411d24",
+          "source_status": "SUPERSEDED-HISTORY",
+          "production_filename": "VIS-08_production.png"
+        }
+      },
+      {
+        "image_id": "VIS-09",
+        "uploaded_filename": "Slide1_Pump_Amplitude_Event_Time.webp",
+        "subject": "Amplitude — Pump/Event Time (Slide 1, retired)",
+        "bytes": 189988,
+        "sha256": "e95cdfa723984bea6ba4100556f10380b8da9dafd3268602af0419a94d7741a7",
+        "role": "alternate_visual",
+        "freeze_authority": "not independently adjudicated",
+        "package_membership": "not reconciled",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "ALTERNATE-LAYOUT; LABEL-DEFECT",
+        "seat_c_evidence_note": "Seat C reports EVENT MODEL (AJ RULING) label; not primary.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "NOT AVAILABLE IN FULL FROM SEAT C MESSAGE",
+        "reconciliation_authority": "Seat C reported; pending independent Seat B confirmation"
+      },
+      {
+        "image_id": "VIS-10",
+        "uploaded_filename": "324995A1-1E92-4809-99E8-C7FECFEF813A(1).webp",
+        "subject": "32 Synchronized Amplitude Waveforms",
+        "bytes": 426312,
+        "sha256": "55cdfea9217655ced3520db48b67442ccef2dbb3ede5457033b2bd6091a7a084",
+        "role": "visual_reference",
+        "freeze_authority": "NO-FROZEN-RECORD; content PASS reported by Seat C",
+        "package_membership": "NO-FROZEN-RECORD",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "NO-FROZEN-RECORD; CONTENT-PASS",
+        "seat_c_evidence_note": "Seat C received a separately encoded copy (SHA-256 e88b0815…84ad), confirmed content PASS, no frozen board in packages. Seat B transport hash retained separately.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": null,
+        "reconciliation_authority": "Seat C content verification PASS; no frozen master exists",
+        "seat_c_receipt": "RECEIVED",
+        "seat_c_received_transport_sha256": "e88b0815a57569994cac029c6bda389c166fab5be1a49d3b3b23b9b70e8e84ad",
+        "seat_c_received_transport_bytes": 3088148,
+        "approved_production": {
+          "status": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+          "sha256": "c596bed6e95b61aff6aac77a1ac2a4075d6caea4941f4f47acf454468a05ff8b",
+          "source_sha256": "e88b0815a57569994cac029c6bda389c166fab5be1a49d3b3b23b9b70e8e84ad",
+          "source_status": "SUPERSEDED-HISTORY",
+          "production_filename": "VIS-10_production.png"
+        }
+      },
+      {
+        "image_id": "VIS-11",
+        "uploaded_filename": "13852413-B38C-4D85-ABC9-D6BB2897DF97.webp",
+        "subject": "Chronos Engine — Timing and Synchronization",
+        "bytes": 369458,
+        "sha256": "dd4767a17753b17e8d41c8f821727776a917fe865e004d9d46d7fd64cd54625d",
+        "role": "visual_reference",
+        "freeze_authority": "not independently adjudicated",
+        "package_membership": "not reconciled",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "NO-FROZEN-RECORD",
+        "seat_c_evidence_note": "Seat C reports no frozen Chronos board in packaged sources; visual content consistent with Rev-B baseline; retired values only in retired box.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "NOT AVAILABLE IN FULL FROM SEAT C MESSAGE",
+        "reconciliation_authority": "Seat C reported; pending independent Seat B confirmation"
+      },
+      {
+        "image_id": "VIS-12",
+        "uploaded_filename": "5DB5A2F1-1428-418A-8444-60EF71D53D81.webp",
+        "subject": "Processor Instantiation Manifest",
+        "bytes": 438464,
+        "sha256": "a5b00c5def8ea3a2296f2b2d34ed7b3200f682b9151868b3b37dde590a8b1d5c",
+        "role": "visual_reference",
+        "freeze_authority": "frozen master, dual-seat verified",
+        "package_membership": "sources/ZERVAN_Genesis_RevB_Full_Clean_Freeze(3).zip → ZERVAN_Genesis_RevB_Instantiation_Manifest.png",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "FROZEN-CURRENT (Seat C reported)",
+        "seat_c_evidence_note": "Seat C reports byte-identical Genesis processor manifest hash prefix 6aa55868; Genesis package prefix 553f4a2d. Historical hash-pending text remains.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "6aa55868b4e684010ae163a194011bc146f3ab560a59d460c33532c0aa714c33",
+        "reconciliation_authority": "Seat C reported; Seat B independent source verification PASS",
+        "frozen_master_source": "sources/ZERVAN_Genesis_RevB_Full_Clean_Freeze(3).zip → ZERVAN_Genesis_RevB_Instantiation_Manifest.png",
+        "frozen_master_verification": "SEAT-B-INDEPENDENT-BYTE-PASS + SEAT-C-RECEIVED-BYTES-PASS"
+      },
+      {
+        "image_id": "VIS-13",
+        "uploaded_filename": "CC643BCB-856C-4AD0-9CEE-0152AF0EE0C7.webp",
+        "subject": "Amplitude Architecture — Cerberus / Honeybee / Sextant",
+        "bytes": 450988,
+        "sha256": "5e5345db314098b6fbc4e55ea48d71e3c20e478c128cccc5c57351ac59c1ae35",
+        "role": "visual_reference",
+        "freeze_authority": "not independently adjudicated",
+        "package_membership": "not reconciled",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "REMAKE-REQUIRED",
+        "seat_c_evidence_note": "Seat C reports unqualified Honeybee counter-rotation marked PASS and two AJ Ruling labels.",
+        "sha256_semantics": "Seat B uploaded transport file hash; not frozen master hash unless independently verified",
+        "frozen_master_sha256": "NOT AVAILABLE IN FULL FROM SEAT C MESSAGE",
+        "reconciliation_authority": "Seat C reported; pending independent Seat B confirmation",
+        "approved_production": {
+          "status": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+          "sha256": "8e534a60558591126c5dbceb340b54c22dc66dee9b84f89364b34f9971736245",
+          "source_sha256": "21a275fcf3314054d447cc4371f2c864856f0283de6331509f3b705718ddeafe",
+          "source_status": "SUPERSEDED-HISTORY",
+          "production_filename": "VIS-13_production.png"
+        }
+      },
+      {
+        "image_id": "VIS-14",
+        "uploaded_filename": "3371dbe9a893ad59497cb4a04401306e4a4320e3.png",
+        "subject": "Computer Science Room (CS Room) — ZERVAN nested inside CS Room",
+        "bytes": 3606414,
+        "sha256": "b0df3a90537abd627f84288653c84dc928cc1d6ba7b0626037a904045cd001df",
+        "role": "visual_reference",
+        "freeze_authority": "FULL AND CLEAN FREEZE (AJ) — production board",
+        "package_membership": "NO-FROZEN-RECORD in packaged sources; concept illustration",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "CORRECTED; CONCEPT-ILLUSTRATION",
+        "seat_c_evidence_note": "Rates verified: Spin (Movement) 1,542 Hz; Revolve (Revolution) 48.1875 Hz; Topology 4 × 8; Envelope 4,096 bits / 512 B (4 × 128 B). Seat C vector corrections: DEPLOY recolored to row white; SOFTWAARE → SOFTWARE. 0 pixels changed outside corrections.",
+        "sha256_semantics": "source = fourth render as received by Seat C",
+        "frozen_master_sha256": "640213da97553b56e0512c059ccd3c1530f2513fa333f03876695020dcf4218a",
+        "reconciliation_authority": "Seat C correction; Human Gate freeze",
+        "approved_production": {
+          "status": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+          "sha256": "640213da97553b56e0512c059ccd3c1530f2513fa333f03876695020dcf4218a",
+          "svg_sha256": "395b29ff2fe6b8cdf85505c5e28edfe84b7e25779ab37a90872ca65bbbfee76e",
+          "source_sha256": "b0df3a90537abd627f84288653c84dc928cc1d6ba7b0626037a904045cd001df",
+          "source_status": "SUPERSEDED-HISTORY",
+          "production_filename": "CS_ROOM_production.png"
+        }
+      },
+      {
+        "image_id": "VIS-15",
+        "uploaded_filename": "E7586741-4C4C-4CA3-BD12-7181D97661F1.png",
+        "subject": "Zervan Visual Handoff Protocol (Rev-B) — image-based continuity with validation and revalidation",
+        "bytes": 2390382,
+        "sha256": "36bed2d3047e46be00933acdc2df681cd30e5180f2e238e6efe7603cc10b7653",
+        "role": "protocol_reference",
+        "freeze_authority": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+        "package_membership": "NO-FROZEN-RECORD in packaged sources; protocol board",
+        "canonical_promotion": "NONE",
+        "seat_c_disposition": "CORRECTED",
+        "seat_c_evidence_note": "Step 4 line corrected: 'against (tha initial cerroboration).' + stray garbled text → 'against (the initial corroboration).' Board states Images ≠ Canon; canon (versioned files, hashes, records) is authoritative. 0 pixels changed outside the edit box.",
+        "sha256_semantics": "source = upload as received by Seat C",
+        "frozen_master_sha256": "24d9b62a7848232e2fcb2123a3e76d28c68b088a5720e6f2a7b453981ad9d472",
+        "reconciliation_authority": "Seat C correction; Seat B manifest review; Human Gate FULL AND CLEAN FREEZE (AJ)",
+        "approved_production": {
+          "status": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+          "sha256": "24d9b62a7848232e2fcb2123a3e76d28c68b088a5720e6f2a7b453981ad9d472",
+          "svg_sha256": "41d9f1694e4b4078076c1754613a6fb83a8c4b1cdafdf85fd19bf0d8339cb3c2",
+          "source_sha256": "36bed2d3047e46be00933acdc2df681cd30e5180f2e238e6efe7603cc10b7653",
+          "source_status": "SUPERSEDED-HISTORY",
+          "production_filename": "Visual_Handoff_Protocol_production.png"
+        }
+      }
+    ],
+    "count": 15,
+    "image_freeze_status": "VIS-15 FULL AND CLEAN FREEZE (AJ); prior Seat C review findings retained as attributed evidence; no independent Seat B production PNG pixel/byte comparison",
+    "alternate_image_warning": "VIS-08 primary layout candidate, VIS-09 alternate with label defect, per Seat C; Human Gate selection not inferred",
+    "package_scope_unchanged": true,
+    "not_embedded_in_six_mobile_archives_by_this_revision": true
+  },
+  "manifest_revision": {
+    "revision": "R8",
+    "based_on": "R7 FULL AND CLEAN FREEZE (AJ) eab539c1…61ef; R7 file unchanged",
+    "scope": "VIS-15 Visual Handoff Protocol added; corrected production board FULL AND CLEAN FREEZE (AJ). No other VIS-01–VIS-14 or mobile archive records changed.",
+    "seat_c_review": "Built by Seat C",
+    "seat_b_review": "PASS — R7→R8 manifest differential and structural review; production PNG independent byte verification not completed",
+    "canonical_promotion": "NONE",
+    "freeze": "FULL AND CLEAN FREEZE (AJ) — 2026-12-09",
+    "freeze_authority": "AJ — sole Human Gate",
+    "verification_limitation": "VIS-15 production PNG SHA-256 is the Seat C supplied production identifier; independent byte verification of the PNG was not completed."
+  }
+}

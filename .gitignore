@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+/out/
+/.qualification/
+.DS_Store
+_incoming/
