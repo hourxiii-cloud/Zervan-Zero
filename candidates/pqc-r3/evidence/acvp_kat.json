@@ -1,0 +1,9 @@
+{
+  "source": "usnistgov/ACVP-Server @ c719d09ba78c58c8a2083f0967c23fafb2e088bc (gen-val/json-files)",
+  "files": {},
+  "rows": [],
+  "limits": "The library (cryptography 50.0.1) accepts private keys only as seeds and takes no caller-supplied encapsulation\nrandomness, so vectors that need an expanded dk/sk or a fixed m cannot be driven through it. Those are reported as\nnot runnable; the requirement then stays NOT RUN, never PASS.",
+  "result_fips203": "NOT RUN",
+  "result_fips204": "NOT RUN",
+  "reason": "vectors directory not supplied"
+}

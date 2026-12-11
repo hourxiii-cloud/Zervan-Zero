@@ -1,5 +1,5 @@
 {
-  "package": "ZERVAN_PQC_R3_B2_Candidate_R3",
+  "package": "ZERVAN_PQC_R3_B2_Candidate_R4",
   "integrity": "PASS",
   "runtime": {
     "python": "3.13.18",
@@ -8,10 +8,10 @@
     "mlkem768_mldsa65": "available"
   },
   "runtime_preflight": "PASS",
-  "started_utc": "2026-12-11T17:39:14Z",
+  "started_utc": "2026-12-11T18:08:27Z",
   "unit_and_security_tests": {
-    "total": 79,
-    "passed": 79,
+    "total": 82,
+    "passed": 82,
     "failed": 0,
     "tests": [
       {
@@ -567,6 +567,30 @@
         "detail": ""
       },
       {
+        "test": "test_preflight.Preflight.test_T_PRE_01_qualified_runtime_accepted",
+        "ids": [
+          "T-PRE-01"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_preflight.Preflight.test_T_PRE_02_missing_or_empty_values_fail_closed",
+        "ids": [
+          "T-PRE-02"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_preflight.Preflight.test_T_PRE_03_wrong_versions_rejected",
+        "ids": [
+          "T-PRE-03"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
         "test": "test_rekey.Rekey.test_T_RK_01_basic_rekey_data_continuity",
         "ids": [
           "T-RK-01"
@@ -654,37 +678,49 @@
       "rc": 0,
       "stdout": "PASS enabled_p256_paths=0",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.2
     },
     "memscan_1": {
       "rc": 0,
       "stdout": "PASS copies=0",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.2
     },
     "memscan_2": {
       "rc": 0,
       "stdout": "PASS copies=0",
       "stderr": "",
-      "seconds": 0.3
+      "seconds": 0.2
     },
     "memscan_3": {
       "rc": 0,
       "stdout": "PASS copies=0",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.2
     },
     "genesis_check": {
       "rc": 0,
       "stdout": "PASS NOT RUN",
       "stderr": "",
-      "seconds": 0.1
+      "seconds": 0.0
+    },
+    "acvp_kat": {
+      "rc": 0,
+      "stdout": "NOT RUN (no vectors)",
+      "stderr": "",
+      "seconds": 0.0
+    },
+    "mutation_check": {
+      "rc": 0,
+      "stdout": "PASS 5/5",
+      "stderr": "",
+      "seconds": 0.5
     },
     "perf": {
       "rc": 0,
-      "stdout": "perf done 187.5 s",
+      "stdout": "perf done 107.5 s",
       "stderr": "",
-      "seconds": 187.6
+      "seconds": 107.6
     }
   },
   "requirements": [
@@ -698,13 +734,13 @@
       "req": "R-02",
       "requirement": "ML-DSA-65 conformance (hedged, context strings)",
       "result": "NOT RUN",
-      "evidence": "Round-trip/size/context/hedged tests PASS (3). Official FIPS 204 / ACVP known-answer vectors were not available offline: KAT NOT RUN."
+      "evidence": "Round-trip/size/context/hedged tests PASS (3). ACVP KATs NOT RUN: vectors directory not supplied. acvp_kat.json"
     },
     {
       "req": "R-03",
       "requirement": "ML-KEM-768 conformance and input validation",
       "result": "NOT RUN",
-      "evidence": "Round-trip/size, invalid ek, implicit rejection PASS (3). FIPS 203 / ACVP KATs NOT RUN (vectors unavailable offline)."
+      "evidence": "Round-trip/size, invalid ek, implicit rejection PASS (3). ACVP KATs NOT RUN: vectors directory not supplied. acvp_kat.json"
     },
     {
       "req": "R-04",
@@ -806,7 +842,7 @@
       "req": "R-20",
       "requirement": "Loss recovery (F8; R3.3 carousel + R3.4 hs_id binding and monotonic deadlines)",
       "result": "PASS",
-      "evidence": "14 tests (T-LOSS-01..10, T-POL-01..03 incl. 01b); perf.json M4 at 5% loss: handshake 100.0%, first-attempt rekey 100.0% over 1000 trials (proposed acceptance >= 99.9% each; Human Gate sets the final value). Handshake success by loss: 10pct_loss=1.000, 1pct_loss=1.000, 20pct_loss=1.000, 5pct_loss=1.000, no_loss=1.000"
+      "evidence": "14 tests (T-LOSS-01..10, T-POL-01..03 incl. 01b); mutation_check.json PASS; perf.json M4 at 5% loss: handshake 100.0%, first-attempt rekey 100.0% over 1000 trials (proposed acceptance >= 99.9% each; Human Gate sets the final value). Handshake success by loss: 10pct_loss=1.000, 1pct_loss=1.000, 20pct_loss=1.000, 5pct_loss=1.000, no_loss=1.000"
     },
     {
       "req": "DEV-1",
@@ -821,5 +857,5 @@
     "NOT RUN": 4,
     "NOT IMPLEMENTED": 1
   },
-  "finished_utc": "2026-12-11T17:42:29Z"
+  "finished_utc": "2026-12-11T18:10:19Z"
 }

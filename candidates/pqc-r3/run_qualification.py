@@ -1,8 +1,9 @@
 """ZERVAN PQC R3 — B2 qualification runner (single command).
-Usage: python3 -I -B run_qualification.py <out_dir outside the package> [--model <frozen skyfall/model.py>] [--trials N]
+Usage: python3 -I -B run_qualification.py <out_dir outside the package> [--model <frozen skyfall/model.py>] [--kat <ACVP vectors dir>] [--trials N]
 1. Integrity first: every file must match SHA256SUMS.txt; unlisted files or bytecode -> exit 2.
    Runtime pre-flight next: Python, cryptography and OpenSSL must match the qualified runtime -> otherwise exit 3.
-2. Unit/security tests (unittest), P-256 audit, memory inspection (3 runs), Genesis check, performance + M1..M4.
+2. Unit/security tests (unittest), P-256 audit, memory inspection (3 runs), Genesis check, ACVP known-answer tests,
+   policy mutation check, performance + M1..M4.
 3. Writes QUALIFICATION_REPORT.json and .md to out_dir. Exit 0 only if no FAIL is recorded."""
 import hashlib
 import json
@@ -52,6 +53,20 @@ ID_MAP = {}
 REQUIRED_RUNTIME = {"python": "3.13", "cryptography": "50.0.1", "openssl": "OpenSSL 4.0.2"}
 
 
+def check_runtime(rt):
+    """Pure comparison against REQUIRED_RUNTIME. Fail closed: a missing or unreadable value is a mismatch."""
+    problems = []
+    py, cr, ossl = rt.get("python"), rt.get("cryptography"), rt.get("openssl")
+    if not (isinstance(py, str) and (py == REQUIRED_RUNTIME["python"] or py.startswith(REQUIRED_RUNTIME["python"] + "."))):
+        problems.append("python %r, required %s.x" % (py, REQUIRED_RUNTIME["python"]))
+    if cr != REQUIRED_RUNTIME["cryptography"]:
+        problems.append("cryptography %r, required %s" % (cr, REQUIRED_RUNTIME["cryptography"]))
+    if not (isinstance(ossl, str) and (ossl == REQUIRED_RUNTIME["openssl"] or
+                                       ossl.startswith(REQUIRED_RUNTIME["openssl"] + " "))):
+        problems.append("openssl %r, required %s" % (ossl, REQUIRED_RUNTIME["openssl"]))
+    return problems
+
+
 def runtime_preflight():
     """Returns (runtime, problems). Versions come from tools/p256_audit.py --runtime in a child process, so this runner
     never imports anything outside the A1.7 import allowlist."""
@@ -71,13 +86,7 @@ def runtime_preflight():
     except Exception as e:  # noqa: BLE001
         rt["mlkem768_mldsa65"] = "unavailable"
         problems.append("ML-KEM-768 / ML-DSA-65 unavailable: %s" % type(e).__name__)
-    if not (rt["python"] == REQUIRED_RUNTIME["python"] or rt["python"].startswith(REQUIRED_RUNTIME["python"] + ".")):
-        problems.append("python %s, required %s.x" % (rt["python"], REQUIRED_RUNTIME["python"]))
-    if rt["cryptography"] is not None and rt["cryptography"] != REQUIRED_RUNTIME["cryptography"]:
-        problems.append("cryptography %s, required %s" % (rt["cryptography"], REQUIRED_RUNTIME["cryptography"]))
-    o = rt["openssl"]
-    if o is not None and not (o == REQUIRED_RUNTIME["openssl"] or o.startswith(REQUIRED_RUNTIME["openssl"] + " ")):
-        problems.append("%s, required %s" % (o, REQUIRED_RUNTIME["openssl"]))
+    problems += check_runtime(rt)
     return rt, problems
 
 
@@ -137,6 +146,7 @@ def main():
         print("refusing to write reports inside the package")
         sys.exit(2)
     model = a[a.index("--model") + 1] if "--model" in a else ""
+    kat = a[a.index("--kat") + 1] if "--kat" in a else ""
     trials = int(a[a.index("--trials") + 1]) if "--trials" in a else 1000
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     sys.dont_write_bytecode = True
@@ -164,9 +174,12 @@ def main():
     for k in (1, 2, 3):
         rep["tools"]["memscan_%d" % k] = tool("memscan.py", os.path.join(out, "memscan_run%d.json" % k))
     rep["tools"]["genesis_check"] = tool("genesis_check.py", model, os.path.join(out, "genesis_check.json"))
+    rep["tools"]["acvp_kat"] = tool("acvp_kat.py", kat, os.path.join(out, "acvp_kat.json"))
+    rep["tools"]["mutation_check"] = tool("mutation_check.py", os.path.join(out, "mutation_check.json"))
     rep["tools"]["perf"] = tool("perf.py", os.path.join(out, "perf.json"), str(trials))
     load = lambda f: json.load(open(os.path.join(out, f))) if os.path.exists(os.path.join(out, f)) else None  # noqa
     p256, gen, perf = load("p256_audit.json"), load("genesis_check.json"), load("perf.json")
+    katr, mut = load("acvp_kat.json"), load("mutation_check.json")
     mem = [load("memscan_run%d.json" % k) for k in (1, 2, 3)]
 
     def ut_status(prefixes):
@@ -185,13 +198,30 @@ def main():
         "PASS" if p256 and p256["result"] == "PASS" and s == "PASS" else "FAIL",
         "p256_audit.json (enabled paths: %s); T-HS-07" % (p256 and p256["enabled_p256_paths"]))
     s, n = ut_status(["T-DSA"])
-    req("R-02", "ML-DSA-65 conformance (hedged, context strings)", "NOT RUN",
-        "Round-trip/size/context/hedged tests %s (%d). Official FIPS 204 / ACVP known-answer vectors were not "
-        "available offline: KAT NOT RUN." % (s, n))
+    def kat_part(k):
+        if not katr or katr.get("result_" + k) is None:
+            return "NOT RUN", "ACVP KAT tool produced no result"
+        res = katr["result_" + k]
+        if katr.get("reason"):
+            return res, "ACVP KATs %s: %s" % (res, katr["reason"])
+        sm = katr["summary_" + k]
+        nr = sorted({r["reason"] for r in katr["rows"] if r["set"].startswith("ML-KEM" if k == "fips203" else "ML-DSA")
+                     and r["not_runnable"]})
+        return res, ("ACVP KATs (%s; vectors %s): %d run, %d passed, %d failed, %d not runnable, %d unhandled%s"
+                     % (katr["source"], katr["vectors_integrity"], sm["ran"], sm["passed"], sm["failed"],
+                        sm["not_runnable"], sm["unhandled"], (". Not runnable: " + "; ".join(nr)) if nr else ""))
+
+    def combine(unit_status, kat_status):
+        if unit_status == "FAIL" or kat_status == "FAIL":
+            return "FAIL"
+        return "PASS" if unit_status == "PASS" and kat_status == "PASS" else "NOT RUN"
+    k4, e4 = kat_part("fips204")
+    req("R-02", "ML-DSA-65 conformance (hedged, context strings)", combine(s, k4),
+        "Round-trip/size/context/hedged tests %s (%d). %s. acvp_kat.json" % (s, n, e4))
     s, n = ut_status(["T-KEM"])
-    req("R-03", "ML-KEM-768 conformance and input validation", "NOT RUN",
-        "Round-trip/size, invalid ek, implicit rejection %s (%d). FIPS 203 / ACVP KATs NOT RUN (vectors unavailable "
-        "offline)." % (s, n))
+    k3, e3 = kat_part("fips203")
+    req("R-03", "ML-KEM-768 conformance and input validation", combine(s, k3),
+        "Round-trip/size, invalid ek, implicit rejection %s (%d). %s. acvp_kat.json" % (s, n, e3))
     s, n = ut_status(["T-KDF", "T-AEAD"])
     req("R-04", "HKDF-SHA-384 and AES-256-GCM conformance", s,
         "AES-256-GCM published vectors (McGrew-Viega cases 13/14); HKDF-SHA-384 cross-checked against an independent "
@@ -245,10 +275,10 @@ def main():
     rk5 = m4 and m4["rekey_first_attempt_success_rate"]
     meets = bool(m4) and m4["handshake_success_rate"] >= 0.999 and rk5 is not None and rk5 >= 0.999
     req("R-20", "Loss recovery (F8; R3.3 carousel + R3.4 hs_id binding and monotonic deadlines)",
-        "PASS" if s == "PASS" and meets else "FAIL",
-        "%d tests (T-LOSS-01..10, T-POL-01..03 incl. 01b); perf.json M4 at 5%% loss: handshake %.1f%%, first-attempt rekey %.1f%% over %s trials "
+        "PASS" if s == "PASS" and meets and mut and mut["result"] == "PASS" else "FAIL",
+        "%d tests (T-LOSS-01..10, T-POL-01..03 incl. 01b); mutation_check.json %s; perf.json M4 at 5%% loss: handshake %.1f%%, first-attempt rekey %.1f%% over %s trials "
         "(proposed acceptance >= 99.9%% each; Human Gate sets the final value). Handshake success by loss: %s"
-        % (n, 100 * m4["handshake_success_rate"] if m4 else -1, 100 * (rk5 or 0), trials,
+        % (n, mut["result"] if mut else "NOT RUN", 100 * m4["handshake_success_rate"] if m4 else -1, 100 * (rk5 or 0), trials,
            ", ".join("%s=%.3f" % (k.replace("M4_completion_", ""), v) for k, v in sorted(rates.items()))))
     req("DEV-1", "In-session scope narrowing (A1.5 authorization refresh 0x04)", "NOT IMPLEMENTED",
         "A 0x04 record terminates the session; narrowing requires a new handshake. Fail-safe deviation.")

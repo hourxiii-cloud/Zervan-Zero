@@ -1,7 +1,7 @@
 name: pqc-candidate-qualification
 on:
   push:
-    paths: ["candidates/pqc-r3/**", "tools/ci_gate.py", ".github/workflows/pqc-candidate.yml", "requirements.txt", "zero/**"]
+    paths: ["candidates/pqc-r3/**", "tools/ci_gate.py", ".github/workflows/pqc-candidate.yml", "requirements.txt", "zero/**", "vectors/**"]
   workflow_dispatch:
 jobs:
   qualify:
@@ -30,7 +30,7 @@ jobs:
           if h != '228afd848aee399779b867c7174208fd77a25124da81964bcf610e878533b282': sys.exit('FROZEN MODEL HASH MISMATCH')
           open(os.path.join(sys.argv[2], 'model.py'), 'wb').write(b)" "$Z" "$RUNNER_TEMP"
       - name: Qualification run (exit 1 is expected while R-13 is open; the gate below decides)
-        run: python3 -I -B candidates/pqc-r3/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --trials 200 || true
+        run: python3 -I -B candidates/pqc-r3/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --kat vectors/acvp --trials 200 || true
       - run: python3 -I -B tools/ci_gate.py "$RUNNER_TEMP/out/QUALIFICATION_REPORT.json"
       - uses: actions/upload-artifact@v4
         if: always()

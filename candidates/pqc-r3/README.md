@@ -1,10 +1,29 @@
-# ZERVAN PQC R3 — Clean Replacement, B2 Candidate R3
+# ZERVAN PQC R3 — Clean Replacement, B2 Candidate R4
 
 Human Gate: AJ (sole promotion and cutover authority) · Built by Seat C · For independent review by Seat B
 Status: **B2 CANDIDATE — NOT QUALIFIED — NOT FROZEN — NO CANON PROMOTION**
 Existing P-256 baseline: authorized and untouched. This package contains no P-256 path.
 
-## What changed from candidate R2 (`28374ec9…926f`)
+## What changed from candidate R3 (`41ea6b8a…2249`)
+Protocol code (`zpqc/`) is unchanged. Three additions:
+- **FIPS 203 / 204 known-answer tests** `tools/acvp_kat.py` (`--kat <dir>`). Vectors: NIST `usnistgov/ACVP-Server` @
+  `c719d09ba78c58c8a2083f0967c23fafb2e088bc`, `gen-val/json-files/*/internalProjection.json`, each pinned by SHA-256
+  inside the tool (any mismatch is a FAIL). Only ML-KEM-768 and ML-DSA-65 groups are used. Run through the same
+  library calls as the protocol: ML-KEM keyGen (seed d‖z → ek), encapsulation-key check, ML-DSA keyGen (seed → pk),
+  sigVer for every interface (external pure, external pre-hash, internal, internal external-mu), and verification of
+  every sigGen expected signature. **Not runnable through this library:** ML-KEM encapsulation (no caller-supplied m),
+  decapsulation and decapsulation-key check (no expanded dk), ML-DSA signing (no expanded sk). Because of these,
+  R-02 and R-03 stay NOT RUN even when every runnable vector passes; any wrong answer makes them FAIL. Closing them
+  fully needs the Rust/C build (the same path as R-13). NIST marks the encapDecap file `isSample: true`; recorded.
+- **Pre-flight fails closed** (Seat B R3 finding): a missing, empty or unreadable Python, `cryptography` or OpenSSL
+  version is a mismatch (exit 3). `tests/test_preflight.py` T-PRE-01..03; restoring the old behaviour fails T-PRE-02.
+- **Mutation check as a tool** `tools/mutation_check.py` (Seat B R3 caveat): removes or inverts each policy in a
+  temporary copy and requires exactly its own test to fail. Runs in every qualification; R-20 requires it to PASS.
+
+**Evidence note.** This sandbox has no network, so the delivered `evidence/` ran without vectors (R-02/R-03 show
+"vectors directory not supplied"). The KAT result of record is the CI run, which passes `--kat vectors/acvp`.
+
+## What changed from candidate R2 (`28374ec9…926f`) — carried from R3
 Protocol code (`zpqc/`) is unchanged. Two additions: the regression tests Seat B asked for in its R2 review, and a
 pre-flight that follows from Seat B's failed reproduction on `cryptography` 46.0.4:
 - **Runtime pre-flight.** After integrity, the runner checks the runtime against the qualified one (Python 3.13.x,
@@ -16,7 +35,7 @@ pre-flight that follows from Seat B's failed reproduction on `cryptography` 46.0
   backoff and D6, T-POL-03 (c) partial-M1 cap. Each was attacked by removing its policy from the code: each removal
   is caught by its own test only. Reversing the eviction order is also caught (T-POL-03). They count toward R-20.
 
-## What changed from candidate R1 (`fb508935…5752`) — carried from R2
+## What changed from candidate R1 (`fb508935…5752`) — carried from R2 and R3
 Implements R3.3 (fragment loss recovery by carousel) and R3.4 (hs_id bound into M1–M3; monotonic deadlines).
 - Handshake bodies carry hs_id. M1 4,650 B + variable (13 fragments typical), M2 4,586 B (13), M3 3,466 B (10).
 - Control header 16 B (365 B chunks); rekey fragment header 9 B with epoch (345 B chunks).
@@ -44,14 +63,14 @@ via Python `cryptography` 50.0.1 on OpenSSL 4.0.2. Profile E only; Profile I dis
 
 ## Run
 ```
-python3 -I -B run_qualification.py <output dir outside this package> --model <frozen skyfall/model.py> --trials 1000
+python3 -I -B run_qualification.py <output dir outside this package> --model <frozen skyfall/model.py> --kat <ACVP vectors dir> --trials 1000
 ```
 Integrity runs first (unlisted file, changed file or bytecode → exit 2), then the runtime pre-flight (mismatch → exit 3). The frozen model is Zero R1 (`c2658a1f…`) →
 `components/03_Skyfall_RevB_R2.zip` → `skyfall/model.py`, SHA-256 `228afd84…b282`. It is parsed, never executed.
 Exit code is 0 only if nothing FAILs; this candidate exits 1 because R-13 is a recorded FAIL.
 
 ## Results of the delivered run (`evidence/`)
-Unit and security tests: **79/79 PASS**. Requirements: **15 PASS · 1 FAIL · 4 NOT RUN · 1 NOT IMPLEMENTED**.
+Unit and security tests: **82/82 PASS**. Requirements: **15 PASS · 1 FAIL · 4 NOT RUN · 1 NOT IMPLEMENTED**.
 
 **R-20 Loss recovery (was F8 FAIL): PASS against the proposed ≥ 99.9% acceptance.** Over 1,000 trials at each loss rate:
 
@@ -71,7 +90,8 @@ the positive control finding live keys each time. That is an observation, not a 
 cleansing and page locking is not implemented. Forward secrecy stays INTENDED. This needs a Rust/C build or a Human
 Gate residual-risk decision.
 
-**NOT RUN:** R-02/R-03 FIPS 203/204 ACVP KATs (vectors unavailable offline); R-16 frozen-component regression;
+**NOT RUN:** R-02/R-03 FIPS 203/204 ACVP KATs (not supplied in this sandbox run; in CI, partially runnable through the
+library as listed above); R-16 frozen-component regression;
 R-19 Genesis transport (O-1).
 **NOT IMPLEMENTED:** DEV-1 in-session scope narrowing (terminates instead).
 

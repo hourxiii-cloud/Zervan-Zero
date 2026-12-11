@@ -13,17 +13,17 @@
       "file": "run_qualification.py",
       "line": 5,
       "pattern": "P-?256",
-      "text": "2. Unit/security tests (unittest), P-256 audit, memory inspection (3 runs), Genesis check, performance + M1..M4."
+      "text": "2. Unit/security tests (unittest), P-256 audit, memory inspection (3 runs), Genesis check, ACVP known-answer tests,"
     },
     {
       "file": "run_qualification.py",
-      "line": 183,
+      "line": 196,
       "pattern": "P-?256",
       "text": "s, n = ut_status([\"T-P256\", \"T-HS-07\"])"
     },
     {
       "file": "run_qualification.py",
-      "line": 184,
+      "line": 197,
       "pattern": "P-?256",
       "text": "req(\"R-01\", \"Single suite, no P-256 enabled anywhere\","
     },
@@ -378,6 +378,18 @@
     },
     {
       "file": "tests/test_conformance.py",
+      "import": "cryptography.hazmat.primitives.asymmetric.mlkem"
+    },
+    {
+      "file": "tools/acvp_kat.py",
+      "import": "cryptography.exceptions.InvalidSignature"
+    },
+    {
+      "file": "tools/acvp_kat.py",
+      "import": "cryptography.hazmat.primitives.asymmetric.mldsa"
+    },
+    {
+      "file": "tools/acvp_kat.py",
       "import": "cryptography.hazmat.primitives.asymmetric.mlkem"
     }
   ],

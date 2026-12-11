@@ -1,0 +1,57 @@
+{
+  "test": "mutation check of policies (a)-(c)",
+  "result": "PASS",
+  "rows": [
+    {
+      "mutant": "none (baseline)",
+      "expected_fail": [],
+      "failed": [],
+      "tests_run": 4,
+      "result": "PASS"
+    },
+    {
+      "mutant": "a: dead_hs suppression removed",
+      "expected_fail": [
+        "test_T_POL_01_dead_hs_suppressed_for_replay_window"
+      ],
+      "failed": [
+        "test_T_POL_01_dead_hs_suppressed_for_replay_window"
+      ],
+      "tests_run": 4,
+      "result": "PASS"
+    },
+    {
+      "mutant": "b: rekey retry backoff set to 0",
+      "expected_fail": [
+        "test_T_POL_02_rekey_retry_backoff"
+      ],
+      "failed": [
+        "test_T_POL_02_rekey_retry_backoff"
+      ],
+      "tests_run": 4,
+      "result": "PASS"
+    },
+    {
+      "mutant": "c: partial-M1 cap disabled",
+      "expected_fail": [
+        "test_T_POL_03_partial_m1_cap"
+      ],
+      "failed": [
+        "test_T_POL_03_partial_m1_cap"
+      ],
+      "tests_run": 4,
+      "result": "PASS"
+    },
+    {
+      "mutant": "c: eviction order reversed (newest dropped)",
+      "expected_fail": [
+        "test_T_POL_03_partial_m1_cap"
+      ],
+      "failed": [
+        "test_T_POL_03_partial_m1_cap"
+      ],
+      "tests_run": 4,
+      "result": "PASS"
+    }
+  ]
+}
