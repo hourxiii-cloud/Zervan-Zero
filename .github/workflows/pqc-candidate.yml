@@ -12,6 +12,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: python3 -m pip install --no-cache-dir -r requirements.txt
+      - name: Rust toolchain (pinned by candidates/pqc-r3/native/zvault/rust-toolchain.toml)
+        working-directory: candidates/pqc-r3/native/zvault
+        run: rustup show active-toolchain || rustup toolchain install; rustc --version; cargo --version
       - name: Runtime versions
         run: |
           python3 -I -B -c "import sys, cryptography; print('python', sys.version.split()[0]); print('cryptography', cryptography.__version__)
@@ -29,8 +32,11 @@ jobs:
           b = z.read(n[0]); h = hashlib.sha256(b).hexdigest(); print(sys.argv[1], n[0], h)
           if h != '228afd848aee399779b867c7174208fd77a25124da81964bcf610e878533b282': sys.exit('FROZEN MODEL HASH MISMATCH')
           open(os.path.join(sys.argv[2], 'model.py'), 'wb').write(b)" "$Z" "$RUNNER_TEMP"
-      - name: Qualification run (exit 1 is expected while R-13 is open; the gate below decides)
-        run: python3 -I -B candidates/pqc-r3/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --kat vectors/acvp --trials 200 || true
+      - name: Qualification run (the gate below decides; the vault needs ~1.6 MiB of lockable memory)
+        run: |
+          sudo prlimit --pid $$ --memlock=67108864:67108864
+          echo "memlock limit (KiB): $(ulimit -l)"
+          python3 -I -B candidates/pqc-r3/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --kat vectors/acvp --trials 200 || true
       - run: python3 -I -B tools/ci_gate.py "$RUNNER_TEMP/out/QUALIFICATION_REPORT.json"
       - uses: actions/upload-artifact@v4
         if: always()

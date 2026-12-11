@@ -5,10 +5,10 @@ NOT IMPLEMENTED can never hide behind an old one."""
 import json
 import sys
 
-KNOWN_OPEN = {
-    "FAIL": {"R-13"},                            # Z2/Z3 zeroization: Rust/C build or Human Gate residual-risk decision
-    "NOT RUN": {"R-02", "R-03", "R-16", "R-19"},  # ACVP KATs (x2), frozen verifier re-run, O-1 Genesis transport
-    "NOT IMPLEMENTED": {"DEV-1"},                 # in-session scope narrowing (fail-safe deviation)
+KNOWN_OPEN = {  # candidate R5: R-13 (Z2/Z3) and R-02/R-03 (full ACVP KATs) are expected to PASS and are no longer listed
+    "FAIL": set(),
+    "NOT RUN": {"R-16", "R-19"},   # frozen verifier re-run (Human Gate disposition); O-1 transport, run in transport R1
+    "NOT IMPLEMENTED": {"DEV-1"},  # in-session scope narrowing (fail-safe deviation)
 }
 
 r = json.load(open(sys.argv[1]))

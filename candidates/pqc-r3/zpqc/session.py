@@ -5,7 +5,7 @@ One envelope opportunity per tick (slot) per direction."""
 from . import constants as C
 from . import handshake as H
 from .authority import PERMIT, VALID, REVOKED, EXPIRED, scope_ops, scope_bytes
-from .crypto import (CryptoFailure, Secret, aead_open, aead_seal, ct_equal, dsa_sign, dsa_verify, hmac384,
+from .crypto import (CryptoFailure, Secret, aead_open, aead_seal, ct_equal, dsa_sign, dsa_verify,
                      kem_decaps, kem_encaps, kem_generate, kid_of, random_bytes, sha384)
 from .enc import Reader, ParseError, u8, u16, u32, u64
 
@@ -249,8 +249,10 @@ class Endpoint:
         for ek in self.epoch_keys.values():
             ek.zeroize()
         self.epoch_keys.clear()
-        if self.hs.get("prk"):
-            self.hs["prk"].zeroize()
+        for st in (self.hs, self.rk or {}):
+            for k in ("prk", "dk"):
+                if st.get(k):
+                    st[k].zeroize()
         self.send, self.recv, self.hs, self.rk = None, {}, {}, None
         self.beacon = self.ctl_car = self.rk_car = None
 
@@ -280,18 +282,21 @@ class Endpoint:
         th2s = sha384(m1w, m2.body)
         dsa_verify(pk_r, m2.sig, th2s, "ZERVAN-PQC-R3 hs2")
         ss = kem_decaps(self.hs["dk"], m2.ct)
+        self.hs["dk"].zeroize()
         self.hs["dk"] = None
-        prk = H.prk_hs(ss, self.hs["nonce_i"], m2.nonce_r)
-        if not ct_equal(hmac384(H.k_fin_r(prk, th2s), sha384(m1w, m2.body, m2.sig)), m2.fin):
+        prk = H.prk_hs(ss, self.hs["nonce_i"], m2.nonce_r)  # ss zeroized inside
+        self.hs["prk"] = prk  # owned by hs until epoch 0 is derived (zeroized on any abort)
+        if not ct_equal(H.fin_r(prk, th2s, sha384(m1w, m2.body, m2.sig)), m2.fin):
             raise H.HandshakeError("fin_R invalid")
         body3 = H.m3_body(self.hs["hs_id"], self.kid, self.peer_kid)
         m2w = m2.wire
         th3s = sha384(m1w, m2w, body3)
         sig3 = dsa_sign(self.sk, th3s, "ZERVAN-PQC-R3 hs3")
-        m3w = body3 + sig3 + hmac384(H.k_fin_i(prk, th3s), sha384(m1w, m2w, body3, sig3))
+        m3w = body3 + sig3 + H.fin_i(prk, th3s, sha384(m1w, m2w, body3, sig3))
         self.kid_i, self.kid_r = self.kid, self.peer_kid
         self.ahash = H.auth_hash(self.auth_ref, self.scope)
         self.sid, ek0 = H.epoch0(prk, m1w, m2w, m3w, self.kid_i, self.kid_r, self.ahash)
+        prk.zeroize()
         self._install_epoch(ek0, send=True)  # sending gated by READY_WAIT until R's first envelope
         self.ctl_car = Carousel("M3", ctl_fragments(C.M3, self.hs["hs_id"], m3w), C.T_MSG)  # M1 carousel stops
         self.hs = {"stage": "WAIT_READY", "hs_id": self.hs["hs_id"]}
@@ -330,11 +335,11 @@ class Endpoint:
         m1w = m1.wire
         th2s = sha384(m1w, body)
         sig = dsa_sign(self.sk, th2s, "ZERVAN-PQC-R3 hs2")
-        prk = H.prk_hs(ss, m1.nonce_i, nonce_r)
-        m2w = body + sig + hmac384(H.k_fin_r(prk, th2s), sha384(m1w, body, sig))
+        prk = H.prk_hs(ss, m1.nonce_i, nonce_r)  # ss zeroized inside
+        m2w = body + sig + H.fin_r(prk, th2s, sha384(m1w, body, sig))
         self.peer_kid = m1.kid_i
         self.auth_ref, self.scope = m1.auth_ref, m1.scope
-        self.hs = {"stage": "WAIT_M3", "m1w": m1w, "m2w": m2w, "prk": Secret(prk), "pk_i": pk_i,
+        self.hs = {"stage": "WAIT_M3", "m1w": m1w, "m2w": m2w, "prk": prk, "pk_i": pk_i,
                    "hs_id": m1.hs_id}
         self.hs_deadline = now + C.T_HS  # R3.4: R's whole-handshake deadline starts at M1 completion
         self.ctl_car = Carousel("M2", ctl_fragments(C.M2, m1.hs_id, m2w), C.T_MSG)
@@ -350,8 +355,8 @@ class Endpoint:
         m1w, m2w = self.hs["m1w"], self.hs["m2w"]
         th3s = sha384(m1w, m2w, m3.body)
         dsa_verify(self.hs["pk_i"], m3.sig, th3s, "ZERVAN-PQC-R3 hs3")
-        prk = self.hs["prk"].get()
-        if not ct_equal(hmac384(H.k_fin_i(prk, th3s), sha384(m1w, m2w, m3.body, m3.sig)), m3.fin):
+        prk = self.hs["prk"]
+        if not ct_equal(H.fin_i(prk, th3s, sha384(m1w, m2w, m3.body, m3.sig)), m3.fin):
             raise H.HandshakeError("fin_I invalid")
         self.kid_i, self.kid_r = self.peer_kid, self.kid
         self.ahash = H.auth_hash(self.auth_ref, self.scope)
@@ -423,10 +428,9 @@ class Endpoint:
         pt = u8(rec_type) + u16(len(data)) + data
         pt += b"\x00" * (C.CIPHERTEXT_E - len(pt))
         wire_seq = ((s.epoch % 2) << 63) | s.seq
-        nonce = s.pfx.get() + u64(s.seq)
-        if self.nonce_log is not None:
-            self.nonce_log.append((s.epoch, self.my_dir, nonce))
-        ct = aead_seal(s.key.get(), nonce, pt, self._aad(self.my_dir, s.epoch, wire_seq, identity, turnover))
+        if self.nonce_log is not None:  # nonce = prefix(key) || u64(seq), built in the vault: log (key, seq)
+            self.nonce_log.append((s.epoch, self.my_dir, s.key.h, s.seq))
+        ct = aead_seal(s.key, s.pfx, s.seq, pt, self._aad(self.my_dir, s.epoch, wire_seq, identity, turnover))
         s.seq += 1
         return u64(wire_seq) + ct
 
@@ -545,7 +549,7 @@ class Endpoint:
         pt = None
         if rs is not None and rs.key.alive and rs.check(seq):
             try:
-                pt = aead_open(rs.key.get(), rs.pfx.get() + u64(seq), payload[8:],
+                pt = aead_open(rs.key, rs.pfx, seq, payload[8:],
                                self._aad(self.peer_dir, rs.epoch, wire_seq, identity, turnover))
             except CryptoFailure:
                 pt = None
@@ -718,9 +722,9 @@ class Endpoint:
             rk1w = msg.wire
             thr2s = sha384(rk1w, body)
             sig = dsa_sign(self.sk, thr2s, "ZERVAN-PQC-R3 rk2")
-            prk = H.prk_rk(ss, self.current_rekey_secret().get(), msg.nonce, nonce_b)
-            rk2w = body + sig + hmac384(H.kfin_b_rk(prk, thr2s, msg.epoch), sha384(rk1w, body, sig))
-            self.rk = {"role": "B", "e": msg.epoch, "rk1w": rk1w, "rk2w": rk2w, "prk": Secret(prk),
+            prk = H.prk_rk(ss, self.current_rekey_secret(), msg.nonce, nonce_b)  # ss zeroized inside
+            rk2w = body + sig + H.fin_b_rk(prk, thr2s, msg.epoch, sha384(rk1w, body, sig))
+            self.rk = {"role": "B", "e": msg.epoch, "rk1w": rk1w, "rk2w": rk2w, "prk": prk,
                        "stage": "WAIT_RK3", "total": now + C.T_RK_TOTAL}  # B's whole deadline: RK1 completion
             self.rk_car = Carousel("RK2", in_fragments(C.RK2, msg.epoch, rk2w), C.T_RK)
             self.log("RK2_carousel", epoch=msg.epoch)
@@ -733,17 +737,20 @@ class Endpoint:
             thr2s = sha384(rk["rk1w"], msg.body)
             dsa_verify(pk_peer, msg.sig, thr2s, "ZERVAN-PQC-R3 rk2")
             ss = kem_decaps(rk["dk"], msg.kem)
+            rk["dk"].zeroize()
             rk["dk"] = None
-            prk = H.prk_rk(ss, self.current_rekey_secret().get(), rk["nonce_a"], msg.nonce)
-            if not ct_equal(hmac384(H.kfin_b_rk(prk, thr2s, rk["e"]), sha384(rk["rk1w"], msg.body, msg.sig)),
-                            msg.fin):
+            prk = H.prk_rk(ss, self.current_rekey_secret(), rk["nonce_a"], msg.nonce)  # ss zeroized inside
+            rk["prk"] = prk  # owned by rk until the new epoch is derived (zeroized on abandon/terminate)
+            if not ct_equal(H.fin_b_rk(prk, thr2s, rk["e"], sha384(rk["rk1w"], msg.body, msg.sig)), msg.fin):
                 raise H.HandshakeError("RK2 fin invalid")
             body3 = H.rk3_body(rk["e"], self.sid, self.kid, self.peer_kid)
             rk2w = msg.wire
             thr3s = sha384(rk["rk1w"], rk2w, body3)
             sig3 = dsa_sign(self.sk, thr3s, "ZERVAN-PQC-R3 rk3")
-            rk3w = body3 + sig3 + hmac384(H.kfin_a_rk(prk, thr3s, rk["e"]), sha384(rk["rk1w"], rk2w, body3, sig3))
+            rk3w = body3 + sig3 + H.fin_a_rk(prk, thr3s, rk["e"], sha384(rk["rk1w"], rk2w, body3, sig3))
             ek = H.epoch_rk(prk, rk["rk1w"], rk2w, rk3w, self.sid, self.kid_i, self.kid_r, self.ahash, rk["e"])
+            prk.zeroize()
+            rk["prk"] = None
             self._install_epoch(ek, send=False)  # T3 receive; keep sending e-1 (T2)
             self.rk_car = Carousel("RK3", in_fragments(C.RK3, rk["e"], rk3w), C.T_RK)  # RK1 carousel stops
             rk["stage"] = "WAIT_B_E"
@@ -758,9 +765,9 @@ class Endpoint:
                 raise H.HandshakeError("RK3 fields")
             thr3s = sha384(rk["rk1w"], rk["rk2w"], msg.body)
             dsa_verify(pk_peer, msg.sig, thr3s, "ZERVAN-PQC-R3 rk3")
-            prk = rk["prk"].get()
-            if not ct_equal(hmac384(H.kfin_a_rk(prk, thr3s, rk["e"]),
-                                    sha384(rk["rk1w"], rk["rk2w"], msg.body, msg.sig)), msg.fin):
+            prk = rk["prk"]
+            if not ct_equal(H.fin_a_rk(prk, thr3s, rk["e"], sha384(rk["rk1w"], rk["rk2w"], msg.body, msg.sig)),
+                            msg.fin):
                 raise H.HandshakeError("RK3 fin invalid")
             ek = H.epoch_rk(prk, rk["rk1w"], rk["rk2w"], msg.wire, self.sid, self.kid_i, self.kid_r, self.ahash,
                             rk["e"])
@@ -774,8 +781,9 @@ class Endpoint:
     def _abandon_rk(self, why):
         rk = self.rk
         self.log("rk_abandon", why=why, epoch=rk["e"])
-        if rk.get("prk"):
-            rk["prk"].zeroize()
+        for k in ("prk", "dk"):
+            if rk.get(k):
+                rk[k].zeroize()
         self.rk_abandoned_epoch = rk["e"]
         self.rk, self.rk_car = None, None
         self.rk_reasm.forget(lambda k: k[0] == rk["e"])

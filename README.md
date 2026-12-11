@@ -12,7 +12,7 @@ frozen exactly as approved, with candidate work kept separate and labeled.
 |---|---|---|
 | `zero/` | FROZEN-CURRENT | The instantiation set, extracted file by file from the frozen packages |
 | `manifests/` | FROZEN-CURRENT | R8 manifest, FULL AND CLEAN FREEZE (AJ), SHA-256 `e8039742…99c0` |
-| `candidates/pqc-r3/` | NONCANONICAL-CANDIDATE | PQC clean replacement, B2 candidate R4, frozen as v52.0.0-rc.1 (not qualified) |
+| `candidates/pqc-r3/` | NONCANONICAL-CANDIDATE | PQC clean replacement, B2 candidate R5 (not qualified, not frozen; R4 frozen at tag v52.0.0-rc.1) |
 | `tools/` | Repository tooling | `verify_zero.py` (frozen-package verification), `ci_gate.py` |
 
 Instantiation set (from the R8 manifest):
@@ -40,7 +40,8 @@ python3 -I -B tools/verify_zero.py extract <package.zip> zero/<name>/
 - `v52.0.0` is tagged only together with a Human-Gate-signed cutover record.
 
 ## Codespaces
-`.devcontainer/` pins Python 3.13 and `cryptography==50.0.1` and adds a Rust toolchain (for the Z2 zeroization build).
+`.devcontainer/` pins Python 3.13, `cryptography==50.0.1` (test reference) and Rust 1.97.0 (the PQC candidate's native
+vault, `candidates/pqc-r3/native/zvault`), and raises the container's lockable-memory limit, which the vault needs.
 CI (`.github/workflows/pqc-candidate.yml`) runs the candidate's qualification on every change to it. `tools/ci_gate.py`
-fails the build on any integrity problem, any failed test, or any FAIL that is not a known, tracked open item (today:
-R-13 only), so a new failure cannot hide behind an old one.
+fails the build on any integrity problem, any failed test, or any non-PASS result that is not a known, tracked open
+item (today: R-16 and R-19 NOT RUN, DEV-1 NOT IMPLEMENTED), so a new failure cannot hide behind an old one.

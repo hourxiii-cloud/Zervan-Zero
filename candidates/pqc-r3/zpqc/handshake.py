@@ -2,7 +2,8 @@
 from dataclasses import dataclass
 
 from . import constants as C
-from .crypto import (CryptoFailure, Secret, hkdf_expand, hkdf_extract, label, sha384)
+from .crypto import (CryptoFailure, Secret, expand, extract, finmac, label, session_id, sha384)
+from .vault import K_KEY, K_PFX, K_REKEY
 from .enc import Reader, ParseError, lp, u8, u16, u32, u64
 
 
@@ -213,49 +214,66 @@ def ctx(sid, kid_i, kid_r, ahash, epoch):
     return lp(sid) + lp(kid_i) + lp(kid_r) + lp(ahash) + u32(epoch)
 
 
-def derive_epoch(prk_app: bytes, sid, kid_i, kid_r, ahash, epoch) -> EpochKeys:
+def derive_epoch(prk_app, sid, kid_i, kid_r, ahash, epoch) -> EpochKeys:
+    """Traffic keys, IV prefixes and the rekey secret are derived inside the vault; only handles come back."""
     c = ctx(sid, kid_i, kid_r, ahash, epoch)
     return EpochKeys(
         epoch,
-        Secret(hkdf_expand(prk_app, label("key i2r") + c, 32)),
-        Secret(hkdf_expand(prk_app, label("key r2i") + c, 32)),
-        Secret(hkdf_expand(prk_app, label("iv i2r") + c, 4)),
-        Secret(hkdf_expand(prk_app, label("iv r2i") + c, 4)),
-        Secret(hkdf_expand(prk_app, label("rekey") + c, 48)),
+        expand(prk_app, label("key i2r") + c, K_KEY),
+        expand(prk_app, label("key r2i") + c, K_KEY),
+        expand(prk_app, label("iv i2r") + c, K_PFX),
+        expand(prk_app, label("iv r2i") + c, K_PFX),
+        expand(prk_app, label("rekey") + c, K_REKEY),
     )
 
 
-def prk_hs(ss: bytes, nonce_i: bytes, nonce_r: bytes) -> bytes:
-    return hkdf_extract(lp(nonce_i) + lp(nonce_r), ss)
+def prk_hs(ss, nonce_i: bytes, nonce_r: bytes):
+    """PRK_hs = HKDF-Extract(lp(nonce_i) || lp(nonce_r), ss). Consumes ss: it is zeroized here."""
+    try:
+        return extract(lp(nonce_i) + lp(nonce_r), ss)
+    finally:
+        ss.zeroize()
 
 
-def k_fin_r(prk: bytes, th2s: bytes) -> bytes:
-    return hkdf_expand(prk, label("finished R") + lp(th2s), 48)
+def fin_r(prk, th2s: bytes, data: bytes) -> bytes:
+    return finmac(prk, label("finished R") + lp(th2s), data)
 
 
-def k_fin_i(prk: bytes, th3s: bytes) -> bytes:
-    return hkdf_expand(prk, label("finished I") + lp(th3s), 48)
+def fin_i(prk, th3s: bytes, data: bytes) -> bytes:
+    return finmac(prk, label("finished I") + lp(th3s), data)
 
 
-def epoch0(prk: bytes, m1w: bytes, m2w: bytes, m3w: bytes, kid_i, kid_r, ahash):
+def epoch0(prk, m1w: bytes, m2w: bytes, m3w: bytes, kid_i, kid_r, ahash):
     th_full = sha384(m1w, m2w, m3w)
-    prk_app = hkdf_extract(th_full, prk)
-    sid = hkdf_expand(prk_app, label("session id") + lp(th_full), 16)
-    return sid, derive_epoch(prk_app, sid, kid_i, kid_r, ahash, 0)
+    prk_app = extract(th_full, prk)
+    try:
+        sid = session_id(prk_app, label("session id") + lp(th_full))
+        return sid, derive_epoch(prk_app, sid, kid_i, kid_r, ahash, 0)
+    finally:
+        prk_app.zeroize()
 
 
-def prk_rk(ss: bytes, rekey_prev: bytes, nonce_a: bytes, nonce_b: bytes) -> bytes:
-    return hkdf_extract(lp(nonce_a) + lp(nonce_b), lp(ss) + lp(rekey_prev))
+def prk_rk(ss, rekey_prev, nonce_a: bytes, nonce_b: bytes):
+    """PRK_rk = HKDF-Extract(lp(nonce_a) || lp(nonce_b), lp(ss) || lp(rekey_prev)). Consumes ss (zeroized here);
+    rekey_prev stays owned by its epoch."""
+    try:
+        return extract(lp(nonce_a) + lp(nonce_b), ss, rekey_prev)
+    finally:
+        ss.zeroize()
 
 
-def kfin_b_rk(prk, thr2s, epoch):
-    return hkdf_expand(prk, label("rk finished B") + lp(thr2s) + u32(epoch), 48)
+def fin_b_rk(prk, thr2s: bytes, epoch: int, data: bytes) -> bytes:
+    return finmac(prk, label("rk finished B") + lp(thr2s) + u32(epoch), data)
 
 
-def kfin_a_rk(prk, thr3s, epoch):
-    return hkdf_expand(prk, label("rk finished A") + lp(thr3s) + u32(epoch), 48)
+def fin_a_rk(prk, thr3s: bytes, epoch: int, data: bytes) -> bytes:
+    return finmac(prk, label("rk finished A") + lp(thr3s) + u32(epoch), data)
 
 
 def epoch_rk(prk, rk1w, rk2w, rk3w, sid, kid_i, kid_r, ahash, epoch):
     th = sha384(rk1w, rk2w, rk3w)
-    return derive_epoch(hkdf_extract(th, prk), sid, kid_i, kid_r, ahash, epoch)
+    prk_app = extract(th, prk)
+    try:
+        return derive_epoch(prk_app, sid, kid_i, kid_r, ahash, epoch)
+    finally:
+        prk_app.zeroize()

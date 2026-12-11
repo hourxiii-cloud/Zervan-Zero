@@ -37,22 +37,38 @@ def timeit(fn, n):
 
 
 def primitives(n):
+    """R5: every primitive runs in the native vault (production library when run by the qualification runner)."""
     sk, pk = crypto.dsa_generate()
     sig = crypto.dsa_sign(sk, b"m" * 48, "c")
     dk, ek = crypto.kem_generate()
     ss, ct = crypto.kem_encaps(ek)
-    key, nonce = crypto.random_bytes(32), crypto.random_bytes(12)
+    p = Pair()
+    p.establish()
+    key, pfx = p.I.send.key, p.I.send.pfx  # live traffic key and prefix (handles)
     pt, aad = b"p" * 357, b"a" * 164
-    c = crypto.aead_seal(key, nonce, pt, aad)
+    c = crypto.aead_seal(key, pfx, 1, pt, aad)
+
+    def kg():
+        crypto.dsa_generate()[0].zeroize()
+
+    def kk():
+        crypto.kem_generate()[0].zeroize()
+
+    def ke():
+        crypto.kem_encaps(ek)[0].zeroize()
+
+    def kd():
+        crypto.kem_decaps(dk, ct).zeroize()
     return {
-        "ml_dsa_65_keygen_ms": timeit(crypto.dsa_generate, n),
+        "ml_dsa_65_keygen_ms": timeit(kg, n),
         "ml_dsa_65_sign_ms": timeit(lambda: crypto.dsa_sign(sk, b"m" * 48, "c"), n),
         "ml_dsa_65_verify_ms": timeit(lambda: crypto.dsa_verify(pk, sig, b"m" * 48, "c"), n),
-        "ml_kem_768_keygen_ms": timeit(crypto.kem_generate, n),
-        "ml_kem_768_encaps_ms": timeit(lambda: crypto.kem_encaps(ek), n),
-        "ml_kem_768_decaps_ms": timeit(lambda: crypto.kem_decaps(dk, ct), n),
-        "aes_256_gcm_seal_per_envelope_ms": timeit(lambda: crypto.aead_seal(key, nonce, pt, aad), n * 10),
-        "aes_256_gcm_open_per_envelope_ms": timeit(lambda: crypto.aead_open(key, nonce, c, aad), n * 10),
+        "ml_kem_768_keygen_ms": timeit(kk, n),
+        "ml_kem_768_encaps_ms": timeit(ke, n),
+        "ml_kem_768_decaps_ms": timeit(kd, n),
+        "aes_256_gcm_seal_per_envelope_ms": timeit(lambda: crypto.aead_seal(key, pfx, 1, pt, aad), n * 10),
+        "aes_256_gcm_open_per_envelope_ms": timeit(lambda: crypto.aead_open(key, pfx, 1, c, aad), n * 10),
+        "note": "each call crosses into the vault thread (hand-off + post-operation stack scrub included)",
     }
 
 
@@ -164,8 +180,9 @@ def m4_completion(trials, rng, loss):
 def main(out, trials=1000):
     rng = random.Random(2026)
     t_start = time.time()
+    from zpqc import vault as V
     rep = {"host": {"python": sys.version.split()[0], "platform": platform.platform(),
-                    "machine": platform.machine(), "cpus": os.cpu_count()},
+                    "machine": platform.machine(), "cpus": os.cpu_count()}, "vault_library": V.lib_path(),
            "note": "Wall-clock figures are for this host only; they are not Genesis GPU measurements."}
     rep["T-PERF-01_primitives"] = primitives(200)
     rep["T-PERF-02_envelope_path"] = envelope_path(5000)

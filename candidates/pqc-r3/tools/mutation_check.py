@@ -1,7 +1,11 @@
 """Mutation check for the three implementation policies (README (a)-(c)). In a temporary copy of this package, each
 policy is removed or inverted in turn and tests/test_policy.py is run. PASS only if the unmodified copy passes every
 policy test and each mutant fails exactly its own test(s). The package itself is never modified.
+B-R4-02: every run must also report the full number of policy tests (counted from test_policy.py by AST, so a run
+that stops early or loads nothing cannot pass), and the exit code must agree: 0 for the baseline, non-zero for every
+mutant.
 Usage: mutation_check.py <out.json>"""
+import ast
 import json
 import os
 import re
@@ -26,23 +30,30 @@ MUTANTS = [  # name, file, original text, replacement, tests that must fail (and
 ]
 
 
+def expected_policy_tests(pkg):
+    tree = ast.parse(open(os.path.join(pkg, "tests", "test_policy.py"), encoding="utf-8").read())
+    return sum(1 for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("test_"))
+
+
 def run_policy_tests(pkg):
     t = os.path.join(pkg, "tests")
     r = subprocess.run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", t, "-t", t,
                         "-p", "test_policy.py"], capture_output=True, text=True)
     failed = set(re.findall(r"^(?:FAIL|ERROR): (test_\w+)", r.stderr, re.M))
     ran = re.search(r"^Ran (\d+) test", r.stderr, re.M)
-    return failed, int(ran.group(1)) if ran else 0
+    return failed, int(ran.group(1)) if ran else 0, r.returncode
 
 
 def main(out):
     rows, ok = [], True
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "pkg")
-        shutil.copytree(ROOT, base, ignore=shutil.ignore_patterns("evidence", "__pycache__"))
-        failed, ran = run_policy_tests(base)
+        shutil.copytree(ROOT, base, ignore=shutil.ignore_patterns("evidence", "__pycache__", "target*"))
+        total = expected_policy_tests(base)
+        failed, ran, rc = run_policy_tests(base)
         rows.append({"mutant": "none (baseline)", "expected_fail": [], "failed": sorted(failed), "tests_run": ran,
-                     "result": "PASS" if not failed and ran > 0 else "FAIL"})
+                     "tests_expected": total, "exit_code": rc,
+                     "result": "PASS" if not failed and total > 0 and ran == total and rc == 0 else "FAIL"})
         for name, rel, old, new, expect in MUTANTS:
             pkg = os.path.join(tmp, "m%d" % len(rows))
             shutil.copytree(base, pkg)
@@ -52,9 +63,10 @@ def main(out):
                 rows.append({"mutant": name, "result": "FAIL", "error": "mutation site not found exactly once"})
                 continue
             open(p, "w", encoding="utf-8").write(src.replace(old, new))
-            failed, ran = run_policy_tests(pkg)
+            failed, ran, rc = run_policy_tests(pkg)
             rows.append({"mutant": name, "expected_fail": sorted(expect), "failed": sorted(failed), "tests_run": ran,
-                         "result": "PASS" if failed == expect else "FAIL"})
+                         "tests_expected": total, "exit_code": rc,
+                         "result": "PASS" if failed == expect and ran == total and rc != 0 else "FAIL"})
     ok = all(r["result"] == "PASS" for r in rows)
     json.dump({"test": "mutation check of policies (a)-(c)", "result": "PASS" if ok else "FAIL", "rows": rows},
               open(out, "w"), indent=2)

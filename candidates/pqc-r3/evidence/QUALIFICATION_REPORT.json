@@ -1,17 +1,32 @@
 {
-  "package": "ZERVAN_PQC_R3_B2_Candidate_R4",
+  "package": "ZERVAN_PQC_R3_B2_Candidate_R5",
   "integrity": "PASS",
   "runtime": {
     "python": "3.13.18",
     "cryptography": "50.0.1",
     "openssl": "OpenSSL 4.0.2 25 Aug 2026",
-    "mlkem768_mldsa65": "available"
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)"
   },
   "runtime_preflight": "PASS",
-  "started_utc": "2026-12-11T18:08:27Z",
+  "vault_builds": {
+    "production": {
+      "path": "/home/claude/r5/out_final/target-production/release/libzvault.so",
+      "sha256": "6858aa42a1a7642edb7f1797a04ee0d73892ed618f22b8e564d3bee5b9a3e7a6"
+    },
+    "test-export": {
+      "path": "/home/claude/r5/out_final/target-test-export/release/libzvault.so",
+      "sha256": "7d5d72d3be153648b5ed24f0751404f9520957b7836c4c849e0c59a40f4216df"
+    },
+    "control-no-scrub": {
+      "path": "/home/claude/r5/out_final/target-control-no-scrub/release/libzvault.so",
+      "sha256": "da28ff3e93526b2c073dd029262e5ed7fcd97be548b2fe3d9e192f812a908daf"
+    }
+  },
+  "started_utc": "2026-12-11T20:16:52Z",
   "unit_and_security_tests": {
-    "total": 82,
-    "passed": 82,
+    "total": 87,
+    "passed": 87,
     "failed": 0,
     "tests": [
       {
@@ -670,6 +685,46 @@
         ],
         "result": "PASS",
         "detail": ""
+      },
+      {
+        "test": "test_vault.Vault.test_T_VLT_01_handles_opaque_and_typed",
+        "ids": [
+          "T-VLT-01"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_vault.Vault.test_T_VLT_02_derivations_bound_to_labels",
+        "ids": [
+          "T-VLT-02"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_vault.Vault.test_T_VLT_03_lifecycle_no_leak_no_heap",
+        "ids": [
+          "T-VLT-03"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_vault.Vault.test_T_VLT_04_vault_memory_locked_and_not_dumped",
+        "ids": [
+          "T-VLT-04"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_vault.Vault.test_T_VLT_05_fork_child_sees_wiped_vault",
+        "ids": [
+          "T-VLT-05"
+        ],
+        "result": "PASS",
+        "detail": ""
       }
     ]
   },
@@ -678,25 +733,37 @@
       "rc": 0,
       "stdout": "PASS enabled_p256_paths=0",
       "stderr": "",
-      "seconds": 0.2
+      "seconds": 0.3
+    },
+    "vault_audit": {
+      "rc": 0,
+      "stdout": "PASS 10 / 10",
+      "stderr": "",
+      "seconds": 0.1
     },
     "memscan_1": {
       "rc": 0,
-      "stdout": "PASS copies=0",
+      "stdout": "PASS copies=0 control=2",
       "stderr": "",
-      "seconds": 0.2
+      "seconds": 0.4
     },
     "memscan_2": {
       "rc": 0,
-      "stdout": "PASS copies=0",
+      "stdout": "PASS copies=0 control=2",
       "stderr": "",
-      "seconds": 0.2
+      "seconds": 0.3
     },
     "memscan_3": {
       "rc": 0,
-      "stdout": "PASS copies=0",
+      "stdout": "PASS copies=0 control=2",
       "stderr": "",
-      "seconds": 0.2
+      "seconds": 0.3
+    },
+    "memscan_control": {
+      "rc": 0,
+      "stdout": "DETECTS RESIDUE copies=0 control=4",
+      "stderr": "",
+      "seconds": 0.3
     },
     "genesis_check": {
       "rc": 0,
@@ -706,21 +773,21 @@
     },
     "acvp_kat": {
       "rc": 0,
-      "stdout": "NOT RUN (no vectors)",
+      "stdout": "FIPS 203 PASS {'vectors': 80, 'ran': 80, 'passed': 80, 'failed': 0, 'not_runnable': 0, 'unhandled': 0, 'crosscheck_ran': 0, 'crosscheck_passed': 0} | FIPS 204 PASS {'vectors': 205, 'ran': 205, 'passed': 205, 'failed': 0, 'not_runnable': 0, 'unhandled': 0, 'crosscheck_ran': 120, 'crosscheck_passed': 120}",
       "stderr": "",
-      "seconds": 0.0
+      "seconds": 0.2
     },
     "mutation_check": {
       "rc": 0,
       "stdout": "PASS 5/5",
       "stderr": "",
-      "seconds": 0.5
+      "seconds": 0.6
     },
     "perf": {
       "rc": 0,
-      "stdout": "perf done 107.5 s",
+      "stdout": "perf done 222.6 s",
       "stderr": "",
-      "seconds": 107.6
+      "seconds": 222.7
     }
   },
   "requirements": [
@@ -733,20 +800,20 @@
     {
       "req": "R-02",
       "requirement": "ML-DSA-65 conformance (hedged, context strings)",
-      "result": "NOT RUN",
-      "evidence": "Round-trip/size/context/hedged tests PASS (3). ACVP KATs NOT RUN: vectors directory not supplied. acvp_kat.json"
+      "result": "PASS",
+      "evidence": "Round-trip/size/context/hedged tests PASS (3). ACVP KATs through the native vault (usnistgov/ACVP-Server @ c719d09ba78c58c8a2083f0967c23fafb2e088bc (gen-val/json-files); vectors PASS): 205 vectors, 205 run, 205 passed, 0 failed, 0 not runnable, 0 unhandled, sigGen cross-check (expected signature verifies) 120/120. acvp_kat.json"
     },
     {
       "req": "R-03",
       "requirement": "ML-KEM-768 conformance and input validation",
-      "result": "NOT RUN",
-      "evidence": "Round-trip/size, invalid ek, implicit rejection PASS (3). ACVP KATs NOT RUN: vectors directory not supplied. acvp_kat.json"
+      "result": "PASS",
+      "evidence": "Round-trip/size, invalid ek, implicit rejection PASS (3). ACVP KATs through the native vault (usnistgov/ACVP-Server @ c719d09ba78c58c8a2083f0967c23fafb2e088bc (gen-val/json-files); vectors PASS): 80 vectors, 80 run, 80 passed, 0 failed, 0 not runnable, 0 unhandled. acvp_kat.json"
     },
     {
       "req": "R-04",
       "requirement": "HKDF-SHA-384 and AES-256-GCM conformance",
       "result": "PASS",
-      "evidence": "AES-256-GCM published vectors (McGrew-Viega cases 13/14); HKDF-SHA-384 cross-checked against an independent implementation (RFC 5869 publishes no SHA-384 vectors). 3 tests"
+      "evidence": "Run in the native vault. AES-256-GCM published vectors (McGrew-Viega cases 13/14) and tag/AAD/sequence rejection; the whole key schedule (PRK_hs, PRK_rk, PRK_app, session id, finished MACs, all epoch outputs) cross-checked against an independent reference (hashlib HMAC extract + cryptography HKDFExpand; RFC 5869 publishes no SHA-384 vectors). 3 tests"
     },
     {
       "req": "R-05",
@@ -799,8 +866,8 @@
     {
       "req": "R-13",
       "requirement": "Secrets zeroized, never persisted (Z2/Z3, E1-E3)",
-      "result": "FAIL",
-      "evidence": "E2 memory inspection found no surviving copies in 3/3 runs (positive control found live keys each run); E3 core dumps disabled in the test process; Z2 guaranteed cleansing NOT MET in Python by design; Z3 page locking NOT IMPLEMENTED. Forward secrecy remains INTENDED, not QUALIFIED."
+      "result": "PASS",
+      "evidence": "Native vault (Rust, RustCrypto crates pinned in Cargo.lock): secrets only in an mlock'd, MADV_DONTDUMP, MADV_WIPEONFORK arena and on an equally locked vault-thread stack that is overwritten after every operation; slots zeroized on release; Python holds opaque typed handles only. E2 memory inspection: 3/3 runs PASS (12 targets incl. KEM seeds, shared secrets, PRKs, epoch 0 and 1 keys and rekey secrets; 0 copies; positive control found only in the vault arena); negative control with the stack scrub disabled: DETECTS RESIDUE. Production audit (vault_audit.json): PASS (no test/KAT entry points, arena and stack Locked == Size with VmFlags lo/dd/wf, zero vault-thread heap allocations over a full session, no secret left after teardown). Vault unit tests T-VLT PASS (5). E3: core dumps disabled in the test process and the vault memory is excluded from dumps."
     },
     {
       "req": "R-14",
@@ -836,7 +903,7 @@
       "req": "R-19",
       "requirement": "Genesis transport behaviour (O-1)",
       "result": "NOT RUN",
-      "evidence": "genesis_check.json T-GEN-04: no running Genesis transport in the frozen packages"
+      "evidence": "Not re-run by this package. Qualified separately in candidates/genesis-transport-r1 (6/6 PASS; Human Gate accepted the evidence; independent GitHub reproduction deferred, not waived)."
     },
     {
       "req": "R-20",
@@ -852,10 +919,10 @@
     }
   ],
   "summary": {
-    "PASS": 15,
-    "FAIL": 1,
-    "NOT RUN": 4,
+    "PASS": 18,
+    "FAIL": 0,
+    "NOT RUN": 2,
     "NOT IMPLEMENTED": 1
   },
-  "finished_utc": "2026-12-11T18:10:19Z"
+  "finished_utc": "2026-12-11T20:20:42Z"
 }

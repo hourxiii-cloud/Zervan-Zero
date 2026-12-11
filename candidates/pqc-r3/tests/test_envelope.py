@@ -1,6 +1,6 @@
 import unittest
 
-from helpers import Pair, crypto, C, S  # noqa
+from helpers import Pair, crypto, C, S, secret_bytes  # noqa
 from zpqc import genesis
 from zpqc.authority import UNREACHABLE  # noqa
 from zpqc.enc import u32
@@ -103,13 +103,14 @@ class Nonce(unittest.TestCase):
         logs = p.I.nonce_log + p.R.nonce_log
         self.assertEqual(len(logs), len(set(logs)))
         self.assertEqual(p.I.send.epoch, 3)
-        # (epoch, direction) pairs map to distinct keys; within each, nonces strictly unique
+        # R5: each log entry is (epoch, direction, key handle, seq); nonce = prefix(key) || u64(seq) is built in
+        # the vault, so unique (key, seq) means no nonce repeats under any key
         self.assertGreater(len(logs), 1800)
 
     def test_T_NONCE_02_no_resume_after_crash(self):
         p = Pair()
         p.establish()
-        old_key = p.I.send.key.get()
+        old_key = secret_bytes(p.I.send.key)
         # R crashes: a new R process has no session state
         p.R = S.Endpoint("R", "R", p.skR, p.pkR, p.ink, p.bouncer, p.clock)
         p.L.b = p.R
@@ -120,7 +121,7 @@ class Nonce(unittest.TestCase):
         # I keeps failing silently at R (R has no keys); I detects nothing; a new handshake is required
         p2 = Pair()
         p2.establish()
-        self.assertNotEqual(old_key, p2.I.send.key.get())
+        self.assertNotEqual(old_key, secret_bytes(p2.I.send.key))
 
     def test_T_NONCE_03_rekey_trigger_and_hard_stop(self):
         p = Pair()
