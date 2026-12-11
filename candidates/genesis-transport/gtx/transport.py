@@ -165,7 +165,7 @@ class Channel:
 
     def carry(self, rx: Receiver, sent_rev, tid, part):
         self.stats["txn_sent"] += 1
-        if sent_rev not in self.delay_of and len(self.delay_of) > 8:  # only the current revolution is ever needed
+        if sent_rev not in self.delay_of and len(self.delay_of) > 8:  # only the current revolution is needed; holds <= 9
             self.delay_of = {r: v for r, v in self.delay_of.items() if r >= sent_rev}
         d = self.delay_of.setdefault(sent_rev, self.rng.randint(0, self.max_delay) if self.max_delay else 0)
         if self.rng.random() < self.txn_loss:

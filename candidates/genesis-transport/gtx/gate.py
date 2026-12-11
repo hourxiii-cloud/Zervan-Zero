@@ -8,7 +8,8 @@ itself travels over this transport before any session key exists. Key custody is
 Provisioning rule (R2 correction 2): every link has its own keys AND its own link id. The link id names the link in
 every tag; it separates links only because their keys differ (a holder of a shared key can sign any id).
 Replay (R2 correction 2): a sliding window of REPLAY_WINDOW nonces above the highest committed nonce; anything at or
-below (highest - REPLAY_WINDOW) is REPLAY. Memory is bounded; within the window every reuse is caught as before."""
+below (highest - REPLAY_WINDOW) is REPLAY. Within the window every reuse is caught as before. Storage bound: the
+used-nonce set holds at most 2 * REPLAY_WINDOW entries (pruned back to the window when it exceeds that)."""
 import collections
 import hashlib
 import hmac

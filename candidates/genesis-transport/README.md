@@ -31,9 +31,12 @@ Repository path: `candidates/genesis-transport/`. Supersedes candidate R1 (`0cdb
 Fixed:
 - **PQC verified before it is built.** The runner checks the pinned PQC package (every listed file, and now also
   nothing unlisted, e.g. a planted `build.rs`) before cargo touches it; a mismatch exits 2 with nothing built.
-- **Bounded memory.** Replay protection is a sliding window (REPLAY_WINDOW = 4,096 above the highest committed
-  nonce; older nonces are REPLAY); stream trace, gate audit and delivery log keep the last 4,096 entries; the
-  channel's delay map keeps only the current revolution. G-02 runs 12,800 movements and checks every bound.
+- **Bounded memory.** Replay acceptance is a sliding window: a nonce at or below (highest committed − 4,096) is
+  REPLAY. Storage: the used-nonce set holds at most 8,192 entries (2 × REPLAY_WINDOW; pruned back to the window when
+  it passes that). Stream trace, gate audit and delivery log keep the last 4,096 entries. The channel's delay map
+  holds at most 9 revolutions (pruned when a new revolution starts with more than 8 stored). G-02 runs 12,800
+  movements and checks these exact bounds. (Correction 2, Seat B finding: the first wording said 4,096 and "only the
+  current revolution"; the bounds above are what the code does and what the tests assert.)
 - **Malformed requests fail closed.** A request object missing fields is denied and recorded; it no longer raises.
 - **Signer has no identity override.** `Signer.sign` always uses its own stream and link id; attack tests build their
   requests with `tests/testkeys.py`.
