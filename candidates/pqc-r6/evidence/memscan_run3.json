@@ -1,6 +1,6 @@
 {
   "test": "T-FS-02 (E2 memory inspection, E3 core dumps, Z3 locked vault memory)",
-  "library": "/home/claude/r6/out/target-test-export/release/libzvault.so",
+  "library": "/tmp/q9/out/target-test-export/release/libzvault.so",
   "result": "PASS",
   "targets_checked": [
     "epoch0_key_i2r",

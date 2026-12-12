@@ -8,7 +8,19 @@ Usage: wycheproof_kat.py <vectors dir or ''> <out.json>
 Where the protocol has a code path, the vector goes through it: KEM decapsulation from a seed (production vault op),
 encapsulation with m (kem_encaps_with_m), ML-DSA verification (production vault op), signing (dsa_sign_ctx) and
 external-mu signing. Every test is run or listed as not applicable with a stated reason; per file run + N/A must
-equal the number of tests. The ONLY permitted N/A is NA_ALLOWED below; anything else unrunnable is a FAIL."""
+equal the number of tests. The ONLY permitted N/A is NA_ALLOWED below; anything else unrunnable is a FAIL.
+
+Oracle (R6 correction 1, Seat B finding a): every run test has one observed outcome --
+  "accepted"   the operation returned OK and its output equals the vector's expected output,
+  "mismatch"   the operation returned OK but its output differs (or ek differs),
+  "rejected"   the vault refused the input with an input-rejection code (REJECT_CODES: E_LEN, E_CRYPTO, E_ARG),
+  "error"      any other non-OK code (E_INIT, E_HANDLE, E_KIND, E_FULL, E_RNG, E_LOCK: an operational failure,
+               not a judgement on the input), or a key-generation step that did not return OK.
+A valid vector passes only on "accepted". An invalid vector passes only on "rejected": returning OK with unexpected
+output is a FAIL, not a rejection, and an operational error is a FAIL for every vector (correction 2, Sourcery).
+A key that differs from the vector is "mismatch" and is never overridden by a later rejection. ML-KEM implicit rejection is not an error here: Wycheproof lists those
+ciphertexts as valid (flag MalleableCiphertext) with the implicit-rejection key as expected K, so they must be
+"accepted". Per-file outcome counts for valid and invalid vectors are recorded in the report."""
 import ctypes
 import hashlib
 import json
@@ -20,7 +32,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from zpqc import vault as V  # noqa: E402
-from helpers import import_secret, secret_bytes, _tl  # noqa: E402
+from helpers import secret_bytes, _tl  # noqa: E402
 import acvp_kat as A  # noqa: E402  (KAT entry-point signatures)
 
 SOURCE = "C2SP/wycheproof @ c0cfeee0654850a5f407628a00381e6e685227cd (testvectors_v1)"
@@ -44,6 +56,27 @@ def H(t, k):
     return bytes.fromhex(t.get(k, "") or "")
 
 
+REJECT_CODES = frozenset({V.E_LEN, V.E_CRYPTO, V.E_ARG})
+OUTCOMES = ("accepted", "mismatch", "rejected", "error")
+
+
+def refused(rc):
+    return "rejected" if rc in REJECT_CODES else "error"
+
+
+def classify(rc, output_matches):
+    if rc != V.OK:
+        return refused(rc)
+    return "accepted" if output_matches else "mismatch"
+
+
+def import_rc(kind, data):
+    """Import known bytes; returns (rc, Secret or None) so a refusal keeps its return code."""
+    h = ctypes.c_uint64(0)
+    rc = _tl().zv_test_import(kind, data, len(data), ctypes.byref(h))
+    return rc, (V.Secret(h.value, kind) if rc == V.OK else None)
+
+
 def buf(n):
     return ctypes.create_string_buffer(n)
 
@@ -53,28 +86,30 @@ def kem_test(L, j, tally):
     for g in j["testGroups"]:
         for t in g["tests"]:
             seed, c = H(t, "seed"), H(t, "c")
-            got_valid = False
+            rc, dk = import_rc(V.K_KEMSEED, seed)  # the vault refuses any seed that is not 64 bytes (E_LEN)
+            if dk is None:
+                tally.add(t, refused(rc))
+                continue
             try:
-                dk = import_secret(V.K_KEMSEED, seed)  # the vault refuses any seed that is not 64 bytes
-            except V.VaultError:
-                dk = None
-            if dk is not None:
-                ok = True
                 if "ek" in t:
                     ek = buf(V.EK_LEN)
-                    L.zv_kat_kem_keygen(seed[:32], seed[32:], ek, buf(2400))
-                    ok &= ek.raw == H(t, "ek")
+                    if L.zv_kat_kem_keygen(seed[:32], seed[32:], ek, buf(2400)) != V.OK:
+                        tally.add(t, "error")
+                        continue
+                    if ek.raw != H(t, "ek"):  # a wrong key is a mismatch whatever decapsulation does next
+                        tally.add(t, "mismatch")
+                        continue
                 h = ctypes.c_uint64(0)
                 rc = V.lib().zv_kem_decaps(dk.h, c, len(c), ctypes.byref(h))
                 if rc == V.OK:
                     ss = V.Secret(h.value, V.K_SS)
-                    ok &= secret_bytes(ss) == H(t, "K")
+                    got = secret_bytes(ss)
                     ss.zeroize()
+                    tally.add(t, "accepted" if got == H(t, "K") else "mismatch")
                 else:
-                    ok = False
+                    tally.add(t, refused(rc))
+            finally:
                 dk.zeroize()
-                got_valid = ok
-            tally.add(t, got_valid == (t["result"] == "valid"))
 
 
 def kem_encaps(L, j, tally):
@@ -83,8 +118,7 @@ def kem_encaps(L, j, tally):
             ek, m = H(t, "ek"), H(t, "m")
             c, k = buf(V.CT_LEN), buf(32)
             rc = L.zv_kat_kem_encaps(ek, len(ek), m, c, k)
-            got_valid = rc == V.OK and c.raw == H(t, "c") and k.raw == H(t, "K")
-            tally.add(t, got_valid == (t["result"] == "valid"))
+            tally.add(t, classify(rc, c.raw == H(t, "c") and k.raw == H(t, "K")))
 
 
 def kem_semi_expanded(L, j, tally):
@@ -93,8 +127,7 @@ def kem_semi_expanded(L, j, tally):
             dk, c = H(t, "dk"), H(t, "c")
             k = buf(32)
             rc = L.zv_kat_kem_decaps(dk, len(dk), c, len(c), k)
-            got_valid = rc == V.OK and k.raw == H(t, "K")
-            tally.add(t, got_valid == (t["result"] == "valid"))
+            tally.add(t, classify(rc, k.raw == H(t, "K")))
 
 
 def dsa_verify(L, j, tally):
@@ -104,20 +137,22 @@ def dsa_verify(L, j, tally):
         for t in g["tests"]:
             msg, ctx, sig = H(t, "msg"), H(t, "ctx"), H(t, "sig")
             rc = V.lib().zv_dsa_verify(pk, len(pk), sig, len(sig), msg, len(msg), ctx, len(ctx))
-            tally.add(t, (rc == V.OK) == (t["result"] == "valid"))
+            tally.add(t, classify(rc, True))  # verification has no output beyond accept/reject
 
 
 def dsa_sign(L, j, tally, name, seeded):
     for g in j["testGroups"]:
         if seeded:
             seed = bytes.fromhex(g["privateSeed"])
-            try:  # the vault refuses any ML-DSA seed that is not 32 bytes
-                import_secret(V.K_DSASEED, seed).zeroize()
-                sk = buf(4032)
-                L.zv_kat_dsa_keygen(seed, buf(V.PK_LEN), sk)
-                sk = sk.raw
-            except V.VaultError:
-                sk = None
+            rc, s = import_rc(V.K_DSASEED, seed)  # the vault refuses any ML-DSA seed that is not 32 bytes (E_LEN)
+            sk, group_outcome = None, refused(rc)
+            if s is not None:
+                s.zeroize()
+                b = buf(4032)
+                if L.zv_kat_dsa_keygen(seed, buf(V.PK_LEN), b) == V.OK:
+                    sk = b.raw
+                else:
+                    group_outcome = "error"
         else:
             sk = bytes.fromhex(g["privateKey"])
         for t in g["tests"]:
@@ -126,7 +161,7 @@ def dsa_sign(L, j, tally, name, seeded):
                 tally.na(t, na)
                 continue
             if sk is None:
-                tally.add(t, t["result"] != "valid")
+                tally.add(t, group_outcome)  # seed refused (rejected) or key generation failed (error)
                 continue
             rnd = H(t, "rnd") or bytes(32)
             out = buf(V.SIG_LEN)
@@ -135,8 +170,30 @@ def dsa_sign(L, j, tally, name, seeded):
             else:
                 msg, ctx = H(t, "msg"), H(t, "ctx")
                 rc = L.zv_kat_dsa_sign_ctx(sk, len(sk), msg, len(msg), ctx, len(ctx), rnd, out)
-            got_valid = rc == V.OK and out.raw == H(t, "sig")
-            tally.add(t, got_valid == (t["result"] == "valid"))
+            tally.add(t, classify(rc, out.raw == H(t, "sig")))
+
+
+def oracle_selfcheck(L, j):
+    """Plant one test the old oracle would pass: a valid encapsulation vector relabelled invalid with a wrong K. The
+    vault returns OK with output that differs from the vector, so the strict oracle must count it as a FAIL."""
+    t = dict(next(t for g in j["testGroups"] for t in g["tests"] if t["result"] == "valid"))
+    t.update(result="invalid", K="00" * 32)
+    tally = Tally("selfcheck", 1)
+    kem_encaps(L, {"testGroups": [{"tests": [t]}]}, tally)
+    caught = len(tally.failed) == 1 and tally.outcomes["invalid"]["mismatch"] == 1
+    # Correction 2: an operational failure must not count as rejecting an invalid input. Decapsulate with a handle
+    # the vault never issued: the real vault returns an operational code, which must be tallied "error" and FAIL.
+    h = ctypes.c_uint64(0)
+    rc = V.lib().zv_kem_decaps(0xFFFFFFFF00000001, t["c"] and H(t, "c") or bytes(V.CT_LEN), V.CT_LEN, ctypes.byref(h))
+    t2 = dict(t, tcId="%s-operational" % t["tcId"])
+    tally2 = Tally("selfcheck-operational", 1)
+    tally2.add(t2, classify(rc, False))
+    caught2 = rc != V.OK and rc not in REJECT_CODES and len(tally2.failed) == 1 and tally2.outcomes["invalid"]["error"] == 1
+    return {"planted": "valid encaps vector tcId %s relabelled invalid, K zeroed" % t["tcId"],
+            "observed": tally.outcomes["invalid"],
+            "planted_operational": "decapsulation with an unissued handle on an invalid-labelled vector (rc %d)" % rc,
+            "observed_operational": tally2.outcomes["invalid"],
+            "result": "PASS" if caught and caught2 else "FAIL"}
 
 
 class Tally:
@@ -144,21 +201,27 @@ class Tally:
         self.name, self.total = name, total
         self.ran = self.passed = 0
         self.failed, self.na_list = [], []
+        self.outcomes = {"valid": dict.fromkeys(OUTCOMES, 0), "invalid": dict.fromkeys(OUTCOMES, 0)}
 
-    def add(self, t, ok):
+    def add(self, t, outcome):
+        exp = t["result"]
+        if exp not in ("valid", "invalid"):  # e.g. "acceptable": no rule for it, so it cannot pass silently
+            raise ValueError("tcId %s: unhandled expected result %r" % (t["tcId"], exp))
+        self.outcomes[exp][outcome] += 1
+        ok = outcome == ("accepted" if exp == "valid" else "rejected")
         self.ran += 1
         if ok:
             self.passed += 1
         else:
             self.failed.append({"tcId": t["tcId"], "comment": t.get("comment", ""), "flags": t.get("flags", []),
-                                "expected": t["result"]})
+                                "expected": t["result"], "observed": outcome})
 
     def na(self, t, reason):
         self.na_list.append({"tcId": t["tcId"], "comment": t.get("comment", ""), "reason": reason})
 
     def row(self):
         return {"file": self.name, "tests": self.total, "ran": self.ran, "passed": self.passed,
-                "failed": self.failed, "not_applicable": self.na_list,
+                "failed": self.failed, "not_applicable": self.na_list, "outcomes": self.outcomes,
                 "accounted": self.ran + len(self.na_list) == self.total}
 
 
@@ -189,6 +252,8 @@ def main(vdir, out):
         j = json.loads(b)
         total = sum(len(g["tests"]) for g in j["testGroups"])
         tally = Tally(name, total)
+        if name == "mlkem_768_encaps_test.json":
+            rep["oracle_selfcheck"] = oracle_selfcheck(L, j)
         try:
             runners[name](L, j, tally)
         except (KeyError, TypeError, ValueError) as e:
@@ -198,8 +263,11 @@ def main(vdir, out):
     rep["vectors_integrity"] = "PASS" if integrity else "FAIL"
     rep["summary"] = {"tests": sum(r["tests"] for r in rows), "ran": sum(r["ran"] for r in rows),
                       "passed": sum(r["passed"] for r in rows), "failed": sum(len(r["failed"]) for r in rows),
-                      "not_applicable": sum(len(r["not_applicable"]) for r in rows)}
-    ok = integrity and len(rows) == len(PINNED) and all(r["accounted"] and not r["failed"] for r in rows)
+                      "not_applicable": sum(len(r["not_applicable"]) for r in rows),
+                      "outcomes": {e: {o: sum(r["outcomes"][e][o] for r in rows) for o in OUTCOMES}
+                                   for e in ("valid", "invalid")}}
+    ok = (integrity and len(rows) == len(PINNED) and all(r["accounted"] and not r["failed"] for r in rows)
+          and rep.get("oracle_selfcheck", {}).get("result") == "PASS")
     rep["result"] = "PASS" if ok else "FAIL"
     json.dump(rep, open(out, "w"), indent=2)
     print(rep["result"], rep["summary"])

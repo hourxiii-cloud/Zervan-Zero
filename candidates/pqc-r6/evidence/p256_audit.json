@@ -11,13 +11,13 @@
     },
     {
       "file": "README.md",
-      "line": 75,
+      "line": 92,
       "pattern": "asymmetric\\.ec\\b",
       "text": "every module below it, including `asymmetric.ec`); adds the vault's crate set and a binary scan for EC identifiers."
     },
     {
       "file": "README.md",
-      "line": 80,
+      "line": 97,
       "pattern": "P-?256",
       "text": "the package), `cargo build --release --locked`: production (no features; used by the protocol audit, P-256 audit and"
     },
@@ -311,61 +311,61 @@
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 47,
+      "line": 49,
       "pattern": "P-?256",
       "text": "elif \"P256_NEGATIVE_FIXTURE\" in line or \"# audit-note\" in line:"
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 90,
+      "line": 92,
       "pattern": "x25519",
       "text": "import_time_loaded = sorted(m for m in sys.modules if re.search(r\"asymmetric\\.(ec|x25519|x448|ed25519|ed448)$\", m))"
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 97,
+      "line": 99,
       "pattern": "x25519",
       "text": "if re.search(r\"(^|\\.)(ec|x25519|x448|ed25519|ed448)(\\.|$)\", mod) or re.search(r\"(?i)secp|ecdh|ecdsa\", key):"
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 111,
+      "line": 113,
       "pattern": "x25519",
       "text": "loaded = sorted(m for m in sys.modules if re.search(r\"asymmetric\\.(ec|x25519|x448|ed25519|ed448)$\", m))"
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 117,
+      "line": 119,
       "pattern": "P-?256",
       "text": "\"\"\"Inert bytes with the EC public-key OID header, built without any EC library (P256_NEGATIVE_FIXTURE).\"\"\""
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 119,
+      "line": 121,
       "pattern": "P-?256",
       "text": "spki_hdr = bytes.fromhex(\"3059301306072a8648ce3d020106082a8648ce3d030107034200\")  # P256_NEGATIVE_FIXTURE"
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 154,
+      "line": 156,
       "pattern": "prime256v1",
       "text": "for pat in (rb\"(?i)secp256|prime256v1|p256|ecdsa|ecdh|x25519\",):"
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 154,
+      "line": 156,
       "pattern": "x25519",
       "text": "for pat in (rb\"(?i)secp256|prime256v1|p256|ecdsa|ecdh|x25519\",):"
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 167,
+      "line": 169,
       "pattern": "asymmetric\\.ec\\b",
       "text": "has_ec = importlib.util.find_spec(\"cryptography.hazmat.primitives.asymmetric.ec\") is not None"
     },
     {
       "file": "tools/p256_audit.py",
-      "line": 187,
+      "line": 189,
       "pattern": "P-?256",
       "text": "rep = {\"test\": \"T-P256-01..04 / A1.7\", \"result\": \"PASS\" if passed else \"FAIL\","
     }
@@ -420,7 +420,7 @@
     }
   ],
   "native_vault": {
-    "library": "/home/claude/r6/out/target-production/release/libzvault.so",
+    "library": "/tmp/q9/out/target-production/release/libzvault.so",
     "crates": [
       "aead 0.6.1",
       "aes 0.9.4",
