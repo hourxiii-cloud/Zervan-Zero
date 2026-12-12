@@ -5,7 +5,9 @@
 #include <bpf/bpf_core_read.h>
 #include <bpf/bpf_endian.h>
 char LICENSE[] SEC("license") = "GPL";
-struct observation { __u32 side; __u32 seq; __u32 magic; __u32 skb_len; __u64 skb_addr; __s32 ret; };\nstruct pending { __u32 seq; __u64 skb_addr; };\nstruct { __uint(type, BPF_MAP_TYPE_HASH); __uint(max_entries, 1024); __type(key, __u64); __type(value, struct pending); } in_flight SEC(".maps");
+struct observation { __u32 side; __u32 seq; __u32 magic; __u32 skb_len; __u64 skb_addr; __s32 ret; };
+struct pending { __u32 seq; __u64 skb_addr; };
+struct { __uint(type, BPF_MAP_TYPE_HASH); __uint(max_entries, 1024); __type(key, __u64); __type(value, struct pending); } in_flight SEC(".maps");
 struct { __uint(type, BPF_MAP_TYPE_RINGBUF); __uint(max_entries, 1 << 20); } observations SEC(".maps");
 static __always_inline int capture(struct sk_buff *skb, __u32 side) {
     if (!skb) return 0;
@@ -19,7 +21,8 @@ static __always_inline int capture(struct sk_buff *skb, __u32 side) {
     if (words[0] != 0x31514b5a) return 0; // "ZKQ1" little-endian host memory
     struct observation *e = bpf_ringbuf_reserve(&observations, sizeof(*e), 0);
     if (!e) return 0;
-    e->ret = 0;\n    e->side = side;
+    e->ret = 0;
+    e->side = side;
     e->magic = words[0];
     e->seq = bpf_ntohl(words[1]);
     e->skb_len = BPF_CORE_READ(skb, len);
