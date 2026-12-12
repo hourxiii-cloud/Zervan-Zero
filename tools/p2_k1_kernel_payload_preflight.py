@@ -14,7 +14,7 @@ OUT = Path("diagnostic")
 OUT.mkdir(exist_ok=True)
 required_symbols = ("__dev_queue_xmit", "udp_queue_rcv_skb", "udp_sendmsg", "udp_recvmsg")
 kallsyms = Path("/proc/kallsyms").read_text(errors="replace")
-symbol_status = {s: bool(re.search(r"(?m)^[0-9a-fA-F]+\\s+\\w\\s+" + re.escape(s) + r"$", kallsyms)) for s in required_symbols}
+symbol_status = {s: bool(re.search(r"(?m)^[0-9a-fA-F]+\s+\w\s+" + re.escape(s) + r"$", kallsyms)) for s in required_symbols}
 btf = Path("/sys/kernel/btf/vmlinux")
 btf_present = btf.is_file() and btf.stat().st_size > 0
 bpftool = shutil.which("bpftool")
