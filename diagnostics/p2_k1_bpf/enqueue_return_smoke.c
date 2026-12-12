@@ -11,14 +11,16 @@
 #include <signal.h>
 #include <errno.h>
 #define N 64
-struct observation { uint32_t side, seq, magic, skb_len; uint64_t skb_addr; int32_t ret; };
+struct observation { uint32_t side, seq, magic, skb_len; uint64_t skb_addr; int32_t ret; uint64_t timestamp_ns; };
 static unsigned tx[N], rx[N], enqueue[N], returns[N], tx_events, rx_events, enqueue_events, return_events, bad;
 static int32_t retcodes[N];
+static uint64_t ptrs[4][N], stamps[4][N];
 static int on_sample(void *ctx, void *data, size_t size) {
     (void)ctx;
     if (size != sizeof(struct observation)) { bad++; return 0; }
     struct observation *e = data;
     if (e->seq >= N || e->magic != 0x31514b5a) { bad++; return 0; }
+    if (e->side >= 1 && e->side <= 4) { ptrs[e->side-1][e->seq]=e->skb_addr; stamps[e->side-1][e->seq]=e->timestamp_ns; }
     if (e->side == 1) { tx[e->seq]++; tx_events++; }
     else if (e->side == 2) { rx[e->seq]++; rx_events++; }
     else if (e->side == 3) { enqueue[e->seq]++; enqueue_events++; }
@@ -118,7 +120,19 @@ int main(int argc,char **argv) {
     for(int i=0;i<N;i++) if(tx[i]!=1||rx[i]!=1||enqueue[i]!=1||returns[i]!=1) {
         fprintf(stderr,"K1_TWO_PROCESS_MISMATCH: %d tx=%u rx=%u\n",i,tx[i],rx[i]);goto done;
     }
-    for(int i=0;i<N;i++) printf("K1_ENQUEUE_RETURN_SEQ: %d RET: %d\n",i,retcodes[i]);
+    for(int i=0;i<N;i++) {
+        printf("K1_LINEAGE_SEQ: %d TX_SKB: %llx RX_SKB: %llx ENTRY_SKB: %llx RETURN_SKB: %llx RET: %d\\n",
+            i,(unsigned long long)ptrs[0][i],(unsigned long long)ptrs[1][i],
+            (unsigned long long)ptrs[2][i],(unsigned long long)ptrs[3][i],retcodes[i]);
+        if(!ptrs[0][i]||!ptrs[1][i]||!ptrs[2][i]||!ptrs[3][i]) { fprintf(stderr,"K1_LINEAGE_MISSING_SKB: %d\\n",i);goto done; }
+        if(ptrs[1][i]!=ptrs[2][i]||ptrs[2][i]!=ptrs[3][i]) { fprintf(stderr,"K1_LINEAGE_RX_ENQUEUE_POINTER_MISMATCH: %d\\n",i);goto done; }
+        if(!stamps[0][i]||!stamps[1][i]||!stamps[2][i]||!stamps[3][i]||
+            stamps[0][i]>stamps[1][i]||stamps[1][i]>stamps[2][i]||stamps[2][i]>stamps[3][i]) {
+            fprintf(stderr,"K1_LINEAGE_EVENT_ORDER_FAIL: %d\\n",i);goto done;
+        }
+    }
+    puts("K1_LINEAGE_RX_ENQUEUE_POINTER_AND_EVENT_ORDER: PASS");
+
     rc=0;
 done:
     if(sender_pid>0){kill(sender_pid,SIGKILL);waitpid(sender_pid,NULL,0);}
@@ -132,6 +146,6 @@ done:
     bpf_link__destroy(a);
     bpf_object__close(obj);
     puts("K1_TWO_PROCESS_DETACH: COMPLETE");
-    puts(rc==0?"K1_ENQUEUE_RETURN_OBSERVATION: PASS; RETURN SEMANTICS AND FORMAL K1: NOT QUALIFIED":"K1_ENQUEUE_RETURN_OBSERVATION: FAIL");
+    puts(rc==0?"K1_SKB_LINEAGE_SMOKE: PASS; TX_TO_RX_POINTER_TRANSITION AND FORMAL K1: NOT QUALIFIED":"K1_SKB_LINEAGE_SMOKE: FAIL");
     return rc;
 }
