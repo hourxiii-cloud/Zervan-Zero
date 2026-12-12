@@ -1,0 +1,28 @@
+name: P2 K1 Event Order Smoke R1
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-k1-event-order.yml'
+      - 'tools/p2_k1_event_order.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  event-order:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate TX/RX kernel event order and pointer pairing
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          sudo -n env GITHUB_RUN_ID="$GITHUB_RUN_ID" python3 -u tools/p2_k1_event_order.py 2>&1 | tee diagnostic/k1-event-order.log
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-k1-event-order-r1
+          path: diagnostic/
+          if-no-files-found: warn
