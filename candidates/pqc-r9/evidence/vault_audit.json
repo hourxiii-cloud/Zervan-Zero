@@ -1,0 +1,302 @@
+{
+  "test": "production vault audit",
+  "library": "/tmp/q14/out/target-production/release/libzvault.so",
+  "library_sha256": "4472a5438e69fc0e16b1bc3aa62fc5a18a1658d7ae6745474dc276277cb0b4f4",
+  "result": "PASS",
+  "checks": {
+    "no_test_or_kat_entry_points": true,
+    "all_protocol_entry_points": true,
+    "vault_started": true,
+    "arena_locked_not_dumped_wiped_on_fork": true,
+    "stack_locked_not_dumped": true,
+    "full_session_ran": true,
+    "zgk1_seal_and_unseal_on_production_build": true,
+    "no_secret_left_after_teardown": true,
+    "zero_vault_thread_heap_allocations": true,
+    "no_elliptic_curve_crate": true,
+    "all_crates_from_crates_io_with_checksum": true
+  },
+  "child": {
+    "symbols": {
+      "present": [
+        "zv_init",
+        "zv_stats",
+        "zv_free",
+        "zv_kind",
+        "zv_kem_generate",
+        "zv_kem_encaps",
+        "zv_kem_decaps",
+        "zv_dsa_generate",
+        "zv_dsa_sign",
+        "zv_dsa_verify",
+        "zv_extract",
+        "zv_expand",
+        "zv_finmac",
+        "zv_sid",
+        "zv_seal",
+        "zv_open",
+        "zv_dsa_public",
+        "zv_state_mac",
+        "zv_zgk1_seal",
+        "zv_zgk1_open"
+      ],
+      "forbidden_present": []
+    },
+    "session_ok": true,
+    "zgk1_ok": true,
+    "before": {
+      "arena_addr": 140341128937472,
+      "arena_len": 589824,
+      "stack_addr": 140341127888896,
+      "stack_len": 1048576,
+      "slots_in_use": 0,
+      "vault_thread_heap_allocs": 0,
+      "ops": 0,
+      "slot_capacity": 8192,
+      "init_rc": 0
+    },
+    "after": {
+      "arena_addr": 140341128937472,
+      "arena_len": 589824,
+      "stack_addr": 140341127888896,
+      "stack_len": 1048576,
+      "slots_in_use": 0,
+      "vault_thread_heap_allocs": 0,
+      "ops": 489,
+      "slot_capacity": 8192,
+      "init_rc": 0
+    },
+    "arena": {
+      "size_kb": 576,
+      "locked_kb": 576,
+      "vmflags": [
+        "ac",
+        "dd",
+        "lo",
+        "me",
+        "mr",
+        "mw",
+        "rd",
+        "wf",
+        "wr"
+      ],
+      "required_vmflags": [
+        "dd",
+        "lo",
+        "wf"
+      ],
+      "locked_and_not_dumped": true
+    },
+    "stack": {
+      "size_kb": 1024,
+      "locked_kb": 1024,
+      "vmflags": [
+        "ac",
+        "dd",
+        "lo",
+        "me",
+        "mr",
+        "mw",
+        "rd",
+        "wr"
+      ],
+      "required_vmflags": [
+        "dd",
+        "lo"
+      ],
+      "locked_and_not_dumped": true
+    }
+  },
+  "crates": [
+    {
+      "name": "aead",
+      "version": "0.6.1"
+    },
+    {
+      "name": "aes",
+      "version": "0.9.4"
+    },
+    {
+      "name": "aes-gcm",
+      "version": "0.11.1"
+    },
+    {
+      "name": "argon2",
+      "version": "0.6.0"
+    },
+    {
+      "name": "autocfg",
+      "version": "1.5.1"
+    },
+    {
+      "name": "base64ct",
+      "version": "1.8.3"
+    },
+    {
+      "name": "blake2",
+      "version": "0.11.0"
+    },
+    {
+      "name": "block-buffer",
+      "version": "0.12.2"
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5"
+    },
+    {
+      "name": "cipher",
+      "version": "0.5.2"
+    },
+    {
+      "name": "cmov",
+      "version": "0.5.4"
+    },
+    {
+      "name": "const-oid",
+      "version": "0.10.3"
+    },
+    {
+      "name": "cpubits",
+      "version": "0.1.1"
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.3.2"
+    },
+    {
+      "name": "crypto-common",
+      "version": "0.2.2"
+    },
+    {
+      "name": "ctr",
+      "version": "0.10.1"
+    },
+    {
+      "name": "ctutils",
+      "version": "0.4.9"
+    },
+    {
+      "name": "digest",
+      "version": "0.11.3"
+    },
+    {
+      "name": "getrandom",
+      "version": "0.3.4"
+    },
+    {
+      "name": "ghash",
+      "version": "0.6.0"
+    },
+    {
+      "name": "hkdf",
+      "version": "0.13.0"
+    },
+    {
+      "name": "hmac",
+      "version": "0.13.0"
+    },
+    {
+      "name": "hybrid-array",
+      "version": "0.4.16"
+    },
+    {
+      "name": "inout",
+      "version": "0.2.6"
+    },
+    {
+      "name": "keccak",
+      "version": "0.2.3"
+    },
+    {
+      "name": "kem",
+      "version": "0.3.0"
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191"
+    },
+    {
+      "name": "ml-dsa",
+      "version": "0.1.3"
+    },
+    {
+      "name": "ml-kem",
+      "version": "0.3.7"
+    },
+    {
+      "name": "module-lattice",
+      "version": "0.2.6"
+    },
+    {
+      "name": "num-traits",
+      "version": "0.2.19"
+    },
+    {
+      "name": "password-hash",
+      "version": "0.6.1"
+    },
+    {
+      "name": "phc",
+      "version": "0.6.1"
+    },
+    {
+      "name": "polyval",
+      "version": "0.7.3"
+    },
+    {
+      "name": "r-efi",
+      "version": "5.3.0"
+    },
+    {
+      "name": "rand_core",
+      "version": "0.10.1"
+    },
+    {
+      "name": "sha2",
+      "version": "0.11.3"
+    },
+    {
+      "name": "sha3",
+      "version": "0.12.0"
+    },
+    {
+      "name": "shake",
+      "version": "0.1.0"
+    },
+    {
+      "name": "signature",
+      "version": "3.0.0"
+    },
+    {
+      "name": "sponge-cursor",
+      "version": "0.1.0"
+    },
+    {
+      "name": "typenum",
+      "version": "1.20.1"
+    },
+    {
+      "name": "universal-hash",
+      "version": "0.6.1"
+    },
+    {
+      "name": "wasip2",
+      "version": "1.0.4+wasi-0.2.12"
+    },
+    {
+      "name": "wit-bindgen",
+      "version": "0.57.1"
+    },
+    {
+      "name": "zeroize",
+      "version": "1.9.2"
+    },
+    {
+      "name": "zvault",
+      "version": "0.7.0"
+    }
+  ],
+  "ec_crates": [],
+  "non_registry_crates": []
+}

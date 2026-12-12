@@ -1,0 +1,30 @@
+# Place at .github/workflows/wire-w1.yml. Package expected at candidates/wire-w1/.
+name: wire-w1-qualification
+on:
+  push:
+    paths: ["candidates/wire-w1/**", "candidates/pqc-r9/**", "candidates/genesis-transport-r3/**", "vectors/**", ".github/workflows/wire-w1.yml", "requirements.txt"]
+  workflow_dispatch:
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt
+      - name: Rust toolchain (pinned by candidates/pqc-r9/native/zvault/rust-toolchain.toml)
+        working-directory: candidates/pqc-r9/native/zvault
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
+      - name: W1 qualification (exit 0 only if every item passes; real time; CI depth 200 trials, Human Gate ruling)
+        run: |
+          sudo prlimit --pid $$ --memlock=67108864:67108864
+          python3 -I -B candidates/wire-w1/run_qualification.py "$RUNNER_TEMP/out" --pqc candidates/pqc-r9 --gtx candidates/genesis-transport-r3 --vectors vectors --trials 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wire-w1-report
+          path: |
+            ${{ runner.temp }}/out/*.json
+            ${{ runner.temp }}/out/*.md

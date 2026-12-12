@@ -1,0 +1,42 @@
+{
+  "package": "ZERVAN wire test W1",
+  "status": "NONCANONICAL CANDIDATE \u2014 NOT FROZEN \u2014 NO CANON PROMOTION",
+  "human_gate": "AJ (sole authority)",
+  "integrity": "PASS",
+  "runtime": {
+    "python": "3.13.18",
+    "pqc_files_verified": 63,
+    "gtx_files_verified": 25,
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "vault_prod-A_sha256": "4472a5438e69fc0e16b1bc3aa62fc5a18a1658d7ae6745474dc276277cb0b4f4",
+    "vault_prod-B_sha256": "4472a5438e69fc0e16b1bc3aa62fc5a18a1658d7ae6745474dc276277cb0b4f4",
+    "vault_te-A_sha256": "25644beb168196230d7d87dbd1b66346b7b63525f1ad1a2b2643a1fc10cb6283",
+    "vault_te-B_sha256": "25644beb168196230d7d87dbd1b66346b7b63525f1ad1a2b2643a1fc10cb6283",
+    "node_production_builds_identical": true
+  },
+  "items": {
+    "W-01": {
+      "title": "Chronos inter-node sync, deterministic simulation (90\u00b0 I/Q, \u00b11/\u00b12 movements)",
+      "result": "PASS",
+      "checks": 54,
+      "families": 42,
+      "stderr_tail": ""
+    },
+    "W-02": {
+      "title": "Chronos sync mutation check: each injected defect caught",
+      "result": "PASS",
+      "summary": "PASS 16/16"
+    },
+    "W-03": {
+      "title": "W1 on real sockets: two node processes, impairment relay, Chronos sync, O-6, loss trials, per-node KATs",
+      "result": "PASS",
+      "seconds": 1339.0,
+      "summary": "{\"W1\": \"PASS\", \"S1_baseline\": \"PASS\", \"S2_delay_beyond_revolution\": \"PASS\", \"S3_drift_faults\": \"PASS\", \"S4_unprovable_bound_fails_closed\": \"PASS\", \"S5_o6_block_and_lift\": \"PASS\", \"loss_recovery\": \"PASS\", \"kats\": \"PASS\"}",
+      "stderr_tail": ""
+    }
+  },
+  "summary": {
+    "PASS": 3
+  }
+}

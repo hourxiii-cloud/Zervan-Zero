@@ -1,0 +1,318 @@
+{
+  "source": "usnistgov/ACVP-Server @ c719d09ba78c58c8a2083f0967c23fafb2e088bc (gen-val/json-files)",
+  "files": {
+    "ML-KEM-keyGen-FIPS203": {
+      "sha256": "1708c2d54d17a53577cd56694c002ef7a6687baaf05d567a077fee770a56d713",
+      "pinned": "1708c2d54d17a53577cd56694c002ef7a6687baaf05d567a077fee770a56d713",
+      "match": true,
+      "isSample": false
+    },
+    "ML-KEM-encapDecap-FIPS203": {
+      "sha256": "42d4cf0816c9998fd43259ffd28773944be096a94dff2140346fa3f6de75f055",
+      "pinned": "42d4cf0816c9998fd43259ffd28773944be096a94dff2140346fa3f6de75f055",
+      "match": true,
+      "isSample": true
+    },
+    "ML-DSA-keyGen-FIPS204": {
+      "sha256": "d4f2771fcb883f8cb77503b6e10416b0e2d4f7c20f5cd4998fa387a3b8ac9c8c",
+      "pinned": "d4f2771fcb883f8cb77503b6e10416b0e2d4f7c20f5cd4998fa387a3b8ac9c8c",
+      "match": true,
+      "isSample": false
+    },
+    "ML-DSA-sigGen-FIPS204": {
+      "sha256": "ba88872cab864233a00a440bd8702fc6592ab28c46f556d608c82e36a6b0d3b6",
+      "pinned": "ba88872cab864233a00a440bd8702fc6592ab28c46f556d608c82e36a6b0d3b6",
+      "match": true,
+      "isSample": false
+    },
+    "ML-DSA-sigVer-FIPS204": {
+      "sha256": "4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a",
+      "pinned": "4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a",
+      "match": true,
+      "isSample": false
+    }
+  },
+  "rows": [
+    {
+      "set": "ML-KEM-keyGen-FIPS203",
+      "kind": "keyGen: seed (d||z) -> ek and dk",
+      "vectors": 25,
+      "ran": 25,
+      "passed": 25,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-KEM-encapDecap-FIPS203",
+      "kind": "encapDecap: encapsulation",
+      "vectors": 25,
+      "ran": 25,
+      "passed": 25,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-KEM-encapDecap-FIPS203",
+      "kind": "encapDecap: decapsulation",
+      "vectors": 10,
+      "ran": 10,
+      "passed": 10,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-KEM-encapDecap-FIPS203",
+      "kind": "encapDecap: decapsulationKeyCheck",
+      "vectors": 10,
+      "ran": 10,
+      "passed": 10,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-KEM-encapDecap-FIPS203",
+      "kind": "encapDecap: encapsulationKeyCheck",
+      "vectors": 10,
+      "ran": 10,
+      "passed": 10,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-DSA-keyGen-FIPS204",
+      "kind": "keyGen: seed -> pk and sk",
+      "vectors": 25,
+      "ran": 25,
+      "passed": 25,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-DSA-sigGen-FIPS204",
+      "kind": "sigGen (deterministic=True) external/pure/externalMu=False: generated signature == expected",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": {
+        "check": "expected signature verifies under pk",
+        "ran": 15,
+        "passed": 15,
+        "failed": []
+      }
+    },
+    {
+      "set": "ML-DSA-sigGen-FIPS204",
+      "kind": "sigGen (deterministic=True) external/preHash/externalMu=False: generated signature == expected",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": {
+        "check": "expected signature verifies under pk",
+        "ran": 15,
+        "passed": 15,
+        "failed": []
+      }
+    },
+    {
+      "set": "ML-DSA-sigGen-FIPS204",
+      "kind": "sigGen (deterministic=True) internal/none/externalMu=True: generated signature == expected",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": {
+        "check": "expected signature verifies under pk",
+        "ran": 15,
+        "passed": 15,
+        "failed": []
+      }
+    },
+    {
+      "set": "ML-DSA-sigGen-FIPS204",
+      "kind": "sigGen (deterministic=True) internal/none/externalMu=False: generated signature == expected",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": {
+        "check": "expected signature verifies under pk",
+        "ran": 15,
+        "passed": 15,
+        "failed": []
+      }
+    },
+    {
+      "set": "ML-DSA-sigGen-FIPS204",
+      "kind": "sigGen (deterministic=False) external/pure/externalMu=False: generated signature == expected",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": {
+        "check": "expected signature verifies under pk",
+        "ran": 15,
+        "passed": 15,
+        "failed": []
+      }
+    },
+    {
+      "set": "ML-DSA-sigGen-FIPS204",
+      "kind": "sigGen (deterministic=False) external/preHash/externalMu=False: generated signature == expected",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": {
+        "check": "expected signature verifies under pk",
+        "ran": 15,
+        "passed": 15,
+        "failed": []
+      }
+    },
+    {
+      "set": "ML-DSA-sigGen-FIPS204",
+      "kind": "sigGen (deterministic=False) internal/none/externalMu=True: generated signature == expected",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": {
+        "check": "expected signature verifies under pk",
+        "ran": 15,
+        "passed": 15,
+        "failed": []
+      }
+    },
+    {
+      "set": "ML-DSA-sigGen-FIPS204",
+      "kind": "sigGen (deterministic=False) internal/none/externalMu=False: generated signature == expected",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": {
+        "check": "expected signature verifies under pk",
+        "ran": 15,
+        "passed": 15,
+        "failed": []
+      }
+    },
+    {
+      "set": "ML-DSA-sigVer-FIPS204",
+      "kind": "sigVer: external/pure/externalMu=False",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-DSA-sigVer-FIPS204",
+      "kind": "sigVer: external/preHash/externalMu=False",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-DSA-sigVer-FIPS204",
+      "kind": "sigVer: internal/none/externalMu=True",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    },
+    {
+      "set": "ML-DSA-sigVer-FIPS204",
+      "kind": "sigVer: internal/none/externalMu=False",
+      "vectors": 15,
+      "ran": 15,
+      "passed": 15,
+      "failed": [],
+      "not_runnable": 0,
+      "reason": "",
+      "unhandled": [],
+      "crosscheck": null
+    }
+  ],
+  "implementation": "native/zvault (test-export build)",
+  "library": "/tmp/w1q5/out/target-te-A/release/libzvault.so",
+  "vectors_integrity": "PASS",
+  "result_fips203": "PASS",
+  "result_fips204": "PASS",
+  "summary_fips203": {
+    "vectors": 80,
+    "ran": 80,
+    "passed": 80,
+    "failed": 0,
+    "not_runnable": 0,
+    "unhandled": 0,
+    "crosscheck_ran": 0,
+    "crosscheck_passed": 0
+  },
+  "summary_fips204": {
+    "vectors": 205,
+    "ran": 205,
+    "passed": 205,
+    "failed": 0,
+    "not_runnable": 0,
+    "unhandled": 0,
+    "crosscheck_ran": 120,
+    "crosscheck_passed": 120
+  }
+}

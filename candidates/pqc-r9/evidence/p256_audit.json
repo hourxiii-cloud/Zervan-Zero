@@ -1,0 +1,478 @@
+{
+  "test": "T-P256-01..04 / A1.7",
+  "result": "PASS",
+  "code_path_hits_in_protocol_library": [],
+  "mentions_outside_protocol_library": [
+    {
+      "file": "README.md",
+      "line": 5,
+      "pattern": "P-?256",
+      "text": "Existing P-256 baseline: authorized and untouched. This package contains no P-256 path."
+    },
+    {
+      "file": "README.md",
+      "line": 176,
+      "pattern": "asymmetric\\.ec\\b",
+      "text": "every module below it, including `asymmetric.ec`); adds the vault's crate set and a binary scan for EC identifiers."
+    },
+    {
+      "file": "README.md",
+      "line": 181,
+      "pattern": "P-?256",
+      "text": "the package), `cargo build --release --locked`: production (no features; used by the protocol audit, P-256 audit and"
+    },
+    {
+      "file": "run_qualification.py",
+      "line": 8,
+      "pattern": "P-?256",
+      "text": "3. Unit/security tests, P-256 audit, production vault audit, memory inspection (3 runs + negative control), Genesis"
+    },
+    {
+      "file": "run_qualification.py",
+      "line": 242,
+      "pattern": "P-?256",
+      "text": "s, n = ut_status([\"T-P256\", \"T-HS-07\"])"
+    },
+    {
+      "file": "run_qualification.py",
+      "line": 243,
+      "pattern": "P-?256",
+      "text": "req(\"R-01\", \"Single suite, no P-256 enabled anywhere\","
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 11,
+      "pattern": "P-?256",
+      "text": "\u2022 Existing P-256 baseline stays authorized and unchanged until the Human Gate approves cutover."
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 12,
+      "pattern": "P-?256",
+      "text": "\u2022 The new package contains no P-256 use, branch, hybrid, enabled dependency, fallback or downgrade."
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 350,
+      "pattern": "P-?256",
+      "text": "A1.7 P-256 EXCLUSION AUDIT (NEW PACKAGE)"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "P-?256",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "secp256r1",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "prime256v1",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "\\bECDH\\b",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "\\bECDSA\\b",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "\\bES256\\b",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "EC_KEY",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "SECP256R1",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "1\\.2\\.840\\.10045\\.2\\.1",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 355,
+      "pattern": "X9\\.62",
+      "text": "1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 356,
+      "pattern": "P-?256",
+      "text": "2. Dependency inventory: lock file with exact versions and hashes. For each dependency, record whether it contains EC/P-256 code."
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 357,
+      "pattern": "P-?256",
+      "text": "3. Reachability: for any dependency containing P-256 code, show that no ZERVAN code path calls it. Report it under \"bundled but unreachable.\" This is reported, "
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 363,
+      "pattern": "P-?256",
+      "text": "5. Fixtures: no P-256 keys are generated or stored. The negative tests use inert byte strings carrying the EC OID header, built without any EC library, and they"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 364,
+      "pattern": "P-?256",
+      "text": "6. Deployment: no P-256 certificates, keys or environment variables are referenced."
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 366,
+      "pattern": "P-?256",
+      "text": "PASS criteria: zero reachable P-256 paths, an enabled-path count of 0, all negative tests rejected, and the report retained in the package."
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 378,
+      "pattern": "P-?256",
+      "text": "TH-04  Downgrade                                 Single suite; no negotiation                          T-P256-03"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 395,
+      "pattern": "P-?256",
+      "text": "R-01     Single suite, no P-256 anywhere enabled                  T-P256-01..04"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 432,
+      "pattern": "P-?256",
+      "text": "2. P-256 exclusion audit PASS (A1.7)."
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt",
+      "line": 436,
+      "pattern": "P-?256",
+      "text": "6. Rollback package (current P-256 baseline) hash recorded and verified."
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Correction_R3-3_SeatC_2026-12-11.txt",
+      "line": 128,
+      "pattern": "P-?256",
+      "text": "Seat C requests Seat B's review of this delta only, against the chain above. After review and Human Gate direction, B2 implements R3.3 and reruns the affected t"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Correction_R3-1_SeatC_2026-12-11.txt",
+      "line": 163,
+      "pattern": "P-?256",
+      "text": "Problem: the existing operational environment runs the P-256 baseline and has no ML-DSA verifier. The new package must contain no P-256. So the Human Gate's ML-"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Correction_R3-1_SeatC_2026-12-11.txt",
+      "line": 177,
+      "pattern": "P-?256",
+      "text": "V3 Activate only if V1 and V2 both pass and the activation time window is current. Activation is the explicit signed configuration change in A1.8.5. Any failure"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Correction_R3-1_SeatC_2026-12-11.txt",
+      "line": 245,
+      "pattern": "P-?256",
+      "text": "Seat C requests Seat B's review of this delta only, against the base hash above. No B2 result is claimed. No freeze is modified. Existing P-256 authorization pr"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Correction_R3-2_SeatC_2026-12-11.txt",
+      "line": 88,
+      "pattern": "P-?256",
+      "text": "rollback_package_sha256 (the current P-256 baseline package)"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Correction_R3-2_SeatC_2026-12-11.txt",
+      "line": 103,
+      "pattern": "P-?256",
+      "text": "V3 Activate only if RT5 and V0\u2013V2 all pass and the CR's activation window is current. Any failure \u2192 no activation; the P-256 baseline stays authorized. (Unchang"
+    },
+    {
+      "file": "spec/ZERVAN_PQC_R3_A1_Correction_R3-2_SeatC_2026-12-11.txt",
+      "line": 134,
+      "pattern": "P-?256",
+      "text": "Seat C requests Seat B's review of this delta only, against the R3 and R3.1 hashes above. No B2 result is claimed. No freeze is modified. Existing P-256 authori"
+    },
+    {
+      "file": "tests/test_p256.py",
+      "line": 7,
+      "pattern": "P-?256",
+      "text": "class P256Exclusion(unittest.TestCase):"
+    },
+    {
+      "file": "tests/test_p256.py",
+      "line": 8,
+      "pattern": "P-?256",
+      "text": "def test_T_P256_02_single_suite_registry(self):"
+    },
+    {
+      "file": "tests/test_p256.py",
+      "line": 12,
+      "pattern": "P-?256",
+      "text": "def test_T_P256_04_inert_ec_key_bytes_rejected(self):"
+    },
+    {
+      "file": "tests/test_p256.py",
+      "line": 13,
+      "pattern": "P-?256",
+      "text": "inert = bytes.fromhex(\"3059301306072a8648ce3d020106082a8648ce3d030107034200\") + b\"\\x04\" + bytes(64)  # P256_NEGATIVE_FIXTURE"
+    },
+    {
+      "file": "tools/vault_audit.py",
+      "line": 27,
+      "pattern": "x25519",
+      "text": "r\"x25519-dalek|curve25519-dalek|ed25519|ed25519-dalek|x448|ed448.*)$\")"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 1,
+      "pattern": "P-?256",
+      "text": "\"\"\"A1.7 P-256 exclusion audit. Source scan, import allowlist (AST), dependency inventory,"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 14,
+      "pattern": "secp256r1",
+      "text": "PATTERNS = [r\"P-?256\", r\"secp256r1\", r\"prime256v1\", r\"\\bECDH\\b\", r\"\\bECDSA\\b\", r\"\\bES256\\b\", r\"EC_KEY\","
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 14,
+      "pattern": "prime256v1",
+      "text": "PATTERNS = [r\"P-?256\", r\"secp256r1\", r\"prime256v1\", r\"\\bECDH\\b\", r\"\\bECDSA\\b\", r\"\\bES256\\b\", r\"EC_KEY\","
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 14,
+      "pattern": "EC_KEY",
+      "text": "PATTERNS = [r\"P-?256\", r\"secp256r1\", r\"prime256v1\", r\"\\bECDH\\b\", r\"\\bECDSA\\b\", r\"\\bES256\\b\", r\"EC_KEY\","
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 15,
+      "pattern": "P-?256",
+      "text": "r\"SECP256R1\", r\"1\\.2\\.840\\.10045\\.3\\.1\\.7\", r\"1\\.2\\.840\\.10045\\.2\\.1\", r\"X9\\.62\","
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 15,
+      "pattern": "SECP256R1",
+      "text": "r\"SECP256R1\", r\"1\\.2\\.840\\.10045\\.3\\.1\\.7\", r\"1\\.2\\.840\\.10045\\.2\\.1\", r\"X9\\.62\","
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 16,
+      "pattern": "import ec\\b",
+      "text": "r\"asymmetric\\.ec\\b\", r\"import ec\\b\", r\"x25519\", r\"X25519\"]"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 16,
+      "pattern": "x25519",
+      "text": "r\"asymmetric\\.ec\\b\", r\"import ec\\b\", r\"x25519\", r\"X25519\"]"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 16,
+      "pattern": "X25519",
+      "text": "r\"asymmetric\\.ec\\b\", r\"import ec\\b\", r\"x25519\", r\"X25519\"]"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 22,
+      "pattern": "x25519",
+      "text": "r\"x25519-dalek|curve25519-dalek|ed25519|ed25519-dalek|x448|ed448.*)$\")"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 49,
+      "pattern": "P-?256",
+      "text": "elif \"P256_NEGATIVE_FIXTURE\" in line or \"# audit-note\" in line:"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 92,
+      "pattern": "x25519",
+      "text": "import_time_loaded = sorted(m for m in sys.modules if re.search(r\"asymmetric\\.(ec|x25519|x448|ed25519|ed448)$\", m))"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 99,
+      "pattern": "x25519",
+      "text": "if re.search(r\"(^|\\.)(ec|x25519|x448|ed25519|ed448)(\\.|$)\", mod) or re.search(r\"(?i)secp|ecdh|ecdsa\", key):"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 113,
+      "pattern": "x25519",
+      "text": "loaded = sorted(m for m in sys.modules if re.search(r\"asymmetric\\.(ec|x25519|x448|ed25519|ed448)$\", m))"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 119,
+      "pattern": "P-?256",
+      "text": "\"\"\"Inert bytes with the EC public-key OID header, built without any EC library (P256_NEGATIVE_FIXTURE).\"\"\""
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 121,
+      "pattern": "P-?256",
+      "text": "spki_hdr = bytes.fromhex(\"3059301306072a8648ce3d020106082a8648ce3d030107034200\")  # P256_NEGATIVE_FIXTURE"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 156,
+      "pattern": "prime256v1",
+      "text": "for pat in (rb\"(?i)secp256|prime256v1|p256|ecdsa|ecdh|x25519\",):"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 156,
+      "pattern": "x25519",
+      "text": "for pat in (rb\"(?i)secp256|prime256v1|p256|ecdsa|ecdh|x25519\",):"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 169,
+      "pattern": "asymmetric\\.ec\\b",
+      "text": "has_ec = importlib.util.find_spec(\"cryptography.hazmat.primitives.asymmetric.ec\") is not None"
+    },
+    {
+      "file": "tools/p256_audit.py",
+      "line": 189,
+      "pattern": "P-?256",
+      "text": "rep = {\"test\": \"T-P256-01..04 / A1.7\", \"result\": \"PASS\" if passed else \"FAIL\","
+    }
+  ],
+  "classification_rule": "Every pattern hit is listed. Hits inside zpqc/ (the protocol library) count as code paths; hits in documents, tests, tools and the runner are listed as mentions. Imports are checked separately for every .py file (AST allowlist), and calls are traced at run time.",
+  "cryptography_imports": [
+    {
+      "file": "tests/test_conformance.py",
+      "import": "cryptography.hazmat.primitives.hashes"
+    },
+    {
+      "file": "tests/test_conformance.py",
+      "import": "cryptography.hazmat.primitives.kdf.hkdf.HKDFExpand"
+    }
+  ],
+  "disallowed_imports": [],
+  "reachability_trace": {
+    "run_ok": true,
+    "ec_calls_during_protocol_run": {},
+    "ec_calls": {},
+    "ec_modules_loaded_at_library_import": [],
+    "ec_modules_loaded_in_process": []
+  },
+  "negative_fixtures": {
+    "dsa_loader": "rejected",
+    "kem_loader": "rejected",
+    "suite_registry": [
+      1
+    ],
+    "profile_i_enabled": false
+  },
+  "dependencies": [
+    {
+      "name": "cryptography",
+      "version": "50.0.1",
+      "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+      "contains_ec_p256_code": true,
+      "classification": "bundled but unreachable"
+    },
+    {
+      "name": "python",
+      "version": "3.13.18",
+      "modules_used": [
+        "hashlib",
+        "hmac",
+        "os",
+        "json",
+        "struct",
+        "base64",
+        "random"
+      ]
+    }
+  ],
+  "native_vault": {
+    "library": "/tmp/q14/out/target-production/release/libzvault.so",
+    "crates": [
+      "aead 0.6.1",
+      "aes 0.9.4",
+      "aes-gcm 0.11.1",
+      "argon2 0.6.0",
+      "autocfg 1.5.1",
+      "base64ct 1.8.3",
+      "blake2 0.11.0",
+      "block-buffer 0.12.2",
+      "cfg-if 1.0.5",
+      "cipher 0.5.2",
+      "cmov 0.5.4",
+      "const-oid 0.10.3",
+      "cpubits 0.1.1",
+      "cpufeatures 0.3.2",
+      "crypto-common 0.2.2",
+      "ctr 0.10.1",
+      "ctutils 0.4.9",
+      "digest 0.11.3",
+      "getrandom 0.3.4",
+      "ghash 0.6.0",
+      "hkdf 0.13.0",
+      "hmac 0.13.0",
+      "hybrid-array 0.4.16",
+      "inout 0.2.6",
+      "keccak 0.2.3",
+      "kem 0.3.0",
+      "libc 0.2.191",
+      "ml-dsa 0.1.3",
+      "ml-kem 0.3.7",
+      "module-lattice 0.2.6",
+      "num-traits 0.2.19",
+      "password-hash 0.6.1",
+      "phc 0.6.1",
+      "polyval 0.7.3",
+      "r-efi 5.3.0",
+      "rand_core 0.10.1",
+      "sha2 0.11.3",
+      "sha3 0.12.0",
+      "shake 0.1.0",
+      "signature 3.0.0",
+      "sponge-cursor 0.1.0",
+      "typenum 1.20.1",
+      "universal-hash 0.6.1",
+      "wasip2 1.0.4+wasi-0.2.12",
+      "wit-bindgen 0.57.1",
+      "zeroize 1.9.2",
+      "zvault 0.7.0"
+    ],
+    "elliptic_curve_crates": [],
+    "ec_strings_in_library": []
+  },
+  "enabled_p256_paths": 0,
+  "limits": "R5: every protocol primitive runs in the native vault, whose crate set (Cargo.lock) contains no elliptic-curve crate and whose binary contains no EC identifier. Python-level call tracing covers the protocol code; cryptography/OpenSSL is loaded only by tests as an independent reference."
+}

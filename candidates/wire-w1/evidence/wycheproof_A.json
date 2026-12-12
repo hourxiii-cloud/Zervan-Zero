@@ -1,0 +1,231 @@
+{
+  "test": "R-21 Wycheproof ML-KEM-768 / ML-DSA-65 edge cases",
+  "source": "C2SP/wycheproof @ c0cfeee0654850a5f407628a00381e6e685227cd (testvectors_v1)",
+  "files": {
+    "mlkem_768_test.json": {
+      "sha256": "c59c067ae794c343df575dd90f6f7458f51881b11a22d6e9d8677c8d9ee21e90",
+      "pinned": "c59c067ae794c343df575dd90f6f7458f51881b11a22d6e9d8677c8d9ee21e90",
+      "match": true
+    },
+    "mlkem_768_encaps_test.json": {
+      "sha256": "9d4381f94c40853bba430245b94968b7390d9175aacd9f1ae4e250a71c78b713",
+      "pinned": "9d4381f94c40853bba430245b94968b7390d9175aacd9f1ae4e250a71c78b713",
+      "match": true
+    },
+    "mlkem_768_semi_expanded_decaps_test.json": {
+      "sha256": "e4438ab7d4dd7b6ace7165e45aeed4403082f981f86300c8369f69d3d071060a",
+      "pinned": "e4438ab7d4dd7b6ace7165e45aeed4403082f981f86300c8369f69d3d071060a",
+      "match": true
+    },
+    "mldsa_65_verify_test.json": {
+      "sha256": "1ca235f61928421a173a171780beb00264ae9155dc33c52a11e1766cc7979034",
+      "pinned": "1ca235f61928421a173a171780beb00264ae9155dc33c52a11e1766cc7979034",
+      "match": true
+    },
+    "mldsa_65_sign_seed_test.json": {
+      "sha256": "e26b2bb9ab8d45ed570ba6828c7e40b6fa3e1545bb8bc2c449c77531760133e0",
+      "pinned": "e26b2bb9ab8d45ed570ba6828c7e40b6fa3e1545bb8bc2c449c77531760133e0",
+      "match": true
+    },
+    "mldsa_65_sign_noseed_test.json": {
+      "sha256": "a83aa58a50bad259d34e0ad626e7eacd095ee7ae80d9717c4cbe1c765edd7223",
+      "pinned": "a83aa58a50bad259d34e0ad626e7eacd095ee7ae80d9717c4cbe1c765edd7223",
+      "match": true
+    }
+  },
+  "rows": [
+    {
+      "file": "mlkem_768_test.json",
+      "tests": 201,
+      "ran": 201,
+      "passed": 201,
+      "failed": [],
+      "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 161,
+          "mismatch": 0,
+          "rejected": 0,
+          "error": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 40,
+          "error": 0
+        }
+      },
+      "accounted": true
+    },
+    {
+      "file": "mlkem_768_encaps_test.json",
+      "tests": 265,
+      "ran": 265,
+      "passed": 265,
+      "failed": [],
+      "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 133,
+          "mismatch": 0,
+          "rejected": 0,
+          "error": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 132,
+          "error": 0
+        }
+      },
+      "accounted": true
+    },
+    {
+      "file": "mlkem_768_semi_expanded_decaps_test.json",
+      "tests": 9,
+      "ran": 9,
+      "passed": 9,
+      "failed": [],
+      "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 3,
+          "mismatch": 0,
+          "rejected": 0,
+          "error": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 6,
+          "error": 0
+        }
+      },
+      "accounted": true
+    },
+    {
+      "file": "mldsa_65_verify_test.json",
+      "tests": 210,
+      "ran": 210,
+      "passed": 210,
+      "failed": [],
+      "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 79,
+          "mismatch": 0,
+          "rejected": 0,
+          "error": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 131,
+          "error": 0
+        }
+      },
+      "accounted": true
+    },
+    {
+      "file": "mldsa_65_sign_seed_test.json",
+      "tests": 105,
+      "ran": 105,
+      "passed": 105,
+      "failed": [],
+      "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 101,
+          "mismatch": 0,
+          "rejected": 0,
+          "error": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 4,
+          "error": 0
+        }
+      },
+      "accounted": true
+    },
+    {
+      "file": "mldsa_65_sign_noseed_test.json",
+      "tests": 78,
+      "ran": 76,
+      "passed": 76,
+      "failed": [],
+      "not_applicable": [
+        {
+          "tcId": 56,
+          "comment": "private key with s1 vector out of range",
+          "reason": "expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2"
+        },
+        {
+          "tcId": 57,
+          "comment": "private key with s2 vector out of range",
+          "reason": "expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2"
+        }
+      ],
+      "outcomes": {
+        "valid": {
+          "accepted": 73,
+          "mismatch": 0,
+          "rejected": 0,
+          "error": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 3,
+          "error": 0
+        }
+      },
+      "accounted": true
+    }
+  ],
+  "library": "/tmp/w1q5/out/target-te-A/release/libzvault.so",
+  "na_allowed": {
+    "mldsa_65_sign_noseed_test.json:InvalidPrivateKey": "expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2"
+  },
+  "oracle_selfcheck": {
+    "planted": "valid encaps vector tcId 14 relabelled invalid, K zeroed",
+    "observed": {
+      "accepted": 0,
+      "mismatch": 1,
+      "rejected": 0,
+      "error": 0
+    },
+    "planted_operational": "decapsulation with an unissued handle on an invalid-labelled vector (rc -2)",
+    "observed_operational": {
+      "accepted": 0,
+      "mismatch": 0,
+      "rejected": 0,
+      "error": 1
+    },
+    "result": "PASS"
+  },
+  "vectors_integrity": "PASS",
+  "summary": {
+    "tests": 868,
+    "ran": 866,
+    "passed": 866,
+    "failed": 0,
+    "not_applicable": 2,
+    "outcomes": {
+      "valid": {
+        "accepted": 550,
+        "mismatch": 0,
+        "rejected": 0,
+        "error": 0
+      },
+      "invalid": {
+        "accepted": 0,
+        "mismatch": 0,
+        "rejected": 316,
+        "error": 0
+      }
+    }
+  },
+  "result": "PASS"
+}
