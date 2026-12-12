@@ -1,0 +1,28 @@
+name: P2 K1 Packet Identity Preflight R1
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-k1-identity-preflight.yml'
+      - 'tools/p2_k1_identity_preflight.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  k1-identity-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect kernel identity-correlation prerequisites (read only)
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          sudo -n python3 -u tools/p2_k1_identity_preflight.py 2>&1 | tee diagnostic/k1-identity-preflight.log
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-k1-identity-preflight-r1
+          path: diagnostic/
+          if-no-files-found: warn
