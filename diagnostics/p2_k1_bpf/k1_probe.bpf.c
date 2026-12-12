@@ -1,6 +1,8 @@
 // Compile-only CO-RE kprobe scaffold. Does not attach, extract payload, or qualify K1.
 #include "vmlinux.h"
-#define SEC(NAME) __attribute__((section(NAME), used))
+#include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
+#include <bpf/bpf_core_read.h>
 char LICENSE[] SEC("license") = "GPL";
 struct k1_observation {
     __u64 skb_addr;
