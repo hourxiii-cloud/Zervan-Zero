@@ -73,7 +73,7 @@ try:
     rx_set = set(pointers["udp_queue_rcv_skb"])
     overlap = tx_set & rx_set
     sample = "  <...>-123 [003] ...2. 46.876545: example_tx: (__dev_queue_xmit+0x0/0x9a0) skb=0xffff1234"
-    if not re.search(r"(?:\\d+\\.\\d+):\\s+example_tx:\\s+.*?skb=(0x[0-9a-fA-F]+)", sample):
+    if not re.search(r"(?:\d+\.\d+):\s+example_tx:\s+.*?skb=(0x[0-9a-fA-F]+)", sample):
         raise RuntimeError("K1_ORDER_PARSER_SELFTEST_FAIL")
     print("ORDER_PARSER_SELFTEST: PASS", flush=True)
     ordered = []
