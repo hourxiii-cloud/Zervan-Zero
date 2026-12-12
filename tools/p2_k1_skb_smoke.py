@@ -55,6 +55,11 @@ try:
     write(instance / "tracing_on", "0\n")
     trace = (instance / "trace").read_text()
     (out / "k1-skb-trace.txt").write_text(trace)
+    event_lines = [line for line in trace.splitlines() if any(ev + ":" in line for ev, _ in events)]
+    print("TRACE_BYTES:", len(trace.encode()), flush=True)
+    print("TRACE_EVENT_LINES:", len(event_lines), flush=True)
+    for line in event_lines[:8]:
+        print("TRACE_SAMPLE:", line[:300], flush=True)
     pointers = {}
     for event, symbol in events:
         values = re.findall(r"\\b" + re.escape(event) + r":.*?skb=(0x[0-9a-fA-F]+)", trace)
@@ -75,6 +80,8 @@ try:
     }
     (out / "k1-skb-summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print("POINTER_INTERSECTION:", len(overlap), flush=True)
+    if not pointers["__dev_queue_xmit"] or not pointers["udp_queue_rcv_skb"]:
+        raise RuntimeError("K1_TOOL_INVALID: zero parsed TX/RX skb observations; inspect raw trace")
     print("K1_SKB_SMOKE: COMPLETE; K1 QUALIFICATION: NOT QUALIFIED", flush=True)
 finally:
     errors = []
