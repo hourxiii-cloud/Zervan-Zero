@@ -225,7 +225,8 @@ def scenarios(p):
     res["S2_delay_beyond_revolution"] = {"result": "PASS" if s2 else "FAIL", "handshake_s": round(t_hs, 3),
                                          "alignment_s": round(t_al, 3), "data": d, "sync_A": sync_summary(a),
                                          "sync_B": sync_summary(b)}
-    # S3 clock faults on B: +1.0 ms step (between 1 and 2 movements) -> warn/correct; +3.0 ms -> suspend, realign
+    # S3 clock faults on B: +0.8 ms step (1.23 movements; |e| + u provably under 2 movements, B-W1-01) -> warn/correct;
+    # +3.0 ms -> suspend, realign
     p.relay({"delay_ns": 2e6, "jitter_ns": 2e5}, {"delay_ns": 2e6, "jitter_ns": 2e5}, seed=13)
     hs, _ = p.establish()
     al, _ = p.aligned()
@@ -233,7 +234,7 @@ def scenarios(p):
     p.both("data", on=True)
     time.sleep(3)
     w0 = p.A("status")["sync"]["warn"] + p.B("status")["sync"]["warn"]
-    p.B("step_clock", ns=1.0e6)
+    p.B("step_clock", ns=0.8e6)
     time.sleep(4)
     a, b = p.A("status"), p.B("status")
     warned = a["sync"]["warn"] + b["sync"]["warn"] > w0 and a["sync"]["suspend"] == 0 and b["sync"]["suspend"] == 0
@@ -246,13 +247,18 @@ def scenarios(p):
     p.both("data", on=False)
     time.sleep(1)
     la, lb = p.A("data_log"), p.B("data_log")
-    exact = la["sent"] == lb["recv"] and lb["sent"] == la["recv"]
     a, b = p.A("status"), p.B("status")
+    # B-W1-02: data in flight across the suspension may be withheld (no proven identity). Acceptance: what was
+    # delivered is in order, never duplicated or fabricated, and every item not delivered is a counted withholding
+    wa, wb = sum(a["app_withheld"].values()), sum(b["app_withheld"].values())
+    exact = in_order_subset(la["sent"], lb["recv"]) and in_order_subset(lb["sent"], la["recv"]) \
+        and len(la["sent"]) - len(lb["recv"]) == wb and len(lb["sent"]) - len(la["recv"]) == wa
     s3 = bool(hs and al and warned and sus and rec and exact)
-    res["S3_drift_faults"] = {"result": "PASS" if s3 else "FAIL", "one_ms_step_warned_no_suspend": bool(warned),
+    res["S3_drift_faults"] = {"result": "PASS" if s3 else "FAIL", "step_0_8ms_warned_no_suspend": bool(warned),
                               "three_ms_step_suspended_both": bool(sus), "suspension_latency_s": round(t_sus, 3),
                               "recovered": bool(rec), "recovery_time_s": round(t_rec, 3),
-                              "data_exact_through_suspension": exact, "sync_A": sync_summary(a),
+                              "data_exact_through_suspension": exact,
+                              "app_withheld": {"A": a["app_withheld"], "B": b["app_withheld"]}, "sync_A": sync_summary(a),
                               "sync_B": sync_summary(b), "events_B": b["sync"]["events"][-8:],
                               "elapsed_since_step_s": round(time.monotonic() - t_step, 1)}
     # S4 unprovable bound: a stated asymmetry bound of 4 ms -> alignment must fail closed, data never opens
@@ -301,6 +307,12 @@ def scenarios(p):
                                    "block_during_rekey_ends_session": during_ok,
                                    "reasons": [a["reason"], b["reason"]], "second_lift_restores": bool(hs3)}
     return res
+
+
+def in_order_subset(sent, recv):
+    """recv is sent with some items left out: same order, no duplicates, nothing that was not sent."""
+    it = iter(sent)
+    return len(set(recv)) == len(recv) and all(any(x == y for y in it) for x in recv)
 
 
 def loss_level(p, loss, trials, out):

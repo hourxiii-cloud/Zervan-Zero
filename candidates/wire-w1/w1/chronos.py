@@ -197,6 +197,21 @@ class ChronosSync:
             return None
         return r
 
+    def admit_app(self, r, last_rev):
+        """Application delivery rule for one received datagram (B-W1-02). Application data is delivered only in
+        established data operation (aligned, not suspended), with a proven revolution identity r that is newer than
+        the last accepted one and at or after the agreed activation revolution. Everything else is withheld; the
+        envelope still goes to the session so the handshake carousel, rekey and TIMING keep working for recovery."""
+        if not self.aligned or self.suspended:
+            return False, "not_established"
+        if r is None:
+            return False, "identity_none"
+        if last_rev is not None and r <= last_rev:
+            return False, "identity_conflict"
+        if not self.data_open(r):
+            return False, "before_activation"
+        return True, None
+
     # ---------- per revolution ----------
     def on_boundary(self, rev, now):
         """TIMING builders to queue this revolution. Each builder is called as builder(now_ns) at the moment its record
@@ -349,8 +364,8 @@ class ChronosSync:
         self.m["max_abs_e_ns"] = max(self.m["max_abs_e_ns"], abs(ef))
         if u >= R.SUSPEND_NS:
             self._suspend("bound_unprovable", u_ns=u)
-        elif abs(ef) >= R.SUSPEND_NS:
-            self._suspend("phase_error", e_ns=ef)
+        elif abs(ef) + u >= R.SUSPEND_NS:  # the true error may be |ef| + u: suspend unless provably inside 2 movements
+            self._suspend("phase_error", e_ns=ef, u_ns=u)
         elif abs(ef) >= R.WARN_NS:
             self.m["warn"] += 1
             self._event("warn_correct", e_ns=ef)

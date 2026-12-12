@@ -20,7 +20,10 @@ Converged design (Seat B full design concurrence) and Human Gate rulings:
 - `w1/chronos.py` — the inter-node sync. Four-timestamp TIMING exchanges (REQ/RESP), line fit of offset and
   frequency over the least-queued half of the last 48 samples, uncertainty u = stated asymmetry bound / 2 + 2 × the
   standard error. Alignment (CONFIRM/ACK, a new generation each time, activation at an agreed future revolution) only
-  while u < half a movement; otherwise it fails closed and keeps measuring. Steady state: each sample's innovation
+  while u < half a movement; otherwise it fails closed and keeps measuring. Suspension is decided on |e| + u ≥ 2 movements, so a running link's true error is provably inside the limit
+  (B-W1-01). Application data is delivered only in established data operation with a proven, fresh revolution
+  identity at or after activation; anything else is withheld and counted, while the handshake, rekey and TIMING still
+  reach the session for recovery (B-W1-02). Steady state: each sample's innovation
   against a reference fit of the older samples; the median of the last 5 is the filtered phase error; node A also
   checks B's reported ring against A + 90°. Warning: a phase-only correction of the reference. Suspension: data plane
   closed, peer told (SUSPEND), realignment under a new generation; data resumes only at a new future revolution. A
@@ -36,14 +39,14 @@ Converged design (Seat B full design concurrence) and Human Gate rulings:
 - `w1/relay.py` — TEST ONLY impairment relay: seeded per-direction delay, jitter, loss, duplication; bounded queue.
 - `tools/run_w1.py` — provisions each pair from the deterministic TEST gate root (never the production master key),
   runs the scenarios and the loss trials, runs ACVP and Wycheproof on each node's own build.
-- `tests/test_chronos.py` (W-01) and `tools/mutation_check.py` (W-02): deterministic simulation of the sync and 9
+- `tests/test_chronos.py` (W-01) and `tools/mutation_check.py` (W-02): deterministic simulation of the sync and 13
   mutants.
 
 ## Scenarios (W-03)
 - **S1 baseline** (2 ms each way, 0.2 ms jitter, B clock +60 ppm and offset): handshake, alignment, data both ways
   exact and in order, a rekey, data again; no suspension; link id and handshake binding the same at both ends.
 - **S2 delay beyond a revolution** (35 ms each way, 0.5 ms jitter, 0.1 ms asymmetry): alignment and exact data.
-- **S3 clock faults on B**: +1.0 ms step → warning and correction, no suspension; +3.0 ms step → both suspend,
+- **S3 clock faults on B**: +0.8 ms step (1.23 movements; |e| + u provably under 2) → warning and correction, no suspension; +3.0 ms step → both suspend,
   realign, data resumes; suspension latency and recovery time measured; data exact throughout.
 - **S4 unprovable bound** (stated asymmetry bound 4 ms): alignment fails closed; the data plane never opens.
 - **S5 O-6 across processes**: a block published while idle ends the session at the next rekey and refuses a new one;

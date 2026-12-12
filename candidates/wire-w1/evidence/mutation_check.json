@@ -51,6 +51,26 @@
       "mutant": "C9 correction steered without this node's own innovations",
       "exit_code": 1,
       "result": "PASS"
+    },
+    {
+      "mutant": "C10 suspension ignores the uncertainty u",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C11 application delivered without a proven identity",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C12 application delivered on a conflicting identity",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C13 application delivered while not established",
+      "exit_code": 1,
+      "result": "PASS"
     }
   ]
 }

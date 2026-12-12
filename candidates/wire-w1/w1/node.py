@@ -106,7 +106,7 @@ def main(cfg_path):
     signer = G.Signer(gkey, link_id, sid_out)
 
     st = {"ep": None, "sync": None, "data_on": False, "sent": [], "recv": [], "tx": 0, "rx": 0, "dup": 0,
-          "ident_none": 0, "ident_conflict": 0, "last_rev_in": -1, "rev": -1, "admission": None, "stop": False,
+          "ident_none": 0, "ident_conflict": 0, "app_withheld": {}, "last_rev_in": -1, "rev": -1, "admission": None, "stop": False,
           "sessions": 0, "terminations": [], "start_refused": [], "seq": 0, "last_arrival": 0.0, "seen": {},
           "late_boundary_ns_max": 0.0}
     origin = clk.local_ns() + RG.REVOLUTION_NS
@@ -162,7 +162,7 @@ def main(cfg_path):
                 "rk_fails": ep.rk_fails if ep else None, "aligned": sy.aligned, "suspended": sy.suspended,
                 "gen": sy.gen, "act_rev": sy.act_rev, "rev": st["rev"], "open": sy.data_open(st["rev"]),
                 "sync": m, "tx": st["tx"], "rx": st["rx"], "dup": st["dup"], "ident_none": st["ident_none"],
-                "ident_conflict": st["ident_conflict"], "sent": len(st["sent"]), "recv": len(st["recv"]),
+                "ident_conflict": st["ident_conflict"], "app_withheld": st["app_withheld"], "sent": len(st["sent"]), "recv": len(st["recv"]),
                 "recv_seqs": st["recv"][-5:], "admission": st["admission"], "sessions": st["sessions"],
                 "terminations": st["terminations"][-10:], "start_refused": st["start_refused"][-5:],
                 "link_id": link_id.hex(), "o6_bind": ep.o6_bind.hex() if ep and ep.o6_bind else None,
@@ -221,20 +221,25 @@ def main(cfg_path):
         if len(st["seen"]) > 4096:
             for k in list(st["seen"])[:2048]:
                 del st["seen"][k]
-        r = st["sync"].peer_rev(arrival)
+        sy = st["sync"]
+        r = sy.peer_rev(arrival)
         if r is None:
             st["ident_none"] += 1
-        elif r > st["last_rev_in"]:
+        elif r <= st["last_rev_in"]:
+            st["ident_conflict"] += 1  # never relabelled
+        app_ok, why = sy.admit_app(r, st["last_rev_in"])  # decided before the session can change the sync state
+        if app_ok:
             st["last_rev_in"] = r
-        else:
-            st["ident_conflict"] += 1  # never relabelled: acceptance is left to the PQC sequence check
         st["last_arrival"] = arrival
         ep = st["ep"]
         if ep is None:
             return
         before = len(ep.delivered)
-        ep.receive(*E.unpack(d))
+        ep.receive(*E.unpack(d))  # handshake carousel, rekey and TIMING always reach the session (recovery path)
         for _, data in ep.delivered[before:]:
+            if not app_ok:
+                st["app_withheld"][why] = st["app_withheld"].get(why, 0) + 1  # no application delivery
+                continue
             if len(data) >= 5:
                 st["recv"].append(struct.unpack(">I", data[1:5])[0])
         if ep.state == "TERMINATED" and (not st["terminations"] or st["terminations"][-1][1] != ep.reason):

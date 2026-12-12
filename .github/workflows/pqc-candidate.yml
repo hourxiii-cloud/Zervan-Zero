@@ -1,7 +1,7 @@
 name: pqc-candidate-qualification
 on:
   push:
-    paths: ["candidates/pqc-r9/**", "tools/ci_gate.py", ".github/workflows/pqc-candidate.yml", "requirements.txt", "zero/**", "vectors/**"]
+    paths: ["candidates/pqc-r9/**", "tools/ci_gate.py", "tools/test_ci_gate.py", ".github/workflows/pqc-candidate.yml", "requirements.txt", "zero/**", "vectors/**"]
   workflow_dispatch:
 jobs:
   qualify:
@@ -38,6 +38,7 @@ jobs:
           echo "memlock limit (KiB): $(ulimit -l)"
           python3 -I -B candidates/pqc-r9/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --kat vectors/acvp --wycheproof vectors/wycheproof --trials 200 || true
       - run: python3 -I -B tools/ci_gate.py "$RUNNER_TEMP/out/QUALIFICATION_REPORT.json"
+      - run: python3 -I -B tools/test_ci_gate.py "$RUNNER_TEMP/out/QUALIFICATION_REPORT.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

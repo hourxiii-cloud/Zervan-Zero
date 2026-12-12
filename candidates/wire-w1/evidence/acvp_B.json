@@ -291,7 +291,7 @@
     }
   ],
   "implementation": "native/zvault (test-export build)",
-  "library": "/tmp/w1q2/out/target-te-B/release/libzvault.so",
+  "library": "/tmp/w1q3/out/target-te-B/release/libzvault.so",
   "vectors_integrity": "PASS",
   "result_fips203": "PASS",
   "result_fips204": "PASS",

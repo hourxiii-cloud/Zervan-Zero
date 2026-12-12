@@ -141,10 +141,11 @@ A, B, log = run(16, loss=0.2, seed=3)
 ck(A.sync.aligned and B.sync.aligned and max(abs(x) for x in phase_err(log, B.sync.act_rev)) < 0.5 * R.MOVEMENT_NS,
    "aligns_and_holds_under_20pct_loss")
 
-# 4. A 1.0 ms clock step on B (between 1 and 2 movements): warning and correction, no suspension
-A, B, log = run(24, steps=((9e9, "B", 1.0e6),), seed=4)
+# 4. A 0.8 ms clock step on B (1.23 movements; with u it is provably inside 2 movements, B-W1-01): warning and
+#    correction, no suspension
+A, B, log = run(24, steps=((9e9, "B", 0.8e6),), seed=4)
 ck(B.sync.m["warn"] + A.sync.m["warn"] >= 1 and B.sync.m["suspend"] == 0 and A.sync.m["suspend"] == 0,
-   "one_ms_step_warns_and_corrects", (B.sync.m["warn"], A.sync.m["warn"], B.sync.m["suspend"]))
+   "warn_band_step_warns_and_corrects", (B.sync.m["warn"], A.sync.m["warn"], B.sync.m["suspend"]))
 late_pe = phase_err(log, max(log["boundaries"]["B"]) - 100)
 ck(max(abs(x) for x in late_pe) < 0.5 * R.MOVEMENT_NS, "phase_recovers_after_correction",
    max(abs(x) for x in late_pe) / R.MOVEMENT_NS)
@@ -217,6 +218,58 @@ for q in (0.10, 0.20):
     A, B, log = run(20, loss=q, seed=11)
     ck(A.sync.aligned and B.sync.aligned and A.sync.m["suspend"] == 0 and B.sync.m["suspend"] == 0,
        "heavy_loss_stays_aligned", "loss %g" % q)
+
+# 12. B-W1-01: suspension is decided on |e| + u, so the true error is provably inside 2 movements while running
+M, S = R.MOVEMENT_NS, R.SUSPEND_NS
+
+
+def fresh_aligned(seed):
+    A, B, log = run(8, seed=seed)
+    return B.sync
+
+
+for ef, u, want in ((1.5 * M, 0.75 * M, "suspend"),     # Seat B's example: 1.5 + 0.75 > 2
+                    (1.5 * M, 0.5 * M, "suspend"),      # exactly 2.0: suspend
+                    (1.5 * M, 0.49 * M, "warn"),        # 1.99: warn only
+                    (S - 1.0, 0.0, "warn"),             # just under 2 with no uncertainty
+                    (S, 0.0, "suspend"),
+                    (-1.5 * M, 0.6 * M, "suspend"),     # negative error, same rule
+                    (0.9 * M, 0.3 * M, "none")):        # under 1 movement: neither
+    sy = fresh_aligned(12)
+    w0, s0 = sy.m["warn"], sy.m["suspend"]
+    sy._thresholds(ef, u)
+    got = "suspend" if sy.m["suspend"] > s0 else ("warn" if sy.m["warn"] > w0 else "none")
+    ck(got == want, "suspend_on_error_plus_uncertainty", "ef %.2f u %.2f got %s" % (ef / M, u / M, got))
+
+# 13. B-W1-02: application delivery only with a proven, fresh identity in established data operation
+A, B, log = run(8, seed=13)
+sy = B.sync
+act = sy.act_rev
+ok, why = sy.admit_app(act + 5, act + 4)
+ck(ok and why is None, "app_delivered_with_proven_identity")
+ok, why = sy.admit_app(None, act + 4)  # delayed envelope: identity outside tolerance
+ck(not ok and why == "identity_none", "app_withheld_delayed_envelope")
+ok, why = sy.admit_app(act + 4, act + 4)  # conflicting: same revolution again
+ck(not ok and why == "identity_conflict", "app_withheld_conflicting_identity")
+ok, why = sy.admit_app(act + 2, act + 4)  # conflicting: older revolution
+ck(not ok and why == "identity_conflict", "app_withheld_conflicting_identity")
+ok, why = sy.admit_app(act - 1, None)  # before the agreed activation revolution
+ck(not ok and why == "before_activation", "app_withheld_before_activation")
+# a delayed datagram's arrival time really gives no identity (half a revolution late)
+t_exp = sy.next_boundary(B.local(8e9))[1]
+r_late = sy.peer_rev(t_exp + 0.5 * R.REVOLUTION_NS + 2.9e6)
+ck(r_late is None and not sy.admit_app(r_late, act)[0], "app_withheld_delayed_envelope")
+# suspension transition: established -> suspended withholds; realigned (new generation) delivers again
+sy.on_timing(CH.enc(CH.SUSPEND, sy.gen), 0.0)
+ok, why = sy.admit_app(act + 50, act + 4)
+ck(not ok and why == "not_established", "app_withheld_while_suspended")
+s0 = CH.ChronosSync("B", 0.0, 2e5)
+ok, why = s0.admit_app(3, None)
+ck(not ok and why == "not_established", "app_withheld_pre_alignment")
+A, B, log = run(30, steps=((12e9, "B", 3.0e6),), seed=13)
+sy = B.sync
+ck(sy.m["suspend"] >= 1 and sy.aligned and not sy.suspended and sy.admit_app(sy.act_rev + 1, sy.act_rev)[0],
+   "app_delivered_after_realignment")
 
 print(json.dumps({"suite": "chronos", "status": "PASS", "checks": checks, "families": len(families),
                   "family_names": sorted(families)}, indent=2))

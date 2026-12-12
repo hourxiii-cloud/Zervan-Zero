@@ -10,8 +10,8 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MUTANTS = [
-    ("C1 suspension threshold removed", "w1/chronos.py", "        elif abs(ef) >= R.SUSPEND_NS:\n",
-     "        elif False:\n"),
+    ("C1 suspension threshold removed", "w1/chronos.py", "        elif abs(ef) + u >= R.SUSPEND_NS:",
+     "        elif False:"),
     ("C2 warning/correction removed", "w1/chronos.py", "        elif abs(ef) >= R.WARN_NS:\n", "        elif False:\n"),
     ("C3 alignment allowed without a provable bound", "w1/chronos.py",
      "ALIGN_TOL_NS = 0.5 * R.MOVEMENT_NS", "ALIGN_TOL_NS = 1e12"),
@@ -30,6 +30,16 @@ MUTANTS = [
     ("C9 correction steered without this node's own innovations", "w1/chronos.py",
      "            if len(self.innov) >= 3:  # correction from this node's own measured innovations only\n",
      "            if True:\n"),
+    ("C10 suspension ignores the uncertainty u", "w1/chronos.py",
+     "        elif abs(ef) + u >= R.SUSPEND_NS:", "        elif abs(ef) >= R.SUSPEND_NS:"),
+    ("C11 application delivered without a proven identity", "w1/chronos.py",
+     "        if r is None:\n            return False, \"identity_none\"\n",
+     "        if r is None:\n            return True, None\n"),
+    ("C12 application delivered on a conflicting identity", "w1/chronos.py",
+     "        if last_rev is not None and r <= last_rev:\n", "        if False:\n"),
+    ("C13 application delivered while not established", "w1/chronos.py",
+     "        if not self.aligned or self.suspended:\n            return False, \"not_established\"\n",
+     "        if False:\n            return False, \"not_established\"\n"),
 ]
 
 
