@@ -20,6 +20,13 @@ Protocol code, vault and wire format unchanged. One addition, for the pre-cutove
   out of range. The protocol never imports expanded keys (keys are 32-byte seeds held in the vault); the crate's
   deprecated, unvalidated expanded-key decoder aborts the process on such input (observed). Any other unrunnable
   vector is a FAIL.
+- Correction 1 (Seat B, PR #3 item a): the R-21 oracle records one outcome per test, accepted (OK, output equals the
+  vector), mismatch (OK, output differs) or rejected (the vault refused the input). A valid vector passes only if
+  accepted; an invalid vector passes only if rejected, so OK with unexpected output is a FAIL. ML-KEM implicit
+  rejection is not an error: Wycheproof lists those ciphertexts as valid with the implicit-rejection key as K. Rerun
+  under this oracle: all 316 invalid vectors rejected, 0 mismatch; all 550 valid vectors accepted. A planted invalid
+  vector that returns OK with wrong output must be counted FAIL on every run (`oracle_selfcheck` in the report),
+  or R-21 fails; the old oracle counted it PASS.
 - Crate audit item status (Human Gate, settle before cutover): no independent audit of ml-kem 0.3.7 / ml-dsa 0.1.3 is
   published; the RustSec database shows no open advisory for any crate in `Cargo.lock` (checked 2026-12-11); the three
   2026 RustCrypto ML-DSA issues (decomposition timing, duplicate hint indices, use_hint at r0 = 0) are fixed in 0.1.3.

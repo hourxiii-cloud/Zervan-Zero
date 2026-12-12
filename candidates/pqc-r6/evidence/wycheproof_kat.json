@@ -41,6 +41,18 @@
       "passed": 201,
       "failed": [],
       "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 161,
+          "mismatch": 0,
+          "rejected": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 40
+        }
+      },
       "accounted": true
     },
     {
@@ -50,6 +62,18 @@
       "passed": 265,
       "failed": [],
       "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 133,
+          "mismatch": 0,
+          "rejected": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 132
+        }
+      },
       "accounted": true
     },
     {
@@ -59,6 +83,18 @@
       "passed": 9,
       "failed": [],
       "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 3,
+          "mismatch": 0,
+          "rejected": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 6
+        }
+      },
       "accounted": true
     },
     {
@@ -68,6 +104,18 @@
       "passed": 210,
       "failed": [],
       "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 79,
+          "mismatch": 0,
+          "rejected": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 131
+        }
+      },
       "accounted": true
     },
     {
@@ -77,6 +125,18 @@
       "passed": 105,
       "failed": [],
       "not_applicable": [],
+      "outcomes": {
+        "valid": {
+          "accepted": 101,
+          "mismatch": 0,
+          "rejected": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 4
+        }
+      },
       "accounted": true
     },
     {
@@ -97,12 +157,33 @@
           "reason": "expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2"
         }
       ],
+      "outcomes": {
+        "valid": {
+          "accepted": 73,
+          "mismatch": 0,
+          "rejected": 0
+        },
+        "invalid": {
+          "accepted": 0,
+          "mismatch": 0,
+          "rejected": 3
+        }
+      },
       "accounted": true
     }
   ],
-  "library": "/home/claude/r6/out/target-test-export/release/libzvault.so",
+  "library": "/tmp/q7/out/target-test-export/release/libzvault.so",
   "na_allowed": {
     "mldsa_65_sign_noseed_test.json:InvalidPrivateKey": "expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2"
+  },
+  "oracle_selfcheck": {
+    "planted": "valid encaps vector tcId 14 relabelled invalid, K zeroed",
+    "observed": {
+      "accepted": 0,
+      "mismatch": 1,
+      "rejected": 0
+    },
+    "result": "PASS"
   },
   "vectors_integrity": "PASS",
   "summary": {
@@ -110,7 +191,19 @@
     "ran": 866,
     "passed": 866,
     "failed": 0,
-    "not_applicable": 2
+    "not_applicable": 2,
+    "outcomes": {
+      "valid": {
+        "accepted": 550,
+        "mismatch": 0,
+        "rejected": 0
+      },
+      "invalid": {
+        "accepted": 0,
+        "mismatch": 0,
+        "rejected": 316
+      }
+    }
   },
   "result": "PASS"
 }

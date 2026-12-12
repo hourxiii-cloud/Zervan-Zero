@@ -11,13 +11,13 @@
     },
     {
       "file": "README.md",
-      "line": 75,
+      "line": 82,
       "pattern": "asymmetric\\.ec\\b",
       "text": "every module below it, including `asymmetric.ec`); adds the vault's crate set and a binary scan for EC identifiers."
     },
     {
       "file": "README.md",
-      "line": 80,
+      "line": 87,
       "pattern": "P-?256",
       "text": "the package), `cargo build --release --locked`: production (no features; used by the protocol audit, P-256 audit and"
     },
@@ -368,6 +368,1152 @@
       "line": 187,
       "pattern": "P-?256",
       "text": "rep = {\"test\": \"T-P256-01..04 / A1.7\", \"result\": \"PASS\" if passed else \"FAIL\","
+    },
+    {
+      "file": "evidence/run_console.log",
+      "line": 7,
+      "pattern": "P-?256",
+      "text": "| R-01 | Single suite, no P-256 enabled anywhere | PASS | p256_audit.json (enabled paths: 0); T-HS-07 |"
+    },
+    {
+      "file": "evidence/QUALIFICATION_REPORT.json",
+      "line": 537,
+      "pattern": "P-?256",
+      "text": "\"test\": \"test_p256.P256Exclusion.test_T_P256_02_single_suite_registry\","
+    },
+    {
+      "file": "evidence/QUALIFICATION_REPORT.json",
+      "line": 539,
+      "pattern": "P-?256",
+      "text": "\"T-P256-02\""
+    },
+    {
+      "file": "evidence/QUALIFICATION_REPORT.json",
+      "line": 545,
+      "pattern": "P-?256",
+      "text": "\"test\": \"test_p256.P256Exclusion.test_T_P256_04_inert_ec_key_bytes_rejected\","
+    },
+    {
+      "file": "evidence/QUALIFICATION_REPORT.json",
+      "line": 547,
+      "pattern": "P-?256",
+      "text": "\"T-P256-04\""
+    },
+    {
+      "file": "evidence/QUALIFICATION_REPORT.json",
+      "line": 802,
+      "pattern": "P-?256",
+      "text": "\"requirement\": \"Single suite, no P-256 enabled anywhere\","
+    },
+    {
+      "file": "evidence/QUALIFICATION_REPORT.md",
+      "line": 7,
+      "pattern": "P-?256",
+      "text": "| R-01 | Single suite, no P-256 enabled anywhere | PASS | p256_audit.json (enabled paths: 0); T-HS-07 |"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 2,
+      "pattern": "P-?256",
+      "text": "\"test\": \"T-P256-01..04 / A1.7\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 10,
+      "pattern": "P-?256",
+      "text": "\"text\": \"Existing P-256 baseline: authorized and untouched. This package contains no P-256 path.\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 16,
+      "pattern": "asymmetric\\.ec\\b",
+      "text": "\"text\": \"every module below it, including `asymmetric.ec`); adds the vault's crate set and a binary scan for EC identifiers.\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 22,
+      "pattern": "P-?256",
+      "text": "\"text\": \"the package), `cargo build --release --locked`: production (no features; used by the protocol audit, P-256 audit and\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 28,
+      "pattern": "P-?256",
+      "text": "\"text\": \"3. Unit/security tests, P-256 audit, production vault audit, memory inspection (3 runs + negative control), Genesis\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 34,
+      "pattern": "P-?256",
+      "text": "\"text\": \"s, n = ut_status([\\\"T-P256\\\", \\\"T-HS-07\\\"])\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 40,
+      "pattern": "P-?256",
+      "text": "\"text\": \"req(\\\"R-01\\\", \\\"Single suite, no P-256 enabled anywhere\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 46,
+      "pattern": "P-?256",
+      "text": "\"text\": \"\\u2022 Existing P-256 baseline stays authorized and unchanged until the Human Gate approves cutover.\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 52,
+      "pattern": "P-?256",
+      "text": "\"text\": \"\\u2022 The new package contains no P-256 use, branch, hybrid, enabled dependency, fallback or downgrade.\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 58,
+      "pattern": "P-?256",
+      "text": "\"text\": \"A1.7 P-256 EXCLUSION AUDIT (NEW PACKAGE)\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 64,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 69,
+      "pattern": "secp256r1",
+      "text": "\"pattern\": \"secp256r1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 70,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 75,
+      "pattern": "prime256v1",
+      "text": "\"pattern\": \"prime256v1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 76,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 82,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 88,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 94,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 99,
+      "pattern": "EC_KEY",
+      "text": "\"pattern\": \"EC_KEY\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 100,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 105,
+      "pattern": "P-?256",
+      "text": "\"pattern\": \"SECP256R1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 105,
+      "pattern": "SECP256R1",
+      "text": "\"pattern\": \"SECP256R1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 106,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 112,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 118,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "P-?256",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "\\bECDH\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "\\bECDSA\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "\\bES256\\b",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 124,
+      "pattern": "1\\.2\\.840\\.10045\\.3\\.1\\.7",
+      "text": "\"text\": \"1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OI"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 130,
+      "pattern": "P-?256",
+      "text": "\"text\": \"2. Dependency inventory: lock file with exact versions and hashes. For each dependency, record whether it contains EC/P-256 code.\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 136,
+      "pattern": "P-?256",
+      "text": "\"text\": \"3. Reachability: for any dependency containing P-256 code, show that no ZERVAN code path calls it. Report it under \\\"bundled but unreachable.\\\" This is"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 142,
+      "pattern": "P-?256",
+      "text": "\"text\": \"5. Fixtures: no P-256 keys are generated or stored. The negative tests use inert byte strings carrying the EC OID header, built without any EC library,"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 148,
+      "pattern": "P-?256",
+      "text": "\"text\": \"6. Deployment: no P-256 certificates, keys or environment variables are referenced.\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 154,
+      "pattern": "P-?256",
+      "text": "\"text\": \"PASS criteria: zero reachable P-256 paths, an enabled-path count of 0, all negative tests rejected, and the report retained in the package.\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 160,
+      "pattern": "P-?256",
+      "text": "\"text\": \"TH-04  Downgrade                                 Single suite; no negotiation                          T-P256-03\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 166,
+      "pattern": "P-?256",
+      "text": "\"text\": \"R-01     Single suite, no P-256 anywhere enabled                  T-P256-01..04\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 172,
+      "pattern": "P-?256",
+      "text": "\"text\": \"2. P-256 exclusion audit PASS (A1.7).\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 178,
+      "pattern": "P-?256",
+      "text": "\"text\": \"6. Rollback package (current P-256 baseline) hash recorded and verified.\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 190,
+      "pattern": "P-?256",
+      "text": "\"text\": \"Problem: the existing operational environment runs the P-256 baseline and has no ML-DSA verifier. The new package must contain no P-256. So the Human G"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 202,
+      "pattern": "P-?256",
+      "text": "\"text\": \"Seat C requests Seat B's review of this delta only, against the base hash above. No B2 result is claimed. No freeze is modified. Existing P-256 authori"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 208,
+      "pattern": "P-?256",
+      "text": "\"text\": \"rollback_package_sha256 (the current P-256 baseline package)\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 214,
+      "pattern": "P-?256",
+      "text": "\"text\": \"V3 Activate only if RT5 and V0\\u2013V2 all pass and the CR's activation window is current. Any failure \\u2192 no activation; the P-256 baseline stays a"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 220,
+      "pattern": "P-?256",
+      "text": "\"text\": \"Seat C requests Seat B's review of this delta only, against the R3 and R3.1 hashes above. No B2 result is claimed. No freeze is modified. Existing P-25"
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 226,
+      "pattern": "P-?256",
+      "text": "\"text\": \"class P256Exclusion(unittest.TestCase):\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 232,
+      "pattern": "P-?256",
+      "text": "\"text\": \"def test_T_P256_02_single_suite_registry(self):\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 238,
+      "pattern": "P-?256",
+      "text": "\"text\": \"def test_T_P256_04_inert_ec_key_bytes_rejected(self):\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 244,
+      "pattern": "P-?256",
+      "text": "\"text\": \"inert = bytes.fromhex(\\\"3059301306072a8648ce3d020106082a8648ce3d030107034200\\\") + b\\\"\\\\x04\\\" + bytes(64)  # P256_NEGATIVE_FIXTURE\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 249,
+      "pattern": "x25519",
+      "text": "\"pattern\": \"x25519\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 250,
+      "pattern": "x25519",
+      "text": "\"text\": \"r\\\"x25519-dalek|curve25519-dalek|ed25519|ed25519-dalek|x448|ed448.*)$\\\")\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 256,
+      "pattern": "P-?256",
+      "text": "\"text\": \"\\\"\\\"\\\"A1.7 P-256 exclusion audit. Source scan, import allowlist (AST), dependency inventory,\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 261,
+      "pattern": "secp256r1",
+      "text": "\"pattern\": \"secp256r1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 262,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 262,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 262,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 267,
+      "pattern": "prime256v1",
+      "text": "\"pattern\": \"prime256v1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 268,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 268,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 268,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 273,
+      "pattern": "EC_KEY",
+      "text": "\"pattern\": \"EC_KEY\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 274,
+      "pattern": "secp256r1",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 274,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 274,
+      "pattern": "EC_KEY",
+      "text": "\"text\": \"PATTERNS = [r\\\"P-?256\\\", r\\\"secp256r1\\\", r\\\"prime256v1\\\", r\\\"\\\\bECDH\\\\b\\\", r\\\"\\\\bECDSA\\\\b\\\", r\\\"\\\\bES256\\\\b\\\", r\\\"EC_KEY\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 280,
+      "pattern": "P-?256",
+      "text": "\"text\": \"r\\\"SECP256R1\\\", r\\\"1\\\\.2\\\\.840\\\\.10045\\\\.3\\\\.1\\\\.7\\\", r\\\"1\\\\.2\\\\.840\\\\.10045\\\\.2\\\\.1\\\", r\\\"X9\\\\.62\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 280,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"r\\\"SECP256R1\\\", r\\\"1\\\\.2\\\\.840\\\\.10045\\\\.3\\\\.1\\\\.7\\\", r\\\"1\\\\.2\\\\.840\\\\.10045\\\\.2\\\\.1\\\", r\\\"X9\\\\.62\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 285,
+      "pattern": "P-?256",
+      "text": "\"pattern\": \"SECP256R1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 285,
+      "pattern": "SECP256R1",
+      "text": "\"pattern\": \"SECP256R1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 286,
+      "pattern": "P-?256",
+      "text": "\"text\": \"r\\\"SECP256R1\\\", r\\\"1\\\\.2\\\\.840\\\\.10045\\\\.3\\\\.1\\\\.7\\\", r\\\"1\\\\.2\\\\.840\\\\.10045\\\\.2\\\\.1\\\", r\\\"X9\\\\.62\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 286,
+      "pattern": "SECP256R1",
+      "text": "\"text\": \"r\\\"SECP256R1\\\", r\\\"1\\\\.2\\\\.840\\\\.10045\\\\.3\\\\.1\\\\.7\\\", r\\\"1\\\\.2\\\\.840\\\\.10045\\\\.2\\\\.1\\\", r\\\"X9\\\\.62\\\",\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 291,
+      "pattern": "import ec\\b",
+      "text": "\"pattern\": \"import ec\\\\b\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 292,
+      "pattern": "import ec\\b",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 292,
+      "pattern": "x25519",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 292,
+      "pattern": "X25519",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 297,
+      "pattern": "x25519",
+      "text": "\"pattern\": \"x25519\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 298,
+      "pattern": "import ec\\b",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 298,
+      "pattern": "x25519",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 298,
+      "pattern": "X25519",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 303,
+      "pattern": "X25519",
+      "text": "\"pattern\": \"X25519\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 304,
+      "pattern": "import ec\\b",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 304,
+      "pattern": "x25519",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 304,
+      "pattern": "X25519",
+      "text": "\"text\": \"r\\\"asymmetric\\\\.ec\\\\b\\\", r\\\"import ec\\\\b\\\", r\\\"x25519\\\", r\\\"X25519\\\"]\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 309,
+      "pattern": "x25519",
+      "text": "\"pattern\": \"x25519\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 310,
+      "pattern": "x25519",
+      "text": "\"text\": \"r\\\"x25519-dalek|curve25519-dalek|ed25519|ed25519-dalek|x448|ed448.*)$\\\")\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 316,
+      "pattern": "P-?256",
+      "text": "\"text\": \"elif \\\"P256_NEGATIVE_FIXTURE\\\" in line or \\\"# audit-note\\\" in line:\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 321,
+      "pattern": "x25519",
+      "text": "\"pattern\": \"x25519\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 322,
+      "pattern": "x25519",
+      "text": "\"text\": \"import_time_loaded = sorted(m for m in sys.modules if re.search(r\\\"asymmetric\\\\.(ec|x25519|x448|ed25519|ed448)$\\\", m))\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 327,
+      "pattern": "x25519",
+      "text": "\"pattern\": \"x25519\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 328,
+      "pattern": "x25519",
+      "text": "\"text\": \"if re.search(r\\\"(^|\\\\.)(ec|x25519|x448|ed25519|ed448)(\\\\.|$)\\\", mod) or re.search(r\\\"(?i)secp|ecdh|ecdsa\\\", key):\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 333,
+      "pattern": "x25519",
+      "text": "\"pattern\": \"x25519\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 334,
+      "pattern": "x25519",
+      "text": "\"text\": \"loaded = sorted(m for m in sys.modules if re.search(r\\\"asymmetric\\\\.(ec|x25519|x448|ed25519|ed448)$\\\", m))\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 340,
+      "pattern": "P-?256",
+      "text": "\"text\": \"\\\"\\\"\\\"Inert bytes with the EC public-key OID header, built without any EC library (P256_NEGATIVE_FIXTURE).\\\"\\\"\\\"\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 346,
+      "pattern": "P-?256",
+      "text": "\"text\": \"spki_hdr = bytes.fromhex(\\\"3059301306072a8648ce3d020106082a8648ce3d030107034200\\\")  # P256_NEGATIVE_FIXTURE\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 351,
+      "pattern": "prime256v1",
+      "text": "\"pattern\": \"prime256v1\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 352,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"for pat in (rb\\\"(?i)secp256|prime256v1|p256|ecdsa|ecdh|x25519\\\",):\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 352,
+      "pattern": "x25519",
+      "text": "\"text\": \"for pat in (rb\\\"(?i)secp256|prime256v1|p256|ecdsa|ecdh|x25519\\\",):\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 357,
+      "pattern": "x25519",
+      "text": "\"pattern\": \"x25519\","
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 358,
+      "pattern": "prime256v1",
+      "text": "\"text\": \"for pat in (rb\\\"(?i)secp256|prime256v1|p256|ecdsa|ecdh|x25519\\\",):\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 358,
+      "pattern": "x25519",
+      "text": "\"text\": \"for pat in (rb\\\"(?i)secp256|prime256v1|p256|ecdsa|ecdh|x25519\\\",):\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 364,
+      "pattern": "asymmetric\\.ec\\b",
+      "text": "\"text\": \"has_ec = importlib.util.find_spec(\\\"cryptography.hazmat.primitives.asymmetric.ec\\\") is not None\""
+    },
+    {
+      "file": "evidence/p256_audit.json",
+      "line": 370,
+      "pattern": "P-?256",
+      "text": "\"text\": \"rep = {\\\"test\\\": \\\"T-P256-01..04 / A1.7\\\", \\\"result\\\": \\\"PASS\\\" if passed else \\\"FAIL\\\",\""
     }
   ],
   "classification_rule": "Every pattern hit is listed. Hits inside zpqc/ (the protocol library) count as code paths; hits in documents, tests, tools and the runner are listed as mentions. Imports are checked separately for every .py file (AST allowlist), and calls are traced at run time.",
@@ -420,7 +1566,7 @@
     }
   ],
   "native_vault": {
-    "library": "/home/claude/r6/out/target-production/release/libzvault.so",
+    "library": "/tmp/q7/out/target-production/release/libzvault.so",
     "crates": [
       "aead 0.6.1",
       "aes 0.9.4",

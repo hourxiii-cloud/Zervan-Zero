@@ -352,9 +352,14 @@ def main():
         sm = wyr["summary"]
         r21 = wyr["result"]
         e21 = ("Wycheproof edge cases through the native vault (%s; vectors %s): %d tests, %d run, %d passed, %d failed, "
-               "%d not applicable (%s). wycheproof_kat.json" % (wyr["source"], wyr["vectors_integrity"], sm["tests"],
-                                                               sm["ran"], sm["passed"], sm["failed"],
-                                                               sm["not_applicable"], "; ".join(wyr["na_allowed"].values())))
+               "%d not applicable (%s). Observed: valid %d accepted / %d mismatch / %d rejected; invalid %d rejected / "
+               "%d accepted / %d mismatch (an invalid vector passes only if rejected; oracle self-check %s). wycheproof_kat.json"
+               % (wyr["source"], wyr["vectors_integrity"], sm["tests"], sm["ran"], sm["passed"], sm["failed"],
+                  sm["not_applicable"], "; ".join(wyr["na_allowed"].values()),
+                  sm["outcomes"]["valid"]["accepted"], sm["outcomes"]["valid"]["mismatch"],
+                  sm["outcomes"]["valid"]["rejected"], sm["outcomes"]["invalid"]["rejected"],
+                  sm["outcomes"]["invalid"]["accepted"], sm["outcomes"]["invalid"]["mismatch"],
+                  wyr.get("oracle_selfcheck", {}).get("result", "missing")))
     req("R-21", "Wycheproof ML-KEM-768 / ML-DSA-65 edge-case vectors (supports the pre-cutover crate audit item)",
         r21, e21)
     req("DEV-1", "In-session scope narrowing (A1.5 authorization refresh 0x04)", "NOT IMPLEMENTED",
