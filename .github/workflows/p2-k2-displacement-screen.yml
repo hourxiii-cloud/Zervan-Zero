@@ -18,7 +18,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           mkdir -p diagnostic
-          sudo -n python3 -u tools/p2_k2_displacement_screen.py 2>&1 | tee diagnostic/k2-screen.log
+          sudo -n env GITHUB_RUN_ID="$GITHUB_RUN_ID" python3 -u tools/p2_k2_displacement_screen.py 2>&1 | tee diagnostic/k2-screen.log
       - name: Preserve evidence
         if: always()
         uses: actions/upload-artifact@v4
