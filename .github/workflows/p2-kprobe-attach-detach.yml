@@ -44,7 +44,7 @@ jobs:
             # Attempt removal only for our unique event. Capture stderr and never hide residual events.
             if sudo -n test -e "$EVENT_PATH"; then
               echo 'EXIT_CLEANUP: event still exists; retry removal'
-              sudo -n python3 - <<'PY' || true
+              sudo -n env EVENT="$EVENT" python3 - <<'PY' || true
           import os
           e=os.environ['EVENT']
           try:
@@ -65,7 +65,7 @@ jobs:
           trap cleanup EXIT
           if sudo -n test -e "$EVENT_PATH"; then echo 'COLLISION: FAIL'; exit 1; fi
           export EVENT
-          sudo -n python3 - <<'PY'
+          sudo -n env EVENT="$EVENT" python3 - <<'PY'
           import os
           e=os.environ['EVENT']
           with open('/sys/kernel/tracing/kprobe_events','w') as f:
@@ -82,7 +82,7 @@ jobs:
           echo '=== EXPLICIT DETACH (CAPTURE ERRNO; NO RETRIES) ==='
           # Avoid shell printf masking the kernel errno; Python captures errno precisely.
           set +e
-          sudo -n python3 - <<'PY'
+          sudo -n env EVENT="$EVENT" python3 - <<'PY'
           import os,sys
           e=os.environ['EVENT']
           try:
