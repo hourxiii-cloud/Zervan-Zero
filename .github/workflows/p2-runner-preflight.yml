@@ -2,81 +2,107 @@ name: P2 Runner Preflight (diagnostic only)
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-runner-preflight.yml'
 
 permissions:
   contents: read
 
 jobs:
   preflight:
-    name: Inspect GitHub-hosted Linux runner
+    name: Read-only privileged runner inspection
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Inspect prerequisites without modifying runner networking or tracing
+      - name: Inspect privilege, tracefs, probe symbols, netem and clocks (read-only)
         shell: bash
         run: |
           set -uo pipefail
           mkdir -p preflight
-          report=preflight/report.txt
-          exec > >(tee "$report") 2>&1
-          echo "P2 RUNNER PREFLIGHT — DIAGNOSTIC ONLY"
-          echo "No Chronos qualification, scoring, or timing-envelope selection."
-          echo "utc=$(date -u +%FT%TZ)"
-          echo "runner=${RUNNER_NAME:-unknown}"
-          echo "os=$(uname -srm)"
-          echo "kernel=$(uname -r)"
-          echo "identity=$(id)"
-          echo
-          echo "=== Kernel and BTF ==="
-          if [[ -r /sys/kernel/btf/vmlinux ]]; then echo "BTF: PRESENT"; else echo "BTF: UNAVAILABLE"; fi
-          if [[ -r /proc/config.gz ]]; then
-            zcat /proc/config.gz | grep -E '^CONFIG_(FPROBE|FTRACE|KPROBE_EVENTS|KPROBES|BPF|DEBUG_INFO_BTF)=' || true
-          elif [[ -r /boot/config-$(uname -r) ]]; then
-            grep -E '^CONFIG_(FPROBE|FTRACE|KPROBE_EVENTS|KPROBES|BPF|DEBUG_INFO_BTF)=' "/boot/config-$(uname -r)" || true
-          else
-            echo "Kernel config: UNAVAILABLE"
-          fi
-          echo
-          echo "=== tracefs and clock ==="
-          for base in /sys/kernel/tracing /sys/kernel/debug/tracing; do
-            if [[ -d "$base" ]]; then
-              echo "tracefs path: $base"
-              [[ -r "$base/trace_clock" ]] && { echo "trace_clock:"; cat "$base/trace_clock"; } || echo "trace_clock: NOT READABLE"
-              [[ -r "$base/available_filter_functions" ]] && grep -E '(^| )(__dev_queue_xmit|udp_send_skb|udp_queue_rcv_skb)( |$)' "$base/available_filter_functions" | head -30 || true
-              [[ -w "$base/kprobe_events" ]] && echo "kprobe_events writable: YES" || echo "kprobe_events writable: NO"
-            fi
-          done
-          echo
-          echo "=== Probe interfaces ==="
-          for path in /sys/kernel/tracing/dynamic_events /sys/kernel/tracing/kprobe_events /sys/kernel/tracing/events/fprobes; do
-            [[ -e "$path" ]] && ls -ld "$path" || echo "$path: ABSENT"
-          done
-          echo "Probe write permissions are observational; no probes are installed."
-          echo
-          echo "=== Network emulation and privileges ==="
-          command -v tc || true
-          command -v modinfo || true
-          command -v modinfo >/dev/null && modinfo sch_netem 2>&1 | head -12 || true
+          exec > >(tee preflight/report.txt) 2>&1
+          echo 'P2 PREFLIGHT R2 — READ-ONLY; NO PROBES, QDISC OR NETWORK CHANGES'
+          date -u +'%FT%TZ'
+          uname -a
+          id
+          echo "runner=${RUNNER_NAME:-unknown} event=${GITHUB_EVENT_NAME:-unknown}"
+          echo '=== NONROOT BASELINE ==='
           grep '^Cap' /proc/self/status || true
-          echo "No qdisc or interface changes attempted."
-          echo
-          echo "=== CPU affinity and monotonic raw ==="
+          for p in /sys/kernel/btf/vmlinux /sys/kernel/tracing /sys/kernel/tracing/trace_clock /sys/kernel/tracing/kprobe_events; do
+            if [[ -e "$p" ]]; then echo "nonroot $p: visible"; else echo "nonroot $p: not-visible (not evidence of absence)"; fi
+          done
+          echo '=== SUDO ACCESS ==='
+          if ! command -v sudo >/dev/null 2>&1; then
+            echo 'SUDO: UNAVAILABLE; privileged inspection NOT TESTED'
+            exit 0
+          fi
+          if ! sudo -n true; then
+            echo 'SUDO: NONINTERACTIVE DENIED; privileged inspection NOT TESTED'
+            exit 0
+          fi
+          echo 'SUDO: NONINTERACTIVE PASS'
+          sudo -n id
+          sudo -n sh -c "grep '^Cap' /proc/self/status"
+          if command -v capsh >/dev/null 2>&1; then sudo -n capsh --print; else echo 'capsh unavailable'; fi
+          echo '=== KERNEL CONFIG AND BTF ==='
+          if sudo -n test -r /sys/kernel/btf/vmlinux; then echo 'BTF: READABLE AS ROOT'; else echo 'BTF: NOT READABLE AS ROOT'; fi
+          sudo -n sh -c 'if test -r /proc/config.gz; then zcat /proc/config.gz; elif test -r "/boot/config-$(uname -r)"; then cat "/boot/config-$(uname -r)"; else echo "CONFIG UNAVAILABLE"; fi' | grep -E '^(CONFIG_(FPROBE|FTRACE|KPROBE_EVENTS|KPROBES|BPF|DEBUG_INFO_BTF|FUNCTION_TRACER|KRETPROBES|BPF_EVENTS)=|CONFIG UNAVAILABLE)' || true
+          echo '=== ROOT TRACEFS INSPECTION ==='
+          sudo -n ls -ld /sys/kernel/tracing /sys/kernel/debug/tracing 2>&1 || true
+          sudo -n sh -c 'grep " /sys/kernel/tracing " /proc/self/mountinfo || true'
+          sudo -n ls -la /sys/kernel/tracing 2>&1 | head -65 || true
+          for p in trace_clock kprobe_events dynamic_events available_filter_functions available_events events; do
+            if sudo -n test -e "/sys/kernel/tracing/$p"; then
+              echo "ROOT EXISTS $p: YES"
+            else
+              echo "ROOT EXISTS $p: NO (may be unmounted or unsupported)"
+            fi
+            if sudo -n test -r "/sys/kernel/tracing/$p"; then echo "ROOT READ $p: YES"; else echo "ROOT READ $p: NO"; fi
+            if sudo -n test -w "/sys/kernel/tracing/$p"; then echo "ROOT WRITE $p: YES (permission check only; no writes)"; else echo "ROOT WRITE $p: NO"; fi
+          done
+          echo '=== TRACE CLOCK (READ ONLY) ==='
+          sudo -n cat /sys/kernel/tracing/trace_clock 2>&1 || true
+          echo 'Note: MONOTONIC_RAW userspace availability is not proof that trace_clock exposes mono_raw.'
+          echo '=== K1 FUNCTION VISIBILITY ==='
+          echo 'Function availability does not prove entry/exit semantics, traceability, or lineage.'
+          if sudo -n test -r /sys/kernel/tracing/available_filter_functions; then
+            sudo -n grep -E '(__dev_queue_xmit|udp_sendmsg|udp_send_skb|__udp_enqueue_schedule_skb|udp_queue_rcv_skb|udp_recvmsg|skb_recv_datagram|__skb_recv_udp|skb_clone|consume_skb|kfree_skb)' /sys/kernel/tracing/available_filter_functions | head -100 || true
+          else
+            echo 'available_filter_functions inaccessible'
+          fi
+          echo '=== TRACEPOINT AVAILABILITY ==='
+          if sudo -n test -r /sys/kernel/tracing/available_events; then
+            sudo -n grep -E '^(skb:|net:|sock:|kprobes:|fprobes:)' /sys/kernel/tracing/available_events | head -100 || true
+          else
+            echo 'available_events inaccessible'
+          fi
+          echo '=== NETWORK EMULATION: INSPECTION ONLY ==='
+          command -v tc || true
+          sudo -n tc qdisc show dev lo 2>&1 || true
+          command -v modinfo && modinfo sch_netem 2>&1 | head -15 || true
+          if command -v modprobe >/dev/null 2>&1; then sudo -n modprobe -n -v sch_netem 2>&1 || true; else echo 'modprobe unavailable'; fi
+          echo 'No modprobe without -n; no tc add/change/del.'
+          echo '=== CPU, CLOCKSOURCE AND TIME ==='
           command -v taskset && taskset -pc $$ || true
           python3 - <<'PY'
           import os, time
-          print("affinity:", sorted(os.sched_getaffinity(0)))
-          print("CLOCK_MONOTONIC_RAW available:", hasattr(time, "CLOCK_MONOTONIC_RAW"))
-          if hasattr(time, "CLOCK_MONOTONIC_RAW"):
-              print("mono_raw_ns:", time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW))
+          print('affinity:', sorted(os.sched_getaffinity(0)))
+          print('CLOCK_MONOTONIC_RAW available:', hasattr(time, 'CLOCK_MONOTONIC_RAW'))
+          if hasattr(time, 'CLOCK_MONOTONIC_RAW'):
+              print('mono_raw_ns:', time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW))
           PY
-          echo
-          echo "=== Interpretation ==="
-          echo "Observation only. A supported P2 measurement environment requires separate K1 lineage and K2 probe-displacement qualification."
-          echo "Missing permissions or prerequisites mean UNSUPPORTED/INCONCLUSIVE, not a Chronos failure."
-      - name: Upload diagnostic report
+          for p in /sys/devices/system/clocksource/clocksource0/current_clocksource /sys/devices/system/clocksource/clocksource0/available_clocksource; do
+            echo "$p"
+            cat "$p" 2>&1 || sudo -n cat "$p" 2>&1 || true
+          done
+          echo '=== ENVIRONMENT LIMITATIONS ==='
+          echo 'Read-only sudo inspection only; no probe attach/detach, no network modifications, no K1/K2/C7 qualification.'
+          echo 'No probe permissions are proven operational until separately authorized attach/detach test.'
+          echo 'If tracefs inaccessible even under sudo: classify INCONCLUSIVE pending mount/privilege investigation, not Chronos FAIL.'
+      - name: Upload diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p2-runner-preflight
+          name: p2-runner-preflight-r2
           path: preflight/report.txt
           if-no-files-found: warn
