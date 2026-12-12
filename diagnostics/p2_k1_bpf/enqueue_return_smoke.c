@@ -12,7 +12,8 @@
 #include <errno.h>
 #define N 64
 struct observation { uint32_t side, seq, magic, skb_len; uint64_t skb_addr; int32_t ret; };
-static unsigned tx[N], rx[N], enqueue[N], returns[N], tx_events, rx_events, enqueue_events, return_events, bad;\nstatic int32_t retcodes[N];
+static unsigned tx[N], rx[N], enqueue[N], returns[N], tx_events, rx_events, enqueue_events, return_events, bad;
+static int32_t retcodes[N];
 static int on_sample(void *ctx, void *data, size_t size) {
     (void)ctx;
     if (size != sizeof(struct observation)) { bad++; return 0; }
@@ -20,7 +21,8 @@ static int on_sample(void *ctx, void *data, size_t size) {
     if (e->seq >= N || e->magic != 0x31514b5a) { bad++; return 0; }
     if (e->side == 1) { tx[e->seq]++; tx_events++; }
     else if (e->side == 2) { rx[e->seq]++; rx_events++; }
-    else if (e->side == 3) { enqueue[e->seq]++; enqueue_events++; }\n    else if (e->side == 4) { returns[e->seq]++; return_events++; retcodes[e->seq]=e->ret; }
+    else if (e->side == 3) { enqueue[e->seq]++; enqueue_events++; }
+    else if (e->side == 4) { returns[e->seq]++; return_events++; retcodes[e->seq]=e->ret; }
     else bad++;
     return 0;
 }
@@ -72,13 +74,16 @@ int main(int argc,char **argv) {
     struct bpf_program *p=bpf_object__find_program_by_name(obj,"k1_tx");
     struct bpf_program *q=bpf_object__find_program_by_name(obj,"k1_rx");
     struct bpf_program *ep=bpf_object__find_program_by_name(obj,"k1_enqueue");
-    struct bpf_program *rp=bpf_object__find_program_by_name(obj,"k1_enqueue_return");\n    if(!p||!q||!ep||!rp) goto done;
+    struct bpf_program *rp=bpf_object__find_program_by_name(obj,"k1_enqueue_return");
+    if(!p||!q||!ep||!rp) goto done;
     a=bpf_program__attach(p);
     if(libbpf_get_error(a)){a=NULL;goto done;}
     b=bpf_program__attach(q);
     if(libbpf_get_error(b)){b=NULL;goto done;}
     e_link=bpf_program__attach(ep);
-    if(libbpf_get_error(e_link)){e_link=NULL;goto done;}\n    ret_link=bpf_program__attach(rp);\n    if(libbpf_get_error(ret_link)){ret_link=NULL;goto done;}
+    if(libbpf_get_error(e_link)){e_link=NULL;goto done;}
+    ret_link=bpf_program__attach(rp);
+    if(libbpf_get_error(ret_link)){ret_link=NULL;goto done;}
     struct bpf_map *m=bpf_object__find_map_by_name(obj,"observations");
     if(!m) goto done;
     rb=ring_buffer__new(bpf_map__fd(m),on_sample,NULL,NULL);
@@ -108,19 +113,21 @@ int main(int argc,char **argv) {
     if(waitpid(receiver_pid,&rxstatus,0)!=receiver_pid) goto done;
     receiver_pid=-1;
     if(!WIFEXITED(txstatus)||WEXITSTATUS(txstatus)||!WIFEXITED(rxstatus)||WEXITSTATUS(rxstatus)) goto done;
-    printf("K1_ENQUEUE_ENTRY_KERNEL_TX: %u RX: %u ENQUEUE: %u BAD: %u\n",tx_events,rx_events,enqueue_events,bad);
+    printf("K1_ENQUEUE_RETURN_TX: %u RX: %u ENTRY: %u RETURN: %u BAD: %u\n",tx_events,rx_events,enqueue_events,return_events,bad);
     if(bad||tx_events!=N||rx_events!=N||enqueue_events!=N||return_events!=N) goto done;
     for(int i=0;i<N;i++) if(tx[i]!=1||rx[i]!=1||enqueue[i]!=1||returns[i]!=1) {
         fprintf(stderr,"K1_TWO_PROCESS_MISMATCH: %d tx=%u rx=%u\n",i,tx[i],rx[i]);goto done;
     }
-    for(int i=0;i<N;i++) printf("K1_ENQUEUE_RETURN_SEQ: %d RET: %d\\n",i,retcodes[i]);\n    rc=0;
+    for(int i=0;i<N;i++) printf("K1_ENQUEUE_RETURN_SEQ: %d RET: %d\n",i,retcodes[i]);
+    rc=0;
 done:
     if(sender_pid>0){kill(sender_pid,SIGKILL);waitpid(sender_pid,NULL,0);}
     if(receiver_pid>0){kill(receiver_pid,SIGKILL);waitpid(receiver_pid,NULL,0);}
     if(pipefd[0]>=0) close(pipefd[0]);
     if(pipefd[1]>=0) close(pipefd[1]);
     ring_buffer__free(rb);
-    bpf_link__destroy(ret_link);\n    bpf_link__destroy(e_link);
+    bpf_link__destroy(ret_link);
+    bpf_link__destroy(e_link);
     bpf_link__destroy(b);
     bpf_link__destroy(a);
     bpf_object__close(obj);
