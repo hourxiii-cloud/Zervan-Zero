@@ -28,7 +28,9 @@ MENTION_ONLY = {SELF}
 def source_scan():
     hits, doc_hits = [], []
     for dp, dn, fn in os.walk(ROOT):
-        dn[:] = [d for d in dn if d not in ("__pycache__", "reports")]
+        # evidence/ is this tool's own earlier output (R6 correction 2): scanning it re-counted every earlier mention,
+        # so the list grew on each run. Its hits could only ever be mentions, never code paths (not under zpqc/).
+        dn[:] = [d for d in dn if d not in ("__pycache__", "reports") and not (dp == ROOT and d == "evidence")]
         for f in fn:
             path = os.path.join(dp, f)
             rel = os.path.relpath(path, ROOT)

@@ -1,6 +1,6 @@
 {
   "test": "T-FS-02 (E2 memory inspection, E3 core dumps, Z3 locked vault memory) NEGATIVE CONTROL: stack scrub disabled",
-  "library": "/tmp/q7/out/target-control-no-scrub/release/libzvault.so",
+  "library": "/tmp/q9/out/target-control-no-scrub/release/libzvault.so",
   "result": "DETECTS RESIDUE",
   "targets_checked": [
     "epoch0_key_i2r",

@@ -11,19 +11,19 @@
   "runtime_preflight": "PASS",
   "vault_builds": {
     "production": {
-      "path": "/tmp/q7/out/target-production/release/libzvault.so",
+      "path": "/tmp/q9/out/target-production/release/libzvault.so",
       "sha256": "9467dddffed1873e9c83cbdb4d43f4f614474ffcf434d4b21c46d61d947a728e"
     },
     "test-export": {
-      "path": "/tmp/q7/out/target-test-export/release/libzvault.so",
+      "path": "/tmp/q9/out/target-test-export/release/libzvault.so",
       "sha256": "96e3b432f1b7329162ddb22bf073a581af5d7e107c755e6640ccf76c30c51b3b"
     },
     "control-no-scrub": {
-      "path": "/tmp/q7/out/target-control-no-scrub/release/libzvault.so",
+      "path": "/tmp/q9/out/target-control-no-scrub/release/libzvault.so",
       "sha256": "2905a6d1fbb279749f8177dcfe000cb150d301c41a0e605739448d2f6605b09b"
     }
   },
-  "started_utc": "2026-12-12T00:05:18Z",
+  "started_utc": "2026-12-12T00:16:43Z",
   "unit_and_security_tests": {
     "total": 87,
     "passed": 87,
@@ -733,37 +733,37 @@
       "rc": 0,
       "stdout": "PASS enabled_p256_paths=0",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.3
     },
     "vault_audit": {
       "rc": 0,
       "stdout": "PASS 10 / 10",
       "stderr": "",
-      "seconds": 0.1
+      "seconds": 0.2
     },
     "memscan_1": {
       "rc": 0,
       "stdout": "PASS copies=0 control=2",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.5
     },
     "memscan_2": {
       "rc": 0,
       "stdout": "PASS copies=0 control=2",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.5
     },
     "memscan_3": {
       "rc": 0,
       "stdout": "PASS copies=0 control=2",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.5
     },
     "memscan_control": {
       "rc": 0,
       "stdout": "DETECTS RESIDUE copies=0 control=4",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.5
     },
     "genesis_check": {
       "rc": 0,
@@ -775,13 +775,13 @@
       "rc": 0,
       "stdout": "FIPS 203 PASS {'vectors': 80, 'ran': 80, 'passed': 80, 'failed': 0, 'not_runnable': 0, 'unhandled': 0, 'crosscheck_ran': 0, 'crosscheck_passed': 0} | FIPS 204 PASS {'vectors': 205, 'ran': 205, 'passed': 205, 'failed': 0, 'not_runnable': 0, 'unhandled': 0, 'crosscheck_ran': 120, 'crosscheck_passed': 120}",
       "stderr": "",
-      "seconds": 1.2
+      "seconds": 0.2
     },
     "wycheproof_kat": {
       "rc": 0,
-      "stdout": "PASS {'tests': 868, 'ran': 866, 'passed': 866, 'failed': 0, 'not_applicable': 2, 'outcomes': {'valid': {'accepted': 550, 'mismatch': 0, 'rejected': 0}, 'invalid': {'accepted': 0, 'mismatch': 0, 'rejected': 316}}}",
+      "stdout": "PASS {'tests': 868, 'ran': 866, 'passed': 866, 'failed': 0, 'not_applicable': 2, 'outcomes': {'valid': {'accepted': 550, 'mismatch': 0, 'rejected': 0, 'error': 0}, 'invalid': {'accepted': 0, 'mismatch': 0, 'rejected': 316, 'error': 0}}}",
       "stderr": "",
-      "seconds": 0.4
+      "seconds": 0.5
     },
     "mutation_check": {
       "rc": 0,
@@ -791,9 +791,9 @@
     },
     "perf": {
       "rc": 0,
-      "stdout": "perf done 46.3 s",
+      "stdout": "perf done 46.4 s",
       "stderr": "",
-      "seconds": 46.4
+      "seconds": 46.5
     }
   },
   "requirements": [
@@ -921,7 +921,7 @@
       "req": "R-21",
       "requirement": "Wycheproof ML-KEM-768 / ML-DSA-65 edge-case vectors (supports the pre-cutover crate audit item)",
       "result": "PASS",
-      "evidence": "Wycheproof edge cases through the native vault (C2SP/wycheproof @ c0cfeee0654850a5f407628a00381e6e685227cd (testvectors_v1); vectors PASS): 868 tests, 866 run, 866 passed, 0 failed, 2 not applicable (expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2). Observed: valid 550 accepted / 0 mismatch / 0 rejected; invalid 316 rejected / 0 accepted / 0 mismatch (an invalid vector passes only if rejected; oracle self-check PASS). wycheproof_kat.json"
+      "evidence": "Wycheproof edge cases through the native vault (C2SP/wycheproof @ c0cfeee0654850a5f407628a00381e6e685227cd (testvectors_v1); vectors PASS): 868 tests, 866 run, 866 passed, 0 failed, 2 not applicable (expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2). Observed: valid 550 accepted / 0 mismatch / 0 rejected / 0 error; invalid 316 rejected / 0 accepted / 0 mismatch / 0 error (an invalid vector passes only if rejected with an input-rejection code; oracle self-check PASS). wycheproof_kat.json"
     },
     {
       "req": "DEV-1",
@@ -936,5 +936,5 @@
     "NOT RUN": 2,
     "NOT IMPLEMENTED": 1
   },
-  "finished_utc": "2026-12-12T00:06:14Z"
+  "finished_utc": "2026-12-12T00:17:38Z"
 }
