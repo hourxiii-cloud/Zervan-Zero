@@ -62,7 +62,7 @@ try:
         print("TRACE_SAMPLE:", line[:300], flush=True)
     pointers = {}
     parser_selftest = "example_tx: (__dev_queue_xmit+0x0/0x1) skb=0xffff1234"
-    if not re.findall(r"\\b" + "example_tx" + r":.*?skb=(0x[0-9a-fA-F]+)", parser_selftest):
+    if not re.findall(r"\b" + "example_tx" + r":.*?skb=(0x[0-9a-fA-F]+)", parser_selftest):
         raise RuntimeError("K1_PARSER_SELFTEST_FAIL")
     print("PARSER_SELFTEST: PASS", flush=True)
     for event, symbol in events:
