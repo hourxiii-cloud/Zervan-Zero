@@ -1,0 +1,38 @@
+name: P2 K1 UDP Enqueue Entry R1
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-k1-enqueue-entry.yml'
+      - 'diagnostics/p2_k1_bpf/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  enqueue-entry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install BPF toolchain
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq linux-tools-common linux-tools-generic clang llvm libbpf-dev libelf-dev zlib1g-dev
+      - name: Compile and run enqueue entry identity smoke
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          BPFT=$(command -v bpftool || find /usr/lib/linux-tools -name bpftool -type f | head -1)
+          test -n "$BPFT"
+          sudo "$BPFT" btf dump file /sys/kernel/btf/vmlinux format c > diagnostics/p2_k1_bpf/vmlinux.h
+          clang -O2 -g -target bpf -D__TARGET_ARCH_x86 -I diagnostics/p2_k1_bpf -c diagnostics/p2_k1_bpf/enqueue_probe.bpf.c -o diagnostic/k1_enqueue.bpf.o
+          cc -O2 -Wall -Wextra diagnostics/p2_k1_bpf/enqueue_entry_smoke.c -o diagnostic/k1_enqueue_entry -lbpf -lelf -lz
+          sudo -n diagnostic/k1_enqueue_entry diagnostic/k1_enqueue.bpf.o 2>&1 | tee diagnostic/k1-enqueue-entry.log
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-k1-enqueue-entry-r1
+          path: diagnostic/
+          if-no-files-found: warn
