@@ -1,0 +1,136 @@
+ZERVAN | SEAT C → SEAT B
+R3 A1 CORRECTION R3.2 — NARROW-SCOPE DELTA
+Date: 2026-12-11
+Human Gate: AJ (sole promotion and cutover authority)
+Status: A1 CORRECTION CANDIDATE — NOT IMPLEMENTED, NOT QUALIFIED
+Base chain:
+  R3   ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt      SHA-256 0ceaf6f0c0f0f6098135fd0afd0f59f0be421903b94b70029ee965d1ab59014c
+  R3.1 ZERVAN_PQC_R3_A1_Correction_R3-1_SeatC_2026-12-11.txt     SHA-256 fad3844bb266a48194e153ce9caca8c1ac877be25f24ce84c9d70cdb927df376
+Scope: Only the items below are added or replaced. R3 and R3.1 otherwise stand as written.
+
+SEAT B R3.1 FINDINGS → DISPOSITION
+  1. Readiness/acknowledgment loss can terminate a healthy session (rekey and initial)   §D1, §D2
+  2. G5 hash anchoring needs a protected authority chain; verifier hash must be authenticated before execution   §D3
+  Note: delayed/reordered envelopes at the epoch boundary added to B2 tests   §D4
+
+⸻
+
+§D1 — READINESS RECOVERY (ADDS to R3.1 §C3 and §C4)
+
+New inner record type (A1.3 list): 0x06 ready-ack (data_len = 4: the epoch number as u32).
+0x05 ready (R3.1) now carries data_len = 4: the epoch number as u32. A receiver rejects a 0x05 or 0x06 whose epoch field does not equal the epoch of the key that decrypted it, and terminates the session.
+
+Terms
+  "Confirming side" = the side that switches first and must prove it holds the new keys: R for epoch 0 (R3.1 §C4), B for a rekey (R3.1 §C3 T1).
+  "Following side"  = the side that switches only after that proof: I for epoch 0, A for a rekey.
+  "Slot" = one envelope opportunity in one direction (one revolution, 20.75 ms at 48.1875 Hz).
+
+Rule RB1 — Ready beacon (confirming side)
+  After switching to epoch e, the confirming side sends a 0x05 ready record:
+    • in every slot in which it has no application data to send, and
+    • in at least one of every 4 consecutive slots even when it has application data (application data waits one slot when needed),
+  until it receives ANY valid epoch e envelope from the following side. Then it stops beaconing.
+
+Rule RB2 — Ready acknowledgment (following side)
+  When the following side receives a valid 0x05 for the epoch it now sends under, it sends a 0x06 ready-ack in its next slot.
+  It sends at most one 0x06 per received 0x05. It never sends 0x06 unprompted.
+  Any other valid envelope it sends under the new epoch serves equally as acknowledgment; RB1 stops on any of them.
+
+Rule RB3 — Following side switch (unchanged trigger, now loss-tolerant)
+  The following side switches sending to epoch e on receiving the first valid epoch e envelope of any type from the confirming side (R3.1 T2 / §C4). Because RB1 repeats, the loss of any individual envelope only delays the switch by the beacon interval (at most 4 slots ≈ 83 ms per lost beacon).
+
+Rule RB4 — Bounds (fail closed)
+  Rekey:
+    • A (following): no valid epoch e envelope from B within 15 s of sending RK3 → terminate (R3.1 D3, unchanged).
+    • B (confirming): no valid epoch e envelope from A within 15 s of switching → terminate (new D8).
+  Epoch 0:
+    • I (following): no valid envelope from R within 5 s of sending M3 → abort (R3.1 §C4, unchanged).
+    • R (confirming): no valid epoch 0 envelope from I within 10 s of verifying M3 → terminate (new D9).
+  Maximum beacons per transition: one per slot for 15 s = at most 723 envelopes (15 × 48.1875 = 722.8).
+
+Termination of the exchange (why it cannot loop)
+  • Beacons stop as soon as the confirming side receives any epoch e envelope from the following side.
+  • Acks are sent only in response to beacons, one for one. When beacons stop, acks stop.
+  • Both are bounded by RB4 in any case.
+
+Invariants preserved
+  • Nonce uniqueness: every 0x05 and 0x06 is an ordinary envelope with the next seq under its epoch's key. Nothing is retransmitted byte-for-byte; a "repeat" is a new envelope with a new seq and nonce.
+  • Replay: the A1.4 window rejects any captured beacon or ack replayed by an attacker (duplicate seq), and a beacon carries no authority.
+  • Two-epoch limit: beacons and acks exist only under the new epoch e. R3.1 T5 (drain of e−1, started by the first valid epoch e envelope from the peer) and T6 (no rekey e+1 before T5 completes) are unchanged.
+  • Data delay: at most one slot in four while beaconing, and only until the following side's first envelope arrives.
+
+⸻
+
+§D2 — EPOCH 0 APPLICATION (REPLACES the bullets of R3.1 §C4 with this sequence)
+
+  1. R verifies M3, enters ADMITTED, switches to epoch 0 and begins RB1 (0x05 with epoch = 0).
+  2. I, after sending M3, holds epoch 0 keys and accepts epoch 0 envelopes. I sends no data until it receives its first valid epoch 0 envelope from R.
+  3. On that envelope, I may send data. It answers any 0x05 with 0x06 (RB2).
+  4. R stops beaconing on its first valid epoch 0 envelope from I.
+  5. Bounds: RB4 (I 5 s, R 10 s).
+R3.1's "37 handshake slots + 1 session-ready envelope" becomes "37 handshake slots + at least 1 ready envelope; more only when envelopes are lost."
+
+⸻
+
+§D3 — G5 TRUST CHAIN (REPLACES R3.1 §C5 TB3–TB4 and adds V0; V1–V4 retained with the changes noted)
+
+The problem Seat B identified, stated plainly: a hash comparison proves two values match. It proves nothing about who chose the expected value. The expected values must come from a source that only the Human Gate can write.
+
+Root of trust
+  RT0 The Human Gate (AJ) is the root. Every expected value below is ultimately confirmed by the Human Gate personally.
+
+Anchor Record (AR)
+  RT1 An RFC 8785 canonical JSON record listing:
+        tbr_sha256 and tbr_sha384 (the TBR from R3.1 TB2)
+        human_gate_kid (the ML-DSA-65 key the TBR names)
+        pqc_package_sha256 (the qualified package with Seat B + Seat C PASS)
+        verifier_sha256 (the standalone verifier inside that package)
+        rollback_package_sha256 (the current P-256 baseline package)
+        created_utc
+      The Human Gate freezes the AR. Its SHA-256 is recorded in the frozen manifest revision, as for every current freeze.
+
+Protected storage — the rule that stops one actor replacing both the TBR and its expected hash
+  RT2 The AR is stored in write-once storage that only the Human Gate can write: for example an S3 bucket with Object Lock in compliance mode, in an account controlled solely by the Human Gate, with MFA. In compliance mode, no user (including the account root) can overwrite or delete a locked object version before its retention period ends; the retention period must cover at least the cutover window plus the rollback period.
+  RT3 Object Lock prevents changing an existing version but does not prevent writing a NEW object. So the AR is identified by its object version ID AND its SHA-256, and the Human Gate keeps an independent offline copy of both (paper or an offline device; part of open item O-6).
+  RT4 The TBR, the package and the verifier may sit in ordinary operational storage. They are trusted only because their hashes match the AR. An actor who replaces any of them fails V0 or V1. An actor who writes a new AR is caught by RT3 and RT5.
+  RT5 Out-of-band confirmation at cutover: before activation, the Human Gate personally compares the AR's version ID and SHA-256 against the offline copy (RT3). The Cutover Record (CR) includes the AR's SHA-256, so the signed CR also commits to the exact AR used.
+  If the existing baseline has its own Human Gate signing mechanism, the AR may additionally be signed under it. That signature stays in the existing environment and never enters the new package.
+
+Verification order (V0 is new; V1 and V2 are amended)
+  V0 Authenticate the verifier before executing it. In the existing environment, compute the SHA-256 of the verifier and of the PQC package and compare them to the AR's values. Mismatch → stop; the verifier is not executed.
+  V1 Compare the TBR's SHA-256 to the AR's tbr_sha256 (amended: the expected value now comes from the protected AR, not from an unprotected copy).
+  V2 Run the authenticated verifier on the CR and its ML-DSA-65 signature (ctx "ZERVAN-PQC-R3 G5 cutover"), using the public key from the authenticated TBR. The CR must name the AR SHA-256 that RT5 confirmed (amended).
+  V3 Activate only if RT5 and V0–V2 all pass and the CR's activation window is current. Any failure → no activation; the P-256 baseline stays authorized. (Unchanged.)
+  V4 Rollback records use the same chain, with ctx "ZERVAN-PQC-R3 G5 rollback". (Unchanged.)
+
+Residual risks (for Human Gate adjudication; not eliminated by specification)
+  • Compromise of the Human Gate's protected-storage account AND the offline copy.
+  • Loss of the offline copy (custody procedure, O-6).
+  • V0 relies on the existing environment's SHA-256 tool being sound.
+
+⸻
+
+§D4 — TEST ADDITIONS (append to the A1.8.2 traceability)
+
+  R-12  T-RK-11  Delayed and reordered envelopes at the epoch boundary: e−1 stragglers arriving after the first epoch e envelope (accepted only within T5), epoch e envelopes arriving before the RK3 envelopes that carried RK3 (none can exist under T1/RB1; the test must demonstrate it), and any phase bit with no live epoch (rejected).
+  R-17  T-RDY-02  Loss of the first ready envelope (epoch 0 and rekey): the switch still completes via RB1 within one beacon interval.
+        T-RDY-03  Loss of every beacon for longer than the RB4 bound: both sides terminate, fail closed, with no envelope accepted under a key the receiver lacked.
+        T-RDY-04  Replayed 0x05/0x06: rejected by the replay window; no state change.
+        T-RDY-05  0x05/0x06 carrying the wrong epoch number: session terminated.
+  R-18  T-G5-05  Verifier hash mismatch: the verifier is not executed (V0).
+        T-G5-06  TBR replaced and a new AR object written by a non–Human Gate actor: detected by RT3/RT5; no activation.
+        T-G5-07  CR naming a different AR hash than the one confirmed under RT5: no activation.
+
+⸻
+
+UNRESOLVED AFTER R3.2 (cannot be settled by specification)
+  O-1  Genesis stream behavior, including whether idle slots carry envelopes (affects RB1 cadence only, not correctness) — T-GEN-04.
+  O-2  3 B inner header — Seat B / Human Gate.
+  O-6  Human Gate key and offline-record custody — Human Gate.
+  Z1–Z4 implementation selection — B2.
+  Timer values — B2 measurement and Human Gate.
+
+A1 EXIT
+Seat C requests Seat B's review of this delta only, against the R3 and R3.1 hashes above. No B2 result is claimed. No freeze is modified. Existing P-256 authorization preserved. New package: P-256 excluded.
+
+— Seat C

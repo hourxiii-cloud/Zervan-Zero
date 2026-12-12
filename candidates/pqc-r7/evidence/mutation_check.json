@@ -1,0 +1,184 @@
+{
+  "test": "mutation check of policies (a)-(c) and O-6 custody rules",
+  "result": "PASS",
+  "rows": [
+    {
+      "mutant": "none (baseline) test_policy.py",
+      "expected_fail": [],
+      "failed": [],
+      "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "mutant": "none (baseline) test_custody.py",
+      "expected_fail": [],
+      "failed": [],
+      "tests_run": 21,
+      "tests_expected": 21,
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "mutant": "a: dead_hs suppression removed",
+      "test_file": "test_policy.py",
+      "expected_fail": [
+        "test_T_POL_01_dead_hs_suppressed_for_replay_window"
+      ],
+      "failed": [
+        "test_T_POL_01_dead_hs_suppressed_for_replay_window"
+      ],
+      "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "b: rekey retry backoff set to 0",
+      "test_file": "test_policy.py",
+      "expected_fail": [
+        "test_T_POL_02_rekey_retry_backoff"
+      ],
+      "failed": [
+        "test_T_POL_02_rekey_retry_backoff"
+      ],
+      "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "c: partial-M1 cap disabled",
+      "test_file": "test_policy.py",
+      "expected_fail": [
+        "test_T_POL_03_partial_m1_cap"
+      ],
+      "failed": [
+        "test_T_POL_03_partial_m1_cap"
+      ],
+      "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "c: eviction order reversed (newest dropped)",
+      "test_file": "test_policy.py",
+      "expected_fail": [
+        "test_T_POL_03_partial_m1_cap"
+      ],
+      "failed": [
+        "test_T_POL_03_partial_m1_cap"
+      ],
+      "tests_run": 4,
+      "tests_expected": 4,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "O-6 H-4a: root-only record types accepted from K3-op",
+      "test_file": "test_custody.py",
+      "expected_fail": [
+        "test_T_O6_04_operational_signer_cannot_create_or_change",
+        "test_T_O6_19_no_in_band_root_change"
+      ],
+      "failed": [
+        "test_T_O6_04_operational_signer_cannot_create_or_change",
+        "test_T_O6_19_no_in_band_root_change"
+      ],
+      "tests_run": 21,
+      "tests_expected": 21,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "O-6 H-4a: RENEW not bound to its K3 ISSUE",
+      "test_file": "test_custody.py",
+      "expected_fail": [
+        "test_T_O6_05_renewal_extends_only_the_k3_issued_link"
+      ],
+      "failed": [
+        "test_T_O6_05_renewal_extends_only_the_k3_issued_link"
+      ],
+      "tests_run": 21,
+      "tests_expected": 21,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "O-6 B-05.2: freshness not enforced",
+      "test_file": "test_custody.py",
+      "expected_fail": [
+        "test_T_O6_09_freshness_blocks_new_links"
+      ],
+      "failed": [
+        "test_T_O6_09_freshness_blocks_new_links"
+      ],
+      "tests_run": 21,
+      "tests_expected": 21,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "O-6 B-05.1: addition predecessor hash unchecked",
+      "test_file": "test_custody.py",
+      "expected_fail": [
+        "test_T_O6_08_addition_chain"
+      ],
+      "failed": [
+        "test_T_O6_08_addition_chain"
+      ],
+      "tests_run": 21,
+      "tests_expected": 21,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "O-6 equal-epoch rule: change without a higher epoch",
+      "test_file": "test_custody.py",
+      "expected_fail": [
+        "test_T_O6_11_epochs_and_reprovision_keep_link_id"
+      ],
+      "failed": [
+        "test_T_O6_11_epochs_and_reprovision_keep_link_id"
+      ],
+      "tests_run": 21,
+      "tests_expected": 21,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "O-6 O6-B-06: production accepts test keys",
+      "test_file": "test_custody.py",
+      "expected_fail": [
+        "test_T_O6_13_environment_isolation"
+      ],
+      "failed": [
+        "test_T_O6_13_environment_isolation"
+      ],
+      "tests_run": 21,
+      "tests_expected": 21,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "O-6 O6-B-04: responder skips the link binding",
+      "test_file": "test_custody.py",
+      "expected_fail": [
+        "test_T_O6_01_link_admitted_and_bound_in_handshake",
+        "test_T_O6_11_epochs_and_reprovision_keep_link_id",
+        "test_T_O6_12_m1_binding_tamper_and_unknown_link_rejected"
+      ],
+      "failed": [
+        "test_T_O6_01_link_admitted_and_bound_in_handshake",
+        "test_T_O6_11_epochs_and_reprovision_keep_link_id",
+        "test_T_O6_12_m1_binding_tamper_and_unknown_link_rejected"
+      ],
+      "tests_run": 21,
+      "tests_expected": 21,
+      "exit_code": 1,
+      "result": "PASS"
+    }
+  ]
+}
