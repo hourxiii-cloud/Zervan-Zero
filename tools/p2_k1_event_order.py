@@ -101,7 +101,6 @@ try:
         "ordered_pairs": len(pairs),
         "ordered_pointer_matches": pointer_matches,
         "classification": "K1_EVENT_ORDER_DIAGNOSTIC_NOT_PACKET_IDENTITY",
-        "classification": "K1_SKB_POINTER_SMOKE_NOT_QUALIFIED",
         "datagrams": 64,
         "observations": {k: len(v) for k, v in pointers.items()},
         "unique_tx_pointers": len(tx_set),
