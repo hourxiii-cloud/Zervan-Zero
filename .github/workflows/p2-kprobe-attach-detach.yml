@@ -1,0 +1,86 @@
+name: P2 Minimal Kprobe Attach Detach (Human Gate authorized)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-kprobe-attach-detach.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kprobe-mechanism:
+    name: Single-probe reversible mechanism test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Attach, verify, detach, verify (no clock changes)
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          exec > >(tee diagnostic/kprobe-report.txt) 2>&1
+          echo 'ZERVAN P2 SINGLE KPROBE MECHANISM — HUMAN GATE AUTHORIZED'
+          date -u +'%FT%TZ'
+          uname -a
+          id
+          sudo -n id
+          echo '=== READ-ONLY PREREQUISITES ==='
+          sudo -n sh -c "grep '^Cap' /proc/self/status"
+          test "$(sudo -n id -u)" = 0
+          sudo -n test -w /sys/kernel/tracing/kprobe_events
+          sudo -n test -r /sys/kernel/tracing/available_filter_functions
+          sudo -n grep -Eq '^__dev_queue_xmit([[:space:]]|$)' /sys/kernel/tracing/available_filter_functions
+          echo 'Prerequisites: PASS'
+          echo '=== CURRENT TRACE CLOCK (READ ONLY; NEVER CHANGED) ==='
+          sudo -n cat /sys/kernel/tracing/trace_clock
+          echo '=== ISOLATED PROBE ATTACH/DETACH ==='
+          # The event name is scoped to this run; no shared tracing_on, set_event or trace_clock writes.
+          EVENT="zervan_p2_${GITHUB_RUN_ID:-manual}_${GITHUB_RUN_ATTEMPT:-1}_$$"
+          [[ "$EVENT" =~ ^[a-zA-Z0-9_]+$ ]]
+          PATH_EVENTS=/sys/kernel/tracing/kprobe_events
+          EVENT_PATH="/sys/kernel/tracing/events/kprobes/$EVENT"
+          CLEANUP_OK=0
+          cleanup() {
+            local rc=$?
+            trap - EXIT ERR INT TERM
+            echo "cleanup: initiating; original_rc=$rc"
+            if sudo -n test -e "$EVENT_PATH"; then
+              sudo -n sh -c 'printf "%s\n" "$1" > "$2"' _ "-:kprobes/$EVENT" "$PATH_EVENTS" || true
+            fi
+            if sudo -n test -e "$EVENT_PATH"; then
+              echo 'CLEANUP_VERIFICATION: FAIL — probe event remains'
+              exit 1
+            fi
+            echo 'CLEANUP_VERIFICATION: PASS — event absent'
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          echo "event=$EVENT"
+          if sudo -n test -e "$EVENT_PATH"; then echo 'Event collision: refusing attach'; exit 1; fi
+          # One kprobe; no enable, no tracing_on, no buffer reads, no clock selection.
+          sudo -n sh -c 'printf "%s\n" "$1" > "$2"' _ "p:kprobes/$EVENT __dev_queue_xmit" "$PATH_EVENTS"
+          echo 'ATTACH_WRITE: PASS'
+          if ! sudo -n test -e "$EVENT_PATH"; then
+            echo 'ATTACH_VERIFICATION: FAIL — event not visible'
+            exit 1
+          fi
+          echo 'ATTACH_VERIFICATION: PASS'
+          sudo -n cat "$EVENT_PATH/format" | head -30
+          echo '=== EXPLICIT DETACH ==='
+          sudo -n sh -c 'printf "%s\n" "$1" > "$2"' _ "-:kprobes/$EVENT" "$PATH_EVENTS"
+          if sudo -n test -e "$EVENT_PATH"; then
+            echo 'DETACH_VERIFICATION: FAIL — event still present'
+            exit 1
+          fi
+          echo 'DETACH_VERIFICATION: PASS'
+          echo 'MECHANISM_RESULT: PASS (single probe attach/detach only)'
+          echo 'K1/K2/C7/W-03: NOT QUALIFIED'
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-kprobe-attach-detach
+          path: diagnostic/kprobe-report.txt
+          if-no-files-found: warn
