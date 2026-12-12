@@ -18,6 +18,9 @@ symbol_status = {s: bool(re.search(r"(?m)^[0-9a-fA-F]+\s+\w\s+" + re.escape(s) +
 btf = Path("/sys/kernel/btf/vmlinux")
 btf_present = btf.is_file() and btf.stat().st_size > 0
 bpftool = shutil.which("bpftool")
+if not bpftool:
+    candidates = sorted(Path("/usr/lib/linux-tools").glob("*/bpftool"), reverse=True)
+    bpftool = str(candidates[0]) if candidates else None
 clang = shutil.which("clang")
 details = {
     "classification": "READ_ONLY_KERNEL_PAYLOAD_FEASIBILITY_NOT_K1_QUALIFICATION",
