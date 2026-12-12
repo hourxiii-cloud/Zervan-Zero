@@ -1,4 +1,4 @@
-name: P2 Kprobe Detach Evidence R2 (Human Gate authorized)
+name: P2 Kprobe Detach Evidence R3 (Human Gate authorized)
 
 on:
   pull_request:
@@ -21,7 +21,7 @@ jobs:
           set -Eeuo pipefail
           mkdir -p diagnostic
           exec > >(tee diagnostic/kprobe-report.txt) 2>&1
-          echo 'ZERVAN P2 KPROBE R2 — DETACH ERROR DIAGNOSTICS'
+          echo 'ZERVAN P2 KPROBE R3 — NONTRUNCATING TRACEFS WRITES'
           date -u +'%FT%TZ'
           uname -a
           sudo -n id
@@ -48,7 +48,7 @@ jobs:
           import os
           e=os.environ['EVENT']
           try:
-              with open('/sys/kernel/tracing/kprobe_events','w') as f:
+              with os.fdopen(os.open('/sys/kernel/tracing/kprobe_events', os.O_WRONLY), 'w') as f:
                   f.write('-:kprobes/'+e+'\n')
               print('CLEANUP_REMOVE_WRITE: PASS')
           except OSError as x:
@@ -68,7 +68,7 @@ jobs:
           sudo -n env EVENT="$EVENT" python3 - <<'PY'
           import os
           e=os.environ['EVENT']
-          with open('/sys/kernel/tracing/kprobe_events','w') as f:
+          with os.fdopen(os.open('/sys/kernel/tracing/kprobe_events', os.O_WRONLY), 'w') as f:
               f.write('p:kprobes/'+e+' __dev_queue_xmit\n')
           print('ATTACH_WRITE: PASS')
           PY
@@ -80,13 +80,13 @@ jobs:
           sudo -n grep -F "$EVENT" "$T/dynamic_events" || true
           sudo -n cat "$EVENT_PATH/enable" || true
           echo '=== EXPLICIT DETACH (CAPTURE ERRNO; NO RETRIES) ==='
-          # Avoid shell printf masking the kernel errno; Python captures errno precisely.
+          # O_WRONLY without O_TRUNC avoids clearing all kprobes before deletion. Capture errno precisely.
           set +e
           sudo -n env EVENT="$EVENT" python3 - <<'PY'
           import os,sys
           e=os.environ['EVENT']
           try:
-              with open('/sys/kernel/tracing/kprobe_events','w') as f:
+              with os.fdopen(os.open('/sys/kernel/tracing/kprobe_events', os.O_WRONLY), 'w') as f:
                   n=f.write('-:kprobes/'+e+'\n')
               print('DETACH_WRITE: PASS bytes=',n)
           except OSError as x:
@@ -115,6 +115,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p2-kprobe-detach-evidence-r2
+          name: p2-kprobe-detach-evidence-r3
           path: diagnostic/kprobe-report.txt
           if-no-files-found: warn
