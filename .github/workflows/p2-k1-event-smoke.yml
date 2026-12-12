@@ -1,0 +1,113 @@
+name: P2 K1 Kernel Event Visibility Smoke R1
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-k1-event-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  k1-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Isolated trace instance with controlled UDP loopback
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          exec > >(tee diagnostic/k1-smoke.txt) 2>&1
+          echo 'ZERVAN P2 K1 — INSTRUMENTATION SMOKE ONLY; NOT K1 QUALIFICATION'
+          uname -a
+          T=/sys/kernel/tracing
+          EVENT="zervan_k1_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_$$"
+          INSTANCE="zervan_k1inst_${GITHUB_RUN_ID}_$$"
+          I="$T/instances/$INSTANCE"
+          export EVENT
+          cleanup() {
+            local rc=$?
+            trap - EXIT ERR INT TERM
+            echo "CLEANUP_BEGIN rc=$rc"
+            sudo -n sh -c 'echo 0 > "$1"' _ "$I/tracing_on" 2>/dev/null || true
+            sudo -n sh -c 'echo 0 > "$1"' _ "$I/events/kprobes/$EVENT/enable" 2>/dev/null || true
+            sudo -n sh -c 'echo 0 > "$1"' _ "$I/events/kprobes/${EVENT}_rx/enable" 2>/dev/null || true
+            sudo -n python3 - "$EVENT" <<'PY' || true
+          import os,sys
+          e=sys.argv[1]
+          p='/sys/kernel/tracing/kprobe_events'
+          for name in (e+'_rx',e):
+              try:
+                  fd=os.open(p,os.O_WRONLY)
+                  try: os.write(fd,('-:kprobes/'+name+'\n').encode())
+                  finally: os.close(fd)
+                  print('CLEANUP_EVENT',name,'PASS')
+              except OSError as x: print('CLEANUP_EVENT',name,'ERROR',repr(x))
+          PY
+            sudo -n rmdir "$I" 2>/dev/null || true
+            if sudo -n test -e "$I" || sudo -n test -e "$T/events/kprobes/$EVENT" || sudo -n test -e "$T/events/kprobes/${EVENT}_rx"; then
+              echo 'CLEANUP_RESIDUAL: FAIL'
+              exit 1
+            fi
+            echo 'CLEANUP_RESIDUAL: PASS'
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          sudo -n test -w "$T/kprobe_events"
+          sudo -n test -d "$T/instances"
+          sudo -n grep -Eq '^__dev_queue_xmit([[:space:]]|$)' "$T/available_filter_functions"
+          sudo -n grep -Eq '^udp_recvmsg([[:space:]]|$)' "$T/available_filter_functions"
+          echo 'GLOBAL_CLOCK_READ_ONLY:'
+          sudo -n cat "$T/trace_clock"
+          sudo -n mkdir "$I"
+          # Do not set global or instance trace_clock. Use kernel defaults.
+          sudo -n python3 - "$EVENT" <<'PY'
+          import os,sys
+          e=sys.argv[1]
+          p='/sys/kernel/tracing/kprobe_events'
+          for name,symbol in ((e,'__dev_queue_xmit'),(e+'_rx','udp_recvmsg')):
+              fd=os.open(p,os.O_WRONLY)
+              try: os.write(fd,('p:kprobes/'+name+' '+symbol+'\n').encode())
+              finally: os.close(fd)
+              print('PROBE_ATTACHED',name,symbol)
+          PY
+          sudo -n sh -c 'echo 1 > "$1"' _ "$I/events/kprobes/$EVENT/enable"
+          sudo -n sh -c 'echo 1 > "$1"' _ "$I/events/kprobes/${EVENT}_rx/enable"
+          sudo -n sh -c 'echo 1 > "$1"' _ "$I/tracing_on"
+          echo 'INSTANCE_CLOCK_READ_ONLY:'
+          sudo -n cat "$I/trace_clock"
+          python3 - <<'PY'
+          import socket
+          receiver=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+          receiver.bind(('127.0.0.1',0))
+          receiver.settimeout(2)
+          sender=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+          for i in range(16):
+              payload=('zervan-k1-smoke-%02d'%i).encode()
+              sender.sendto(payload,receiver.getsockname())
+              data,_=receiver.recvfrom(256)
+              assert data==payload,(i,data)
+          sender.close();receiver.close()
+          print('UDP_LOOPBACK: 16/16 PASS')
+          PY
+          sudo -n sh -c 'echo 0 > "$1"' _ "$I/tracing_on"
+          sudo -n cat "$I/trace" > diagnostic/kernel-trace.txt
+          TX=$(grep -c "$EVENT:" diagnostic/kernel-trace.txt || true)
+          RX=$(grep -c "${EVENT}_rx:" diagnostic/kernel-trace.txt || true)
+          echo "KPROBE_TX_HITS=$TX"
+          echo "KPROBE_RX_ENTRY_HITS=$RX"
+          if [[ "$TX" -lt 1 || "$RX" -lt 1 ]]; then
+            echo 'SMOKE_RESULT: FAIL — expected event not observed'
+            exit 1
+          fi
+          echo 'SMOKE_RESULT: PASS — event visibility only'
+          echo 'K1 100% lineage: NOT QUALIFIED; K2/C7/W-03: NOT QUALIFIED'
+      - name: Preserve trace evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-k1-event-smoke-r1
+          path: diagnostic/
+          if-no-files-found: warn
