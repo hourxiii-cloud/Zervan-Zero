@@ -106,7 +106,7 @@ def main(cfg_path):
     signer = G.Signer(gkey, link_id, sid_out)
 
     st = {"ep": None, "sync": None, "data_on": False, "sent": [], "recv": [], "tx": 0, "rx": 0, "dup": 0,
-          "ident_none": 0, "ident_conflict": 0, "app_withheld": {}, "last_rev_in": -1, "rev": -1, "admission": None, "stop": False,
+          "ident_none": 0, "ident_conflict": 0, "app_withheld": {}, "rx_stamp_fallback": 0, "last_rev_in": -1, "rev": -1, "admission": None, "stop": False,
           "sessions": 0, "terminations": [], "start_refused": [], "seq": 0, "last_arrival": 0.0, "seen": {},
           "late_boundary_ns_max": 0.0}
     origin = clk.local_ns() + RG.REVOLUTION_NS
@@ -149,6 +149,21 @@ def main(cfg_path):
     reset()
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind(("127.0.0.1", cfg["port"]))
+    # kernel receive timestamps: a datagram's arrival time is when the kernel received it, not when this single-threaded
+    # loop got to it (it may be busy sealing and sending its own envelope for a few milliseconds)
+    SO_TSNS = getattr(socket, "SO_TIMESTAMPNS", 35)  # Linux asm-generic value (x86-64 and arm64); not exported by Python
+    sock.setsockopt(socket.SOL_SOCKET, SO_TSNS, 1)
+    TS_SPACE = socket.CMSG_SPACE(16)
+
+    def recv_stamped():
+        data, anc, _, _ = sock.recvmsg(4096, TS_SPACE)
+        now_local, now_real = clk.local_ns(), time.time_ns()
+        for level, kind, raw in anc:
+            if level == socket.SOL_SOCKET and kind == SO_TSNS and len(raw) >= 16:
+                sec, nsec = struct.unpack("qq", raw[:16])
+                return data, now_local - max(now_real - (sec * 1_000_000_000 + nsec), 0) * (1 + clk.ppm)
+        st["rx_stamp_fallback"] += 1  # no kernel stamp: take the time now (never earlier than the truth)
+        return data, now_local
     ctl = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     ctl.bind(("127.0.0.1", cfg["ctl_port"]))
     relay = ("127.0.0.1", cfg["relay_port"])
@@ -162,7 +177,7 @@ def main(cfg_path):
                 "rk_fails": ep.rk_fails if ep else None, "aligned": sy.aligned, "suspended": sy.suspended,
                 "gen": sy.gen, "act_rev": sy.act_rev, "rev": st["rev"], "open": sy.data_open(st["rev"]),
                 "sync": m, "tx": st["tx"], "rx": st["rx"], "dup": st["dup"], "ident_none": st["ident_none"],
-                "ident_conflict": st["ident_conflict"], "app_withheld": st["app_withheld"], "sent": len(st["sent"]), "recv": len(st["recv"]),
+                "ident_conflict": st["ident_conflict"], "app_withheld": st["app_withheld"], "rx_stamp_fallback": st["rx_stamp_fallback"], "sent": len(st["sent"]), "recv": len(st["recv"]),
                 "recv_seqs": st["recv"][-5:], "admission": st["admission"], "sessions": st["sessions"],
                 "terminations": st["terminations"][-10:], "start_refused": st["start_refused"][-5:],
                 "link_id": link_id.hex(), "o6_bind": ep.o6_bind.hex() if ep and ep.o6_bind else None,
@@ -208,8 +223,7 @@ def main(cfg_path):
             out = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
         ctl.sendto(json.dumps(out).encode(), addr)
 
-    def on_datagram(d):
-        arrival = clk.local_ns()
+    def on_datagram(d, arrival):
         st["rx"] += 1
         if len(d) != 512:
             return
@@ -289,10 +303,10 @@ def main(cfg_path):
                 break
             rd, _, _ = select.select([sock, ctl], [], [], clk.real_wait(t - now))
             for s_ in rd:
-                data, addr = s_.recvfrom(4096)
                 if s_ is sock:
-                    on_datagram(data)
+                    on_datagram(*recv_stamped())
                 else:
+                    data, addr = s_.recvfrom(4096)
                     control(json.loads(data), addr)
             if st["stop"]:
                 break

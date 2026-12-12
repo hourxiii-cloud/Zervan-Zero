@@ -1,8 +1,8 @@
 {
   "suite": "chronos",
   "status": "PASS",
-  "checks": 50,
-  "families": 40,
+  "checks": 54,
+  "families": 42,
   "family_names": [
     "a_check_suspend_without_innovation",
     "a_check_warn_without_innovation_no_steer",
@@ -36,9 +36,11 @@
     "phase_held_with_long_delay",
     "phase_recovers_after_correction",
     "q_boundary_held_90_degrees_after_A",
+    "queued_samples_no_phantom_warning",
     "realigns_new_generation",
     "resumes_only_at_new_future_activation",
     "stale_suspend_ignored",
+    "step_still_caught_under_stalls",
     "suspend_on_error_plus_uncertainty",
     "three_ms_step_suspends_both",
     "timing_record_fits_one_record",

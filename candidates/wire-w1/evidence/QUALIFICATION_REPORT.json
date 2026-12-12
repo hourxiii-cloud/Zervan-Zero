@@ -19,19 +19,19 @@
     "W-01": {
       "title": "Chronos inter-node sync, deterministic simulation (90\u00b0 I/Q, \u00b11/\u00b12 movements)",
       "result": "PASS",
-      "checks": 50,
-      "families": 40,
+      "checks": 54,
+      "families": 42,
       "stderr_tail": ""
     },
     "W-02": {
       "title": "Chronos sync mutation check: each injected defect caught",
       "result": "PASS",
-      "summary": "PASS 15/15"
+      "summary": "PASS 16/16"
     },
     "W-03": {
       "title": "W1 on real sockets: two node processes, impairment relay, Chronos sync, O-6, loss trials, per-node KATs",
       "result": "PASS",
-      "seconds": 1324.2,
+      "seconds": 1339.0,
       "summary": "{\"W1\": \"PASS\", \"S1_baseline\": \"PASS\", \"S2_delay_beyond_revolution\": \"PASS\", \"S3_drift_faults\": \"PASS\", \"S4_unprovable_bound_fails_closed\": \"PASS\", \"S5_o6_block_and_lift\": \"PASS\", \"loss_recovery\": \"PASS\", \"kats\": \"PASS\"}",
       "stderr_tail": ""
     }

@@ -184,7 +184,7 @@
       "accounted": true
     }
   ],
-  "library": "/tmp/w1q4/out/target-te-B/release/libzvault.so",
+  "library": "/tmp/w1q5/out/target-te-B/release/libzvault.so",
   "na_allowed": {
     "mldsa_65_sign_noseed_test.json:InvalidPrivateKey": "expanded private-key import is not part of the protocol (seed-only keys in the vault); the crate's unvalidated expanded-key decoder aborts on out-of-range s1/s2"
   },

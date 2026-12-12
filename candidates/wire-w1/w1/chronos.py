@@ -99,6 +99,13 @@ class Estimator:
         f = sum((x - mt) * (y - mth) for x, y in zip(ts, th)) / sxx if sxx > 0 else 0.0
         return mth + f * (t - mt)
 
+    def delta_cut(self):
+        """Largest round-trip delta of the least-queued half of the older samples (the set the reference fit uses).
+        A newer sample above it was visibly queued or delayed in scheduling, so the fit would not use it either."""
+        older = list(self.s)[:-K]
+        q = sorted(older, key=lambda x: x[2])[:max(4, len(older) // 2)]
+        return q[-1][2] if q else float("inf")
+
     def shift_history(self, m, keep_newest=3):
         """Phase-only correction after a warning: every sample except the newest few (which already show the new
         offset) is moved by m, so the fit takes the new offset at once while keeping its frequency estimate."""
@@ -283,8 +290,8 @@ class ChronosSync:
             got = self.est.add(t1, m["t2"], m["t3"], arrival)
             if got is None:
                 return
-            if pred is not None and self.aligned and not self.suspended:
-                self.innov.append(got[0] - pred)
+            if pred is not None and self.aligned and not self.suspended and got[1] <= self.est.delta_cut():
+                self.innov.append(got[0] - pred)  # innovations only from samples as clean as those in the fit
             if self.role == "B":
                 if m["gen"] == self.gen and not self.aligned:
                     self.peer_a0 = m["ref_time"] - m["ref_rev"] * R.REVOLUTION_NS  # A never steers: exact ring

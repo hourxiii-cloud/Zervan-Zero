@@ -38,8 +38,9 @@ class SimNode:
 
 
 def run(seconds, ppm_b=80.0, off_b=123_456_789.0, delay_ns=3e6, jitter_ns=3e5, loss=0.0, asym=2e5, steps=(),
-        late=None, seed=1):
-    """Returns (A, B, log). steps: ((real_time_ns, node 'A'|'B', step_ns), ...)."""
+        late=None, queued=None, seed=1):
+    """Returns (A, B, log). steps: ((real_time_ns, node 'A'|'B', step_ns), ...). queued: (probability, extra_ns) of a
+    datagram being held up in a queue or by host scheduling (extra one-way delay, as on a loaded machine)."""
     rng = random.Random(seed)
     A = SimNode("A", 0.0, 0.0, asym)
     B = SimNode("B", ppm_b, off_b, asym)
@@ -83,6 +84,8 @@ def run(seconds, ppm_b=80.0, off_b=123_456_789.0, delay_ns=3e6, jitter_ns=3e5, l
                 d = delay_ns + rng.uniform(-jitter_ns, jitter_ns)
                 if late is not None and who == "A" and rev == late[0]:
                     d += late[1]
+                if queued is not None and rng.random() < queued[0]:
+                    d += rng.uniform(0.5, 1.0) * queued[1]
                 push(T + d, "deliver", peer[who], payload, (who, rev))
             r, t = nd.sync.next_boundary(nd.local(T) + 1.0)
             push(nd.real(t), "boundary", who, r)
@@ -282,6 +285,18 @@ A, B, log = run(30, steps=((12e9, "B", 3.0e6),), seed=13)
 sy = B.sync
 ck(sy.m["suspend"] >= 1 and sy.aligned and not sy.suspended and sy.admit_app(sy.act_rev + 1, sy.act_rev)[0],
    "app_delivered_after_realignment")
+
+# 14. Samples visibly held up (large round-trip delta) are not used as innovations, as the fit does not use them:
+#     scheduling stalls on a loaded host cause no phantom warning or suspension (seen in CI on the GitHub runner)
+for sd in (14, 15, 16):
+    A, B, log = run(40, queued=(0.25, 2.5e6), seed=sd)
+    ck(A.sync.aligned and B.sync.aligned and A.sync.m["warn"] + B.sync.m["warn"] == 0
+       and A.sync.m["suspend"] + B.sync.m["suspend"] == 0, "queued_samples_no_phantom_warning",
+       (sd, A.sync.m["warn"], B.sync.m["warn"], A.sync.m["suspend"], B.sync.m["suspend"]))
+# a real clock step under the same stalls is still caught (it moves the offset, not the delay)
+A, B, log = run(30, queued=(0.25, 2.5e6), steps=((12e9, "B", 3.0e6),), seed=14)
+ck(A.sync.m["suspend"] >= 1 and B.sync.m["suspend"] >= 1 and A.sync.aligned and B.sync.aligned,
+   "step_still_caught_under_stalls")
 
 print(json.dumps({"suite": "chronos", "status": "PASS", "checks": checks, "families": len(families),
                   "family_names": sorted(families)}, indent=2))

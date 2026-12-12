@@ -23,8 +23,10 @@ Converged design (Seat B full design concurrence) and Human Gate rulings:
   while u < half a movement; otherwise it fails closed and keeps measuring. Suspension is decided on |e| + u ≥ 2 movements, so a running link's true error is provably inside the limit
   (B-W1-01). Application data is delivered only in established data operation with a proven, fresh revolution
   identity at or after activation; anything else is withheld and counted, while the handshake, rekey and TIMING still
-  reach the session for recovery (B-W1-02). Steady state: each sample's innovation
-  against a reference fit of the older samples; the median of the last 5 is the filtered phase error; node A also
+  reach the session for recovery (B-W1-02). Arrival times are the kernel's receive timestamps (SO_TIMESTAMPNS), not the time the node's single loop got to the
+  datagram. Steady state: each sample's innovation
+  against a reference fit of the older samples, taken only from samples whose round-trip delay is no worse than those the
+  fit uses; the median of the last 5 is the filtered phase error; node A also
   checks B's reported ring against A + 90°. Warning: a phase-only correction of the reference. Suspension: data plane
   closed, peer told (SUSPEND), realignment under a new generation; data resumes only at a new future revolution. A
   datagram gets a revolution identity from its arrival time only within ±8 movements (one corner, ±5.19 ms) of where it is expected;
@@ -39,7 +41,7 @@ Converged design (Seat B full design concurrence) and Human Gate rulings:
 - `w1/relay.py` — TEST ONLY impairment relay: seeded per-direction delay, jitter, loss, duplication; bounded queue.
 - `tools/run_w1.py` — provisions each pair from the deterministic TEST gate root (never the production master key),
   runs the scenarios and the loss trials, runs ACVP and Wycheproof on each node's own build.
-- `tests/test_chronos.py` (W-01) and `tools/mutation_check.py` (W-02): deterministic simulation of the sync and 13
+- `tests/test_chronos.py` (W-01) and `tools/mutation_check.py` (W-02): deterministic simulation of the sync and 14
   mutants.
 
 ## Scenarios (W-03)

@@ -204,7 +204,8 @@ def scenarios(p):
     rk_ok, _ = wait(lambda: p.A("status")["epoch"] == 1 and p.B("status")["epoch"] == 1, 20)
     d2 = data_exact(p, 6)
     a, b = p.A("status"), p.B("status")
-    s1 = bool(hs and al and d1["exact_in_order_both_ways"] and rk1 and rk_ok and d2["exact_in_order_both_ways"]
+    kstamp = a["rx_stamp_fallback"] == 0 and b["rx_stamp_fallback"] == 0  # every arrival carried a kernel timestamp
+    s1 = bool(hs and al and kstamp and d1["exact_in_order_both_ways"] and rk1 and rk_ok and d2["exact_in_order_both_ways"]
               and a["sync"]["suspend"] == 0 and b["sync"]["suspend"] == 0 and a["ident_conflict"] == 0
               and b["ident_conflict"] == 0 and a["link_id"] == b["link_id"] and a["o6_bind"] == b["o6_bind"]
               and a["protocol_version"] == 4 and max(a["sync"]["max_abs_e_ns"], b["sync"]["max_abs_e_ns"]) < 2 * mv)
@@ -212,6 +213,7 @@ def scenarios(p):
                           "alignment_s": round(t_al, 3), "data_before_rekey": d1, "rekey_ok": bool(rk_ok),
                           "data_after_rekey": d2, "sync_A": sync_summary(a), "sync_B": sync_summary(b),
                           "ident_conflict": [a["ident_conflict"], b["ident_conflict"]],
+                          "kernel_rx_timestamps_all": kstamp,
                           "late_boundary_ms_max": [a["late_boundary_ms_max"], b["late_boundary_ms_max"]],
                           "link_id_unified": a["link_id"] == b["link_id"], "binding_equal": a["o6_bind"] == b["o6_bind"]}
     # S2 delay longer than a revolution (35 ms each way), 0.5 ms jitter, 0.1 ms asymmetry

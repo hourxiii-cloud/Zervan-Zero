@@ -9,13 +9,13 @@
   "scenarios": {
     "S1_baseline": {
       "result": "PASS",
-      "handshake_s": 0.759,
-      "alignment_s": 0.963,
+      "handshake_s": 0.764,
+      "alignment_s": 0.965,
       "data_before_rekey": {
         "a_to_b_sent": 145,
         "a_to_b_received": 145,
-        "b_to_a_sent": 144,
-        "b_to_a_received": 144,
+        "b_to_a_sent": 145,
+        "b_to_a_received": 145,
         "exact_in_order_both_ways": true
       },
       "rekey_ok": true,
@@ -31,11 +31,11 @@
         "suspend": 0,
         "align": 1,
         "align_fail_unprovable": 0,
-        "max_abs_e_ns": 375496.3837868981,
-        "last_e_ns": -70317.47875511087,
-        "u_ns": 188796.60522481304,
-        "ppm": 75.86747142592216,
-        "one_way_ns": 2787328.75,
+        "max_abs_e_ns": 231343.51710517332,
+        "last_e_ns": -39302.51369010843,
+        "u_ns": 197991.0473739595,
+        "ppm": 65.3861921354179,
+        "one_way_ns": 2852083.0,
         "identity_ambiguous": null
       },
       "sync_B": {
@@ -43,33 +43,34 @@
         "suspend": 0,
         "align": 1,
         "align_fail_unprovable": 0,
-        "max_abs_e_ns": 216192.83006936312,
-        "last_e_ns": -17477.162717167288,
-        "u_ns": 185127.44321058085,
-        "ppm": -57.06611693766496,
-        "one_way_ns": 2782488.9647049904,
+        "max_abs_e_ns": 134721.94496912882,
+        "last_e_ns": 104098.22712453455,
+        "u_ns": 192659.42873055022,
+        "ppm": -46.021846374193935,
+        "one_way_ns": 2870978.8017196655,
         "identity_ambiguous": null
       },
       "ident_conflict": [
         0,
         0
       ],
+      "kernel_rx_timestamps_all": true,
       "late_boundary_ms_max": [
-        1.0352723346300126,
-        1.21601029262352
+        1.3017634591441154,
+        1.9864164241371154
       ],
       "link_id_unified": true,
       "binding_equal": true
     },
     "S2_delay_beyond_revolution": {
       "result": "PASS",
-      "handshake_s": 0.911,
-      "alignment_s": 1.872,
+      "handshake_s": 0.915,
+      "alignment_s": 1.671,
       "data": {
         "a_to_b_sent": 193,
         "a_to_b_received": 193,
-        "b_to_a_sent": 192,
-        "b_to_a_received": 192,
+        "b_to_a_sent": 193,
+        "b_to_a_received": 193,
         "exact_in_order_both_ways": true
       },
       "sync_A": {
@@ -77,23 +78,23 @@
         "suspend": 0,
         "align": 1,
         "align_fail_unprovable": 2,
-        "max_abs_e_ns": 276506.65244972147,
-        "last_e_ns": -105266.69037162699,
-        "u_ns": 282978.25170224614,
-        "ppm": 80.12327723032487,
-        "one_way_ns": 35729856.5,
+        "max_abs_e_ns": 309385.71149360575,
+        "last_e_ns": -309385.71149360575,
+        "u_ns": 297394.59615542355,
+        "ppm": 73.91514894868618,
+        "one_way_ns": 35944963.25,
         "identity_ambiguous": null
       },
       "sync_B": {
         "warn": 0,
         "suspend": 0,
         "align": 1,
-        "align_fail_unprovable": 25,
-        "max_abs_e_ns": 443271.6810214259,
-        "last_e_ns": 154973.11706745252,
-        "u_ns": 258462.57087470364,
-        "ppm": -83.3863163455017,
-        "one_way_ns": 35680880.179834366,
+        "align_fail_unprovable": 15,
+        "max_abs_e_ns": 229878.73860874213,
+        "last_e_ns": 38112.87111442536,
+        "u_ns": 277189.088243001,
+        "ppm": -37.129928475213454,
+        "one_way_ns": 35812243.84834862,
         "identity_ambiguous": null
       }
     },
@@ -101,16 +102,15 @@
       "result": "PASS",
       "step_0_8ms_warned_no_suspend": true,
       "three_ms_step_suspended_both": true,
-      "suspension_latency_s": 0.349,
+      "suspension_latency_s": 1.219,
       "recovered": true,
-      "recovery_time_s": 1.011,
+      "recovery_time_s": 1.04,
       "data_exact_through_suspension": true,
       "app_withheld": {
         "A": {
-          "before_activation": 1
+          "not_established": 1
         },
         "B": {
-          "not_established": 1,
           "before_activation": 1
         }
       },
@@ -119,11 +119,11 @@
         "suspend": 1,
         "align": 2,
         "align_fail_unprovable": 0,
-        "max_abs_e_ns": 672142.4874921627,
-        "last_e_ns": -101445.10990821756,
-        "u_ns": 222745.52224847837,
-        "ppm": 63.33266461042703,
-        "one_way_ns": 2944322.5,
+        "max_abs_e_ns": 654515.2395087425,
+        "last_e_ns": -265856.1847678367,
+        "u_ns": 216960.86384330917,
+        "ppm": 77.7748327893996,
+        "one_way_ns": 2956496.75,
         "identity_ambiguous": null
       },
       "sync_B": {
@@ -131,38 +131,36 @@
         "suspend": 1,
         "align": 2,
         "align_fail_unprovable": 0,
-        "max_abs_e_ns": 1542028.6045068838,
-        "last_e_ns": 240242.8924772162,
-        "u_ns": 232192.97705334864,
-        "ppm": -33.47255626981284,
-        "one_way_ns": 2945232.61441803,
+        "max_abs_e_ns": 651122.5000122506,
+        "last_e_ns": 179480.56955845654,
+        "u_ns": 205252.9364967132,
+        "ppm": -8.836676035189985,
+        "one_way_ns": 3080970.5123786926,
         "identity_ambiguous": null
       },
       "events_B": [
         {
           "what": "aligned",
           "gen": 1,
-          "act_rev": 1554,
+          "act_rev": 1544,
           "e_ns": 0.0
         },
         {
           "what": "warn_correct",
-          "e_ns": -806155.7875555791
+          "e_ns": -651122.5000122506
         },
         {
           "what": "suspend",
-          "why": "phase_error",
-          "e_ns": -1542028.6045068838,
-          "u_ns": 205014.04654044643
+          "why": "peer_suspended"
         },
         {
           "what": "aligned",
           "gen": 2,
-          "act_rev": 1959,
+          "act_rev": 1990,
           "e_ns": 0.0
         }
       ],
-      "elapsed_since_step_s": 5.4
+      "elapsed_since_step_s": 6.3
     },
     "S4_unprovable_bound_fails_closed": {
       "result": "PASS",
@@ -176,7 +174,7 @@
       ],
       "u_ns": [
         null,
-        2066406.3157293072
+        2075789.1747844995
       ]
     },
     "S5_o6_block_and_lift": {
@@ -186,8 +184,8 @@
       "data_after_lift": {
         "a_to_b_sent": 96,
         "a_to_b_received": 96,
-        "b_to_a_sent": 97,
-        "b_to_a_received": 97,
+        "b_to_a_sent": 96,
+        "b_to_a_received": 96,
         "exact_in_order_both_ways": true
       },
       "block_during_rekey_ends_session": true,
@@ -209,40 +207,40 @@
         "trials": 200,
         "handshake_success": 1.0,
         "rekey_first_attempt_success": 1.0,
-        "handshake_s_max": 0.812,
-        "rekey_s_max": 3.735,
+        "handshake_s_max": 0.817,
+        "rekey_s_max": 3.513,
         "meets_99_9": true
       },
       "1%_envelope_loss": {
         "trials": 200,
         "handshake_success": 1.0,
         "rekey_first_attempt_success": 1.0,
-        "handshake_s_max": 1.213,
-        "rekey_s_max": 4.564,
+        "handshake_s_max": 1.168,
+        "rekey_s_max": 4.007,
         "meets_99_9": true
       },
       "5%_envelope_loss": {
         "trials": 200,
         "handshake_success": 1.0,
         "rekey_first_attempt_success": 1.0,
-        "handshake_s_max": 1.417,
-        "rekey_s_max": 4.774,
+        "handshake_s_max": 1.522,
+        "rekey_s_max": 4.367,
         "meets_99_9": true
       },
       "10%_envelope_loss": {
         "trials": 200,
         "handshake_success": 1.0,
         "rekey_first_attempt_success": 1.0,
-        "handshake_s_max": 1.919,
-        "rekey_s_max": 5.019,
+        "handshake_s_max": 1.97,
+        "rekey_s_max": 5.148,
         "meets_99_9": true
       },
       "20%_envelope_loss": {
         "trials": 200,
         "handshake_success": 1.0,
         "rekey_first_attempt_success": 1.0,
-        "handshake_s_max": 2.578,
-        "rekey_s_max": 7.463,
+        "handshake_s_max": 3.03,
+        "rekey_s_max": 5.938,
         "meets_99_9": true
       }
     }

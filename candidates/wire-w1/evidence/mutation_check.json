@@ -58,6 +58,11 @@
       "result": "PASS"
     },
     {
+      "mutant": "C15 innovations taken from visibly held-up samples",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
       "mutant": "C10 suspension ignores the uncertainty u",
       "exit_code": 1,
       "result": "PASS"
