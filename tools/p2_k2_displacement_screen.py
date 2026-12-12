@@ -82,14 +82,28 @@ try:
     print("K2_SCREEN_RESULT: COMPLETE; K2 QUALIFICATION: NOT QUALIFIED", flush=True)
 finally:
     cleanup_errors = []
+    if created:
+        try:
+            write(inst / "tracing_on", "0\n")
+            print("CLEANUP_TRACING_OFF: PASS", flush=True)
+        except Exception as exc:
+            cleanup_errors.append(f"tracing off: {exc}")
+    if attached and created:
+        try:
+            write(inst / "events" / "kprobes" / name / "enable", "0\n")
+            print("CLEANUP_EVENT_DISABLED: PASS", flush=True)
+        except Exception as exc:
+            cleanup_errors.append(f"disable event: {exc}")
     if attached:
         try:
             write(TRACE / "kprobe_events", f"-:kprobes/{name}\n")
+            print("CLEANUP_DETACH: PASS", flush=True)
         except Exception as exc:
             cleanup_errors.append(f"detach: {exc}")
     if created:
         try:
             inst.rmdir()
+            print("CLEANUP_INSTANCE: PASS", flush=True)
         except Exception as exc:
             cleanup_errors.append(f"instance: {exc}")
     if ev.exists() or inst.exists():
