@@ -72,9 +72,13 @@ try:
     tx_set = set(pointers["__dev_queue_xmit"])
     rx_set = set(pointers["udp_queue_rcv_skb"])
     overlap = tx_set & rx_set
+    sample = "  <...>-123 [003] ...2. 46.876545: example_tx: (__dev_queue_xmit+0x0/0x9a0) skb=0xffff1234"
+    if not re.search(r"(?:\\d+\\.\\d+):\\s+example_tx:\\s+.*?skb=(0x[0-9a-fA-F]+)", sample):
+        raise RuntimeError("K1_ORDER_PARSER_SELFTEST_FAIL")
+    print("ORDER_PARSER_SELFTEST: PASS", flush=True)
     ordered = []
     for line in event_lines:
-        match = re.search(r"(?:\\d+\\.\\d+):\\s+(" + re.escape(events[0][0]) + "|" + re.escape(events[1][0]) + r"):\\s+.*?skb=(0x[0-9a-fA-F]+)", line)
+        match = re.search(r"(?:\d+\.\d+):\s+(" + re.escape(events[0][0]) + "|" + re.escape(events[1][0]) + r"):\s+.*?skb=(0x[0-9a-fA-F]+)", line)
         if not match:
             raise RuntimeError("K1_EVENT_PARSE_INVALID: event line without timestamp/pointer")
         role = "TX" if match.group(1) == events[0][0] else "RX"
