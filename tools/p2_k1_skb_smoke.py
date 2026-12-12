@@ -10,7 +10,7 @@ import time
 TRACE = Path("/sys/kernel/tracing")
 name = f"zervan_k1skb_{os.environ['GITHUB_RUN_ID']}_{os.getpid()}"
 instance = TRACE / "instances" / name
-events = [(name + "_tx", "__dev_queue_xmit"), (name + "_rx", "udp_queue_rcv_skb")]
+events = [(name + "_tx", "__dev_queue_xmit", "$arg1"), (name + "_rx", "udp_queue_rcv_skb", "$arg2")]
 registered = []
 created = False
 out = Path("diagnostic")
@@ -30,13 +30,13 @@ try:
     created = True
     write(instance / "tracing_on", "0\n")
     write(instance / "trace", "0\n")
-    for event, symbol in events:
-        write(TRACE / "kprobe_events", f"p:kprobes/{event} {symbol} skb=\\$arg1\n".replace("\\$", "$"))
+    for event, symbol, skb_arg in events:
+        write(TRACE / "kprobe_events", f"p:kprobes/{event} {symbol} skb={skb_arg}\n")
         registered.append(event)
         if not (TRACE / "events" / "kprobes" / event).is_dir():
             raise RuntimeError(f"event not visible: {event}")
         write(instance / "events" / "kprobes" / event / "enable", "1\n")
-        print(f"PROBE_VISIBLE: {symbol} PASS", flush=True)
+        print(f"PROBE_VISIBLE: {symbol} {skb_arg} PASS", flush=True)
     write(instance / "tracing_on", "1\n")
     rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -55,7 +55,7 @@ try:
     write(instance / "tracing_on", "0\n")
     trace = (instance / "trace").read_text()
     (out / "k1-skb-trace.txt").write_text(trace)
-    event_lines = [line for line in trace.splitlines() if any(ev + ":" in line for ev, _ in events)]
+    event_lines = [line for line in trace.splitlines() if any(ev + ":" in line for ev, _, _ in events)]
     print("TRACE_BYTES:", len(trace.encode()), flush=True)
     print("TRACE_EVENT_LINES:", len(event_lines), flush=True)
     for line in event_lines[:8]:
@@ -65,7 +65,7 @@ try:
     if not re.findall(r"\b" + "example_tx" + r":.*?skb=(0x[0-9a-fA-F]+)", parser_selftest):
         raise RuntimeError("K1_PARSER_SELFTEST_FAIL")
     print("PARSER_SELFTEST: PASS", flush=True)
-    for event, symbol in events:
+    for event, symbol, skb_arg in events:
         values = re.findall(r"\b" + re.escape(event) + r":.*?skb=(0x[0-9a-fA-F]+)", trace)
         pointers[symbol] = values
         print(f"OBSERVED {symbol}: {len(values)}", flush=True)
@@ -80,7 +80,7 @@ try:
         "unique_rx_pointers": len(rx_set),
         "pointer_intersection_count": len(overlap),
         "clock_selection": "UNCHANGED",
-        "limitations": "Kprobe first-argument skb pointer is ephemeral, may be cloned/reused, and trace includes unrelated traffic. udp_queue_rcv_skb entry is not proven successful enqueue. Neither 100% packet lineage nor lossless capture is established.",
+        "limitations": "Kprobe skb pointer is ephemeral, may be cloned/reused, and trace includes unrelated traffic. udp_queue_rcv_skb entry is not proven successful enqueue. Neither 100% packet lineage nor lossless capture is established.",
     }
     (out / "k1-skb-summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print("POINTER_INTERSECTION:", len(overlap), flush=True)
