@@ -53,6 +53,11 @@
       "result": "PASS"
     },
     {
+      "mutant": "C14 identity window widened past one corner",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
       "mutant": "C10 suspension ignores the uncertainty u",
       "exit_code": 1,
       "result": "PASS"

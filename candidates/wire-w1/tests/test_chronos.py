@@ -259,6 +259,18 @@ ck(not ok and why == "before_activation", "app_withheld_before_activation")
 t_exp = sy.next_boundary(B.local(8e9))[1]
 r_late = sy.peer_rev(t_exp + 0.5 * R.REVOLUTION_NS + 2.9e6)
 ck(r_late is None and not sy.admit_app(r_late, act)[0], "app_withheld_delayed_envelope")
+# identity window = one corner (+-8 movements): a datagram 7.5 movements late keeps its identity, 8.5 late has none,
+# and the window stays under the half-revolution uniqueness limit
+step = R.MOVEMENT_NS / 10
+lab_ = [sy.peer_rev(t_exp + k * step) for k in range(-320, 640)]
+mid = next(i for i in range(320, 960) if lab_[i] is not None and lab_[i - 1] is None)  # a full labelled interval
+end = next(i for i in range(mid, 960) if lab_[i] is None)
+center = t_exp + ((mid + end - 1) / 2 - 320) * step  # expected arrival of that revolution's datagram
+r_in = [sy.peer_rev(center + d * R.MOVEMENT_NS) for d in (-7.5, 7.5)]
+r_out = [sy.peer_rev(center + d * R.MOVEMENT_NS) for d in (-8.5, 8.5)]
+ck(r_in[0] is not None and r_in[0] == r_in[1] and r_out == [None, None]
+   and CH.IDENT_TOL_NS == R.QUARTER_NS and CH.IDENT_TOL_NS < R.REVOLUTION_NS / 2, "identity_window_one_corner",
+   (r_in, r_out))
 # suspension transition: established -> suspended withholds; realigned (new generation) delivers again
 sy.on_timing(CH.enc(CH.SUSPEND, sy.gen), 0.0)
 ok, why = sy.admit_app(act + 50, act + 4)

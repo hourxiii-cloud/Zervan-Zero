@@ -1,8 +1,8 @@
 {
   "suite": "chronos",
   "status": "PASS",
-  "checks": 49,
-  "families": 39,
+  "checks": 50,
+  "families": 40,
   "family_names": [
     "a_check_suspend_without_innovation",
     "a_check_warn_without_innovation_no_steer",
@@ -28,6 +28,7 @@
     "half_revolution_late_datagram_unlabelled",
     "heavy_loss_stays_aligned",
     "identity_correct_with_long_delay",
+    "identity_window_one_corner",
     "malformed_and_unmatched_ignored",
     "no_mislabel_within_tolerance",
     "peer_suspend_propagates",

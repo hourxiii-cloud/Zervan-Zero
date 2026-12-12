@@ -27,7 +27,7 @@ Converged design (Seat B full design concurrence) and Human Gate rulings:
   against a reference fit of the older samples; the median of the last 5 is the filtered phase error; node A also
   checks B's reported ring against A + 90°. Warning: a phase-only correction of the reference. Suspension: data plane
   closed, peer told (SUSPEND), realignment under a new generation; data resumes only at a new future revolution. A
-  datagram gets a revolution identity from its arrival time only within ±4 movements of where it is expected;
+  datagram gets a revolution identity from its arrival time only within ±8 movements (one corner, ±5.19 ms) of where it is expected;
   otherwise none (a delayed envelope is never given a later revolution's identity by timing). An exact whole-revolution
   delay cannot be told apart by timing; the node counts the identity conflict and acceptance stays with the PQC
   session's authenticated sequence and replay checks.

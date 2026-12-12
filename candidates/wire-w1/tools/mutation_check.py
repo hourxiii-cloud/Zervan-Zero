@@ -30,6 +30,8 @@ MUTANTS = [
     ("C9 correction steered without this node's own innovations", "w1/chronos.py",
      "            if len(self.innov) >= 3:  # correction from this node's own measured innovations only\n",
      "            if True:\n"),
+    ("C14 identity window widened past one corner", "w1/chronos.py",
+     "IDENT_TOL_NS = R.QUARTER_NS  #", "IDENT_TOL_NS = 0.45 * R.REVOLUTION_NS  #"),
     ("C10 suspension ignores the uncertainty u", "w1/chronos.py",
      "        elif abs(ef) + u >= R.SUSPEND_NS:", "        elif abs(ef) >= R.SUSPEND_NS:"),
     ("C11 application delivered without a proven identity", "w1/chronos.py",

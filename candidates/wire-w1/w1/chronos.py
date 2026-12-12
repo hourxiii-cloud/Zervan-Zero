@@ -44,7 +44,7 @@ MIN_SAMPLES = 16
 PROBE_ALIGN, PROBE_STEADY, CONFIRM_EVERY = 2, 8, 8
 ACT_LEAD = 16  # activation boundary: this many revolutions after the proposal
 ALIGN_TOL_NS = 0.5 * R.MOVEMENT_NS  # alignment is proposed/accepted only when u is below half a movement
-IDENT_TOL_NS = R.QUARTER_NS / 2  # 4 movements: a datagram further than this from its expected arrival is ambiguous
+IDENT_TOL_NS = R.QUARTER_NS  # +-8 movements (one corner): under the half-revolution uniqueness limit with a quarter-turn margin
 
 
 def enc(kind, gen, nonce=bytes(8), t1=0, t2=0, t3=0, ref_rev=0, ref_time=0, act_rev=0):
