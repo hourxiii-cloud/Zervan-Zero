@@ -1,0 +1,28 @@
+name: P2 C7 CPU Affinity and RPS Inventory R1
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-c7-cpu-topology.yml'
+      - 'tools/p2_c7_cpu_topology.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  c7-diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only RPS inventory and reversible CPU pin test
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          python3 -u tools/p2_c7_cpu_topology.py 2>&1 | tee diagnostic/c7-topology.log
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-c7-cpu-topology-r1
+          path: diagnostic/
+          if-no-files-found: warn
