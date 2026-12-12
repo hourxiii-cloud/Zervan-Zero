@@ -1,0 +1,28 @@
+name: P2 K1 Sequence Reconciler Self-Test R1
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-k1-sequence-reconciler.yml'
+      - 'tools/p2_k1_sequence_reconciler.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconciler-selftest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify strict sequence identity gate and injected failures
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          python3 -u tools/p2_k1_sequence_reconciler.py 2>&1 | tee diagnostic/k1-reconciler.log
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-k1-reconciler-r1
+          path: diagnostic/
+          if-no-files-found: warn
