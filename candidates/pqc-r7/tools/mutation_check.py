@@ -45,6 +45,9 @@ MUTANTS = [  # name, file, original text, replacement, test file, tests that mus
      "MUT_EPOCH"),
     ("O-6 O6-B-06: production accepts test keys", "zpqc/custody.py",
      'return self.env == "prod" and fp in TR.TEST_DENY', "return False", O6, "MUT_DENY"),
+    ("O-6 O6-R7-01: base list may drop a revoked key", "zpqc/custody.py",
+     "            if not (self.revoked | self.add_revoked) <= f[\"revoked\"]:\n",
+     "            if False:\n", O6, "MUT_MONO"),
     ("O-6 O6-B-04: responder skips the link binding", "zpqc/session.py",
      "link_id, _ = self._o6_admit(m1.kid_i, bind=m1.link_bind)", "link_id = self.link_id", O6, "MUT_BIND"),
 ]
@@ -57,6 +60,7 @@ EXPECT = {  # O-6 mutants: the custody tests that must fail
     "MUT_CHAIN": {"test_T_O6_08_addition_chain"},
     "MUT_EPOCH": {"test_T_O6_11_epochs_and_reprovision_keep_link_id"},
     "MUT_DENY": {"test_T_O6_13_environment_isolation"},
+    "MUT_MONO": {"test_T_O6_22_revocation_survives_base_list_rollover"},
     "MUT_BIND": {"test_T_O6_01_link_admitted_and_bound_in_handshake",
                  "test_T_O6_11_epochs_and_reprovision_keep_link_id",
                  "test_T_O6_12_m1_binding_tamper_and_unknown_link_rejected"},

@@ -15,8 +15,8 @@
       "mutant": "none (baseline) test_custody.py",
       "expected_fail": [],
       "failed": [],
-      "tests_run": 21,
-      "tests_expected": 21,
+      "tests_run": 22,
+      "tests_expected": 22,
       "exit_code": 0,
       "result": "PASS"
     },
@@ -87,8 +87,8 @@
         "test_T_O6_04_operational_signer_cannot_create_or_change",
         "test_T_O6_19_no_in_band_root_change"
       ],
-      "tests_run": 21,
-      "tests_expected": 21,
+      "tests_run": 22,
+      "tests_expected": 22,
       "exit_code": 1,
       "result": "PASS"
     },
@@ -101,8 +101,8 @@
       "failed": [
         "test_T_O6_05_renewal_extends_only_the_k3_issued_link"
       ],
-      "tests_run": 21,
-      "tests_expected": 21,
+      "tests_run": 22,
+      "tests_expected": 22,
       "exit_code": 1,
       "result": "PASS"
     },
@@ -115,8 +115,8 @@
       "failed": [
         "test_T_O6_09_freshness_blocks_new_links"
       ],
-      "tests_run": 21,
-      "tests_expected": 21,
+      "tests_run": 22,
+      "tests_expected": 22,
       "exit_code": 1,
       "result": "PASS"
     },
@@ -129,8 +129,8 @@
       "failed": [
         "test_T_O6_08_addition_chain"
       ],
-      "tests_run": 21,
-      "tests_expected": 21,
+      "tests_run": 22,
+      "tests_expected": 22,
       "exit_code": 1,
       "result": "PASS"
     },
@@ -143,8 +143,8 @@
       "failed": [
         "test_T_O6_11_epochs_and_reprovision_keep_link_id"
       ],
-      "tests_run": 21,
-      "tests_expected": 21,
+      "tests_run": 22,
+      "tests_expected": 22,
       "exit_code": 1,
       "result": "PASS"
     },
@@ -157,8 +157,22 @@
       "failed": [
         "test_T_O6_13_environment_isolation"
       ],
-      "tests_run": 21,
-      "tests_expected": 21,
+      "tests_run": 22,
+      "tests_expected": 22,
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "O-6 O6-R7-01: base list may drop a revoked key",
+      "test_file": "test_custody.py",
+      "expected_fail": [
+        "test_T_O6_22_revocation_survives_base_list_rollover"
+      ],
+      "failed": [
+        "test_T_O6_22_revocation_survives_base_list_rollover"
+      ],
+      "tests_run": 22,
+      "tests_expected": 22,
       "exit_code": 1,
       "result": "PASS"
     },
@@ -175,8 +189,8 @@
         "test_T_O6_11_epochs_and_reprovision_keep_link_id",
         "test_T_O6_12_m1_binding_tamper_and_unknown_link_rejected"
       ],
-      "tests_run": 21,
-      "tests_expected": 21,
+      "tests_run": 22,
+      "tests_expected": 22,
       "exit_code": 1,
       "result": "PASS"
     }

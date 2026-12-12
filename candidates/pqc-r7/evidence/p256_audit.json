@@ -11,13 +11,13 @@
     },
     {
       "file": "README.md",
-      "line": 137,
+      "line": 141,
       "pattern": "asymmetric\\.ec\\b",
       "text": "every module below it, including `asymmetric.ec`); adds the vault's crate set and a binary scan for EC identifiers."
     },
     {
       "file": "README.md",
-      "line": 142,
+      "line": 146,
       "pattern": "P-?256",
       "text": "the package), `cargo build --release --locked`: production (no features; used by the protocol audit, P-256 audit and"
     },
@@ -420,7 +420,7 @@
     }
   ],
   "native_vault": {
-    "library": "/tmp/q11/out/target-production/release/libzvault.so",
+    "library": "/tmp/q12/out/target-production/release/libzvault.so",
     "crates": [
       "aead 0.6.1",
       "aes 0.9.4",

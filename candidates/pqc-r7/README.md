@@ -26,8 +26,8 @@ O-6 key custody, built to design REV 3 (Seat B 6/6 PASS) and Human Gate rulings 
     revocation, and the record's reference to that delegation).
   - B-05.1/B-05.2: additions are a chain (sequence +1, predecessor hash, base sequence); a heartbeat addition at
     least every 7 days; base list at most 30 days. Missing, stale, broken or expired state blocks new links.
-  - Revocation is deny-only: additions can revoke keys and block links, never lift either. Base lists only move
-    forward; a retired link id is terminal (H-2).
+  - Revocation is deny-only and monotonic: additions can revoke keys and block links, never lift either; a new base
+    list must keep every revoked key. Base lists only move forward; a retired link id is terminal (H-2).
   - Epochs: the same certificate is accepted again; a change needs a strictly higher epoch; lower epochs are refused.
     Re-provisioning (H-3) = new K1, old K1 revoked, same link id, next epoch.
 - **Handshake (O6-B-04).** M1 carries `link_bind = SHA-384(label "link bind", lp(ISSUE hash), lp(link_id),
@@ -42,7 +42,11 @@ O-6 key custody, built to design REV 3 (Seat B 6/6 PASS) and Human Gate rulings 
   Trust state is saved with an HMAC-SHA-384 keyed in the vault from the node's K1; damage, another node's state or a
   different root means re-provision. Stated limit: in the virtual runtime this detects tampering but cannot prove that
   a whole-state rollback did not happen (no hardware counter).
-- **Evidence.** 21 custody tests (T-O6-01..21); mutation check extended with 7 custody mutants (each must fail its
+- **Correction 1 (Seat B, PR #5, O6-R7-01).** Revocation is monotonic across base lists: a new base list must carry
+  every key revoked so far, by the previous base list or by any addition, or it is refused. Links blocked by additions
+  stay blocked under later base lists; nothing in this design lifts a block (whether the gate root may lift one is an
+  open Human Gate question, not built here). Regression T-O6-22, including a reloaded trust state; mutant added.
+- **Evidence.** 22 custody tests (T-O6-01..22); mutation check extended with 8 custody mutants (each must fail its
   own tests); production vault audit seals and unseals a ZGK1 copy and checks the new entry points.
 - **Residual risk (B-05.4, documented):** a compromised K3-op can deny service through additions and extend the
   validity of existing, unrevoked, K3-issued links until its delegation expires (at most 90 days). It cannot create

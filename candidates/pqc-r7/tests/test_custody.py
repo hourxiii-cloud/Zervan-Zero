@@ -210,13 +210,14 @@ class Custody(unittest.TestCase):
         with self.assertRaisesRegex(O.TrustError, "endpoint key revoked"):
             st2.admit(l2, kid_of(p1), kid_of(p2), t)
         # rollback and conflicts of the base list
-        st2.accept_base_list(g2.root.base_list(5, t, t + DAY, retired=[l2]), t)
+        rv = [kid_of(p2)]  # carried forward: revocation is monotonic (O6-R7-01)
+        st2.accept_base_list(g2.root.base_list(5, t, t + DAY, revoked=rv, retired=[l2]), t)
         with self.assertRaisesRegex(O.TrustError, "rollback"):
-            st2.accept_base_list(g2.root.base_list(4, t, t + DAY), t)
+            st2.accept_base_list(g2.root.base_list(4, t, t + DAY, revoked=rv), t)
         with self.assertRaisesRegex(O.TrustError, "same sequence"):
-            st2.accept_base_list(g2.root.base_list(5, t, t + 2 * DAY), t)
+            st2.accept_base_list(g2.root.base_list(5, t, t + 2 * DAY, revoked=rv), t)
         with self.assertRaisesRegex(O.TrustError, "un-retired"):
-            st2.accept_base_list(g2.root.base_list(6, t, t + DAY), t)
+            st2.accept_base_list(g2.root.base_list(6, t, t + DAY, revoked=rv), t)
         with self.assertRaisesRegex(O.TrustError, "retired"):
             st2.accept_issue(g2.root.issue(l2, 7, kid_of(p1), kid_of(p2), t, t + DAY), t)
 
@@ -356,6 +357,35 @@ class Custody(unittest.TestCase):
         bad = text.replace(text.splitlines()[4][:6], "AAAAAA", 1)
         with self.assertRaises((ValueError, CryptoFailure, V.VaultError)):
             crypto.zgk1_open(K.dearmor(bad), PASS)
+
+    def test_T_O6_22_revocation_survives_base_list_rollover(self):
+        """O6-R7-01: a new base list cannot drop a key revoked by the previous base list or by any addition, and a
+        link blocked by an addition stays blocked under the next base list."""
+        g, st, link_id, w, (sk, pk), (sk2, pk2) = gate_and_store()
+        a, b = kid_of(pk), kid_of(pk2)
+        t = T.T0 + 60
+        st.accept_base_list(g.root.base_list(10, t, t + 20 * DAY, revoked=[b]), t)
+        with self.assertRaisesRegex(O.TrustError, "drops a revoked key"):
+            st.accept_base_list(g.root.base_list(11, t, t + 20 * DAY), t)  # omits b
+        x_sk, x_pk = crypto.dsa_generate()
+        st.accept_addition(g.op.addition(g.delegation, 10, 1, st.add_hash, t, t + DAY, revoked=[kid_of(x_pk)],
+                                         blocked=[link_id]), t)
+        with self.assertRaisesRegex(O.TrustError, "drops a revoked key"):
+            st.accept_base_list(g.root.base_list(11, t, t + 20 * DAY, revoked=[b]), t)  # omits the addition's key
+        st.accept_base_list(g.root.base_list(11, t, t + 20 * DAY, revoked=[b, kid_of(x_pk)]), t)
+        st.accept_addition(g.op.addition(g.delegation, 11, 1, st.add_hash, t, t + DAY), t)
+        self.assertTrue({b, kid_of(x_pk)} <= st.revoked)
+        with self.assertRaisesRegex(O.TrustError, "blocked"):
+            st.admit(link_id, a, b, t)  # the block from the earlier addition is still in force
+        g2, st2, l2, w2, (s1, p1), (s2, p2) = gate_and_store()
+        st2.accept_base_list(g2.root.base_list(2, t, t + 20 * DAY, revoked=[kid_of(p2)]), t)
+        st2.accept_addition(g2.op.addition(g2.delegation, 2, 1, st2.add_hash, t, t + DAY), t)
+        with self.assertRaisesRegex(O.TrustError, "endpoint key revoked"):
+            st2.admit(l2, kid_of(p1), kid_of(p2), t)
+        blob = st.save()  # the rule also holds when the state is reloaded
+        st3 = O.TrustStore.load(blob, "test", g.root.pk, sk)
+        with self.assertRaisesRegex(O.TrustError, "drops a revoked key"):
+            st3.accept_base_list(g.root.base_list(12, t, t + 20 * DAY, revoked=[b]), t)
 
     def test_T_O6_20_link_ids_issued_once(self):
         reg = set()

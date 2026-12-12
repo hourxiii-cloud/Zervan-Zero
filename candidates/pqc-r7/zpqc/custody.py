@@ -294,10 +294,16 @@ class TrustStore:
                 raise TrustError("conflicting base list with the same sequence")
             if not self.retired <= f["retired"]:
                 raise TrustError("a retired link id cannot be un-retired")
+            # O6-R7-01 (R7 correction 1): revocation is monotonic. A new base list must carry every key revoked so
+            # far, by the previous base list or by any addition; a transition that drops one is refused.
+            if not (self.revoked | self.add_revoked) <= f["revoked"]:
+                raise TrustError("base list drops a revoked key (revocation is monotonic)")
         self.base = rec
         self.revoked, self.retired = f["revoked"], f["retired"]
         self.add_seq, self.add_hash, self.add_issued, self.add_expires = 0, rec.hash, None, None
-        self.add_revoked, self.blocked = set(), set()
+        self.add_revoked = set()  # now carried by the base list itself (checked above)
+        # Links blocked by additions stay blocked across base lists (deny-only, fail closed): nothing in this design
+        # lifts a block. Recovery from a block is a Human Gate decision outside this candidate (see README).
         self.log.append(wire)
         return rec
 

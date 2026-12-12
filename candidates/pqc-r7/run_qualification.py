@@ -367,15 +367,15 @@ def main():
     s, n = ut_status(["T-O6"])
     o6mut = [r for r in (mut or {}).get("rows", []) if r.get("test_file") == "test_custody.py"
              or r.get("mutant", "").endswith("test_custody.py")]
-    o6mut_ok = len(o6mut) == 8 and all(r["result"] == "PASS" for r in o6mut)
+    o6mut_ok = len(o6mut) == 9 and all(r["result"] == "PASS" for r in o6mut)
     zgk = bool(vaud) and vaud.get("checks", {}).get("zgk1_seal_and_unseal_on_production_build") is True
     req("R-22", "O-6 key custody (REV 3; H-1 sealed gate key, H-2 lifetime link id, H-3 re-provision, H-4/H-4a "
         "operational signer limits; O6-B-04..06, B-05.1..4, B-LC.5)",
         "PASS" if s == "PASS" and o6mut_ok and zgk else ("NOT RUN" if s == "NOT RUN" else "FAIL"),
-        "%d tests (T-O6-01..21): handshake link binding signed by both ends, ZGK1 two-copy seal/unseal and refusals, "
+        "%d tests (T-O6-01..22): handshake link binding signed by both ends, ZGK1 two-copy seal/unseal and refusals, "
         "K3-only ISSUE/DELEGATE/BASE_LIST, RENEW bound to its K3 ISSUE, delegation validation, addition chain, "
         "7-day freshness, deny-only revocation, epoch rules and re-provision on the same link id, environment and "
-        "pin isolation, untrusted time, MAC'd trust state; mutation_check.json O-6 rows %d/%d PASS (baseline + 7 mutants, each caught by its own tests); vault_audit "
+        "pin isolation, untrusted time, MAC'd trust state, monotonic revocation across base lists; mutation_check.json O-6 rows %d/%d PASS (baseline + 8 mutants, each caught by its own tests); vault_audit "
         "ZGK1 on the production build %s" % (n, sum(r["result"] == "PASS" for r in o6mut), len(o6mut),
                                              "PASS" if zgk else "FAIL"))
     req("DEV-1", "In-session scope narrowing (A1.5 authorization refresh 0x04)", "NOT IMPLEMENTED",

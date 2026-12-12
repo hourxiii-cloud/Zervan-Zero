@@ -11,22 +11,22 @@
   "runtime_preflight": "PASS",
   "vault_builds": {
     "production": {
-      "path": "/tmp/q11/out/target-production/release/libzvault.so",
+      "path": "/tmp/q12/out/target-production/release/libzvault.so",
       "sha256": "4472a5438e69fc0e16b1bc3aa62fc5a18a1658d7ae6745474dc276277cb0b4f4"
     },
     "test-export": {
-      "path": "/tmp/q11/out/target-test-export/release/libzvault.so",
+      "path": "/tmp/q12/out/target-test-export/release/libzvault.so",
       "sha256": "25644beb168196230d7d87dbd1b66346b7b63525f1ad1a2b2643a1fc10cb6283"
     },
     "control-no-scrub": {
-      "path": "/tmp/q11/out/target-control-no-scrub/release/libzvault.so",
+      "path": "/tmp/q12/out/target-control-no-scrub/release/libzvault.so",
       "sha256": "ae58c565d19da97a8218b30956fba98d73906b5bfac0872612f4fc7a65fe617d"
     }
   },
-  "started_utc": "2026-12-12T01:02:48Z",
+  "started_utc": "2026-12-12T01:16:06Z",
   "unit_and_security_tests": {
-    "total": 108,
-    "passed": 108,
+    "total": 109,
+    "passed": 109,
     "failed": 0,
     "tests": [
       {
@@ -369,6 +369,14 @@
         "test": "test_custody.Custody.test_T_O6_21_keytool_text_form_roundtrip",
         "ids": [
           "T-O6-21"
+        ],
+        "result": "PASS",
+        "detail": ""
+      },
+      {
+        "test": "test_custody.Custody.test_T_O6_22_revocation_survives_base_list_rollover",
+        "ids": [
+          "T-O6-22"
         ],
         "result": "PASS",
         "detail": ""
@@ -907,19 +915,19 @@
       "rc": 0,
       "stdout": "PASS 11 / 11",
       "stderr": "",
-      "seconds": 1.4
+      "seconds": 1.3
     },
     "memscan_1": {
       "rc": 0,
       "stdout": "PASS copies=0 control=2",
       "stderr": "",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     "memscan_2": {
       "rc": 0,
       "stdout": "PASS copies=0 control=2",
       "stderr": "",
-      "seconds": 0.6
+      "seconds": 0.4
     },
     "memscan_3": {
       "rc": 0,
@@ -931,37 +939,37 @@
       "rc": 0,
       "stdout": "DETECTS RESIDUE copies=0 control=4",
       "stderr": "",
-      "seconds": 0.5
+      "seconds": 0.4
     },
     "genesis_check": {
       "rc": 0,
       "stdout": "PASS NOT RUN",
       "stderr": "",
-      "seconds": 0.0
+      "seconds": 0.1
     },
     "acvp_kat": {
       "rc": 0,
       "stdout": "FIPS 203 PASS {'vectors': 80, 'ran': 80, 'passed': 80, 'failed': 0, 'not_runnable': 0, 'unhandled': 0, 'crosscheck_ran': 0, 'crosscheck_passed': 0} | FIPS 204 PASS {'vectors': 205, 'ran': 205, 'passed': 205, 'failed': 0, 'not_runnable': 0, 'unhandled': 0, 'crosscheck_ran': 120, 'crosscheck_passed': 120}",
       "stderr": "",
-      "seconds": 0.2
+      "seconds": 1.4
     },
     "wycheproof_kat": {
       "rc": 0,
       "stdout": "PASS {'tests': 868, 'ran': 866, 'passed': 866, 'failed': 0, 'not_applicable': 2, 'outcomes': {'valid': {'accepted': 550, 'mismatch': 0, 'rejected': 0, 'error': 0}, 'invalid': {'accepted': 0, 'mismatch': 0, 'rejected': 316, 'error': 0}}}",
       "stderr": "",
-      "seconds": 0.5
+      "seconds": 1.0
     },
     "mutation_check": {
       "rc": 0,
-      "stdout": "PASS 13/13",
+      "stdout": "PASS 14/14",
       "stderr": "",
-      "seconds": 58.4
+      "seconds": 61.7
     },
     "perf": {
       "rc": 0,
-      "stdout": "perf done 53.9 s",
+      "stdout": "perf done 51.4 s",
       "stderr": "",
-      "seconds": 54.0
+      "seconds": 51.5
     }
   },
   "requirements": [
@@ -1095,7 +1103,7 @@
       "req": "R-22",
       "requirement": "O-6 key custody (REV 3; H-1 sealed gate key, H-2 lifetime link id, H-3 re-provision, H-4/H-4a operational signer limits; O6-B-04..06, B-05.1..4, B-LC.5)",
       "result": "PASS",
-      "evidence": "21 tests (T-O6-01..21): handshake link binding signed by both ends, ZGK1 two-copy seal/unseal and refusals, K3-only ISSUE/DELEGATE/BASE_LIST, RENEW bound to its K3 ISSUE, delegation validation, addition chain, 7-day freshness, deny-only revocation, epoch rules and re-provision on the same link id, environment and pin isolation, untrusted time, MAC'd trust state; mutation_check.json O-6 rows 8/8 PASS (baseline + 7 mutants, each caught by its own tests); vault_audit ZGK1 on the production build PASS"
+      "evidence": "22 tests (T-O6-01..22): handshake link binding signed by both ends, ZGK1 two-copy seal/unseal and refusals, K3-only ISSUE/DELEGATE/BASE_LIST, RENEW bound to its K3 ISSUE, delegation validation, addition chain, 7-day freshness, deny-only revocation, epoch rules and re-provision on the same link id, environment and pin isolation, untrusted time, MAC'd trust state, monotonic revocation across base lists; mutation_check.json O-6 rows 9/9 PASS (baseline + 8 mutants, each caught by its own tests); vault_audit ZGK1 on the production build PASS"
     },
     {
       "req": "DEV-1",
@@ -1110,5 +1118,5 @@
     "NOT RUN": 2,
     "NOT IMPLEMENTED": 1
   },
-  "finished_utc": "2026-12-12T01:04:58Z"
+  "finished_utc": "2026-12-12T01:18:18Z"
 }
