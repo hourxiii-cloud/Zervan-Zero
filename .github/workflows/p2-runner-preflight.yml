@@ -1,0 +1,82 @@
+name: P2 Runner Preflight (diagnostic only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Inspect GitHub-hosted Linux runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Inspect prerequisites without modifying runner networking or tracing
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p preflight
+          report=preflight/report.txt
+          exec > >(tee "$report") 2>&1
+          echo "P2 RUNNER PREFLIGHT — DIAGNOSTIC ONLY"
+          echo "No Chronos qualification, scoring, or timing-envelope selection."
+          echo "utc=$(date -u +%FT%TZ)"
+          echo "runner=${RUNNER_NAME:-unknown}"
+          echo "os=$(uname -srm)"
+          echo "kernel=$(uname -r)"
+          echo "identity=$(id)"
+          echo
+          echo "=== Kernel and BTF ==="
+          if [[ -r /sys/kernel/btf/vmlinux ]]; then echo "BTF: PRESENT"; else echo "BTF: UNAVAILABLE"; fi
+          if [[ -r /proc/config.gz ]]; then
+            zcat /proc/config.gz | grep -E '^CONFIG_(FPROBE|FTRACE|KPROBE_EVENTS|KPROBES|BPF|DEBUG_INFO_BTF)=' || true
+          elif [[ -r /boot/config-$(uname -r) ]]; then
+            grep -E '^CONFIG_(FPROBE|FTRACE|KPROBE_EVENTS|KPROBES|BPF|DEBUG_INFO_BTF)=' "/boot/config-$(uname -r)" || true
+          else
+            echo "Kernel config: UNAVAILABLE"
+          fi
+          echo
+          echo "=== tracefs and clock ==="
+          for base in /sys/kernel/tracing /sys/kernel/debug/tracing; do
+            if [[ -d "$base" ]]; then
+              echo "tracefs path: $base"
+              [[ -r "$base/trace_clock" ]] && { echo "trace_clock:"; cat "$base/trace_clock"; } || echo "trace_clock: NOT READABLE"
+              [[ -r "$base/available_filter_functions" ]] && grep -E '(^| )(__dev_queue_xmit|udp_send_skb|udp_queue_rcv_skb)( |$)' "$base/available_filter_functions" | head -30 || true
+              [[ -w "$base/kprobe_events" ]] && echo "kprobe_events writable: YES" || echo "kprobe_events writable: NO"
+            fi
+          done
+          echo
+          echo "=== Probe interfaces ==="
+          for path in /sys/kernel/tracing/dynamic_events /sys/kernel/tracing/kprobe_events /sys/kernel/tracing/events/fprobes; do
+            [[ -e "$path" ]] && ls -ld "$path" || echo "$path: ABSENT"
+          done
+          echo "Probe write permissions are observational; no probes are installed."
+          echo
+          echo "=== Network emulation and privileges ==="
+          command -v tc || true
+          command -v modinfo || true
+          command -v modinfo >/dev/null && modinfo sch_netem 2>&1 | head -12 || true
+          grep '^Cap' /proc/self/status || true
+          echo "No qdisc or interface changes attempted."
+          echo
+          echo "=== CPU affinity and monotonic raw ==="
+          command -v taskset && taskset -pc $$ || true
+          python3 - <<'PY'
+          import os, time
+          print("affinity:", sorted(os.sched_getaffinity(0)))
+          print("CLOCK_MONOTONIC_RAW available:", hasattr(time, "CLOCK_MONOTONIC_RAW"))
+          if hasattr(time, "CLOCK_MONOTONIC_RAW"):
+              print("mono_raw_ns:", time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW))
+          PY
+          echo
+          echo "=== Interpretation ==="
+          echo "Observation only. A supported P2 measurement environment requires separate K1 lineage and K2 probe-displacement qualification."
+          echo "Missing permissions or prerequisites mean UNSUPPORTED/INCONCLUSIVE, not a Chronos failure."
+      - name: Upload diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-runner-preflight
+          path: preflight/report.txt
+          if-no-files-found: warn
