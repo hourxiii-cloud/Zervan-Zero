@@ -30,7 +30,7 @@ for line in records:
 targets = ("__udp_enqueue_schedule_skb", "udp_queue_rcv_skb", "sock_queue_rcv_skb")
 report = {"classification": "READ_ONLY_ENQUEUE_RETURN_ABI_PREFLIGHT_NOT_K1", "qualification": "NOT_QUALIFIED", "functions": {}}
 for name in targets:
-    matches = [(idx, desc) for idx, desc in types.items() if re.match(r"FUNC '" + re.escape(name) + r"'\b", desc)]
+    matches = [(idx, desc) for idx, desc in types.items() if re.match(r"FUNC '" + re.escape(name) + r"'(?:\s|$)", desc)]
     info = {"btf_function_present": bool(matches)}
     if matches:
         func_id, desc = matches[0]
