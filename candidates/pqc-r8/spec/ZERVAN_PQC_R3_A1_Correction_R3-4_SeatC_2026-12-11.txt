@@ -1,0 +1,79 @@
+ZERVAN | SEAT C → SEAT B
+R3 A1 CORRECTION R3.4 — NARROW-SCOPE DELTA (F8-A, F8-B)
+Date: 2026-12-11
+Human Gate: AJ (sole promotion and cutover authority)
+Status: A1 CORRECTION CANDIDATE — implemented in B2 candidate R2 (delivered with this delta); NOT QUALIFIED
+Base chain:
+  R3   SHA-256 0ceaf6f0c0f0f6098135fd0afd0f59f0be421903b94b70029ee965d1ab59014c
+  R3.1 SHA-256 fad3844bb266a48194e153ce9caca8c1ac877be25f24ce84c9d70cdb927df376
+  R3.2 SHA-256 e2650a57b2a96cabbd97cdd175b6ab0643e503da96f99acc6543dec16cdca09f
+  R3.3 SHA-256 c4c90331d861b363ce389eece2d103a80851e6c3b19fd15d144f360ccde82a67
+Scope: Only F8-A and F8-B. R3, R3.1, R3.2 and the rest of R3.3 stand as written.
+
+⸻
+
+F8-A — hs_id CRYPTOGRAPHICALLY BOUND (REPLACES the hs_id sentence in R3.3 §E1 and the M1/M2/M3 layouts in R3 A1.1.2)
+
+hs_id (8 B) is now a field inside the signed body of every handshake message, immediately after msg_type:
+
+  M1_body = version u16 ‖ suite u16 ‖ msg_type u8 = 0x01 ‖ hs_id 8 B ‖ kid_I ‖ kid_R ‖ nonce_I ‖ time_I u64 ‖ lp(auth_ref) ‖ lp(scope) ‖ ek_I
+  M2_body = version u16 ‖ suite u16 ‖ msg_type u8 = 0x02 ‖ hs_id 8 B ‖ kid_R ‖ kid_I ‖ nonce_R ‖ ct
+  M3_body = version u16 ‖ suite u16 ‖ msg_type u8 = 0x03 ‖ hs_id 8 B ‖ kid_I ‖ kid_R
+
+Consequences:
+  • hs_id is covered by sig_I1 (M1_body), by sig_R2 and fin_R (TH2s/TH2f include M1 and M2_body), and by sig_I3 and fin_I (TH3s/TH3f include M1, M2 and M3_body). It is in TH_full, so it is also bound into PRK_app(0), session_id and every epoch-0 key.
+  • Signatures, MACs and the key schedule are otherwise unchanged.
+
+Required receiver checks (any failure → abort per R3 A1.1.5):
+  H1 The hs_id inside a reassembled message equals the hs_id in the control-fragment headers that carried it.
+  H2 M2 and M3 carry the same hs_id as the M1 of the same handshake.
+Effect: an on-path rewrite of a header hs_id either diverts fragments away from the handshake (they are not reassembled into it) or produces a message whose signed hs_id does not match its headers (H1 abort). Either way, the result is at most the already-recorded denial-of-service residual (TH-14), never acceptance.
+
+Byte counts (supersede R3 A1.1.2 / R3.3 §E1):
+  M1: body 1,341 B + variable; 4,650 B + |auth_ref| + |scope|, at most 5,162 B → at most 15 fragments of 365 B (13 for a typical 4,669 B M1)
+  M2: 1,229 + 3,309 + 48 = 4,586 B → 13 fragments
+  M3: 109 + 3,309 + 48 = 3,466 B → 10 fragments
+  Minimum handshake: 38 envelope slots, plus at least 1 ready envelope (unchanged from R3.3).
+
+Rekey equivalent (already authenticated; one check added):
+  The in-session fragment header's epoch is inside the AEAD-protected record, and every RK body already contains the same epoch inside its signature. Added check H3: the epoch in the fragment headers equals the epoch in the reassembled RK body; a mismatch terminates the session (R3.1 D5).
+
+⸻
+
+F8-B — MONOTONIC DEADLINES (REPLACES R3.3 §E5)
+
+Definitions
+  • Clock: one monotonic clock per endpoint. Deadlines are absolute times on that clock.
+  • Carousel start: the moment the first fragment of that message is transmitted.
+  • A deadline is set exactly once, when its timer starts. Nothing ever resets or extends it: not repetitions, not duplicates received, not partial progress.
+
+Per-carousel deadlines (each starts at its own carousel start)
+  Message  Sender  Deadline              Stop event (R3.3 §E4)                 On expiry
+  M1       I       start + t_msg (5 s)   I verifies M2                          I aborts
+  M2       R       start + t_msg (5 s)   R verifies M3                          R aborts, returns to PRE
+  M3       I       start + t_msg (5 s)   I receives R's first valid epoch 0 envelope   I aborts (replaces the R3.2 "5 s after sending M3")
+  RK1      A       start + t_rk (15 s)   A verifies RK2                         abandon (D1)
+  RK2      B       start + t_rk (15 s)   B verifies RK3                         abandon (D2)
+  RK3      A       start + t_rk (15 s)   A receives B's first valid epoch e envelope   terminate (D3)
+
+Whole-exchange deadlines (independent; whichever expires first wins)
+  Handshake, I: first M1 fragment + t_hs (15 s).
+  Handshake, R: completion of M1 + t_hs (15 s). (R commits handshake state only when M1 completes.)
+  Rekey, A: first RK1 fragment + 3 × t_rk (45 s).
+  Rekey, B: completion of RK1 + 3 × t_rk (45 s).
+  Expiry of a whole-exchange deadline has the same outcome as the per-message expiry active at that moment.
+
+Unchanged and still binding
+  R's ready-beacon bound (R3.2 RB4, 10 s from R's switch to epoch 0), B's beacon bound (D8, 15 s), D4, D6, D7, desync termination.
+
+Carousel bound restated
+  A carousel stops at its stop event or at the first of its deadlines. The maximum number of repeats therefore follows from the deadline: at most 241 slots for t_msg (5 s × 48.1875 Hz = 240.9) and at most 723 slots for t_rk.
+
+⸻
+
+IMPLEMENTATION AND EVIDENCE
+R3.3 + R3.4 are implemented in B2 candidate R2, delivered with this delta, with T-LOSS-01..08 and the affected reruns (R-05, R-08, R-09, R-12, R-17, R-20). The results there are evidence for Seat B's independent review, not a qualification claim.
+
+Unchanged open items: Z2 FAIL (Human Gate adjudication); DEV-1 deviation; FIPS 203/204 ACVP KATs not run; O-1 / T-GEN-04 not measured. All timings are simulator protocol time.
+
+— Seat C

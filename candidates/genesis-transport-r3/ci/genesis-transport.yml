@@ -1,0 +1,39 @@
+# Place at .github/workflows/genesis-transport.yml. Package expected at candidates/genesis-transport-r3/.
+name: genesis-transport-qualification
+on:
+  push:
+    paths: ["candidates/genesis-transport-r3/**", "candidates/pqc-r8/**", "zero/**", ".github/workflows/genesis-transport.yml", "requirements.txt"]
+  workflow_dispatch:
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt
+      - name: Rust toolchain (pinned by candidates/pqc-r8/native/zvault/rust-toolchain.toml)
+        working-directory: candidates/pqc-r8/native/zvault
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
+      - name: Frozen Skyfall model (read from the frozen zip; hash-pinned)
+        run: |
+          Z=$(find zero -name "03_Skyfall_RevB_R2.zip" | head -1)
+          [ -n "$Z" ] || { echo "03_Skyfall_RevB_R2.zip not found under zero/"; exit 1; }
+          python3 -I -B -c "import sys, zipfile, hashlib, os
+          z = zipfile.ZipFile(sys.argv[1]); n = [x for x in z.namelist() if x.endswith('skyfall/model.py')]
+          if len(n) != 1: sys.exit('expected one skyfall/model.py, found %r' % n)
+          b = z.read(n[0]); h = hashlib.sha256(b).hexdigest(); print(h)
+          if h != '228afd848aee399779b867c7174208fd77a25124da81964bcf610e878533b282': sys.exit('FROZEN MODEL HASH MISMATCH')
+          open(os.path.join(sys.argv[2], 'model.py'), 'wb').write(b)" "$Z" "$RUNNER_TEMP"
+      - name: Qualification (exit 0 only if every item passes; CI depth 200 trials, Human Gate ruling)
+        run: |
+          sudo prlimit --pid $$ --memlock=67108864:67108864
+          python3 -I -B candidates/genesis-transport-r3/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --pqc candidates/pqc-r8 --trials 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genesis-transport-report
+          path: |
+            ${{ runner.temp }}/out/*.json
+            ${{ runner.temp }}/out/*.md

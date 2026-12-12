@@ -1,8 +1,8 @@
-# Place at .github/workflows/genesis-transport.yml. Package expected at candidates/genesis-transport/.
+# Place at .github/workflows/genesis-transport.yml. Package expected at candidates/genesis-transport-r3/.
 name: genesis-transport-qualification
 on:
   push:
-    paths: ["candidates/genesis-transport/**", "candidates/pqc-r3/**", "zero/**", ".github/workflows/genesis-transport.yml", "requirements.txt"]
+    paths: ["candidates/genesis-transport-r3/**", "candidates/pqc-r8/**", "zero/**", ".github/workflows/genesis-transport.yml", "requirements.txt"]
   workflow_dispatch:
 jobs:
   qualify:
@@ -13,8 +13,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: python3 -m pip install --no-cache-dir -r requirements.txt
-      - name: Rust toolchain (pinned by candidates/pqc-r3/native/zvault/rust-toolchain.toml)
-        working-directory: candidates/pqc-r3/native/zvault
+      - name: Rust toolchain (pinned by candidates/pqc-r8/native/zvault/rust-toolchain.toml)
+        working-directory: candidates/pqc-r8/native/zvault
         run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
       - name: Frozen Skyfall model (read from the frozen zip; hash-pinned)
         run: |
@@ -29,7 +29,7 @@ jobs:
       - name: Qualification (exit 0 only if every item passes; CI depth 200 trials, Human Gate ruling)
         run: |
           sudo prlimit --pid $$ --memlock=67108864:67108864
-          python3 -I -B candidates/genesis-transport/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --pqc candidates/pqc-r3 --trials 200
+          python3 -I -B candidates/genesis-transport-r3/run_qualification.py "$RUNNER_TEMP/out" --model "$RUNNER_TEMP/model.py" --pqc candidates/pqc-r8 --trials 200
       - uses: actions/upload-artifact@v4
         if: always()
         with:
