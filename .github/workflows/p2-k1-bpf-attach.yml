@@ -1,0 +1,38 @@
+name: P2 K1 BPF Attach Smoke R1
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-k1-bpf-attach.yml'
+      - 'diagnostics/p2_k1_bpf/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  attach-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install libbpf toolchain
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq linux-tools-common linux-tools-generic clang llvm libbpf-dev libelf-dev zlib1g-dev
+      - name: Compile, attach, observe and detach
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          BPFT=$(command -v bpftool || find /usr/lib/linux-tools -name bpftool -type f | head -1)
+          test -n "$BPFT"
+          sudo "$BPFT" btf dump file /sys/kernel/btf/vmlinux format c > diagnostics/p2_k1_bpf/vmlinux.h
+          clang -O2 -g -target bpf -D__TARGET_ARCH_x86 -I diagnostics/p2_k1_bpf -c diagnostics/p2_k1_bpf/k1_probe.bpf.c -o diagnostic/k1_probe.bpf.o
+          cc -O2 -Wall -Wextra diagnostics/p2_k1_bpf/attach_smoke.c -o diagnostic/k1_attach_smoke -lbpf -lelf -lz
+          sudo -n diagnostic/k1_attach_smoke diagnostic/k1_probe.bpf.o 2>&1 | tee diagnostic/k1-bpf-attach.log
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-k1-bpf-attach-r1
+          path: diagnostic/
+          if-no-files-found: warn
