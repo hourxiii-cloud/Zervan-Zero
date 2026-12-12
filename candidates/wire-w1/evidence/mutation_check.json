@@ -1,0 +1,56 @@
+{
+  "test": "W-02 Chronos sync mutation check",
+  "result": "PASS",
+  "rows": [
+    {
+      "mutant": "none (baseline)",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C1 suspension threshold removed",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C2 warning/correction removed",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C3 alignment allowed without a provable bound",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C4 ambiguous datagrams given an identity",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C5 90-degree I/Q reference dropped",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C6 data plane opened before the agreed revolution",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C7 peer suspension ignored",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C8 frequency (ppm) not estimated",
+      "exit_code": 1,
+      "result": "PASS"
+    },
+    {
+      "mutant": "C9 correction steered without this node's own innovations",
+      "exit_code": 1,
+      "result": "PASS"
+    }
+  ]
+}

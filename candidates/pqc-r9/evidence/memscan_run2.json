@@ -1,0 +1,88 @@
+{
+  "test": "T-FS-02 (E2 memory inspection, E3 core dumps, Z3 locked vault memory)",
+  "library": "/tmp/q14/out/target-test-export/release/libzvault.so",
+  "result": "PASS",
+  "targets_checked": [
+    "epoch0_key_i2r",
+    "epoch0_key_r2i",
+    "epoch0_rekey_secret",
+    "epoch1_key_i2r",
+    "epoch1_key_r2i",
+    "epoch1_rekey_secret",
+    "kem_dk_seed_epoch0",
+    "kem_dk_seed_epoch1",
+    "kem_shared_secret_epoch0",
+    "kem_shared_secret_epoch1",
+    "prk_hs_epoch0",
+    "prk_rk_epoch1"
+  ],
+  "copies_found_in_child_memory": 0,
+  "per_secret": {
+    "kem_shared_secret_epoch0": 0,
+    "prk_hs_epoch0": 0,
+    "kem_dk_seed_epoch0": 0,
+    "epoch0_key_i2r": 0,
+    "epoch0_key_r2i": 0,
+    "epoch0_rekey_secret": 0,
+    "kem_shared_secret_epoch1": 0,
+    "prk_rk_epoch1": 0,
+    "kem_dk_seed_epoch1": 0,
+    "epoch1_key_i2r": 0,
+    "epoch1_key_r2i": 0,
+    "epoch1_rekey_secret": 0
+  },
+  "where_found": {},
+  "positive_control_copies_found": 2,
+  "positive_control_where": {
+    "vault_arena": 2,
+    "vault_stack": 0,
+    "elsewhere": 0
+  },
+  "positive_control_rule": "the live key must be found in the vault arena (both endpoints of the control session live in this process: expect 2) and nowhere else; a copy on the vault stack would mean the post-operation scrub did not run",
+  "regions_scanned": 65,
+  "error": null,
+  "core_dump_hard_limit_in_child": 0,
+  "vault_arena": {
+    "size_kb": 576,
+    "locked_kb": 576,
+    "vmflags": [
+      "ac",
+      "dd",
+      "lo",
+      "me",
+      "mr",
+      "mw",
+      "rd",
+      "wf",
+      "wr"
+    ],
+    "required_vmflags": [
+      "dd",
+      "lo",
+      "wf"
+    ],
+    "locked_and_not_dumped": true
+  },
+  "vault_stack": {
+    "size_kb": 1024,
+    "locked_kb": 1024,
+    "vmflags": [
+      "ac",
+      "dd",
+      "lo",
+      "me",
+      "mr",
+      "mw",
+      "rd",
+      "wr"
+    ],
+    "required_vmflags": [
+      "dd",
+      "lo"
+    ],
+    "locked_and_not_dumped": true
+  },
+  "vault_thread_heap_allocs": 0,
+  "vault_ops": 497,
+  "interpretation": "Observation of one process at one moment, after the protocol has finished with the targets. Zero copies means no surviving copy anywhere in readable memory (Python heap, native heap, vault arena, vault stack, other stacks); the positive control proves the scan finds a live key. The guarantee itself is structural: secrets exist only in the locked vault arena and the locked vault stack, slots are zeroized on release and the vault stack is overwritten after every operation."
+}

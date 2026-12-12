@@ -1,0 +1,350 @@
+{
+  "test": "W1 wire test: two node processes, real UDP sockets, one Codespace",
+  "boundary": "process isolation and real sockets with independently scheduled clocks and injected ppm/steps; not independent hardware clocks (W2 repeats qualification on two machines)",
+  "assumption_asymmetry_bound_ns": 200000.0,
+  "thresholds": {
+    "warn_movements": 1,
+    "suspend_movements": 2
+  },
+  "scenarios": {
+    "S1_baseline": {
+      "result": "PASS",
+      "handshake_s": 0.808,
+      "alignment_s": 1.01,
+      "data_before_rekey": {
+        "a_to_b_sent": 145,
+        "a_to_b_received": 145,
+        "b_to_a_sent": 144,
+        "b_to_a_received": 144,
+        "exact_in_order_both_ways": true
+      },
+      "rekey_ok": true,
+      "data_after_rekey": {
+        "a_to_b_sent": 144,
+        "a_to_b_received": 144,
+        "b_to_a_sent": 145,
+        "b_to_a_received": 145,
+        "exact_in_order_both_ways": true
+      },
+      "sync_A": {
+        "warn": 0,
+        "suspend": 0,
+        "align": 1,
+        "align_fail_unprovable": 0,
+        "max_abs_e_ns": 500519.70281227306,
+        "last_e_ns": -117972.54294120707,
+        "u_ns": 170483.81556389137,
+        "ppm": 73.56634791005764,
+        "one_way_ns": 2939554.5,
+        "identity_ambiguous": 2
+      },
+      "sync_B": {
+        "warn": 0,
+        "suspend": 0,
+        "align": 1,
+        "align_fail_unprovable": 0,
+        "max_abs_e_ns": 278176.2040986195,
+        "last_e_ns": 3571.789424286224,
+        "u_ns": 194618.12117290462,
+        "ppm": -45.49222527203935,
+        "one_way_ns": 2933815.083949566,
+        "identity_ambiguous": 1
+      },
+      "ident_conflict": [
+        0,
+        0
+      ],
+      "late_boundary_ms_max": [
+        0.8486685252914429,
+        1.957556405210495
+      ],
+      "link_id_unified": true,
+      "binding_equal": true
+    },
+    "S2_delay_beyond_revolution": {
+      "result": "PASS",
+      "handshake_s": 0.859,
+      "alignment_s": 1.718,
+      "data": {
+        "a_to_b_sent": 192,
+        "a_to_b_received": 192,
+        "b_to_a_sent": 193,
+        "b_to_a_received": 193,
+        "exact_in_order_both_ways": true
+      },
+      "sync_A": {
+        "warn": 0,
+        "suspend": 0,
+        "align": 2,
+        "align_fail_unprovable": 3,
+        "max_abs_e_ns": 436056.0917235557,
+        "last_e_ns": -89073.95284950174,
+        "u_ns": 290334.47437684704,
+        "ppm": 61.10523131990818,
+        "one_way_ns": 35720741.75,
+        "identity_ambiguous": null
+      },
+      "sync_B": {
+        "warn": 0,
+        "suspend": 0,
+        "align": 1,
+        "align_fail_unprovable": 0,
+        "max_abs_e_ns": 450609.8340291567,
+        "last_e_ns": 228063.28189647011,
+        "u_ns": 311420.2644384389,
+        "ppm": -58.03806295775807,
+        "one_way_ns": 35776067.23135471,
+        "identity_ambiguous": null
+      }
+    },
+    "S3_drift_faults": {
+      "result": "PASS",
+      "one_ms_step_warned_no_suspend": true,
+      "three_ms_step_suspended_both": true,
+      "suspension_latency_s": 0.407,
+      "recovered": true,
+      "recovery_time_s": 1.022,
+      "data_exact_through_suspension": true,
+      "sync_A": {
+        "warn": 2,
+        "suspend": 1,
+        "align": 2,
+        "align_fail_unprovable": 0,
+        "max_abs_e_ns": 1113591.5689917747,
+        "last_e_ns": -29842.47392188944,
+        "u_ns": 188326.14815372598,
+        "ppm": 45.21146536336861,
+        "one_way_ns": 2755569.0,
+        "identity_ambiguous": 14
+      },
+      "sync_B": {
+        "warn": 1,
+        "suspend": 1,
+        "align": 2,
+        "align_fail_unprovable": 0,
+        "max_abs_e_ns": 2875880.6095531913,
+        "last_e_ns": 9651.66302080307,
+        "u_ns": 192711.30691970367,
+        "ppm": -27.992082275588064,
+        "one_way_ns": 2803485.6964683533,
+        "identity_ambiguous": 16
+      },
+      "events_B": [
+        {
+          "what": "aligned",
+          "gen": 1,
+          "act_rev": 1553,
+          "e_ns": 0.0
+        },
+        {
+          "what": "warn_correct",
+          "e_ns": -659580.8317678971
+        },
+        {
+          "what": "suspend",
+          "why": "phase_error",
+          "e_ns": -2875880.6095531913
+        },
+        {
+          "what": "aligned",
+          "gen": 2,
+          "act_rev": 1959,
+          "e_ns": 0.0
+        }
+      ],
+      "elapsed_since_step_s": 5.4
+    },
+    "S4_unprovable_bound_fails_closed": {
+      "result": "PASS",
+      "aligned": [
+        false,
+        false
+      ],
+      "align_fail_unprovable": [
+        0,
+        259
+      ],
+      "u_ns": [
+        null,
+        2079619.7221459588
+      ]
+    },
+    "S5_o6_block_and_lift": {
+      "result": "PASS",
+      "idle_block_ends_session_at_rekey": true,
+      "lift_restores_same_link_and_data": true,
+      "data_after_lift": {
+        "a_to_b_sent": 96,
+        "a_to_b_received": 96,
+        "b_to_a_sent": 97,
+        "b_to_a_received": 97,
+        "exact_in_order_both_ways": true
+      },
+      "block_during_rekey_ends_session": true,
+      "reasons": [
+        null,
+        "rekey failure: O-6: link retired or blocked"
+      ],
+      "second_lift_restores": true
+    }
+  },
+  "loss_recovery": {
+    "result": "PASS",
+    "levels_expected": 5,
+    "levels_reported": 5,
+    "errors": {},
+    "acceptance": "Human Gate threshold >= 99.9% handshake and first-attempt rekey",
+    "rows": {
+      "0%_envelope_loss": {
+        "trials": 200,
+        "handshake_success": 1.0,
+        "rekey_first_attempt_success": 1.0,
+        "handshake_s_max": 0.813,
+        "rekey_s_max": 4.669,
+        "meets_99_9": true
+      },
+      "1%_envelope_loss": {
+        "trials": 200,
+        "handshake_success": 1.0,
+        "rekey_first_attempt_success": 1.0,
+        "handshake_s_max": 1.265,
+        "rekey_s_max": 3.744,
+        "meets_99_9": true
+      },
+      "5%_envelope_loss": {
+        "trials": 200,
+        "handshake_success": 1.0,
+        "rekey_first_attempt_success": 1.0,
+        "handshake_s_max": 1.718,
+        "rekey_s_max": 4.155,
+        "meets_99_9": true
+      },
+      "10%_envelope_loss": {
+        "trials": 200,
+        "handshake_success": 1.0,
+        "rekey_first_attempt_success": 1.0,
+        "handshake_s_max": 2.179,
+        "rekey_s_max": 5.119,
+        "meets_99_9": true
+      },
+      "20%_envelope_loss": {
+        "trials": 200,
+        "handshake_success": 1.0,
+        "rekey_first_attempt_success": 1.0,
+        "handshake_s_max": 2.63,
+        "rekey_s_max": 6.837,
+        "meets_99_9": true
+      }
+    }
+  },
+  "kats": {
+    "node_A_build": {
+      "acvp_kat.py": {
+        "rc": 0,
+        "result": "PASS",
+        "summary": {
+          "fips203": {
+            "vectors": 80,
+            "ran": 80,
+            "passed": 80,
+            "failed": 0,
+            "not_runnable": 0,
+            "unhandled": 0,
+            "crosscheck_ran": 0,
+            "crosscheck_passed": 0
+          },
+          "fips204": {
+            "vectors": 205,
+            "ran": 205,
+            "passed": 205,
+            "failed": 0,
+            "not_runnable": 0,
+            "unhandled": 0,
+            "crosscheck_ran": 120,
+            "crosscheck_passed": 120
+          }
+        }
+      },
+      "wycheproof_kat.py": {
+        "rc": 0,
+        "result": "PASS",
+        "summary": {
+          "tests": 868,
+          "ran": 866,
+          "passed": 866,
+          "failed": 0,
+          "not_applicable": 2,
+          "outcomes": {
+            "valid": {
+              "accepted": 550,
+              "mismatch": 0,
+              "rejected": 0,
+              "error": 0
+            },
+            "invalid": {
+              "accepted": 0,
+              "mismatch": 0,
+              "rejected": 316,
+              "error": 0
+            }
+          }
+        }
+      }
+    },
+    "node_B_build": {
+      "acvp_kat.py": {
+        "rc": 0,
+        "result": "PASS",
+        "summary": {
+          "fips203": {
+            "vectors": 80,
+            "ran": 80,
+            "passed": 80,
+            "failed": 0,
+            "not_runnable": 0,
+            "unhandled": 0,
+            "crosscheck_ran": 0,
+            "crosscheck_passed": 0
+          },
+          "fips204": {
+            "vectors": 205,
+            "ran": 205,
+            "passed": 205,
+            "failed": 0,
+            "not_runnable": 0,
+            "unhandled": 0,
+            "crosscheck_ran": 120,
+            "crosscheck_passed": 120
+          }
+        }
+      },
+      "wycheproof_kat.py": {
+        "rc": 0,
+        "result": "PASS",
+        "summary": {
+          "tests": 868,
+          "ran": 866,
+          "passed": 866,
+          "failed": 0,
+          "not_applicable": 2,
+          "outcomes": {
+            "valid": {
+              "accepted": 550,
+              "mismatch": 0,
+              "rejected": 0,
+              "error": 0
+            },
+            "invalid": {
+              "accepted": 0,
+              "mismatch": 0,
+              "rejected": 316,
+              "error": 0
+            }
+          }
+        }
+      }
+    },
+    "result": "PASS"
+  },
+  "result": "PASS"
+}
