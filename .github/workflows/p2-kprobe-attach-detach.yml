@@ -1,4 +1,4 @@
-name: P2 Minimal Kprobe Attach Detach (Human Gate authorized)
+name: P2 Kprobe Detach Evidence R2 (Human Gate authorized)
 
 on:
   pull_request:
@@ -11,76 +11,110 @@ permissions:
 
 jobs:
   kprobe-mechanism:
-    name: Single-probe reversible mechanism test
+    name: Single-probe reversible mechanism and detach diagnostics
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Attach, verify, detach, verify (no clock changes)
+      - name: Probe attach, detach with errno evidence and guaranteed cleanup
         shell: bash
         run: |
           set -Eeuo pipefail
           mkdir -p diagnostic
           exec > >(tee diagnostic/kprobe-report.txt) 2>&1
-          echo 'ZERVAN P2 SINGLE KPROBE MECHANISM — HUMAN GATE AUTHORIZED'
+          echo 'ZERVAN P2 KPROBE R2 — DETACH ERROR DIAGNOSTICS'
           date -u +'%FT%TZ'
           uname -a
-          id
           sudo -n id
-          echo '=== READ-ONLY PREREQUISITES ==='
           sudo -n sh -c "grep '^Cap' /proc/self/status"
-          test "$(sudo -n id -u)" = 0
-          sudo -n test -w /sys/kernel/tracing/kprobe_events
-          sudo -n test -r /sys/kernel/tracing/available_filter_functions
-          sudo -n grep -Eq '^__dev_queue_xmit([[:space:]]|$)' /sys/kernel/tracing/available_filter_functions
-          echo 'Prerequisites: PASS'
-          echo '=== CURRENT TRACE CLOCK (READ ONLY; NEVER CHANGED) ==='
-          sudo -n cat /sys/kernel/tracing/trace_clock
-          echo '=== ISOLATED PROBE ATTACH/DETACH ==='
-          # The event name is scoped to this run; no shared tracing_on, set_event or trace_clock writes.
-          EVENT="zervan_p2_${GITHUB_RUN_ID:-manual}_${GITHUB_RUN_ATTEMPT:-1}_$$"
-          [[ "$EVENT" =~ ^[a-zA-Z0-9_]+$ ]]
-          PATH_EVENTS=/sys/kernel/tracing/kprobe_events
-          EVENT_PATH="/sys/kernel/tracing/events/kprobes/$EVENT"
-          CLEANUP_OK=0
+          T=/sys/kernel/tracing
+          sudo -n test -w "$T/kprobe_events"
+          sudo -n test -r "$T/available_filter_functions"
+          sudo -n grep -Eq '^__dev_queue_xmit([[:space:]]|$)' "$T/available_filter_functions"
+          echo 'PREREQUISITES: PASS'
+          echo 'TRACE_CLOCK_READ_ONLY:'
+          sudo -n cat "$T/trace_clock"
+          EVENT="zervan_p2_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_$$"
+          EVENT_PATH="$T/events/kprobes/$EVENT"
+          echo "EVENT=$EVENT"
+          export EVENT EVENT_PATH
           cleanup() {
-            local rc=$?
+            local prior=$?
             trap - EXIT ERR INT TERM
-            echo "cleanup: initiating; original_rc=$rc"
+            echo "EXIT_CLEANUP: prior_rc=$prior"
+            # Attempt removal only for our unique event. Capture stderr and never hide residual events.
             if sudo -n test -e "$EVENT_PATH"; then
-              sudo -n sh -c 'printf "%s\n" "$1" > "$2"' _ "-:kprobes/$EVENT" "$PATH_EVENTS" || true
+              echo 'EXIT_CLEANUP: event still exists; retry removal'
+              sudo -n python3 - <<'PY' || true
+          import os
+          e=os.environ['EVENT']
+          try:
+              with open('/sys/kernel/tracing/kprobe_events','w') as f:
+                  f.write('-:kprobes/'+e+'\n')
+              print('CLEANUP_REMOVE_WRITE: PASS')
+          except OSError as x:
+              print('CLEANUP_REMOVE_WRITE: ERROR',repr(x),'errno=',x.errno)
+          PY
             fi
             if sudo -n test -e "$EVENT_PATH"; then
-              echo 'CLEANUP_VERIFICATION: FAIL — probe event remains'
+              echo 'FINAL_EVENT_ABSENCE: FAIL'
               exit 1
             fi
-            echo 'CLEANUP_VERIFICATION: PASS — event absent'
-            exit "$rc"
+            echo 'FINAL_EVENT_ABSENCE: PASS'
+            exit "$prior"
           }
           trap cleanup EXIT
-          echo "event=$EVENT"
-          if sudo -n test -e "$EVENT_PATH"; then echo 'Event collision: refusing attach'; exit 1; fi
-          # One kprobe; no enable, no tracing_on, no buffer reads, no clock selection.
-          sudo -n sh -c 'printf "%s\n" "$1" > "$2"' _ "p:kprobes/$EVENT __dev_queue_xmit" "$PATH_EVENTS"
-          echo 'ATTACH_WRITE: PASS'
-          if ! sudo -n test -e "$EVENT_PATH"; then
-            echo 'ATTACH_VERIFICATION: FAIL — event not visible'
+          if sudo -n test -e "$EVENT_PATH"; then echo 'COLLISION: FAIL'; exit 1; fi
+          export EVENT
+          sudo -n python3 - <<'PY'
+          import os
+          e=os.environ['EVENT']
+          with open('/sys/kernel/tracing/kprobe_events','w') as f:
+              f.write('p:kprobes/'+e+' __dev_queue_xmit\n')
+          print('ATTACH_WRITE: PASS')
+          PY
+          sudo -n test -e "$EVENT_PATH"
+          echo 'ATTACH_VISIBLE: PASS'
+          sudo -n cat "$EVENT_PATH/format" | head -25
+          echo '=== PRE-DETACH SNAPSHOT ==='
+          sudo -n grep -F "$EVENT" "$T/kprobe_events" || true
+          sudo -n grep -F "$EVENT" "$T/dynamic_events" || true
+          sudo -n cat "$EVENT_PATH/enable" || true
+          echo '=== EXPLICIT DETACH (CAPTURE ERRNO; NO RETRIES) ==='
+          # Avoid shell printf masking the kernel errno; Python captures errno precisely.
+          set +e
+          sudo -n python3 - <<'PY'
+          import os,sys
+          e=os.environ['EVENT']
+          try:
+              with open('/sys/kernel/tracing/kprobe_events','w') as f:
+                  n=f.write('-:kprobes/'+e+'\n')
+              print('DETACH_WRITE: PASS bytes=',n)
+          except OSError as x:
+              print('DETACH_WRITE: FAIL errno=',x.errno,'strerror=',x.strerror,'repr=',repr(x))
+              sys.exit(4)
+          PY
+          DETACH_RC=$?
+          set -e
+          echo "DETACH_RC=$DETACH_RC"
+          echo '=== POST-DETACH SNAPSHOT ==='
+          if sudo -n test -e "$EVENT_PATH"; then echo 'EVENT_PATH: PRESENT'; else echo 'EVENT_PATH: ABSENT'; fi
+          sudo -n grep -F "$EVENT" "$T/kprobe_events" || true
+          sudo -n grep -F "$EVENT" "$T/dynamic_events" || true
+          if sudo -n test -r "$T/error_log"; then sudo -n cat "$T/error_log" | tail -40 || true; fi
+          if [[ "$DETACH_RC" -ne 0 ]]; then
+            echo 'MECHANISM_RESULT: FAIL — explicit detach write returned error (even if event absent)'
             exit 1
           fi
-          echo 'ATTACH_VERIFICATION: PASS'
-          sudo -n cat "$EVENT_PATH/format" | head -30
-          echo '=== EXPLICIT DETACH ==='
-          sudo -n sh -c 'printf "%s\n" "$1" > "$2"' _ "-:kprobes/$EVENT" "$PATH_EVENTS"
           if sudo -n test -e "$EVENT_PATH"; then
-            echo 'DETACH_VERIFICATION: FAIL — event still present'
+            echo 'MECHANISM_RESULT: FAIL — event persists'
             exit 1
           fi
-          echo 'DETACH_VERIFICATION: PASS'
-          echo 'MECHANISM_RESULT: PASS (single probe attach/detach only)'
+          echo 'MECHANISM_RESULT: PASS — attach and detach verified'
           echo 'K1/K2/C7/W-03: NOT QUALIFIED'
-      - name: Preserve evidence
+      - name: Preserve diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p2-kprobe-attach-detach
+          name: p2-kprobe-detach-evidence-r2
           path: diagnostic/kprobe-report.txt
           if-no-files-found: warn
