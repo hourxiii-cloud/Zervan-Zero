@@ -1,0 +1,28 @@
+name: P2 C7 Two-Process Affinity Diagnostic R1
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/p2-c7-two-process.yml'
+      - 'tools/p2_c7_two_process.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  c7-two-process:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Two independent pinned processes exchanging UDP
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p diagnostic
+          python3 -u tools/p2_c7_two_process.py 2>&1 | tee diagnostic/c7-two-process.log
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-c7-two-process-r1
+          path: diagnostic/
+          if-no-files-found: warn
