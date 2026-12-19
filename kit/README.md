@@ -1,0 +1,19 @@
+# kit/ — verification kit for slim Zero
+
+Zervan runs from `layer1/` without anything in this folder. This folder proves it works.
+
+| Path | Contents |
+|---|---|
+| `layer1/` | 287 files: 150 tests and 137 validators, at the same relative paths they had in Layer 1 |
+| `verify_slim.py` | One-command verification (see the root README) |
+| `QUALIFIED_TESTS.json` | Regression tests that must pass (`tests/` 1,806, `candidate/v42/tests` 25) |
+| `EXCLUDED_TESTS.json` | Tests excluded, with the reason: they need Git history or historical release identity that a slim tree does not carry |
+| `CORE_R8_PIN.txt` | SHA-256 of each member of the R8-pinned Zero R1 archive and the path it occupies under `core/` |
+| `SLIM_SHA256SUMS.txt` | SHA-256 of every file under `layer1/` and `kit/` (except itself) |
+| `LEFT_ON_MAIN.txt` | The 63 Layer 1 files that nothing opened or cited; they stay on `main` |
+| `tools/verify_zero.py` | Frozen-package verifier against the R8 manifest (one line changed: repository root is two folders up) |
+| `tools/ci_gate.py` | PQC qualification gate used by CI (unchanged) |
+| `vectors/` | NIST ACVP and Wycheproof vectors used by the PQC qualification (unchanged) |
+
+Some validators and the PMC seal read `tests/`; that is why `verify_slim.py` assembles `layer1/` and `kit/layer1/`
+together in a temporary directory before running anything. They never share a path.

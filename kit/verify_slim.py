@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Slim Zero verification kit.
+
+Run from the Zervan-Zero repository root:
+
+    python3 -I -B kit/verify_slim.py            # layer 1 + kit + core + manifest pins
+    python3 -I -B kit/verify_slim.py --stress N # also run the AC-09 concurrency test N times (default off)
+    python3 -I -B kit/verify_slim.py --r8-zip <Zero R1 archive>  # also check the archive against the R8 manifest
+
+What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
+  1. Integrity: every file under layer1/ and kit/ matches kit/SLIM_SHA256SUMS.txt, and no file is present
+     that the list does not name (no silent additions).
+  2. Assembly: layer1/ and kit/layer1/ are copied together into a temporary directory. They never share a
+     path. Nothing in the repository is written.
+  3. A synthetic single-commit Git context is created for the copy (disclosed substitution: the layer ships
+     without Git history; several gates use `git ls-files`; history-pinned tests stay excluded, see
+     kit/EXCLUDED_TESTS.json).
+  4. Read-only gates, `make check`, and the active release-authority validator.
+  5. Layer 1 harnesses.
+  6. Qualified regression: every test in kit/QUALIFIED_TESTS.json passes.
+  7. Core: the Zero core package's own verifier passes, and every core file equals, byte for byte, the
+     member of the R8-pinned Zero R1 archive listed in kit/CORE_R8_PIN.txt. With `--r8-zip <archive>`, the
+     archive itself is also checked against the frozen R8 manifest and the core tree (kit/tools/verify_zero.py).
+  8. No bytecode written; repository files unchanged after the run.
+The PQC R8 and Genesis Transport R3 candidates are qualified by their own run_qualification.py
+(see .github/workflows/); they are frozen units and are checked here only for SHA256SUMS integrity.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent
+REPO = KIT.parent
+LAYER = REPO / "layer1"
+KIT_LAYER = KIT / "layer1"
+CORE = REPO / "core" / "ZERVAN_ZERO_RevB_Instantiation_Candidate_2026-12-01"
+CANDIDATES = [REPO / "candidates" / "pqc-r8", REPO / "candidates" / "genesis-transport-r3"]
+
+GATES = [
+    ("version-reference inventory (read-only)", ["tools/regenerate_version_references.py", "--check"]),
+    ("R1-B version identity", ["tools/validate_version_identity.py"]),
+    ("middleware admission", ["tools/validate_middleware_admission.py"]),
+    ("flow-math admission", ["tools/validate_flow_math_admission.py"]),
+    ("AC-06 authority transition", ["tools/validate_authority_transition.py"]),
+    ("R6-M fresh reader", ["tools/validate_fresh_reader.py"]),
+    ("active release authority", ["scripts/validate_active_release_authority.py"]),
+]
+
+HARNESSES = [
+    ("observer functional suites", ["tests/observers/functional/run_observer_functional_tests.py"]),
+    ("observer capability validator", ["tools/observers/validate_observer_capabilities.py"]),
+    ("observer operation validator", ["tools/observers/validate_observer_operation.py", "--self-test"]),
+    ("observer completeness validator", ["tools/observers/completeness/validate_observer_restoration.py"]),
+    ("beagle gate0 contract check", ["verification/run_beagle_gate0_middleware_telemetry.py"]),
+    ("middleware revision2 validator", ["verification/middleware_revision2/validate.py"]),
+    ("middleware revision2 frozen validator", ["freeze/middleware/revision2/verification/middleware_revision2/validate.py"]),
+    ("duck middleware 100k stress", ["verification/validate_chat_middleware_duck_100000.py"]),
+]
+
+RUNNER = r'''
+import json, os, sys, unittest, io
+root, start, qfile, out = sys.argv[1:5]
+os.chdir(root); sys.path.insert(0, root)
+want = set(json.load(open(qfile))[start])
+suite = unittest.TestLoader().discover(start_dir=start, pattern="test_*.py")
+def flat(s):
+    for t in s:
+        if isinstance(t, unittest.TestSuite):
+            yield from flat(t)
+        else:
+            yield t
+picked = unittest.TestSuite([t for t in flat(suite) if t.id() in want])
+class R(unittest.TextTestResult):
+    def __init__(s, *a, **k):
+        super().__init__(*a, **k); s.st = {}
+    def addSuccess(s, t): super().addSuccess(t); s.st.setdefault(t.id(), "ok")
+    def addFailure(s, t, e): super().addFailure(t, e); s.st[t.id()] = "FAIL"
+    def addError(s, t, e): super().addError(t, e); s.st[t.id()] = "ERROR"
+    def addSkip(s, t, r): super().addSkip(t, r); s.st[t.id()] = "SKIP"
+    def addSubTest(s, t, sub, e):
+        super().addSubTest(t, sub, e)
+        if e is not None: s.st[t.id()] = "FAIL"
+r = unittest.TextTestRunner(stream=io.StringIO(), resultclass=R, verbosity=0).run(picked)
+json.dump(r.st, open(out, "w"))
+'''
+
+STRESS = r'''
+import sys, os, unittest, io
+root, n = sys.argv[1], int(sys.argv[2])
+os.chdir(root); sys.path.insert(0, root)
+mod = __import__("tests.test_ac09_atomic_canonical_state_mutation", fromlist=["x"])
+name = "test_independent_writers_serialize_one_canonical_chain"
+cls = [c for c in vars(mod).values() if isinstance(c, type) and issubclass(c, unittest.TestCase) and hasattr(c, name)][0]
+bad = 0
+for i in range(n):
+    r = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(cls(name))
+    bad += len(r.failures) + len(r.errors)
+print(n, bad)
+sys.exit(1 if bad else 0)
+'''
+
+
+def sha256(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def fail(msg: str) -> None:
+    print(f"FAIL  {msg}")
+    raise SystemExit(1)
+
+
+def ok(step: str, detail: str = "") -> None:
+    print(f"PASS  {step}" + (f" — {detail}" if detail else ""))
+
+
+def env() -> dict:
+    e = os.environ.copy()
+    e["PYTHONDONTWRITEBYTECODE"] = "1"
+    e.pop("PYTHONPATH", None)
+    e["GIT_CONFIG_GLOBAL"] = os.devnull
+    return e
+
+
+def run(cmd, cwd, timeout=1800):
+    return subprocess.run(cmd, cwd=cwd, env=env(), text=True, capture_output=True, timeout=timeout)
+
+
+def tree_files(base: Path) -> list[str]:
+    return sorted(p.relative_to(REPO).as_posix() for p in base.rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts)
+
+
+def check_sums(listfile: Path, root: Path, scope: list[Path]) -> int:
+    want = {}
+    for line in listfile.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            h, rel = line.split("  ", 1)
+            want[rel] = h
+    have = [f for s in scope for f in tree_files(s)]
+    have = [f for f in have if (REPO / f) != listfile]
+    extra = sorted(set(have) - set(want))
+    missing = sorted(set(want) - set(have))
+    if extra:
+        fail(f"{len(extra)} file(s) present but not listed, e.g. {extra[0]}")
+    if missing:
+        fail(f"{len(missing)} listed file(s) missing, e.g. {missing[0]}")
+    for rel, h in want.items():
+        if sha256(root / rel) != h:
+            fail(f"hash mismatch: {rel}")
+    return len(want)
+
+
+def snapshot() -> str:
+    lines = [f"{sha256(REPO / f)}  {f}" for s in (LAYER, KIT, CORE.parent) for f in tree_files(s)]
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+
+
+def main() -> int:
+    stress = 0
+    if "--stress" in sys.argv:
+        i = sys.argv.index("--stress")
+        stress = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 else 1000
+
+    before = snapshot()
+    n = check_sums(KIT / "SLIM_SHA256SUMS.txt", REPO, [LAYER, KIT])
+    ok("slim integrity", f"{n} files under layer1/ and kit/ match SLIM_SHA256SUMS.txt; none unlisted")
+    for c in CANDIDATES:
+        m = 0
+        for line in (c / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                h, rel = line.split("  ", 1)
+                if sha256(c / rel) != h:
+                    fail(f"{c.name}: hash mismatch {rel}")
+                m += 1
+        ok(f"candidate {c.name} integrity", f"{m} files match its SHA256SUMS.txt")
+
+    with tempfile.TemporaryDirectory() as td:
+        work = Path(td) / "zervan"
+        shutil.copytree(LAYER, work, symlinks=False)
+        clashes = []
+        for p in sorted(KIT_LAYER.rglob("*")):
+            if p.is_file():
+                rel = p.relative_to(KIT_LAYER)
+                dst = work / rel
+                if dst.exists():
+                    clashes.append(rel.as_posix())
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, dst)
+        if clashes:
+            fail(f"layer1/ and kit/layer1/ share {len(clashes)} path(s), e.g. {clashes[0]}")
+        ok("assembled layer1 + kit/layer1 in a temporary directory", "no shared paths")
+
+        g = lambda *a: run(["git", "-c", "user.name=slim-zero", "-c", "user.email=slim-zero@local", *a], work)
+        for args in (("init", "-q", "-b", "main"), ("add", "-A"), ("commit", "-q", "-m", "slim Zero synthetic context")):
+            cp = g(*args)
+            if cp.returncode != 0:
+                fail(f"synthetic git {' '.join(args)}: {cp.stderr.strip()[:200]}")
+        ok("synthetic single-commit Git context", "disclosed substitution; history-pinned tests remain excluded")
+
+        for name, cmd in GATES + HARNESSES:
+            cp = run([sys.executable, "-I", "-B", *cmd], work, timeout=900)
+            tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+            if cp.returncode != 0:
+                print("\n".join(tail[-12:]))
+                print(cp.stderr[-1200:], file=sys.stderr)
+                fail(f"{name} exit {cp.returncode}")
+            ok(name, tail[-1][:110] if tail else "exit 0")
+
+        cp = run(["make", "check"], work, timeout=1800)
+        if cp.returncode != 0:
+            print(cp.stdout[-2000:]); print(cp.stderr[-2000:], file=sys.stderr)
+            fail(f"make check exit {cp.returncode}")
+        ok("make check", "exit 0")
+
+        qfile = KIT / "QUALIFIED_TESTS.json"
+        qualified = json.loads(qfile.read_text(encoding="utf-8"))
+        runner = Path(td) / "runner.py"
+        runner.write_text(RUNNER)
+        for start, ids in qualified.items():
+            out = Path(td) / "result.json"
+            cp = run([sys.executable, "-I", "-B", str(runner), str(work), start, str(qfile), str(out)], work)
+            if cp.returncode != 0 or not out.is_file():
+                print(cp.stderr[-2000:], file=sys.stderr)
+                fail(f"regression runner for {start} exit {cp.returncode}")
+            st = json.loads(out.read_text())
+            missing = [i for i in ids if i not in st]
+            bad = {i: st[i] for i in ids if st.get(i) not in (None, "ok")}
+            if missing:
+                fail(f"{start}: {len(missing)} qualified tests not found, e.g. {missing[0]}")
+            if bad:
+                k = next(iter(bad))
+                fail(f"{start}: {len(bad)} qualified tests not passing, e.g. {k} {bad[k]}")
+            ok(f"qualified regression {start}", f"{len(ids)}/{len(ids)}")
+
+        if stress:
+            s = Path(td) / "stress.py"
+            s.write_text(STRESS)
+            cp = run([sys.executable, "-I", "-B", str(s), str(work), str(stress)], work, timeout=7200)
+            if cp.returncode != 0:
+                fail(f"AC-09 stress: {cp.stdout.strip()} (runs failed)")
+            ok("AC-09 concurrency stress", f"runs, failures = {cp.stdout.strip()}")
+
+        if any(p.name == "__pycache__" or p.suffix == ".pyc" for p in work.rglob("*")):
+            fail("bytecode written during run")
+
+    cp = run([sys.executable, "-I", "-B", "verify_zero.py"], CORE, timeout=900)
+    tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+    if cp.returncode != 0:
+        print("\n".join(tail[-15:]))
+        fail(f"core verifier exit {cp.returncode}")
+    ok("core package verifier", tail[-1][:110] if tail else "exit 0")
+
+    pins = [l.split("  ", 1) for l in (KIT / "CORE_R8_PIN.txt").read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.startswith("#")]
+    core_have = set(tree_files(CORE.parent))
+    if core_have != {rel for _, rel in pins}:
+        fail(f"core file set differs from CORE_R8_PIN.txt: extra {sorted(core_have - {r for _, r in pins})[:3]}, "
+             f"missing {sorted({r for _, r in pins} - core_have)[:3]}")
+    for h, rel in pins:
+        if sha256(REPO / rel) != h:
+            fail(f"core file differs from the R8-pinned archive member: {rel}")
+    ok("core matches the R8-pinned Zero R1 archive", f"{len(pins)} files byte-for-byte (kit/CORE_R8_PIN.txt)")
+    if "--r8-zip" in sys.argv:
+        z = sys.argv[sys.argv.index("--r8-zip") + 1]
+        cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "verify_zero.py"), "extract", z, str(REPO / "core")], REPO)
+        print(cp.stdout.strip())
+        if cp.returncode != 0:
+            fail(f"R8 archive extract check exit {cp.returncode}")
+        ok("R8 archive extract check", z)
+
+    if snapshot() != before:
+        fail("repository files changed during the run")
+    ok("repository unchanged after run")
+    print("SLIM ZERO: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

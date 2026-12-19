@@ -2,7 +2,7 @@
 name: genesis-transport-qualification
 on:
   push:
-    paths: ["candidates/genesis-transport-r3/**", "candidates/pqc-r8/**", "zero/**", ".github/workflows/genesis-transport.yml", "requirements.txt"]
+    paths: ["candidates/genesis-transport-r3/**", "candidates/pqc-r8/**", "core/**", ".github/workflows/genesis-transport.yml", "requirements.txt"]
   workflow_dispatch:
 jobs:
   qualify:
@@ -18,8 +18,8 @@ jobs:
         run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
       - name: Frozen Skyfall model (read from the frozen zip; hash-pinned)
         run: |
-          Z=$(find zero -name "03_Skyfall_RevB_R2.zip" | head -1)
-          [ -n "$Z" ] || { echo "03_Skyfall_RevB_R2.zip not found under zero/"; exit 1; }
+          Z=$(find core -name "03_Skyfall_RevB_R2.zip" | head -1)
+          [ -n "$Z" ] || { echo "03_Skyfall_RevB_R2.zip not found under core/"; exit 1; }
           python3 -I -B -c "import sys, zipfile, hashlib, os
           z = zipfile.ZipFile(sys.argv[1]); n = [x for x in z.namelist() if x.endswith('skyfall/model.py')]
           if len(n) != 1: sys.exit('expected one skyfall/model.py, found %r' % n)
