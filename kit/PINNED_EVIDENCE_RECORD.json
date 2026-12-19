@@ -10,8 +10,10 @@
    "canonical/azimuth/AZIMUTH_CR001_REV3_CANONICAL_SOURCE.zip",
    "skyfall_buffer_leap_clean_frozen_v48_1_3.zip",
    "Zervan_v42_1_1_ROOT_OVERLAY.zip",
-   "Spider_R2_Full_Persona_Correction_Candidate.zip"
-  ]
+   "Spider_R2_Full_Persona_Correction_Candidate.zip",
+   "skyfall_mobius_clean_frozen_v48_1_1.zip"
+  ],
+  "parent_package_note": "skyfall_mobius_clean_frozen_v48_1_1.zip supplied by AJ (Human Gate) on 2026-12-19; zip SHA-256 06cf22e8…ccf7a and manifest 2e8a7ac8…5320 equal the pins in the v48.1.3 PARENT_REFERENCE; 12/12 manifest entries verify."
  },
  "exceptions": [
   {
@@ -209,26 +211,8 @@
    "sha256": "903e785f1b107abb628248f2c3eedb76546e8ff45f55d9c3c42cebf1cc2f877a",
    "state": "UNRESOLVED",
    "reference": null,
-   "reason": "Digest of the frozen predecessor package SKYFALL Mobius Superposition Logical Modulus vTemporal.48.1.1 (zip, its manifest, its identity). That package is not in Zero, Central (all history) or the R8 archives; lineage pin only.",
-   "bytes_available": false
-  },
-  {
-   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json",
-   "key": "/parent/manifest_sha256",
-   "sha256": "2e8a7ac8ad55355ce0db80bb965f5e57360235f52dc867f09136ff020ea75320",
-   "state": "UNRESOLVED",
-   "reference": null,
-   "reason": "Digest of the frozen predecessor package SKYFALL Mobius Superposition Logical Modulus vTemporal.48.1.1 (zip, its manifest, its identity). That package is not in Zero, Central (all history) or the R8 archives; lineage pin only.",
-   "bytes_available": false
-  },
-  {
-   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json",
-   "key": "/parent/zip_sha256",
-   "sha256": "06cf22e8936bc5a5e7aea58ba273003f69326884bfc5f840e8e7d08a013ccf7a",
-   "state": "UNRESOLVED",
-   "reference": null,
-   "reason": "Digest of the frozen predecessor package SKYFALL Mobius Superposition Logical Modulus vTemporal.48.1.1 (zip, its manifest, its identity). That package is not in Zero, Central (all history) or the R8 archives; lineage pin only.",
-   "bytes_available": false
+   "reason": "Computed identity receipt of the SKYFALL v48.1.1 parent (a hash computed over its 248 identities, not a file). The parent package is in this tree as skyfall_mobius_clean_frozen_v48_1_1.zip (zip and manifest digests resolve); its validator validate_skyfall_mobius.py recomputes this value: status PASS, identity_sha256 903e785f…877a (Seat C, 2026-12-19).",
+   "recomputed_by": "skyfall_mobius_clean_frozen_v48_1_1.zip!skyfall_mobius_clean_frozen_v48_1_1/validate_skyfall_mobius.py"
   },
   {
    "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json",
@@ -236,8 +220,8 @@
    "sha256": "903e785f1b107abb628248f2c3eedb76546e8ff45f55d9c3c42cebf1cc2f877a",
    "state": "UNRESOLVED",
    "reference": null,
-   "reason": "Digest of the frozen predecessor package SKYFALL Mobius Superposition Logical Modulus vTemporal.48.1.1 (zip, its manifest, its identity). That package is not in Zero, Central (all history) or the R8 archives; lineage pin only.",
-   "bytes_available": false
+   "reason": "Computed identity receipt of the SKYFALL v48.1.1 parent (a hash computed over its 248 identities, not a file). The parent package is in this tree as skyfall_mobius_clean_frozen_v48_1_1.zip (zip and manifest digests resolve); its validator validate_skyfall_mobius.py recomputes this value: status PASS, identity_sha256 903e785f…877a (Seat C, 2026-12-19).",
+   "recomputed_by": "skyfall_mobius_clean_frozen_v48_1_1.zip!skyfall_mobius_clean_frozen_v48_1_1/validate_skyfall_mobius.py"
   },
   {
    "record": "canonical/v47.8/COMPONENT_REGISTRY.json",
