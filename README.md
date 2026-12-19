@@ -43,7 +43,11 @@ Corrections carried in `layer1/` (each was verified in the measurement run):
 2. AC-09 ledger lock race fixed (`candidate/v40/runtime/transition_writer.py`): 0 failures in 4,000 runs vs 9–64 per 1,000 before.
 3. `Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE.zip` restored (read by release authority).
 4. Executable bits restored on `tools/pmc_admit.sh` and `tools/pmc_seal.sh` (lost inside the frozen spine zip).
-5. `VERSION_REFERENCES.json` regenerated over the slim view (2,861 entries; `--check` CURRENT).
+5. v48.1.3 Version-Reference Authority Correction (Human Gate approved 2026-12-19): release-family-agnostic
+   scanner and classifier bound to `VERSION.json`, inventory schema 2.0 regenerated over the slim view
+   (3,015 entries), release-authority validator checks the inventory, focused tests. Built from the original
+   correction package files, merged onto the later validator checks (Architecture Friction, GOLD), with the
+   compact spelling `v4813` classified as the active release and the scanner's read-only `--check` kept.
 
 ## Provenance
 Everything removed from this branch is still on `main` at `3b9c238` and in the frozen archives the R8 manifest pins:

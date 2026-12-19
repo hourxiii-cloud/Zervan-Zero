@@ -131,6 +131,15 @@ try:
             fail('component registry parent release mismatch')
         if registry.get('canonical_parent_commit') != cfg.get('parent_canonical_commit'):
             fail('component registry parent commit mismatch')
+    # The repository-wide reference inventory is historical/indexing evidence,
+    # not an authority selector. It must nevertheless be bound to the same
+    # release selected by VERSION.json so it cannot silently lag a promotion.
+    inventory = json.loads(read("VERSION_REFERENCES.json"))
+    if inventory.get("native_version") != version:
+        fail("VERSION_REFERENCES.json native_version disagrees with VERSION.json")
+    if inventory.get("authority_selector") != "VERSION.json":
+        fail("VERSION_REFERENCES.json does not declare VERSION.json as authority selector")
+
 except (OSError, ValueError, TypeError) as exc:
     fail(f'validation error: {exc}')
 if errors:
@@ -138,4 +147,4 @@ if errors:
     for error in errors:
         print(' -', error)
     sys.exit(1)
-print('PASS: active release identity, references, initiation order, canonical entry, registry, controls, README')
+print("PASS: active release identity, references, initiation order, canonical entry, registry, controls, README, version-reference inventory")
