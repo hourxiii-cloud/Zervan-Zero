@@ -48,6 +48,10 @@ Corrections carried in `layer1/` (each was verified in the measurement run):
    (3,015 entries), release-authority validator checks the inventory, focused tests. Built from the original
    correction package files, merged onto the later validator checks (Architecture Friction, GOLD), with the
    compact spelling `v4813` classified as the active release and the scanner's read-only `--check` kept.
+6. PMC admission records (defect found by Seat B on `51a03782`): two admissions in the same second against
+   the same commit wrote one file (sequential: the second overwrote the first; concurrent: both wrote into
+   one record). `tools/pmc_admit.sh` now claims each record file atomically (noclobber, O_EXCL); a second
+   record in the same second is named `_2`, `_3`, ...; each record states its `ADMIT_ID`.
 
 ## Provenance
 Everything removed from this branch is still on `main` at `3b9c238` and in the frozen archives the R8 manifest pins:

@@ -55,11 +55,26 @@ CUR_FP="$(
     | awk '{print $1}'
 )"
 
-ADMIT_ID="$(date -u +"%Y%m%dT%H%M%SZ")_$(git rev-parse --short HEAD 2>/dev/null || echo "nogit")"
+ADMIT_BASE="$(date -u +"%Y%m%dT%H%M%SZ")_$(git rev-parse --short HEAD 2>/dev/null || echo "nogit")"
+
+# Claim a record file that does not exist yet. With noclobber, ">" opens with O_EXCL, so the
+# claim is atomic: two admissions in the same second (or at the same time) never share a
+# record. The first record keeps the original name; later ones get _2, _3, ...
+ADMIT_ID="$ADMIT_BASE"
+n=1
+until ( set -o noclobber; : > "${LOG_DIR}/pmc_admit_${ADMIT_ID}.txt" ) 2>/dev/null; do
+  if [[ ! -d "$LOG_DIR" || ! -w "$LOG_DIR" || $n -ge 10000 ]]; then
+    echo "ERROR: cannot create a new admission record in ${LOG_DIR}"
+    exit 5
+  fi
+  n=$((n + 1))
+  ADMIT_ID="${ADMIT_BASE}_${n}"
+done
 OUT="${LOG_DIR}/pmc_admit_${ADMIT_ID}.txt"
 
 {
   echo "PMC ADMIT RECORD"
+  echo "ADMIT_ID: ${ADMIT_ID}"
   echo "UTC: $(ts)"
   echo "REPO: $(git remote get-url origin 2>/dev/null || echo 'no-origin')"
   echo "HEAD: $(git rev-parse HEAD 2>/dev/null || echo 'nogit')"
