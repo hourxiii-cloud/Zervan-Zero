@@ -2,9 +2,9 @@
 name: pqc-r16-existing-regression
 on:
   push:
-    paths: ["kit/qualification/**", ".github/workflows/pqc-r16.yml"]
+    paths: ["kit/qualification/**", ".github/workflows/pqc-r16.yml", "candidates/pqc-r8/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
   pull_request:
-    paths: ["kit/qualification/**", ".github/workflows/pqc-r16.yml"]
+    paths: ["kit/qualification/**", ".github/workflows/pqc-r16.yml", "candidates/pqc-r8/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

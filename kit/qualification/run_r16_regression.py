@@ -21,6 +21,7 @@ nothing is written inside the repository.
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -61,12 +62,19 @@ def env():
 
 
 def run(name, cmd, cwd, log_dir, timeout=3600):
+    """Run a fixed argument list (no shell). A timeout is recorded as a failed step, never an escape."""
     t = time.time()
-    p = subprocess.run(cmd, cwd=cwd, env=env(), capture_output=True, text=True, timeout=timeout)
+    try:
+        p = subprocess.run(cmd, cwd=cwd, env=env(), capture_output=True, text=True, timeout=timeout)
+        stdout, stderr, code = p.stdout, p.stderr, p.returncode
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        stderr = f"TIMEOUT after {timeout} s"
+        code = -1
     with open(os.path.join(log_dir, name + ".log"), "w", encoding="utf-8") as f:
-        f.write(p.stdout + ("\n--- stderr ---\n" + p.stderr if p.stderr else ""))
-    lines = [l.strip() for l in p.stdout.splitlines() if l.strip()]
-    return {"step": name, "exit": p.returncode, "seconds": round(time.time() - t, 1),
+        f.write(stdout + ("\n--- stderr ---\n" + stderr if stderr else ""))
+    lines = [l.strip() for l in stdout.splitlines() if l.strip()]
+    return {"step": name, "exit": code, "seconds": round(time.time() - t, 1),
             "last_line": lines[-1][:200] if lines else ""}
 
 
@@ -84,11 +92,22 @@ def main():
     if not args:
         print(__doc__)
         return 64
-    out = os.path.abspath(args[0])
-    if out == REPO or out.startswith(REPO + os.sep):
-        print("refusing to write inside the repository")
+    out = os.path.realpath(args[0])
+    repo = os.path.realpath(REPO)
+    if out == repo or out.startswith(repo + os.sep) or repo.startswith(out + os.sep):
+        print("refusing to write inside (or above) the repository")
         return 2
     trials = args[args.index("--trials") + 1] if "--trials" in args else "200"
+    if not trials.isdigit() or int(trials) < 1:
+        print("--trials must be a positive integer")
+        return 2
+    # Fresh output every run: a report left by an earlier run can never be read as this run's.
+    for stale in ("logs", "pqc", "model.py", "R16_REPORT.json", "R16_REPORT.md"):
+        sp = os.path.join(out, stale)
+        if os.path.islink(sp) or os.path.isfile(sp):
+            os.remove(sp)
+        elif os.path.isdir(sp):
+            shutil.rmtree(sp)
     logs = os.path.join(out, "logs")
     os.makedirs(logs, exist_ok=True)
     rep = {"requirement": "R-16", "title": "Existing regression still passes",
@@ -119,6 +138,7 @@ def main():
              "--model", model, "--kat", os.path.join(REPO, "kit", "vectors", "acvp"),
              "--wycheproof", os.path.join(REPO, "kit", "vectors", "wycheproof"), "--trials", trials], REPO, logs)
     rep["steps"].append(q)
+    checks.append(("PQC R8 qualification completed (exit 0)", q["exit"] == 0))
     report = os.path.join(out, "pqc", "QUALIFICATION_REPORT.json")
     gate = run("3_ci_gate", [sys.executable, "-I", "-B", os.path.join(REPO, "kit", "tools", "ci_gate.py"), report],
                REPO, logs)
