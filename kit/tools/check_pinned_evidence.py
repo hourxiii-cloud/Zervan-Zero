@@ -44,6 +44,12 @@ FILEISH = re.compile(r"(/|\.[A-Za-z][A-Za-z0-9]{0,7}$|^VERSION$|^README$|^Makefi
 STEM_SUFFIXES = ("", "_path", "_file", "_archive", "_zip")
 
 
+def safe(text):
+    """Printable single line: control characters (newlines included) are escaped, so record content cannot
+    start a new output line such as a CI workflow command."""
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in str(text))
+
+
 def sha_bytes(b):
     return hashlib.sha256(b).hexdigest()
 
@@ -207,6 +213,11 @@ def main():
             for f in files:
                 p = os.path.join(d, f)
                 archive_hash.setdefault(sha(p), []).append(os.path.relpath(p, repo).replace(os.sep, "/"))
+    for key, e in listed.items():
+        if e.get("bytes_in_kit_archive") and e["bytes_in_kit_archive"] not in archive_hash.get(key[2], []):
+            problems.append(f"KIT ARCHIVE COPY MISSING OR WRONG: {e['bytes_in_kit_archive']} for sha256 {key[2][:16]}…")
+        if e.get("bytes_in_tree") and e["bytes_in_tree"] not in by_hash.get(key[2], []):
+            problems.append(f"RECORDED LOCATION WRONG: {e['bytes_in_tree']} does not hold sha256 {key[2][:16]}…")
     items, errors = collect(root)
     problems += errors
     counts, hit, states = {}, set(), {}
@@ -227,12 +238,6 @@ def main():
             problems.append(f"PATH LEAVES THE TREE: {where} pinned by {key[0]} {key[1]}")
             continue
         e = listed.get(key)
-        if e is not None and e.get("bytes_in_kit_archive"):
-            if e["bytes_in_kit_archive"] not in archive_hash.get(key[2], []):
-                problems.append(f"KIT ARCHIVE COPY MISSING OR WRONG: {e['bytes_in_kit_archive']} for sha256 {key[2][:16]}…")
-        if e is not None and e.get("bytes_in_tree"):
-            if e["bytes_in_tree"] not in by_hash.get(key[2], []):
-                problems.append(f"RECORDED LOCATION WRONG: {e['bytes_in_tree']} does not hold sha256 {key[2][:16]}…")
         if e is None:
             problems.append(f"UNLISTED {state}: {it[4] or '(no path)'} sha256 {key[2][:16]}… at {key[0]} {key[1]}")
         elif e["state"] != state:
@@ -248,7 +253,7 @@ def main():
     if problems:
         print("PINNED EVIDENCE: FAIL")
         for p in problems:
-            print(" -", p)
+            print(" -", safe(p))
         return 1
     print("PINNED EVIDENCE: PASS")
     return 0
