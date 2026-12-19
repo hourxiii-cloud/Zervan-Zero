@@ -1,47 +1,67 @@
-# Zervan-Zero
+# Zervan-Zero — Slim
 
 **Genesis vTemporal.51.1.0 · Rev-B · GPU Functional Baseline**
 Human Gate: AJ (sole authority) · Table: Seat B + Seat C · Gemini: No Seat
-Version: `51.1.0-revB` (see `VERSION`). No canon promotion is made by this repository.
+Version: `51.1.0-revB` (see `VERSION`). No canon promotion is made by this repository. P-256 remains authorized.
 
-Zero is the clean, referenceable baseline any enterprise architecture can build from. This repository holds it
-frozen exactly as approved, with candidate work kept separate and labeled.
+This is the slim Zero: Zervan itself, with the development, testing and history material moved out of the way.
+What Zervan needs to run is here; what proves it works sits beside it in `kit/`; the frozen source packages it was
+taken from stay on `main` and under their tags as provenance.
 
-## Layout and status labels
+## Layout
 | Path | Status | Contents |
 |---|---|---|
-| `zero/` | FROZEN-CURRENT | The instantiation set, extracted file by file from the frozen packages |
+| `core/` | FROZEN-CURRENT | Zero R1 instantiation package, unchanged: 12 files, byte-identical to the R8-pinned archive (`c2658a1f…fdc48`) |
+| `layer1/` | SLIM CANDIDATE (Human Gate review) | 677 files: the Layer 1 system Zervan runs, taken from the frozen Layer 1 rebuilt spine plus the corrections listed below |
+| `candidates/pqc-r8/` | FROZEN (tag `v52.0.0-rc.5`), not canon | PQC R8, byte-identical to the tagged tree |
+| `candidates/genesis-transport-r3/` | FROZEN (tag `gtx-revB-r3`), not canon | Genesis Transport R3, byte-identical to the tagged tree |
+| `kit/` | Verification kit | Tests and validators for `layer1/` (290 files, mirrored paths), test vectors, `verify_slim.py`, `tools/` |
 | `manifests/` | FROZEN-CURRENT | R8 manifest, FULL AND CLEAN FREEZE (AJ), SHA-256 `e8039742…99c0` |
-| `candidates/pqc-r3/` | NONCANONICAL-CANDIDATE | PQC clean replacement, B2 candidate R5, frozen as v52.0.0-rc.2 (not qualified) |
-| `tools/` | Repository tooling | `verify_zero.py` (frozen-package verification), `ci_gate.py` |
 
-Instantiation set (from the R8 manifest):
-| Package | SHA-256 |
-|---|---|
-| Zero R1 | `c2658a1fbea43caf8c9c585b46f61ea80e7dcca9cbbf3633844e4a15a30fdc48` |
-| Layer 1 rebuilt | `9b6e913ea39cc09a32264e672e948b439e94e995fa45320ac57baf57b20dceff` |
-| Flow/Submask | `b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07` |
+## Verify
+```
+python3 -m pip install jsonschema==4.26.0
+python3 -I -B kit/verify_slim.py
+```
+`verify_slim.py` checks every file against `kit/SLIM_SHA256SUMS.txt` (nothing missing, nothing unlisted), assembles
+`layer1/` + `kit/layer1/` in a temporary directory, and runs the gates, `make check`, release authority, the Layer 1
+harnesses, the qualified regression list and the core verifier. The repository is never written. The candidates are
+qualified by their own workflows (`.github/workflows/pqc-candidate.yml`, `genesis-transport.yml`).
 
-## Bringing frozen packages in
-GitHub refuses single files over 100 MB, and Layer 1 is 250 MB, so packages are extracted and committed as files,
-not as zips. For each package:
-```
-python3 -I -B tools/verify_zero.py zip <package.zip>
-# extract into zero/<name>/ (nested component zips may be extracted into a folder of the same name minus .zip)
-python3 -I -B tools/verify_zero.py extract <package.zip> zero/<name>/
-```
-`extract` PASS proves every file in the frozen zip is present byte-for-byte, with nothing extra. Commit only after PASS.
-`python3 -I -B tools/verify_zero.py list` shows every package in the R8 manifest with its status label.
+## How `layer1/` was chosen (measured, not assumed)
+Source: the frozen Layer 1 rebuilt spine (digest `94f34813…e461`, 1,024 files) plus the five Truth-Sync R1 overlay
+files, the AC-09 fix and the one runtime dependency the spine had lost. Every gate, test, validator, harness and
+operation was run under `strace` and each file was classed by what actually opened or cited it, then a reference
+closure was taken to a fixed point:
+- **Kept (677):** 99 canon, 289 data, 32 runtime, 255 cited by kept files, plus 2 FastCDC profile files cited by kept documents in lower case (`chunking/fastcdc/1/...`), found by a case-insensitive recheck. The folder was renamed from `Chunking/FastCDC/1/` to `chunking/fastcdc/1/` (Human Gate, 2026-12-19) so the documented paths and the `zervan://chunking/fastcdc/1` identifier resolve on case-sensitive file systems.
+- **Kit (290):** 151 tests and 137 validators, plus 2 data files they read (a promotion schema and the Skyfall buffer-leap config), found by a split-path recheck. Zervan does not need them to run; they prove it.
+- **Left on `main` (59):** files nothing opened or cited (listed in `kit/LEFT_ON_MAIN.txt`).
+
+Corrections carried in `layer1/` (each was verified in the measurement run):
+1. Truth-Sync R1: C-1 inherited bindings, C-3 read-only Ring 5 preflight, C-4 AC-06 seam forms, C-6 README
+   governance lines.
+2. AC-09 ledger lock race fixed (`candidate/v40/runtime/transition_writer.py`): 0 failures in 4,000 runs vs 9–64 per 1,000 before.
+3. `Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE.zip` restored (read by release authority).
+4. Executable bits restored on `tools/pmc_admit.sh` and `tools/pmc_seal.sh` (lost inside the frozen spine zip).
+5. v48.1.3 Version-Reference Authority Correction (Human Gate approved 2026-12-19): release-family-agnostic
+   scanner and classifier bound to `VERSION.json`, inventory schema 2.0 regenerated over the slim view
+   (3,015 entries), release-authority validator checks the inventory, focused tests. Built from the original
+   correction package files, merged onto the later validator checks (Architecture Friction, GOLD), with the
+   compact spelling `v4813` classified as the active release and the scanner's read-only `--check` kept.
+6. PMC admission records (defect found by Seat B on `51a03782`): two admissions in the same second against
+   the same commit wrote one file (sequential: the second overwrote the first; concurrent: both wrote into
+   one record). `tools/pmc_admit.sh` now claims each record file atomically (noclobber, O_EXCL); a second
+   record in the same second is named `_2`, `_3`, ...; each record states its `ADMIT_ID`.
+
+## Provenance
+Everything removed from this branch is still on `main` at `3b9c238` and in the frozen archives the R8 manifest pins:
+Zero R1 `c2658a1f…fdc48`, Layer 1 rebuilt `9b6e913e…dceff`, Flow/Submask `b7f4fd98…6b07`. Earlier PQC and Genesis
+Transport candidates remain under tags `v52.0.0-rc.1`…`rc.4` and `gtx-revB-r2`.
 
 ## Versioning rule
-- The repository starts at `v51.1.0-revB`: the frozen baseline, unchanged by being moved here.
-- The PQC work travels as `v52.0.0-rc`. A major version is earned by a breaking change: replacing P-256 with
-  ML-KEM/ML-DSA means old and new endpoints cannot interoperate.
-- `v52.0.0` is tagged only together with a Human-Gate-signed cutover record.
+- The repository is at `v51.1.0-revB`, the frozen baseline.
+- The PQC work travels as `v52.0.0-rc`. `v52.0.0` is tagged only together with a Human-Gate-signed cutover record.
 
 ## Codespaces
-`.devcontainer/` pins Python 3.13, `cryptography==50.0.1` (test reference) and Rust 1.97.0 (the PQC candidate's native
-vault, `candidates/pqc-r3/native/zvault`), and raises the container's lockable-memory limit, which the vault needs.
-CI (`.github/workflows/pqc-candidate.yml`) runs the candidate's qualification on every change to it. `tools/ci_gate.py`
-fails the build on any integrity problem, any failed test, or any non-PASS result that is not a known, tracked open
-item (today: R-16 and R-19 NOT RUN, DEV-1 NOT IMPLEMENTED), so a new failure cannot hide behind an old one.
+`.devcontainer/` pins Python 3.13, `cryptography==50.0.1` and Rust 1.97.0 (the PQC native vault,
+`candidates/pqc-r8/native/zvault`), and raises the lockable-memory limit the vault needs.

@@ -1,0 +1,173 @@
+{
+ "candidate/v42/tests::test_v42_regression.CandidateV42RegressionTests.test_promoted_identity": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::setUpClass (test_post_promotion_integrity.PostPromotionIntegrityTests)": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::setUpClass (test_pre_promotion_verification.PrePromotionVerificationTests)": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_validator": {
+  "reason": "HISTORY / HISTORICAL-VERSION: v41-to-canonical transition record; needs promotion commit history and asserts the v41.0 transition state"
+ },
+ "tests::test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_version_unchanged": {
+  "reason": "HISTORY / HISTORICAL-VERSION: v41-to-canonical transition record; needs promotion commit history and asserts the v41.0 transition state"
+ },
+ "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate_branch": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_implementation_identity": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_not_canonical": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_validator": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_version": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_development_branch": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_entry_candidate_not_canonical": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_initiation_candidate": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_readme_does_not_own_version_authority": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_readme_has_active_version": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_readme_is_orientation": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_validator_positive": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_version_file": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_version_json_candidate": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_version_json_not_canonical": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_native_v41_entry.NativeV41EntryTests.test_version_json_version": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_validator": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_version": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_promotion_completion_receipt.PromotionCompletionReceiptTests.test_validator": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_ring7_aggregate_closure.Ring7AggregateClosureTests.test_static_validator": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_ring8_aggregate_promotion_closure.Ring8AggregatePromotionClosureTests.test_validator": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_stability_receipt.StabilityReceiptTests.test_validator": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_transition_receipt.TransitionReceiptTests.test_validator_positive": {
+  "reason": "HISTORICAL-VERSION: asserts a v40/v41/v42.0-era release or promotion state, not the active v48.1.3 release"
+ },
+ "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_17_structured_repeating_one_third_terminates_and_requires_scar": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_18_structured_repeating_two_thirds_terminates_and_requires_scar": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_19_normal_numeric_one_third_does_not_trigger": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_20_free_form_prose_does_not_trigger": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_fixture_22_unknown_thirds_condition_terminates_without_fabrication": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_activation_rejects_unbound_action_handler_registry": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_01_valid_activation_enters_active_and_writes_event_one": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_02_authority_drift_during_initialization_stops": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_05_permitted_action_writes_intent_and_result": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_06_explicit_route_replacement_latches_gate_without_execution": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_07_direct_route_drift_invokes_audit_stop": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_08_prohibited_action_latches_gate_without_execution": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_09_undeclared_action_invokes_audit_stop": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_10_explicit_audit_fail_interrupts_active_contract": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_11_human_gate_latch_blocks_permitted_action": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_12_human_gate_denial_enters_terminal_stopped": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_13_human_gate_approval_requires_new_contract": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_14_runtime_cannot_synthesize_human_gate_approval": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_19_missing_completion_criterion_stops": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_20_complete_criteria_enter_terminal_complete": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_21_reentry_from_stopped_is_rejected": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_22_reentry_from_complete_is_rejected": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_fixture_23_default_control_route_has_no_repository_side_effect": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.test_registered_action_handler_failure_invokes_audit_stop": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_controls.OperationalContractTests.test_active_contract_is_bound_to_current_canonical_head": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_controls.OperationalContractTests.test_contract_rejects_canonical_hash_drift": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_controls.OperationalContractTests.test_historical_contract_is_not_reclassified_as_active": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ },
+ "tests::test_v40_candidate_controls.OperationalContractTests.test_historical_wave0_contract_remains_immutable_and_bound": {
+  "reason": "HISTORY: needs Central commit/branch history absent from the spine (pinned canonical commits, origin/candidate/v41-complete, promotion commits)"
+ }
+}
