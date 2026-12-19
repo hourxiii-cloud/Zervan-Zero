@@ -200,7 +200,7 @@ def main() -> int:
         ok("assembled layer1 + kit/layer1 in a temporary directory", "no shared paths")
 
         cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "check_pinned_evidence.py"), str(work),
-                  str(KIT / "PINNED_EVIDENCE_RECORD.json")], REPO)
+                  str(KIT / "PINNED_EVIDENCE_RECORD.json"), str(KIT / "historical_pins")], REPO)
         tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
         if cp.returncode != 0:
             print("\n".join(tail[-30:]))

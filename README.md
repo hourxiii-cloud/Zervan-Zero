@@ -64,6 +64,8 @@ Corrections carried in `layer1/` (each was verified in the measurement run):
    (199) on every run. 165 resolve directly; the other 34 are listed with reasons and the location of their
    bytes in `kit/PINNED_EVIDENCE_RECORD.json` (28 in this tree at another path, 4 only in the Central archive,
    2 computed identity receipts of the Skyfall v48.1.1 parent, recomputed by its validator).
+   The 4 superseded versions are also copied byte-for-byte into `kit/historical_pins/<Central commit>/<path>`,
+   and the check confirms each copy, so every pinned byte is inside Zero.
 
 ## Provenance
 Everything removed from this branch is still on `main` at `3b9c238` and in the frozen archives the R8 manifest pins:
