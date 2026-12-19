@@ -13,6 +13,8 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 | `LEFT_ON_MAIN.txt` | The 59 Layer 1 files that nothing opened or cited; they stay on `main` |
 | `tools/verify_zero.py` | Frozen-package verifier against the R8 manifest (one line changed: repository root is two folders up) |
 | `tools/ci_gate.py` | PQC qualification gate used by CI (unchanged) |
+| `tools/check_pinned_evidence.py` | Resolves every SHA-256 file pin in the Layer 1 records (run by `verify_slim.py`) |
+| `PINNED_EVIDENCE_RECORD.json` | Pins that do not resolve to current bytes, each with its reason and where the pinned bytes are |
 | `vectors/` | NIST ACVP and Wycheproof vectors used by the PQC qualification (unchanged) |
 
 Some validators and the PMC seal read `tests/`; that is why `verify_slim.py` assembles `layer1/` and `kit/layer1/`

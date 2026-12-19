@@ -12,6 +12,8 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
      that the list does not name (no silent additions).
   2. Assembly: layer1/ and kit/layer1/ are copied together into a temporary directory. They never share a
      path. Nothing in the repository is written.
+  2b. Pinned evidence: every SHA-256 file pin in the JSON records resolves to the pinned bytes, or is
+     listed with its reason in kit/PINNED_EVIDENCE_RECORD.json (kit/tools/check_pinned_evidence.py).
   3. A synthetic single-commit Git context is created for the copy (disclosed substitution: the layer ships
      without Git history; several gates use `git ls-files`; history-pinned tests stay excluded, see
      kit/EXCLUDED_TESTS.json).
@@ -196,6 +198,14 @@ def main() -> int:
         if clashes:
             fail(f"layer1/ and kit/layer1/ share {len(clashes)} path(s), e.g. {clashes[0]}")
         ok("assembled layer1 + kit/layer1 in a temporary directory", "no shared paths")
+
+        cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "check_pinned_evidence.py"), str(work),
+                  str(KIT / "PINNED_EVIDENCE_RECORD.json")], REPO)
+        tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+        if cp.returncode != 0:
+            print("\n".join(tail[-30:]))
+            fail("pinned evidence: a pinned file is absent or changed and not in kit/PINNED_EVIDENCE_RECORD.json")
+        ok("pinned evidence (registered source paths and preserved hash references)", tail[0][:110])
 
         g = lambda *a: run(["git", "-c", "user.name=slim-zero", "-c", "user.email=slim-zero@local", *a], work)
         for args in (("init", "-q", "-b", "main"), ("add", "-A"), ("commit", "-q", "-m", "slim Zero synthetic context")):
