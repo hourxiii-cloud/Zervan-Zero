@@ -12,7 +12,7 @@ taken from stay on `main` and under their tags as provenance.
 | Path | Status | Contents |
 |---|---|---|
 | `core/` | FROZEN-CURRENT | Zero R1 instantiation package, unchanged: 12 files, byte-identical to the R8-pinned archive (`c2658a1f…fdc48`) |
-| `layer1/` | SLIM CANDIDATE (Human Gate review) | 682 files: the Layer 1 system Zervan runs, taken from the frozen Layer 1 rebuilt spine plus the corrections listed below |
+| `layer1/` | SLIM CANDIDATE (Human Gate review) | 684 files: the Layer 1 system Zervan runs, taken from the frozen Layer 1 rebuilt spine plus the corrections listed below |
 | `candidates/pqc-r8/` | FROZEN (tag `v52.0.0-rc.5`), not canon | PQC R8, byte-identical to the tagged tree |
 | `candidates/genesis-transport-r3/` | FROZEN (tag `gtx-revB-r3`), not canon | Genesis Transport R3, byte-identical to the tagged tree |
 | `kit/` | Verification kit | Tests and validators for `layer1/` (290 files, mirrored paths), test vectors, `verify_slim.py`, `tools/` |
@@ -33,7 +33,7 @@ Source: the frozen Layer 1 rebuilt spine (digest `94f34813…e461`, 1,024 files)
 files, the AC-09 fix and the one runtime dependency the spine had lost. Every gate, test, validator, harness and
 operation was run under `strace` and each file was classed by what actually opened or cited it, then a reference
 closure was taken to a fixed point:
-- **Kept (682):** 99 canon, 289 data, 32 runtime, 255 cited by kept files, plus 2 FastCDC profile files cited by kept documents in lower case (`chunking/fastcdc/1/...`), found by a case-insensitive recheck. Plus the 5 pinned frozen sources restored for instantiation (item 7 below). The folder was renamed from `Chunking/FastCDC/1/` to `chunking/fastcdc/1/` (Human Gate, 2026-12-19) so the documented paths and the `zervan://chunking/fastcdc/1` identifier resolve on case-sensitive file systems.
+- **Kept (684):** 99 canon, 289 data, 32 runtime, 255 cited by kept files, plus 2 FastCDC profile files cited by kept documents in lower case (`chunking/fastcdc/1/...`), found by a case-insensitive recheck. Plus the 7 pinned frozen sources restored for instantiation (item 7 below). The folder was renamed from `Chunking/FastCDC/1/` to `chunking/fastcdc/1/` (Human Gate, 2026-12-19) so the documented paths and the `zervan://chunking/fastcdc/1` identifier resolve on case-sensitive file systems.
 - **Kit (290):** 151 tests and 137 validators, plus 2 data files they read (a promotion schema and the Skyfall buffer-leap config), found by a split-path recheck. Zervan does not need them to run; they prove it.
 - **Left on `main` (59):** files nothing opened or cited (listed in `kit/LEFT_ON_MAIN.txt`).
 
@@ -54,13 +54,15 @@ Corrections carried in `layer1/` (each was verified in the measurement run):
    record in the same second is named `_2`, `_3`, ...; each record states its `ADMIT_ID`.
 7. Pinned evidence restored (2026-12-19, found while preparing instantiation): the Layer 1 initiation statement
    requires inherited dependencies to resolve "through the registered source paths and preserved hash
-   references". Five pinned frozen sources were not in the frozen Layer 1 spine and so not in slim Zero:
+   references". Seven pinned frozen sources were not in the frozen Layer 1 spine and so not in slim Zero:
    `SPIDER_R1_CLEAN_FULL_FROZEN_STAGE.zip`, `ZERVAN_CR_2026_10_15_v4813_GOLD_CLEAN_FULL_FREEZE.zip`,
    `Zervan_v47_8_Flow_Math_Port.zip`, `canonical/azimuth/AZIMUTH_CR001_REV3_CANONICAL_SOURCE.zip`,
-   `skyfall_buffer_leap_clean_frozen_v48_1_3.zip`. Each was restored from the Central archive, byte-identical
-   to its pin. `kit/tools/check_pinned_evidence.py` now checks every pin on every run; the remaining
-   historical pins and the 5 files of the original Spider R2 delivery package that were never committed
-   anywhere are listed, with reasons, in `kit/PINNED_EVIDENCE_RECORD.json`.
+   `skyfall_buffer_leap_clean_frozen_v48_1_3.zip`, `Zervan_v42_1_1_ROOT_OVERLAY.zip`,
+   `Spider_R2_Full_Persona_Correction_Candidate.zip`. Each was restored from the Central archive, byte-identical
+   to its pin. `kit/tools/check_pinned_evidence.py` now checks every SHA-256 value in every Layer 1 JSON record
+   (199) on every run. 163 resolve directly; the other 36 are listed with reasons and the location of their
+   bytes in `kit/PINNED_EVIDENCE_RECORD.json` (28 in this tree at another path, 4 only in the Central archive,
+   4 naming the Skyfall vTemporal.48.1.1 predecessor package, which no available source holds).
 
 ## Provenance
 Everything removed from this branch is still on `main` at `3b9c238` and in the frozen archives the R8 manifest pins:

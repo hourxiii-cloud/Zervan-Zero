@@ -1,230 +1,342 @@
 {
- "schema": "zervan-slim-pinned-evidence-record/v1",
- "scope": "Every SHA-256 file pin in JSON records of the assembled Layer 1 tree (layer1/ + kit/layer1/). Checked by kit/tools/check_pinned_evidence.py from kit/verify_slim.py.",
- "restored_2026_12_19": [
-  "SPIDER_R1_CLEAN_FULL_FROZEN_STAGE.zip",
-  "ZERVAN_CR_2026_10_15_v4813_GOLD_CLEAN_FULL_FREEZE.zip",
-  "Zervan_v47_8_Flow_Math_Port.zip",
-  "canonical/azimuth/AZIMUTH_CR001_REV3_CANONICAL_SOURCE.zip",
-  "skyfall_buffer_leap_clean_frozen_v48_1_3.zip"
- ],
- "restored_from": "Zervan-Central main (archive), byte-identical to the pinned SHA-256",
+ "schema": "zervan-slim-pinned-evidence-record/v2",
+ "scope": "Every SHA-256 value in every JSON record of the assembled Layer 1 tree (layer1/ + kit/layer1/), checked by kit/tools/check_pinned_evidence.py from kit/verify_slim.py.",
+ "restored_2026_12_19": {
+  "source": "Zervan-Central main (archive), each byte-identical to its pin",
+  "files": [
+   "SPIDER_R1_CLEAN_FULL_FROZEN_STAGE.zip",
+   "ZERVAN_CR_2026_10_15_v4813_GOLD_CLEAN_FULL_FREEZE.zip",
+   "Zervan_v47_8_Flow_Math_Port.zip",
+   "canonical/azimuth/AZIMUTH_CR001_REV3_CANONICAL_SOURCE.zip",
+   "skyfall_buffer_leap_clean_frozen_v48_1_3.zip",
+   "Zervan_v42_1_1_ROOT_OVERLAY.zip",
+   "Spider_R2_Full_Persona_Correction_Candidate.zip"
+  ]
+ },
  "exceptions": [
   {
+   "record": "candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
+   "key": "/payloads[0]/sha256",
+   "sha256": "93c7ac8a2051a7e552e5dcbc639642a02f873df343f0407ff81a300bbcef1456",
+   "state": "MISSING",
+   "reference": "candidate/SPIDER_R2_PERSONA_CONTRACT.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
+   "key": "/payloads[1]/sha256",
+   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
+   "state": "MISSING",
+   "reference": "candidate/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
+   "key": "/payloads[2]/sha256",
+   "sha256": "00c0c3910431b3f42d53f5a2e1fc3d30184f5e59ff3398707de01ab1ecdf5e6a",
+   "state": "MISSING",
+   "reference": "candidate/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
    "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "README.md",
+   "key": "/payloads[0]/sha256",
    "sha256": "978889bae69cb28f4a55c763fa3ea81946075bfab6d6786b4437a80b1435ed5b",
    "state": "MISMATCH",
-   "pinned_bytes_at": "NOT IN ANY AVAILABLE SOURCE",
-   "reason": "Historical pin: the record fixed this file as it was when the record was written; the file was later changed by a later recorded step. The current file is pinned by the later record."
+   "reference": "README.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/README.md",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[10]/sha256",
+   "sha256": "00c0c3910431b3f42d53f5a2e1fc3d30184f5e59ff3398707de01ab1ecdf5e6a",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[11]/sha256",
+   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[12]/sha256",
+   "sha256": "53617f926c5236b7fd15d3ddd97b4e8a8860758dad9831e81ccef56de132893c",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_ADMISSION.json",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_ADMISSION.json",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[13]/sha256",
+   "sha256": "93c7ac8a2051a7e552e5dcbc639642a02f873df343f0407ff81a300bbcef1456",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[14]/sha256",
+   "sha256": "137d608f7b39c6ccede92b299c709f14ddd65f91425f1f4813f315dac63010f1",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[15]/sha256",
+   "sha256": "03c43972151ce52980aad9b7c08f5920ccf04fbb56ad6f084e06409276f3946b",
+   "state": "MISSING",
+   "reference": "integration/install_candidate.sh",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/install_candidate.sh",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[16]/sha256",
+   "sha256": "fd4082bd1604038ed7994cc48cb4a2291bc1767b059644cf398aab07a4f9d49d",
+   "state": "MISSING",
+   "reference": "integration/record_publication.py",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/record_publication.py",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[1]/sha256",
+   "sha256": "00c0c3910431b3f42d53f5a2e1fc3d30184f5e59ff3398707de01ab1ecdf5e6a",
+   "state": "MISSING",
+   "reference": "candidate/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[26]/sha256",
+   "sha256": "010884b360d8bda09e40c8f9ab3c089b8c15f58d7fe1d2ead0c3c398f33cedd5",
+   "state": "MISSING",
+   "reference": "verification/validate_package.py",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/verification/validate_package.py",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[2]/sha256",
+   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
+   "state": "MISSING",
+   "reference": "candidate/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[3]/sha256",
+   "sha256": "6ab9a40981d203d23428240b0871b7d931e578bcd8dbac92271db4b123cb35a3",
+   "state": "MISSING",
+   "reference": "candidate/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/candidate/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[4]/sha256",
+   "sha256": "93c7ac8a2051a7e552e5dcbc639642a02f873df343f0407ff81a300bbcef1456",
+   "state": "MISSING",
+   "reference": "candidate/SPIDER_R2_PERSONA_CONTRACT.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[5]/sha256",
+   "sha256": "d4c989cda4f7a755c02aee15ebb1d512fc5e6cad139afc5aa6b14c4542311333",
+   "state": "MISSING",
+   "reference": "integration/apply_canonical_overlay.sh",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/apply_canonical_overlay.sh",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[6]/sha256",
+   "sha256": "0f2ba96474bae1e7a19d07d44204f4d843d95879f43b125f80662a6f6f66010f",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/VERSION",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/VERSION",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[7]/sha256",
+   "sha256": "96f84b016fbaf0486a9c24d8c977b64058e56e5d3f54a24cfc2d9f69900830df",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/VERSION.json",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/VERSION.json",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[8]/sha256",
+   "sha256": "9ec93ef378b8306a87c5cfc3a849a65d11bd145feac2daf69ca308d0b9821d23",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/VERSION_AUTHORITY.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/VERSION_AUTHORITY.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
+   "key": "/payloads[9]/sha256",
+   "sha256": "e8d73b760183ed3e1367f490aed39261f7fc9741f259060bf83db748fff377ed",
+   "state": "MISSING",
+   "reference": "integration/canonical_overlay/call/INITIATION_STATEMENT_V42_5_4.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/call/INITIATION_STATEMENT_V42_5_4.md",
+   "reason": "Package-relative path: the record is the manifest of a delivery package and names files by their path inside that package. The package was committed in a different layout, so the path does not exist in the repository; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json",
+   "key": "/parent/identity_sha256",
+   "sha256": "903e785f1b107abb628248f2c3eedb76546e8ff45f55d9c3c42cebf1cc2f877a",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Digest of the frozen predecessor package SKYFALL Mobius Superposition Logical Modulus vTemporal.48.1.1 (zip, its manifest, its identity). That package is not in Zero, Central (all history) or the R8 archives; lineage pin only.",
+   "bytes_available": false
+  },
+  {
+   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json",
+   "key": "/parent/manifest_sha256",
+   "sha256": "2e8a7ac8ad55355ce0db80bb965f5e57360235f52dc867f09136ff020ea75320",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Digest of the frozen predecessor package SKYFALL Mobius Superposition Logical Modulus vTemporal.48.1.1 (zip, its manifest, its identity). That package is not in Zero, Central (all history) or the R8 archives; lineage pin only.",
+   "bytes_available": false
+  },
+  {
+   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json",
+   "key": "/parent/zip_sha256",
+   "sha256": "06cf22e8936bc5a5e7aea58ba273003f69326884bfc5f840e8e7d08a013ccf7a",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Digest of the frozen predecessor package SKYFALL Mobius Superposition Logical Modulus vTemporal.48.1.1 (zip, its manifest, its identity). That package is not in Zero, Central (all history) or the R8 archives; lineage pin only.",
+   "bytes_available": false
+  },
+  {
+   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json",
+   "key": "/validation/required_identity_sha256",
+   "sha256": "903e785f1b107abb628248f2c3eedb76546e8ff45f55d9c3c42cebf1cc2f877a",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Digest of the frozen predecessor package SKYFALL Mobius Superposition Logical Modulus vTemporal.48.1.1 (zip, its manifest, its identity). That package is not in Zero, Central (all history) or the R8 archives; lineage pin only.",
+   "bytes_available": false
   },
   {
    "record": "canonical/v47.8/COMPONENT_REGISTRY.json",
-   "reference": "canonical/geometry/FLOW_MATH_ADMISSION.json",
+   "key": "/components/relational_flow_math/admission/sha256",
    "sha256": "7a9c20172ca9aeb4cad030282d871bde399fa253b13713701376d5feefa73dc6",
    "state": "MISMATCH",
-   "pinned_bytes_at": "Central 5d04fed:canonical/geometry/FLOW_MATH_ADMISSION.json",
-   "reason": "Historical pin: the record fixed this file as it was when the record was written; the file was later changed by a later recorded step. The current file is pinned by the later record."
+   "reference": "canonical/geometry/FLOW_MATH_ADMISSION.json",
+   "bytes_in_archive_repository": "Zervan-Central 5d04fed:canonical/geometry/FLOW_MATH_ADMISSION.json",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
   },
   {
    "record": "verification/azimuth/CR001/PROMOTION_RECEIPT.json",
-   "reference": "canonical/v48.1.3/COMPONENT_REGISTRY.json",
+   "key": "/canonical_entry_sha256",
+   "sha256": "f8817c1f92c57b6bf6a6f4310ab316970d624ea184bf832a0167b58d2d9bf13e",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "bytes_in_archive_repository": "Zervan-Central 2ac8a94:canonical/ZERVAN_v48_1_3_CANONICAL_ENTRY.md",
+   "reason": "Digest with no paired path; the bytes it names are at the location given."
+  },
+  {
+   "record": "verification/azimuth/CR001/PROMOTION_RECEIPT.json",
+   "key": "/registry_sha256",
    "sha256": "6a30daea44aa7504ad56e9e51f71252017ae4e0352e9c4a345fa487a367c314f",
    "state": "MISMATCH",
-   "pinned_bytes_at": "Central 2ac8a94:canonical/v48.1.3/COMPONENT_REGISTRY.json",
-   "reason": "Historical pin: the record fixed this file as it was when the record was written; the file was later changed by a later recorded step. The current file is pinned by the later record."
+   "reference": "canonical/v48.1.3/COMPONENT_REGISTRY.json",
+   "bytes_in_archive_repository": "Zervan-Central 2ac8a94:canonical/v48.1.3/COMPONENT_REGISTRY.json",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
   },
   {
    "record": "verification/v42.5.3/SPIDER_INTEGRATION_RECEIPT.json",
-   "reference": "VERSION.json",
+   "key": "/files[6]/sha256",
+   "sha256": "7b59950e244be7017adaf9378697f9ec8591af26dedf967539cadda5dfcff633",
+   "state": "MISMATCH",
+   "reference": "VERSION",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/source/VERSION",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
+  },
+  {
+   "record": "verification/v42.5.3/SPIDER_INTEGRATION_RECEIPT.json",
+   "key": "/files[7]/sha256",
    "sha256": "6bd0481acefe36ee5e42229ad876b92a88749080b9d8472f07656e1ceedc958e",
    "state": "MISMATCH",
-   "pinned_bytes_at": "Central a5cc9cc:candidate/SpiderPersonaR2/source/VERSION.json (also in this tree at candidate/SpiderPersonaR2/source/VERSION.json)",
-   "reason": "Historical pin: the record fixed this file as it was when the record was written; the file was later changed by a later recorded step. The current file is pinned by the later record."
+   "reference": "VERSION.json",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/source/VERSION.json",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
   },
   {
    "record": "verification/v42.5.3/SPIDER_INTEGRATION_RECEIPT.json",
-   "reference": "VERSION_AUTHORITY.md",
+   "key": "/files[8]/sha256",
    "sha256": "d98a362c4ca2ca8323574134277e72c4e1997fa6fceb44a09328484b4809e0f2",
    "state": "MISMATCH",
-   "pinned_bytes_at": "Central a5cc9cc:candidate/SpiderPersonaR2/source/VERSION_AUTHORITY.md (also in this tree at candidate/SpiderPersonaR2/source/VERSION_AUTHORITY.md)",
-   "reason": "Historical pin: the record fixed this file as it was when the record was written; the file was later changed by a later recorded step. The current file is pinned by the later record."
+   "reference": "VERSION_AUTHORITY.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/source/VERSION_AUTHORITY.md",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
+  },
+  {
+   "record": "verification/v42.5.4/SPIDER_PERSONA_ADMISSION_CORRECTION.json",
+   "key": "/admission_sha256_after",
+   "sha256": "af25fcdfced16ca47933983d03ca5e0c87a20d93a31dc124a34d29304e790789",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "bytes_in_archive_repository": "Zervan-Central 895cbbe:canonical/Spider/SPIDER_R2_PERSONA_ADMISSION.json",
+   "reason": "Digest with no paired path; the bytes it names are at the location given."
   },
   {
    "record": "verification/v42.5.4/SPIDER_PERSONA_INTEGRATION_RECEIPT.json",
-   "reference": "canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
-   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
+   "key": "/files[0]/sha256",
+   "sha256": "93c7ac8a2051a7e552e5dcbc639642a02f873df343f0407ff81a300bbcef1456",
    "state": "MISMATCH",
-   "pinned_bytes_at": "Central a5cc9cc:candidate/SpiderPersonaR2/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md (also in this tree at candidate/SpiderPersonaR2/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md)",
-   "reason": "Historical pin: the record fixed this file as it was when the record was written; the file was later changed by a later recorded step. The current file is pinned by the later record."
-  },
-  {
-   "record": "verification/v42.5.4/SPIDER_PERSONA_INTEGRATION_RECEIPT.json",
    "reference": "canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
+  },
+  {
+   "record": "verification/v42.5.4/SPIDER_PERSONA_INTEGRATION_RECEIPT.json",
+   "key": "/files[1]/sha256",
+   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
+   "state": "MISMATCH",
+   "reference": "canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
+  },
+  {
+   "record": "verification/v42.5.4/SPIDER_PERSONA_STANDING_CORRECTION.json",
+   "key": "/changed_payload_sha256_before/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
+   "state": "MISMATCH",
+   "reference": "canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
+  },
+  {
+   "record": "verification/v42.5.4/SPIDER_PERSONA_STANDING_CORRECTION.json",
+   "key": "/changed_payload_sha256_before/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
    "sha256": "93c7ac8a2051a7e552e5dcbc639642a02f873df343f0407ff81a300bbcef1456",
    "state": "MISMATCH",
-   "pinned_bytes_at": "Central a5cc9cc:candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_CONTRACT.md (also in this tree at candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_CONTRACT.md)",
-   "reason": "Historical pin: the record fixed this file as it was when the record was written; the file was later changed by a later recorded step. The current file is pinned by the later record."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
-   "reference": "candidate/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
-   "sha256": "00c0c3910431b3f42d53f5a2e1fc3d30184f5e59ff3398707de01ab1ecdf5e6a",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
-   "reference": "candidate/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
-   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
-   "reference": "candidate/SPIDER_R2_PERSONA_CONTRACT.md",
-   "sha256": "93c7ac8a2051a7e552e5dcbc639642a02f873df343f0407ff81a300bbcef1456",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_CONTRACT.md",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "candidate/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
-   "sha256": "00c0c3910431b3f42d53f5a2e1fc3d30184f5e59ff3398707de01ab1ecdf5e6a",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "candidate/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
-   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "candidate/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
-   "sha256": "6ab9a40981d203d23428240b0871b7d931e578bcd8dbac92271db4b123cb35a3",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "candidate/SPIDER_R2_PERSONA_CONTRACT.md",
-   "sha256": "93c7ac8a2051a7e552e5dcbc639642a02f873df343f0407ff81a300bbcef1456",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_CONTRACT.md",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/apply_canonical_overlay.sh",
-   "sha256": "d4c989cda4f7a755c02aee15ebb1d512fc5e6cad139afc5aa6b14c4542311333",
-   "state": "MISSING",
-   "pinned_bytes_at": "NOT IN ANY AVAILABLE SOURCE",
-   "reason": "Build/installer file of the original Spider R2 delivery package; never committed to Central (manifest scope covered the package, not the repository). Recoverable only from that delivery package."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/VERSION",
-   "sha256": "0f2ba96474bae1e7a19d07d44204f4d843d95879f43b125f80662a6f6f66010f",
-   "state": "MISSING",
-   "pinned_bytes_at": "Central a5cc9cc:VERSION",
-   "reason": "File of the original Spider R2 delivery package (canonical overlay); the overlay was applied to the repository and later superseded, so these bytes exist only in Central history."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/VERSION.json",
-   "sha256": "96f84b016fbaf0486a9c24d8c977b64058e56e5d3f54a24cfc2d9f69900830df",
-   "state": "MISSING",
-   "pinned_bytes_at": "Central a5cc9cc:VERSION.json",
-   "reason": "File of the original Spider R2 delivery package (canonical overlay); the overlay was applied to the repository and later superseded, so these bytes exist only in Central history."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/VERSION_AUTHORITY.md",
-   "sha256": "9ec93ef378b8306a87c5cfc3a849a65d11bd145feac2daf69ca308d0b9821d23",
-   "state": "MISSING",
-   "pinned_bytes_at": "Central a5cc9cc:VERSION_AUTHORITY.md",
-   "reason": "File of the original Spider R2 delivery package (canonical overlay); the overlay was applied to the repository and later superseded, so these bytes exist only in Central history."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/call/INITIATION_STATEMENT_V42_5_4.md",
-   "sha256": "e8d73b760183ed3e1367f490aed39261f7fc9741f259060bf83db748fff377ed",
-   "state": "MISSING",
-   "pinned_bytes_at": "Central a5cc9cc:call/INITIATION_STATEMENT_V42_5_4.md",
-   "reason": "File of the original Spider R2 delivery package (canonical overlay); the overlay was applied to the repository and later superseded, so these bytes exist only in Central history."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
-   "sha256": "00c0c3910431b3f42d53f5a2e1fc3d30184f5e59ff3398707de01ab1ecdf5e6a",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
-   "sha256": "0c5ee1e9d6d8a1fb471e3f61766ef4cb9e20fc8913dcc01d805e53725d76749b",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_ADMISSION.json",
-   "sha256": "53617f926c5236b7fd15d3ddd97b4e8a8860758dad9831e81ccef56de132893c",
-   "state": "MISSING",
-   "pinned_bytes_at": "Central a5cc9cc:canonical/Spider/SPIDER_R2_PERSONA_ADMISSION.json",
-   "reason": "File of the original Spider R2 delivery package (canonical overlay); the overlay was applied to the repository and later superseded, so these bytes exist only in Central history."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
-   "sha256": "93c7ac8a2051a7e552e5dcbc639642a02f873df343f0407ff81a300bbcef1456",
-   "state": "MISSING",
-   "pinned_bytes_at": "this tree: candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_CONTRACT.md",
-   "reason": "Package-relative path from the original delivery package; the package was flattened when committed, so the file sits at a different path. Bytes present."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/canonical_overlay/canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md",
-   "sha256": "137d608f7b39c6ccede92b299c709f14ddd65f91425f1f4813f315dac63010f1",
-   "state": "MISSING",
-   "pinned_bytes_at": "Central a5cc9cc:canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md",
-   "reason": "File of the original Spider R2 delivery package (canonical overlay); the overlay was applied to the repository and later superseded, so these bytes exist only in Central history."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/install_candidate.sh",
-   "sha256": "03c43972151ce52980aad9b7c08f5920ccf04fbb56ad6f084e06409276f3946b",
-   "state": "MISSING",
-   "pinned_bytes_at": "NOT IN ANY AVAILABLE SOURCE",
-   "reason": "Build/installer file of the original Spider R2 delivery package; never committed to Central (manifest scope covered the package, not the repository). Recoverable only from that delivery package."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "integration/record_publication.py",
-   "sha256": "fd4082bd1604038ed7994cc48cb4a2291bc1767b059644cf398aab07a4f9d49d",
-   "state": "MISSING",
-   "pinned_bytes_at": "NOT IN ANY AVAILABLE SOURCE",
-   "reason": "Build/installer file of the original Spider R2 delivery package; never committed to Central (manifest scope covered the package, not the repository). Recoverable only from that delivery package."
-  },
-  {
-   "record": "candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json",
-   "reference": "verification/validate_package.py",
-   "sha256": "010884b360d8bda09e40c8f9ab3c089b8c15f58d7fe1d2ead0c3c398f33cedd5",
-   "state": "MISSING",
-   "pinned_bytes_at": "NOT IN ANY AVAILABLE SOURCE",
-   "reason": "Build/installer file of the original Spider R2 delivery package; never committed to Central (manifest scope covered the package, not the repository). Recoverable only from that delivery package."
+   "reference": "canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+   "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+   "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
   }
  ]
 }
