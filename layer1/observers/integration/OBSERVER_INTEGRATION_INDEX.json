@@ -61,7 +61,7 @@
         "Accelerator/CONTEXT_PACK.md",
         "Accelerator/Double_Helix_Zervan_Initialization_v1.2.0.md",
         "Accelerator/LLM_INIT.md",
-        "Chunking/FastCDC/1/DETERMINISM.md",
+        "chunking/fastcdc/1/DETERMINISM.md",
         "Doctrine/PMC.md",
         "DoctrineOps/AUTHORITY_RESOLUTION.md",
         "DoctrineOps/DOCTRINE_MANIFEST.md",

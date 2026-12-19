@@ -15,7 +15,7 @@ taken from stay on `main` and under their tags as provenance.
 | `layer1/` | SLIM CANDIDATE (Human Gate review) | 677 files: the Layer 1 system Zervan runs, taken from the frozen Layer 1 rebuilt spine plus the corrections listed below |
 | `candidates/pqc-r8/` | FROZEN (tag `v52.0.0-rc.5`), not canon | PQC R8, byte-identical to the tagged tree |
 | `candidates/genesis-transport-r3/` | FROZEN (tag `gtx-revB-r3`), not canon | Genesis Transport R3, byte-identical to the tagged tree |
-| `kit/` | Verification kit | Tests and validators for `layer1/` (289 files, mirrored paths), test vectors, `verify_slim.py`, `tools/` |
+| `kit/` | Verification kit | Tests and validators for `layer1/` (290 files, mirrored paths), test vectors, `verify_slim.py`, `tools/` |
 | `manifests/` | FROZEN-CURRENT | R8 manifest, FULL AND CLEAN FREEZE (AJ), SHA-256 `e8039742…99c0` |
 
 ## Verify
@@ -33,8 +33,8 @@ Source: the frozen Layer 1 rebuilt spine (digest `94f34813…e461`, 1,024 files)
 files, the AC-09 fix and the one runtime dependency the spine had lost. Every gate, test, validator, harness and
 operation was run under `strace` and each file was classed by what actually opened or cited it, then a reference
 closure was taken to a fixed point:
-- **Kept (677):** 99 canon, 289 data, 32 runtime, 255 cited by kept files, plus 2 FastCDC profile files cited by kept documents in lower case (`chunking/fastcdc/1/...`), found by a case-insensitive recheck.
-- **Kit (289):** 150 tests and 137 validators, plus 2 data files they read (a promotion schema and the Skyfall buffer-leap config), found by a split-path recheck. Zervan does not need them to run; they prove it.
+- **Kept (677):** 99 canon, 289 data, 32 runtime, 255 cited by kept files, plus 2 FastCDC profile files cited by kept documents in lower case (`chunking/fastcdc/1/...`), found by a case-insensitive recheck. The folder was renamed from `Chunking/FastCDC/1/` to `chunking/fastcdc/1/` (Human Gate, 2026-12-19) so the documented paths and the `zervan://chunking/fastcdc/1` identifier resolve on case-sensitive file systems.
+- **Kit (290):** 151 tests and 137 validators, plus 2 data files they read (a promotion schema and the Skyfall buffer-leap config), found by a split-path recheck. Zervan does not need them to run; they prove it.
 - **Left on `main` (59):** files nothing opened or cited (listed in `kit/LEFT_ON_MAIN.txt`).
 
 Corrections carried in `layer1/` (each was verified in the measurement run):

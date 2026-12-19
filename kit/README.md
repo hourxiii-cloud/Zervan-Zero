@@ -4,7 +4,7 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 
 | Path | Contents |
 |---|---|
-| `layer1/` | 289 files: 150 tests, 137 validators and 2 data files they read, at the same relative paths they had in Layer 1 |
+| `layer1/` | 290 files: 151 tests, 137 validators and 2 data files they read, at the same relative paths they had in Layer 1 |
 | `verify_slim.py` | One-command verification (see the root README) |
 | `QUALIFIED_TESTS.json` | Regression tests that must pass (`tests/` 1,814, `candidate/v42/tests` 25) |
 | `EXCLUDED_TESTS.json` | Tests excluded, with the reason: they need Git history or historical release identity that a slim tree does not carry |
