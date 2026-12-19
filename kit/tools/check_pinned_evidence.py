@@ -5,7 +5,11 @@ Resolves every SHA-256 value in every JSON record of the assembled Layer 1 tree 
 This is the "resolve inherited dependencies through the registered source paths and preserved hash
 references" step of the Layer 1 initiation statement, made exhaustive: no SHA-256 value is skipped.
 
-    python3 -I -B kit/tools/check_pinned_evidence.py <assembled_root> <kit/PINNED_EVIDENCE_RECORD.json>
+    python3 -I -B kit/tools/check_pinned_evidence.py <assembled_root> <kit/PINNED_EVIDENCE_RECORD.json> [<archive_dir>]
+
+<archive_dir> (kit/historical_pins) holds superseded historical versions copied from the Central archive. It is
+not part of the assembled tree and does not change any classification; a record entry that names
+"bytes_in_kit_archive" is confirmed against it.
 
 Each SHA-256 value (64 lowercase hex characters, under any key, or as the value of a key that is itself a
 path) is classified:
@@ -38,6 +42,12 @@ import zipfile
 HEX = re.compile(r"^[0-9a-f]{64}$")
 FILEISH = re.compile(r"(/|\.[A-Za-z][A-Za-z0-9]{0,7}$|^VERSION$|^README$|^Makefile$)")
 STEM_SUFFIXES = ("", "_path", "_file", "_archive", "_zip")
+
+
+def safe(text):
+    """Printable single line: control characters (newlines included) are escaped, so record content cannot
+    start a new output line such as a CI workflow command."""
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in str(text))
 
 
 def sha_bytes(b):
@@ -195,6 +205,19 @@ def main():
             by_hash.setdefault(sha(p), []).append(rel)
             if f.endswith(".zip"):
                 index_zip(open(p, "rb").read(), rel, by_hash)
+    archive_hash = {}
+    if len(sys.argv) > 3:
+        adir = os.path.normpath(os.path.abspath(sys.argv[3]))
+        repo = os.path.dirname(os.path.dirname(adir))
+        for d, dirs, files in os.walk(adir):
+            for f in files:
+                p = os.path.join(d, f)
+                archive_hash.setdefault(sha(p), []).append(os.path.relpath(p, repo).replace(os.sep, "/"))
+    for key, e in listed.items():
+        if e.get("bytes_in_kit_archive") and e["bytes_in_kit_archive"] not in archive_hash.get(key[2], []):
+            problems.append(f"KIT ARCHIVE COPY MISSING OR WRONG: {e['bytes_in_kit_archive']} for sha256 {key[2][:16]}…")
+        if e.get("bytes_in_tree") and e["bytes_in_tree"] not in by_hash.get(key[2], []):
+            problems.append(f"RECORDED LOCATION WRONG: {e['bytes_in_tree']} does not hold sha256 {key[2][:16]}…")
     items, errors = collect(root)
     problems += errors
     counts, hit, states = {}, set(), {}
@@ -215,9 +238,6 @@ def main():
             problems.append(f"PATH LEAVES THE TREE: {where} pinned by {key[0]} {key[1]}")
             continue
         e = listed.get(key)
-        if e is not None and e.get("bytes_in_tree"):
-            if e["bytes_in_tree"] not in by_hash.get(key[2], []):
-                problems.append(f"RECORDED LOCATION WRONG: {e['bytes_in_tree']} does not hold sha256 {key[2][:16]}…")
         if e is None:
             problems.append(f"UNLISTED {state}: {it[4] or '(no path)'} sha256 {key[2][:16]}… at {key[0]} {key[1]}")
         elif e["state"] != state:
@@ -233,7 +253,7 @@ def main():
     if problems:
         print("PINNED EVIDENCE: FAIL")
         for p in problems:
-            print(" -", p)
+            print(" -", safe(p))
         return 1
     print("PINNED EVIDENCE: PASS")
     return 0

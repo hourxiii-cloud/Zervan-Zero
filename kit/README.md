@@ -14,6 +14,7 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 | `tools/verify_zero.py` | Frozen-package verifier against the R8 manifest (one line changed: repository root is two folders up) |
 | `tools/ci_gate.py` | PQC qualification gate used by CI (unchanged) |
 | `tools/check_pinned_evidence.py` | Resolves every SHA-256 file pin in the Layer 1 records (run by `verify_slim.py`) |
+| `historical_pins/` | Byte-exact copies of the 4 superseded versions that historical pins name (from the Central archive) |
 | `PINNED_EVIDENCE_RECORD.json` | Pins that do not resolve to current bytes, each with its reason and where the pinned bytes are |
 | `vectors/` | NIST ACVP and Wycheproof vectors used by the PQC qualification (unchanged) |
 
