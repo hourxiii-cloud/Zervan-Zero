@@ -16,7 +16,8 @@ Checks (all must PASS):
   3. cargo fetch --locked into a private CARGO_HOME; every downloaded .crate's SHA-256 equals its Cargo.lock checksum.
   4. The toolchain is the candidate's pin (rust-toolchain.toml); each vault build (production, test-export,
      control-no-scrub) compiles, and every package in its dependency graph (cargo tree) is in the lock.
-  5. The advisory database is a clean checkout, unchanged during the run; cargo-audit against it: 0 vulnerabilities; and, as a negative control, the same tool and
+  5. The supplied advisory database is a clean checkout; it is cloned into the private output directory and the
+     audit reads only that snapshot (commit and tree recorded, unchanged during the run); cargo-audit: 0 vulnerabilities; and, as a negative control, the same tool and
      database must flag a synthetic lock holding sha2 0.9.7 (RUSTSEC-2021-0100).
   6. crates.io index: no locked version is yanked; the index checksum equals the Cargo.lock checksum.
   7. Every license expression offers MIT or Apache-2.0.
@@ -313,9 +314,18 @@ def main():
                                text=True)
             h = subprocess.run(["git", "-C", db, "rev-parse", "HEAD"], capture_output=True, text=True)
             return (r.returncode == 0 and h.returncode == 0, r.stdout, h.stdout.strip())
+        src_state = dbstate()
+        checks.append(("supplied advisory database is a clean Git checkout (no modified or untracked files)",
+                       src_state[0] and src_state[1] == "" and len(src_state[2]) == 40))
+        snap = os.path.join(out, "advisory-db")  # private snapshot: the audit never reads the supplied checkout
+        s, _ = run("3_advisory_db_snapshot", ["git", "clone", "--quiet", "--no-hardlinks", db, snap], out, logs)
+        rep["steps"].append(s)
+        db = snap
         db_before = dbstate()
-        checks.append(("advisory database is a clean Git checkout (no modified or untracked files)",
-                       db_before[0] and db_before[1] == "" and len(db_before[2]) == 40))
+        rep["advisory_db_tree"] = subprocess.run(["git", "-C", db, "rev-parse", "HEAD^{tree}"], capture_output=True,
+                                                 text=True).stdout.strip()
+        checks.append((f"advisory database snapshot in the private output directory at the same commit ({src_state[2][:12]})",
+                       s["exit"] == 0 and db_before[0] and db_before[1] == "" and db_before[2] == src_state[2]))
         s, txt = run("3_cargo_audit", [tool, "audit", "--db", db, "--no-fetch", "--file", lockfile, "--json"],
                      zv, logs, cenv)
         rep["steps"].append(s)
@@ -333,7 +343,7 @@ def main():
                        and rep["cargo_audit"]["dependency_count"] == EXPECTED_PACKAGES))
         rep["advisories_for_these_names"] = advisories_for(db, {p["name"] for p in reg})
         db_after = dbstate()
-        checks.append(("advisory database unchanged during the audit (same commit, still clean)",
+        checks.append(("advisory database snapshot unchanged during the audit (same commit, still clean)",
                        db_after == db_before and db_after[1] == ""))
         neg = os.path.join(out, "negative-control")
         os.makedirs(neg)
