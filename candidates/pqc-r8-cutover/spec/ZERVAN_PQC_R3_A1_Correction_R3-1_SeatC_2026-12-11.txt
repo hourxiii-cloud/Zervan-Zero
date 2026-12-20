@@ -1,0 +1,247 @@
+ZERVAN | SEAT C → SEAT B
+R3 A1 CORRECTION R3.1 — NARROW-SCOPE DELTA
+Date: 2026-12-11
+Human Gate: AJ (sole promotion and cutover authority)
+Status: A1 CORRECTION CANDIDATE — NOT IMPLEMENTED, NOT QUALIFIED
+Base: ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt, SHA-256 0ceaf6f0c0f0f6098135fd0afd0f59f0be421903b94b70029ee965d1ab59014c
+Scope: Only the sections named below are replaced or added. Every other section of the base stays as written.
+
+SEAT B FINDINGS → DISPOSITION
+  F1 Rekey epoch transition (blocking)              Resolved by design: §C1 key-phase bit, §C3 transition rules
+  F2 RK1–RK3 transcripts and finished keys          Resolved by design: §C2 exact bytes and derivation
+  F3 G5 cutover authorization                       Resolved by design: §C5 trust bootstrap and verification order
+  F4 Secret zeroization (C1)                        Converted to selection criteria and evidence: §C6 (cannot be proven in A1)
+  F5 Revocation and timer proposals (O-4, O-5)      Converted to measured acceptance criteria: §C7
+  F6 O-1 Genesis stream behavior (blocking integration)  Converted to a required B2 measurement: §C8; Profile I stays disabled
+
+ADDITIONAL DEFECT FOUND BY SEAT C DURING THIS CORRECTION (same class as F1)
+  F7 Initial session start: the base let I send data immediately after M3. Under Profile E reordering, a data envelope can arrive before the last M3 fragment and be dropped by R. Resolved: §C4 session-ready rule. The base's M1–M3 bytes and derivations are unchanged.
+
+DESIGN PRINCIPLE USED FOR F1 AND F7
+No endpoint sends under a key until it has evidence that the receiver already holds that key. Evidence is a valid envelope received from the peer under that key, or a message the receiver had to process in order to derive it.
+
+⸻
+
+§C1 — REPLACES the seq field definition in A1.3 (Profile E)
+
+Wire field (offset 0, 8 B) is now wire_seq u64:
+  bit 63      key_phase = epoch mod 2
+  bits 0–62   seq (per epoch, per direction, starts at 0)
+Payload layout, sizes and capacity are unchanged: 8 + 357 + 16 = 381 B; 354 B usable data; 136,467.0 bps per direction (conditional on O-1).
+
+The receiver selects the key by key_phase. At most two epochs are ever live (§C3 rule T6), so one bit is unambiguous.
+
+AAD (still 164 B, field order unchanged): version u16 ‖ suite u16 ‖ session_id 16 B ‖ direction u8 ‖ epoch u32 ‖ wire_seq u64 ‖ identity 127 B ‖ turnover 4 B.
+The receiver fills the epoch field from its own state for the selected key phase. A phase that maps to no live epoch counts as a tag failure.
+
+Nonce: pfx_dir(e) (32 bits) ‖ seq as u64 with bit 63 = 0. Uniqueness argument from A1.4 is unchanged: new key per epoch, seq strictly monotonic under each key.
+
+Hard limits per epoch, unchanged: rekey trigger at seq = 2^20; hard stop at seq = 2^21 (far below 2^63).
+
+Profile I has no key_phase bit. Added enablement criterion I-5: Profile I requires a separately specified and qualified epoch-selection rule. Until then it stays disabled in code.
+
+New record type for inner plaintext (A1.3): 0x05 session-ready / epoch-ready (data_len = 0).
+
+⸻
+
+§C2 — REPLACES the rekey procedure in A1.6 (exact bytes)
+
+Roles: the endpoint that starts the rekey is A, the other is B. A and B are rekey roles only.
+Traffic-key direction labels stay bound to the ORIGINAL handshake roles (i2r = original Initiator → original Responder), regardless of who starts the rekey.
+
+Carriage: RK messages travel as rec_type 0x02 records under epoch e−1, fragmented with the 5 B fragment header from A1.3 (msg_type u8, frag_idx u16, frag_cnt u16); 349 B of message per envelope.
+
+RK1 (A → B)
+  rk_type u8 = 0x11
+  epoch u32 = e (the new epoch)
+  session_id 16 B
+  kid_A 48 B
+  kid_B 48 B
+  nonce_A 32 B (fresh random)
+  ek_A 1,184 B (fresh ephemeral ML-KEM-768 encapsulation key)
+  ── RK1_body ends (1,333 B) ──
+  sig_A1 3,309 B = ML-DSA-65.Sign(sk_A, RK1_body, ctx="ZERVAN-PQC-R3 rk1")
+Size 4,642 B → 14 envelopes
+
+B processing: epoch = current + 1; session_id = own; kid_A and kid_B match the session's two identities in the stated roles; verify sig_A1; FIPS 203 ek check; Bouncer state is ADMITTED. Any failure → terminate the session (fail closed).
+
+RK2 (B → A)
+  rk_type u8 = 0x12
+  epoch u32 = e
+  session_id 16 B
+  kid_B 48 B
+  kid_A 48 B
+  nonce_B 32 B (fresh random)
+  ct 1,088 B ((ss(e), ct) = ML-KEM-768.Encaps(ek_A))
+  ── RK2_body ends (1,237 B) ──
+  sig_B2 3,309 B = ML-DSA-65.Sign(sk_B, THr2s, ctx="ZERVAN-PQC-R3 rk2")
+      THr2s = SHA-384(RK1 ‖ RK2_body)
+  fin_B 48 B = HMAC-SHA-384(kfin_B, THr2f)
+      THr2f = SHA-384(RK1 ‖ RK2_body ‖ sig_B2)
+Size 4,594 B → 14 envelopes
+
+RK3 (A → B)
+  rk_type u8 = 0x13
+  epoch u32 = e
+  session_id 16 B
+  kid_A 48 B
+  kid_B 48 B
+  ── RK3_body ends (117 B) ──
+  sig_A3 3,309 B = ML-DSA-65.Sign(sk_A, THr3s, ctx="ZERVAN-PQC-R3 rk3")
+      THr3s = SHA-384(RK1 ‖ RK2 ‖ RK3_body)
+  fin_A 48 B = HMAC-SHA-384(kfin_A, THr3f)
+      THr3f = SHA-384(RK1 ‖ RK2 ‖ RK3_body ‖ sig_A3)
+Size 3,474 B → 10 envelopes
+Rekey message transport: 38 envelope slots ≈ 0.789 s at 48.1875 Hz, plus compute.
+
+Here RK1, RK2, RK3 always mean the exact reassembled message bytes (body ‖ signature ‖ finished, where present), not the envelopes that carried them.
+
+Rekey key derivation (replaces the "Epoch e ≥ 1" paragraph of A1.2):
+  PRK_rk(e)  = HKDF-Extract(salt = lp(nonce_A) ‖ lp(nonce_B), IKM = lp(ss(e)) ‖ lp(rekey_secret(e−1)))
+  kfin_B     = HKDF-Expand(PRK_rk(e), lp("ZERVAN-PQC-R3 rk finished B") ‖ lp(THr2s) ‖ u32(e), 48)
+  kfin_A     = HKDF-Expand(PRK_rk(e), lp("ZERVAN-PQC-R3 rk finished A") ‖ lp(THr3s) ‖ u32(e), 48)
+  TH_rk(e)   = SHA-384(RK1 ‖ RK2 ‖ RK3)
+  PRK_app(e) = HKDF-Extract(salt = TH_rk(e), IKM = PRK_rk(e))
+  Traffic keys, IV prefixes and rekey_secret(e): the A1.2 Expand labels with ctx(e), unchanged.
+  This mirrors epoch 0 exactly: an extract over the KEM secret and nonces, finished keys from that PRK, then an extract keyed by the full transcript.
+
+Epoch binding: e appears in every RK body (therefore in every signature and transcript), in the kfin info, in ctx(e) for every traffic key, and in the AAD.
+
+Secret deletion: dk_A after Decaps; B's encapsulation randomness after Encaps; ss(e), PRK_rk(e), kfin_A, kfin_B once PRK_app(e) is derived; rekey_secret(e−1) once epoch e−1 keys are zeroized (rule T5).
+
+⸻
+
+§C3 — REPLACES the cutover, drain and interrupted-rekey text in A1.6 (transition rules)
+
+When each side holds epoch e keys:
+  A: after sending RK3 (A has ss(e) from Decaps of RK2 and all transcript bytes).
+  B: after verifying RK3.
+
+T1 B switches its SENDING to epoch e immediately after verifying RK3, and sends a 0x05 epoch-ready record as its first epoch e envelope. Reason: B knows A already holds epoch e keys, because A sent RK3.
+T2 A keeps sending under epoch e−1 until it receives its first valid epoch e envelope from B. Then A switches sending to epoch e. Reason: that envelope proves B derived the same keys.
+T3 Receiving: each side accepts epoch e envelopes as soon as it holds epoch e keys, selected by key_phase. It also keeps accepting epoch e−1 envelopes until rule T5.
+T4 Send keys for epoch e−1 are zeroized at the moment a side switches sending to epoch e.
+T5 Receive keys for epoch e−1 are kept until the side has received its first valid epoch e envelope from the peer, then for a drain window of 64 envelopes or 1 s (whichever comes first). Then they are zeroized, together with rekey_secret(e−1).
+T6 A side does not start a new rekey (e+1) until it has completed T5 for epoch e. An RK1 for e+1 that arrives before the receiver has completed T5 is held, unprocessed, until T5 completes (at most 1 s after the receiver's first valid epoch e envelope), then processed normally. Therefore at most two epochs are live at either side and one key_phase bit is unambiguous.
+T7 seq restarts at 0 for each direction in each new epoch. The base A1.4 replay window is kept per epoch.
+
+Why no envelope is ever sent under a key the receiver lacks:
+  • B sends epoch e only after verifying RK3, and A holds epoch e keys from the moment it sent RK3.
+  • A sends epoch e only after receiving a valid epoch e envelope from B, which B could only produce after deriving epoch e keys.
+  • Envelopes sent under e−1 during the switch are covered by T3 and T5.
+
+Delayed or failed messages (all fail closed):
+  D1 A: RK2 not received within 15 s of sending RK1 → abandon: zeroize ek_A/dk_A and nonce state, stay in epoch e−1. Counts as one failed attempt.
+  D2 B: RK3 not received within 15 s of sending RK2 → abandon: zeroize ss(e) and all rekey state, stay in epoch e−1. Counts as one failed attempt.
+  D3 A: after sending RK3, no valid epoch e envelope from B within 15 s → terminate the session. (A cannot tell whether B derived the keys.)
+  D4 B: an RK3 arriving after B abandoned under D2 → terminate the session. (The two sides may now disagree about the epoch.)
+  D5 Any signature, finished-MAC, field or Bouncer failure in RK1–RK3 → terminate the session.
+  D6 Three abandoned attempts (D1/D2) in one epoch → terminate the session.
+  D7 seq reaches 2^21 in epoch e−1 before the switch → terminate the session (base hard stop).
+
+Simultaneous starts: if an endpoint that has sent RK1 receives an RK1 from its peer for the same epoch number, the endpoint whose kid is lexicographically lower (byte-wise comparison of the 48 B kid) stays A. The other abandons its own RK1 state (zeroize) without counting a failed attempt and answers the winning RK1 with RK2. The winner discards the losing RK1 without treating it as a failure and continues waiting for RK2.
+
+Crash: unchanged. No session state survives a crash; recovery is a fresh handshake (A1.4).
+
+⸻
+
+§C4 — ADDS to A1.1.2 "Session readiness" (fixes F7)
+
+Replaces "I may send data envelopes only after sending M3":
+  • After verifying M3, R enters ADMITTED and immediately sends a 0x05 session-ready record as its first epoch 0 envelope (key_phase 0, seq 0).
+  • I sends no data envelope until it has received and verified R's first epoch 0 envelope. Until then I accepts only epoch 0 envelopes from R.
+  • I: no valid envelope from R within 5 s of sending M3 → abort (A1.1.5).
+This applies the same rule as §C3 to epoch 0: R holds epoch 0 keys before it sends anything under them, and I sends only after proof that R holds them.
+Session establishment cost: 37 handshake envelope slots plus 1 session-ready envelope.
+
+Also clarified (not a design change): the A1.5 state machine runs at both endpoints. The original Initiator also revalidates the session's auth_ref with Bouncer on the same poll interval and terminates on REVOKED or EXPIRED.
+
+⸻
+
+§C5 — ADDS A1.8.7 and REPLACES A1.8.5 item 7 (G5 cutover authorization, fixes F3)
+
+Problem: the existing operational environment runs the P-256 baseline and has no ML-DSA verifier. The new package must contain no P-256. So the Human Gate's ML-DSA key needs a trust anchor that the existing environment can check without new cryptography.
+
+A1.8.7 Trust bootstrap
+  TB1 Human Gate key generation: the Human Gate generates a dedicated ML-DSA-65 keypair (G5 use only). Custody is open item O-6.
+  TB2 Trust Bootstrap Record (TBR): RFC 8785 canonical JSON containing
+        purpose "ZERVAN-PQC-R3 human-gate-key", alg "ML-DSA-65", kid (hex), the SHA-384 of the public key, the public key (base64), created_utc.
+  TB3 Anchoring: the Human Gate freezes the TBR. Its SHA-256 is recorded in a frozen manifest revision, the same mechanism used for every current freeze. If the existing baseline also has a Human Gate signing mechanism, the TBR may additionally be signed under it. That signature lives only in the existing environment's records and is never verified by, or included in, the new package.
+  TB4 The anchor is the TBR's frozen hash. Nothing in the new package can create or replace it.
+
+A1.8.5 item 7 (replacement) — Cutover verification order
+  V1 In the existing operational environment, confirm the TBR file's SHA-256 equals the hash in the frozen manifest. (Hash comparison only; no new cryptography required in the existing environment.)
+  V2 Run the qualified PQC package's standalone verifier (from the Seat B + Seat C PASS package, identified by its frozen package hash) against:
+        the Cutover Record (CR): RFC 8785 JSON naming the package hash, the rollback package hash, the activation time window, and the action "activate"; and
+        the CR's detached ML-DSA-65 signature, ctx "ZERVAN-PQC-R3 G5 cutover", verified with the public key from the anchored TBR.
+  V3 Activate only if V1 and V2 both pass and the activation time window is current. Activation is the explicit signed configuration change in A1.8.5. Any failure → no activation; the P-256 baseline stays authorized.
+  V4 Rollback records (A1.8.6) use the same verification, with ctx "ZERVAN-PQC-R3 G5 rollback".
+  Residual: V2 trusts the verifier binary. That trust comes from the package's frozen hash and the dual-seat PASS. It is not self-certified.
+
+⸻
+
+§C6 — REPLACES open item O-3 (secret zeroization, F4)
+
+This cannot be demonstrated in A1. It becomes B2 selection criteria plus evidence.
+
+Selection criteria for the B2 implementation (all required):
+  Z1 Maintained implementation of final FIPS 203 (ML-KEM-768) and FIPS 204 (ML-DSA-65), with version and source hash recorded.
+  Z2 Explicit secret-memory cleansing that the compiler cannot optimize away, for KEM secrets, PRKs, traffic keys and IV prefixes.
+  Z3 Ability to lock secret pages in memory (no swap) and disable core dumps for the process.
+  Z4 Secrets stay in host memory. No key material is uploaded to the GPU path.
+Candidates to evaluate against Z1–Z4 (none selected yet; each must be verified in B2, not assumed):
+  • A C library such as liboqs, which provides OQS_MEM_cleanse. The liboqs project itself cautions against relying on it in production. If chosen, record that caution for the Human Gate.
+  • Rust implementations, such as the RustCrypto ml-kem / ml-dsa / aes-gcm / hkdf crates, with zeroize support.
+Evidence required (T-FS-02, expanded):
+  E1 Code review of every secret's lifetime against A1.1.4 and §C2.
+  E2 A memory-inspection test: after each zeroization point, the secret's bytes are absent from the process memory dump.
+  E3 Core dumps disabled and pages locked, confirmed at runtime.
+If any of E1–E3 cannot be shown, the residual risk goes to the Human Gate for adjudication. Forward secrecy stays INTENDED, not QUALIFIED, until then.
+
+⸻
+
+§C7 — REPLACES open items O-4 and O-5 (revocation and timers, F5)
+
+Polling-only is the baseline. Push revocation is optional. If push exists, it may only shorten D; it is never required for correctness.
+
+Timer parameters (proposals; the Human Gate sets the final values after measurement):
+  P_poll 1.0 s or 48 envelopes · t_msg 5 s · t_hs 15 s · t_rk 15 s · t_suspend 5 s · t_skew 30 s · replay cache 60 s
+
+Measured acceptance criteria (B2; each needs p50, p99, max over at least 1,000 trials):
+  M1 Revocation termination latency T = D + E, polling only. Proposed acceptance: p99 ≤ 1.1 s, max ≤ 1.5 s.
+  M2 Enforcement latency E alone. Proposed acceptance: max ≤ 1 revolution (20.75 ms) after the decision.
+  M3 Fail-closed check: with Bouncer unreachable, the session reaches SUSPENDED within one poll and TERMINATED within t_suspend. Required: 100 percent of trials, zero envelopes accepted while SUSPENDED.
+  M4 Handshake and rekey completion times, reported against t_hs and t_rk. Required: the 15 s limits exceed the measured max with margin; otherwise the timers are revised before cutover.
+No timer value is final until its measurement passes and the Human Gate accepts it.
+
+⸻
+
+§C8 — REPLACES open item O-1 (Genesis stream behavior, F6)
+
+Required B2 measurement T-GEN-04, before any rate claim is recorded as measured:
+  • Envelope rate per direction (expected 48.1875 Hz).
+  • Ordering: count of out-of-order arrivals.
+  • Loss: count of missing envelopes.
+  • Duplication: count of repeated envelopes.
+  • Restart behavior: what the transport delivers across an endpoint restart.
+Until T-GEN-04 is recorded, every rate in this specification is "conditional on O-1," and Profile I stays disabled. If any reordering is observed, the 64-envelope replay window is checked against the measured maximum displacement and enlarged if needed.
+
+⸻
+
+TRACEABILITY ADDITIONS (append to A1.8.2)
+  R-12  Rekey, interrupted rekey, drain        T-RK-06 (delayed RK2 → D1), T-RK-07 (delayed RK3 → D2/D4), T-RK-08 (no epoch e envelope from B → D3), T-RK-09 (simultaneous RK1, tie rule), T-RK-10 (key_phase selection; straggler e−1 envelopes accepted only within T5)
+  R-17  Session start without loss              T-RDY-01 (no data before session-ready; reordered M3 does not drop data)
+  R-18  G5 trust bootstrap and cutover          T-G5-01 (TBR hash mismatch → no activation), T-G5-02 (CR signed by a non-anchored key → no activation), T-G5-03 (expired window → no activation), T-G5-04 (valid → activation)
+  R-19  Genesis transport behavior              T-GEN-04
+
+UNRESOLVED AFTER R3.1 (cannot be settled by specification)
+  O-1  Genesis stream behavior — requires measurement (§C8).
+  O-2  3 B inner header acceptance — Seat B / Human Gate.
+  O-6  Human Gate signing-key custody — Human Gate.
+  Z1–Z4 implementation selection — B2 (§C6).
+  Timer values — B2 measurement and Human Gate (§C7).
+
+A1 EXIT
+Seat C requests Seat B's review of this delta only, against the base hash above. No B2 result is claimed. No freeze is modified. Existing P-256 authorization preserved. New package: P-256 excluded.
+
+— Seat C

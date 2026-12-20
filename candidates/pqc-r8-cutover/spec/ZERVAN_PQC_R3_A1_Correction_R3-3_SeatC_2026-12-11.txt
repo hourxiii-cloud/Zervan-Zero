@@ -1,0 +1,130 @@
+ZERVAN | SEAT C → SEAT B
+R3 A1 CORRECTION R3.3 — NARROW-SCOPE DELTA (F8: FRAGMENT LOSS RECOVERY)
+Date: 2026-12-11
+Human Gate: AJ (sole promotion and cutover authority)
+Status: A1 CORRECTION CANDIDATE — NOT IMPLEMENTED, NOT QUALIFIED
+Base chain:
+  R3   ZERVAN_PQC_R3_A1_Specification_SeatC_2026-12-11.txt   SHA-256 0ceaf6f0c0f0f6098135fd0afd0f59f0be421903b94b70029ee965d1ab59014c
+  R3.1 ZERVAN_PQC_R3_A1_Correction_R3-1_SeatC_2026-12-11.txt  SHA-256 fad3844bb266a48194e153ce9caca8c1ac877be25f24ce84c9d70cdb927df376
+  R3.2 ZERVAN_PQC_R3_A1_Correction_R3-2_SeatC_2026-12-11.txt  SHA-256 e2650a57b2a96cabbd97cdd175b6ab0643e503da96f99acc6543dec16cdca09f
+B2 evidence: ZERVAN_PQC_R3_B2_Candidate_2026-12-11.zip, SHA-256 fb508935b7a894fcd2db758af67b213cd93b1ba77cb1956a25125fa9809f5752
+Scope: Only the items below change. Everything else in R3, R3.1 and R3.2 stands. Frozen material untouched.
+
+THE DEFECT (F8, confirmed by Seat B)
+Handshake (M1–M3) and rekey (RK1–RK3) messages are fragmented but never resent. One lost fragment fails the exchange. At 5% simulated envelope loss: 15.1% handshake completion, 11.3% first-attempt rekey completion (1,000 trials). Every failure was fail-closed. This is a reliability gap, not a cryptographic compromise.
+
+SEAT B REQUIREMENTS → WHERE MET
+  Bounded fragment retransmission                          §E2 (carousel), §E5 (bounds)
+  Fragment identity and duplicate handling                  §E1 (identity fields), §E3 (reassembly rules)
+  Authenticated completion acknowledgment                   §E4 (implicit, authenticated acknowledgments only)
+  Timeout behavior                                          §E5
+  No replay or cross-session / cross-exchange mixing        §E1, §E3, §E6
+  Retransmission never reuses an AEAD nonce                 §E6 (every repeat is a new envelope, new seq)
+
+DESIGN CHOICE
+Sender-driven repetition ("carousel") with implicit, authenticated acknowledgment. The sender cycles through all fragments of its current message until it receives the authenticated message or envelope that could only exist if the peer received the whole message. There are no separate acknowledgment frames. A pre-session acknowledgment frame could not be authenticated, so an attacker could forge one to stop retransmission. Carousel avoids that attack and needs no new message type.
+
+⸻
+
+§E1 — FRAGMENT IDENTITY (REPLACES the header layouts in R3 A1.1.3 and R3.1 §C2 carriage)
+
+Pre-session control envelope (381 B payload):
+  Offset  Size  Field
+  0       1     ctl_type u8 = 0xC1
+  1       1     msg_type u8 (0x01 / 0x02 / 0x03)
+  2       8     hs_id (8 B random, chosen by I for M1; R and I reuse the same hs_id for M2 and M3)
+  10      2     frag_idx u16 (0-based)
+  12      2     frag_cnt u16
+  14      2     chunk_len u16 (1..365)
+  16      365   chunk, zero-padded
+  Header 16 B + chunk area 365 B = 381 B.
+Fragments: M1 ≤ 15 (≤ 5,154 B; 13 for a typical 4,661 B M1), M2 = 13, M3 = 10. Minimum handshake: 38 envelope slots (was 37), plus at least 1 ready envelope.
+hs_id is a routing and duplicate-filtering identifier only. Integrity still comes from the signatures and MACs over the reassembled messages, not from hs_id.
+
+In-session rekey fragment (inside a rec_type 0x02 record):
+  msg_type u8 (0x11 / 0x12 / 0x13) ‖ epoch u32 (the new epoch e) ‖ frag_idx u16 ‖ frag_cnt u16 ‖ chunk
+  Header 9 B (was 5 B); chunk ≤ 345 B under Profile E (354 − 9).
+Fragments: RK1 = 14, RK2 = 14, RK3 = 11. Minimum rekey: 39 envelope slots (was 38).
+
+⸻
+
+§E2 — CAROUSEL RETRANSMISSION (ADDS to R3 A1.1.2 and R3.1 §C2)
+
+  C1 A sender with a message in progress sends its fragments in index order, then starts again from index 0, and repeats until that message's stop condition (§E4) or its bound (§E5).
+  C2 Each repetition is a new envelope. Pre-session: a new control envelope. In-session: a new AEAD envelope with the next seq under the sender's current send epoch (§E6).
+  C3 At most one message per direction is in carousel at a time. Starting the next message (for example M3 after M2 verifies) replaces the previous carousel.
+  C4 Handshake: control envelopes use every slot (no data exists yet).
+  C5 Rekey with application data pending: rekey fragments and data records alternate slot by slot. Application data is delayed by at most one slot in two while a rekey message is in carousel. The R3.2 RB1 beacon rule still takes precedence for beacons.
+  C6 A carousel never changes the bytes of the message it repeats. Pre-session repeats are byte-identical envelopes. In-session repeats carry identical plaintext inside a new envelope (new seq, new nonce, new ciphertext and tag).
+
+⸻
+
+§E3 — REASSEMBLY AND DUPLICATE HANDLING (REPLACES the reassembly rules in R3 A1.1.3)
+
+  Keys
+    Pre-session: (hs_id, msg_type). In-session: (epoch, msg_type).
+  R1 First copy wins. The first fragment received for an index is kept. A later copy with identical bytes is discarded silently. A later copy with different bytes is discarded, counted, and never replaces the first.
+  R2 frag_cnt must match the first fragment received for that key; a mismatch discards the fragment (counted).
+  R3 Limits unchanged: maximum message 8,192 B, maximum 22 fragments, padding must be zero.
+  R4 When a message completes, its key is marked complete. Every later fragment for a complete key is discarded silently, so repeats never trigger reprocessing, replay-cache rejection or a second Bouncer admission.
+  R5 A completed message that fails any check (signature, MAC, fields, Bouncer) aborts the exchange as before (R3 A1.1.5; R3.1 D5). Under R1, a forged first copy of a fragment leads to that failure. This is on-path denial of service, already a recorded residual risk (TH-14), not a compromise.
+  R6 Pre-session, R handles one handshake at a time. Fragments carrying any other hs_id are discarded while a handshake is in progress. After an abort or timeout, R returns to PRE and its reassembly state is cleared.
+  R7 In-session, a rekey fragment whose epoch is not current + 1 is discarded silently, not treated as an error. This prevents carousel stragglers from an exchange that already finished, or was abandoned, from being reassembled into a stale message.
+
+⸻
+
+§E4 — STOP CONDITIONS: IMPLICIT, AUTHENTICATED ACKNOWLEDGMENT (ADDS to R3 A1.1.2, R3.1 §C2/§C3)
+
+Each carousel stops only on an event that the peer could not have caused without receiving the whole message, and that is itself authenticated:
+  M1 carousel (I) stops when I verifies M2 (signed by R over a transcript containing M1).
+  M2 carousel (R) stops when R verifies M3 (signed by I over a transcript containing M2).
+  M3 carousel (I) stops when I receives R's first valid epoch 0 envelope (AEAD under keys derived from M3).
+  RK1 carousel (A) stops when A verifies RK2.
+  RK2 carousel (B) stops when B verifies RK3.
+  RK3 carousel (A) stops when A receives B's first valid epoch e envelope (the existing R3.1 T2 trigger).
+No unauthenticated event stops a carousel. There are no acknowledgment frames.
+
+⸻
+
+§E5 — BOUNDS AND TIMEOUTS (AMENDS R3 A1.1.5 and R3.1 §C3)
+
+  • Per-message timeout (t_msg 5 s) and per-rekey-message timeout (t_rk 15 s) now start when the FIRST complete copy of the previous message has been sent, not the last.
+  • A carousel runs no longer than its message's timeout. Maximum repeats: t_msg 5 s ≈ 240 slots (≈ 16 full rounds of M1); t_rk 15 s ≈ 723 slots.
+  • All existing outcomes stay fail-closed and unchanged: hs abort, D1–D9, RB4, desync termination.
+  • Whole-handshake bound t_hs 15 s is unchanged.
+Expected effect (to be measured, not claimed): at 5% independent loss, a fragment fails only if every one of its repeats is lost. For 16 rounds that is 0.05^16 ≈ 1.5 × 10^-21 per fragment. B2 measures actual rates.
+
+⸻
+
+§E6 — NONCE, REPLAY AND MIXING SAFETY (ADDS to R3 A1.4)
+
+  • Every in-session repeat is sealed as a new envelope with the next seq under the current send key. No (key, nonce) pair is reused. The R3 A1.4 uniqueness argument is unchanged.
+  • Rekey fragments travel under epoch e−1. Copies still in flight after the receiver has drained e−1 (R3.1 T5) fail authentication and are dropped. Each such failure counts toward the desync limit (48 consecutive), but any valid envelope resets that count, and the carousel stops on the §E4 events, so stragglers are bounded.
+  • Pre-session control envelopes are recognizable in-session by their first byte 0xC1. An AEAD envelope cannot begin with 0xC1, because its first byte is the top byte of wire_seq, which is 0x00 or 0x80 while seq < 2^56 (guaranteed by the 2^21 hard stop). In-session, 0xC1 envelopes are dropped silently and do NOT count toward the desync limit. This absorbs leftover handshake carousel copies, such as M3 repeats arriving after R is ADMITTED.
+  • The replay cache for M1 (R3 A1.1.2 step 3) is consulted only when an M1 first completes (§E3 R4). Byte-identical repeats within the same handshake are not replays. A replay of M1 by a third party in a later handshake is still rejected.
+  • Mixing: pre-session reassembly is keyed by hs_id (§E3 R6). In-session fragments are AEAD-bound to the session's keys (session_id in the AAD) and keyed by epoch (§E3 R7), so fragments cannot mix across sessions or exchanges.
+
+⸻
+
+TEST ADDITIONS (append to A1.8.2)
+  R-20 Loss recovery (F8)
+    T-LOSS-01 Handshake completion at 1%, 5%, 10% and 20% independent loss; 1,000 trials each; report success rate and completion-time p50/p99/max.
+    T-LOSS-02 Rekey completion at the same loss rates; first-attempt success rate and time.
+    T-LOSS-03 Burst loss: 1 s outage during each handshake message and during each rekey message.
+    T-LOSS-04 Duplicate and conflicting fragments: first copy wins; a conflicting forged fragment leads to a fail-closed abort, not acceptance.
+    T-LOSS-05 Stale RK fragments for an earlier epoch after a completed switch: discarded silently, session unaffected.
+    T-LOSS-06 Cross-handshake mixing: fragments from a second hs_id are ignored during a handshake.
+    T-LOSS-07 Nonce uniqueness including all carousel repeats (extends T-NONCE-01).
+    T-LOSS-08 0xC1 leftovers in-session: dropped, no desync count, session unaffected.
+  Proposed acceptance (Human Gate sets the final value): at 5% independent loss, handshake and first-attempt rekey success ≥ 99.9% over 1,000 trials each, with every failure fail-closed.
+
+STATUS OF OTHER OPEN ITEMS (UNCHANGED BY R3.3)
+  Z2 / R-13: FAIL — needs a Rust or C build with guaranteed cleansing, or a Human Gate residual-risk decision. A memory scan cannot convert this to PASS.
+  DEV-1: in-session scope narrowing not implemented. Terminating is safe but is a deviation from A1.5.
+  R-02 / R-03: FIPS 203/204 ACVP known-answer tests not run (vectors not available offline).
+  O-1 / T-GEN-04: no running Genesis transport to measure. All rates and revocation timings remain simulation protocol-time figures, not transport measurements.
+
+A1 EXIT
+Seat C requests Seat B's review of this delta only, against the chain above. After review and Human Gate direction, B2 implements R3.3 and reruns the affected tests (R-05, R-08, R-09, R-12, R-17, R-20). No B2 result is claimed. No freeze is modified. Existing P-256 authorization preserved. New package: P-256 excluded.
+
+— Seat C

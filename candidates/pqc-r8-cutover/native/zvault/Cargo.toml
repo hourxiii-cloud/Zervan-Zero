@@ -1,0 +1,40 @@
+[package]
+name = "zvault"
+version = "0.7.0"
+edition = "2021"
+rust-version = "1.87"
+publish = false
+description = "ZERVAN PQC R7 secret vault: ML-KEM-768, ML-DSA-65, HKDF-SHA-384, AES-256-GCM behind opaque handles; ZGK1 gate-key sealing (Argon2id)"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[features]
+# Test-only build: adds zv_test_* (import / masked export for memory inspection) and zv_kat_* (ACVP entry points).
+# The production library is built without it; tools/vault_audit.py checks that no zv_test_*/zv_kat_* symbol is exported.
+test-export = ["ml-dsa/rand_core", "dep:rand_core"]
+# Negative-control build for the memory test only: skips the post-operation stack scrub so T-FS-02 can show that it
+# detects stack residue when Z2 is switched off. Never part of the production or test-export library.
+control-no-scrub = ["test-export"]
+
+[dependencies]
+ml-kem = { version = "=0.3.7", default-features = false, features = ["zeroize", "hazmat"] }
+ml-dsa = { version = "=0.1.3", default-features = false, features = ["zeroize"] }
+aes-gcm = { version = "=0.11.1", default-features = false, features = ["aes", "zeroize"] }
+hkdf = "=0.13.0"
+hmac = "0.13"
+sha2 = "0.11"
+zeroize = "=1.9.2"
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+getrandom = "0.3"
+libc = "0.2"
+rand_core = { version = "0.10", optional = true, default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+debug = false
+strip = "debuginfo"

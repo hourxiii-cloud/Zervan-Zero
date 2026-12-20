@@ -1,0 +1,460 @@
+ZERVAN | SEAT C → SEAT B
+R3 CLEAN PQC REPLACEMENT — A1 SPECIFICATION (IMPLEMENTATION-READY CANDIDATE)
+Date: 2026-12-11
+Human Gate: AJ (sole promotion and cutover authority)
+Status: A1 SPECIFICATION CANDIDATE — NOT IMPLEMENTED, NOT QUALIFIED
+Order: A1 specification (this document) → Seat B independent review → B2 build/qualify
+Supersedes: Seat C R2 working notes wherever they conflict with the R3 Human Gate directive
+
+R3 DIRECTIVE ACCEPTED AS WRITTEN
+• CLEAN. BUILD. QUALIFY. ROLL.
+• Existing P-256 baseline stays authorized and unchanged until the Human Gate approves cutover.
+• The new package contains no P-256 use, branch, hybrid, enabled dependency, fallback or downgrade.
+• Frozen artifacts and rollback packages are untouched. Rollback is a Human Gate decision, never automatic.
+
+SEAT B A1 QUALIFICATIONS — ACCEPTED
+1. Forward secrecy is an intended property pending protocol-level validation (analysis in A1.1.6; nothing is claimed proven).
+2. No hybrid combiner. R2's hybrid recommendation is withdrawn.
+3. Implicit sequence is NOT the default. Explicit sequence is the default profile until B2 evidence proves ordering, loss and restart behavior (A1.3, A1.4).
+4. Revocation polling interval and enforcement latency are defined separately (A1.5).
+
+FROZEN BASELINE (UNCHANGED)
+Envelope            4,096 bits / 512 B
+Full fill           381 B payload + 127 B identity + 4 B turnover
+Distribution        4 × 128 B
+Movement            1,542 Hz
+Revolution          48.1875 Hz (one envelope per revolution per direction; 20.7523 ms)
+Pumps               32, two-stroke, 4 × 8
+
+Assumption to confirm in B2 integration (open item O-1): each direction carries its own envelope stream at 48.1875 Hz. Every rate below is per direction.
+
+SUITE (SINGLE, NON-NEGOTIABLE)
+Suite ID 0x0001 = ML-KEM-768 (FIPS 203) / ML-DSA-65 (FIPS 204) / AES-256-GCM / HKDF-SHA-384 / SHA-384
+Protocol version 0x0003 ("ZERVAN-PQC-R3")
+There is exactly one suite. No negotiation field selects algorithms. Any other version or suite value is rejected. This removes downgrade by construction.
+
+COMMON ENCODING RULES
+• All integers are unsigned, big-endian. u8, u16, u32, u64 as named.
+• lp(x) = u32(len(x)) ‖ x. Every variable-length field, label and HKDF info component uses lp().
+• Labels are ASCII strings with the prefix "ZERVAN-PQC-R3 ".
+• kid (key identifier) = SHA-384(lp("ZERVAN-PQC-R3 kid") ‖ lp(ML-DSA-65 public key)) = 48 B.
+• ML-DSA-65 signing is hedged (FIPS 204 default) with the context string named at each use (context ≤ 255 B).
+• Every SHA-384 transcript hash TH is computed over the exact wire bytes listed.
+
+⸻
+
+A1.1 HANDSHAKE — MUTUALLY AUTHENTICATED SIGNED-EPHEMERAL ML-KEM
+
+A1.1.1 Roles and identities
+• Initiator I and Responder R each hold a long-term ML-DSA-65 keypair registered in INK. Identities are kid_I and kid_R.
+• I must know kid_R in advance (pinned via INK). R learns kid_I from M1 and resolves it through INK.
+• I presents an authorization reference auth_ref (issued by Bouncer) and the requested scope.
+
+A1.1.2 Messages (wire format)
+
+M1 (I → R)
+  version u16 = 0x0003
+  suite u16 = 0x0001
+  msg_type u8 = 0x01
+  kid_I 48 B
+  kid_R 48 B
+  nonce_I 32 B (fresh random)
+  time_I u64 (ms since Unix epoch)
+  lp(auth_ref)                 (≤ 256 B)
+  lp(scope)                    (RFC 8785 canonical JSON, ≤ 256 B)
+  ek_I 1,184 B                 (fresh ephemeral ML-KEM-768 encapsulation key)
+  ── M1_body ends ──
+  sig_I1 3,309 B = ML-DSA-65.Sign(sk_I, M1_body, ctx="ZERVAN-PQC-R3 hs1")
+Size: 1,333 + |auth_ref| + |scope| + 3,309 = 4,642 B + variable (≤ 5,154 B)
+
+R processing of M1 (in order; any failure → abort per A1.1.5):
+  1. version, suite, msg_type exact match.
+  2. kid_R equals R's own kid.
+  3. |time_I − now| ≤ 30 s; (kid_I, nonce_I) not seen in the last 60 s (replay cache).
+  4. Resolve kid_I in INK; key must be active and not revoked.
+  5. Verify sig_I1.
+  6. Bouncer admission (A1.5): admit(kid_I, auth_ref, scope). Deny → abort.
+  7. ek_I passes the FIPS 203 encapsulation-key input check.
+Only after step 6 does R spend work on encapsulation.
+
+M2 (R → I)
+  version u16, suite u16
+  msg_type u8 = 0x02
+  kid_R 48 B
+  kid_I 48 B
+  nonce_R 32 B (fresh random)
+  ct 1,088 B                   ((ss, ct) = ML-KEM-768.Encaps(ek_I))
+  ── M2_body ends ──
+  sig_R2 3,309 B = ML-DSA-65.Sign(sk_R, TH2s, ctx="ZERVAN-PQC-R3 hs2")
+      where TH2s = SHA-384(M1 ‖ M2_body)
+  fin_R 48 B = HMAC-SHA-384(k_fin_R, TH2f)
+      where TH2f = SHA-384(M1 ‖ M2_body ‖ sig_R2)
+Size: 1,221 + 3,309 + 48 = 4,578 B
+
+I processing of M2:
+  1. version, suite, msg_type, kid_R (must equal pinned kid_R), kid_I (must equal own).
+  2. Verify sig_R2 under the pinned kid_R key.
+  3. ss = ML-KEM-768.Decaps(dk_I, ct). Immediately zeroize dk_I.
+  4. Derive PRK_hs and k_fin_R (A1.2); verify fin_R in constant time.
+     (An invalid ct yields an implicit-rejection secret; it fails here, indistinguishably from a wrong MAC.)
+
+M3 (I → R)
+  version u16, suite u16
+  msg_type u8 = 0x03
+  kid_I 48 B
+  kid_R 48 B
+  ── M3_body ends ──
+  sig_I3 3,309 B = ML-DSA-65.Sign(sk_I, TH3s, ctx="ZERVAN-PQC-R3 hs3")
+      where TH3s = SHA-384(M1 ‖ M2 ‖ M3_body)
+  fin_I 48 B = HMAC-SHA-384(k_fin_I, TH3f)
+      where TH3f = SHA-384(M1 ‖ M2 ‖ M3_body ‖ sig_I3)
+Size: 101 + 3,309 + 48 = 3,458 B
+
+R processing of M3:
+  1. Field checks; verify sig_I3; verify fin_I (constant time).
+  2. Derive application secrets (A1.2). Zeroize ss, the encapsulation randomness and PRK_hs.
+  3. Session state → ADMITTED (A1.5).
+
+Session readiness:
+• I may send data envelopes only after sending M3.
+• R accepts data envelopes only after verifying M3; any envelope arriving earlier is dropped.
+• I zeroizes ss and PRK_hs after deriving application secrets.
+
+A1.1.3 Transport of handshake messages (pre-session control envelopes)
+Before a session exists, envelopes on the channel are plaintext control envelopes. Their 381 B payload is:
+  ctl_type u8 = 0xC1
+  msg_type u8 (0x01 / 0x02 / 0x03)
+  frag_idx u16 (0-based)
+  frag_cnt u16
+  chunk_len u16 (1..373)
+  chunk (chunk_len B), zero-padded to 373 B
+Header 8 B + chunk area 373 B = 381 B.
+
+Limits: maximum reassembled message 8,192 B; maximum 22 fragments; a message must complete within its timeout (A1.1.5).
+Fragments: M1 ≤ 14, M2 = 13, M3 = 10. Minimum handshake = 37 envelope slots ≈ 0.768 s of transport, plus compute.
+Integrity of control envelopes comes from the signatures and MACs inside the messages, not from the envelope.
+Identity (127 B) and turnover (4 B) are carried unchanged and are not interpreted by the PQC layer.
+
+A1.1.4 Secret deletion (mandatory)
+• dk_I: zeroized immediately after Decaps.
+• Encapsulation randomness (R): zeroized immediately after Encaps.
+• ss, PRK_hs, k_fin_I, k_fin_R: zeroized once application secrets are derived.
+• Traffic keys and IV prefixes for an epoch: zeroized after the epoch's drain window (A1.6).
+• No secret is ever written to disk, logs, crash dumps or swap. B2 must verify this (T-FS-02).
+
+A1.1.5 Timeout and failure handling
+• Per-message timeout: 5 s from sending the previous message. Whole handshake: 15 s.
+• Any check failure, timeout or malformed fragment → abort. Zeroize all handshake state, log the reason code locally, and send no detailed error to the peer.
+• A retry is a completely new handshake: new nonces, new ephemeral keys. Nothing is reused.
+• Rate limit: at most 4 handshake attempts per kid_I per 60 s at R (DoS control).
+
+A1.1.6 Forward-secrecy analysis (intended property — pending validation)
+Claim under test: compromise of either long-term ML-DSA-65 key after a session ends does not reveal that session's traffic keys.
+Reasoning:
+• Traffic keys derive only from ss (through HKDF). ss is recoverable only from dk_I (ephemeral, zeroized after Decaps) or R's encapsulation randomness (zeroized after Encaps).
+• Long-term ML-DSA keys only sign. They never enter key derivation. Possessing them later lets an attacker impersonate in FUTURE handshakes, not decrypt past ones.
+• Epoch chaining (A1.6) mixes rekey_secret(e−1) with a fresh ss(e). Learning epoch e's state does not reveal epoch e−1 (HKDF is one-way), and a passive attacker loses access again at the next rekey.
+Conditions the claim depends on (each must be shown in B2):
+  C1 Ephemeral secrets are actually zeroized. (Garbage-collected runtimes such as Python cannot guarantee this; B2 must use an implementation with explicit zeroization or record the residual risk.)
+  C2 ML-KEM-768 is IND-CCA2 secure (FIPS 203 assumption).
+  C3 No secret reaches persistent storage.
+  C4 Fresh randomness for every ephemeral keypair, nonce and encapsulation (DRBG health tests).
+Until C1–C4 are demonstrated, forward secrecy is recorded as INTENDED, not QUALIFIED.
+
+⸻
+
+A1.2 KEY DERIVATION — HKDF-SHA-384 (RFC 5869)
+
+Handshake stage
+  PRK_hs   = HKDF-Extract(salt = lp(nonce_I) ‖ lp(nonce_R), IKM = ss)
+  k_fin_R  = HKDF-Expand(PRK_hs, lp("ZERVAN-PQC-R3 finished R") ‖ lp(TH2s), 48)
+  k_fin_I  = HKDF-Expand(PRK_hs, lp("ZERVAN-PQC-R3 finished I") ‖ lp(TH3s), 48)
+
+Application stage (epoch 0)
+  TH_full  = SHA-384(M1 ‖ M2 ‖ M3)
+  PRK_app0 = HKDF-Extract(salt = TH_full, IKM = PRK_hs)
+  session_id (16 B) = HKDF-Expand(PRK_app0, lp("ZERVAN-PQC-R3 session id") ‖ lp(TH_full), 16)
+  auth_hash = SHA-384(lp(auth_ref) ‖ lp(scope))
+
+  ctx(e) = lp(session_id) ‖ lp(kid_I) ‖ lp(kid_R) ‖ lp(auth_hash) ‖ u32(e)
+
+  key_I2R(e)   = HKDF-Expand(PRK_app(e), lp("ZERVAN-PQC-R3 key i2r") ‖ ctx(e), 32)
+  key_R2I(e)   = HKDF-Expand(PRK_app(e), lp("ZERVAN-PQC-R3 key r2i") ‖ ctx(e), 32)
+  pfx_I2R(e)   = HKDF-Expand(PRK_app(e), lp("ZERVAN-PQC-R3 iv i2r") ‖ ctx(e), 4)
+  pfx_R2I(e)   = HKDF-Expand(PRK_app(e), lp("ZERVAN-PQC-R3 iv r2i") ‖ ctx(e), 4)
+  rekey_secret(e) = HKDF-Expand(PRK_app(e), lp("ZERVAN-PQC-R3 rekey") ‖ ctx(e), 48)
+
+Epoch e ≥ 1 (after a completed rekey handshake with fresh ss(e) and transcript TH_rk(e)):
+  PRK_app(e) = HKDF-Extract(salt = TH_rk(e), IKM = lp(ss(e)) ‖ lp(rekey_secret(e−1)))
+  The same Expand labels apply with u32(e).
+
+Properties:
+• Direction separation: distinct labels give independent keys per direction; a reflected envelope fails authentication.
+• Authorization binding: auth_hash is inside every traffic key. A new authorization means new keys.
+• Unambiguous encoding: every input is length-prefixed, so no two different input tuples serialize to the same bytes.
+
+⸻
+
+A1.3 BYTE-ACCURATE 381 B PAYLOAD LAYOUT (DATA ENVELOPES)
+
+Identity (127 B) and turnover (4 B) are untouched by the PQC layer and are authenticated as AAD.
+
+PROFILE E — EXPLICIT SEQUENCE (DEFAULT)
+  Offset   Size   Field
+  0        8      seq u64 (cleartext, authenticated as AAD)
+  8        357    ciphertext
+  365      16     GCM tag
+  Total    381
+
+PROFILE I — IMPLICIT SEQUENCE (DISABLED until B2 evidence; see A1.4)
+  Offset   Size   Field
+  0        365    ciphertext
+  365      16     GCM tag
+  Total    381
+
+Inner plaintext (inside the ciphertext, both profiles):
+  Offset   Size   Field
+  0        1      rec_type u8: 0x01 data · 0x02 rekey handshake fragment · 0x03 close · 0x04 authorization refresh
+  1        2      data_len u16
+  3        n      data
+  3+n      rest   zero padding (receiver verifies the padding is all zero)
+
+The 3 B inner header is an additional field not counted in R2. It hides the record type and true length inside the encryption.
+
+AAD (164 B, constructed, not transmitted):
+  version u16 ‖ suite u16 ‖ session_id 16 B ‖ direction u8 (0x01 = I→R, 0x02 = R→I) ‖ epoch u32 ‖ seq u64 ‖ identity 127 B ‖ turnover 4 B
+
+Usable application payload per envelope (per direction, at 48.1875 Hz):
+  Case                                   Usable data   Bits     Rate
+  Frozen baseline, no crypto             381 B         3,048    146,875.5 bps
+  Profile E (default)                    354 B         2,832    136,467.0 bps
+  Profile I (if later enabled)           362 B         2,896    139,551.0 bps
+Overhead: Profile E = 27 B per envelope (8 seq + 16 tag + 3 inner header) = 7.1%. Profile I = 19 B = 5.0%.
+R2's 365 B / 357 B figures were ciphertext sizes, not usable application data. The table above supersedes them.
+
+Rekey and control records in-session (rec_type 0x02) carry fragments with their own 5 B fragment header (msg_type u8, frag_idx u16, frag_cnt u16) inside data, leaving 349 B per envelope under Profile E.
+
+⸻
+
+A1.4 NONCE UNIQUENESS AND REPLAY
+
+Nonce (96 bits) = pfx_dir(e) (32 bits) ‖ seq (64 bits)
+
+Uniqueness argument:
+• Each (session, direction, epoch) has its own key from independent HKDF labels and a fresh ss.
+• Under one key, seq starts at 0 and strictly increases by 1 per envelope sent. It is never reset, decremented or reused under that key.
+• Therefore no (key, nonce) pair repeats. The prefix gives domain separation but uniqueness does not depend on it.
+
+Overflow and hard limits:
+• Rekey trigger at seq = 2^20 (A1.6). Hard stop at seq = 2^21: the sender stops sending and terminates the session if rekey has not completed.
+• Both limits sit far below the 2^64 counter space and far inside AES-GCM's per-key invocation limits for deterministic nonces.
+
+Restart state (the rule that makes nonce reuse impossible after a crash):
+• Traffic keys, prefixes and counters live in memory only. They are never persisted.
+• A process restart, crash or state loss kills the session. Recovery is always a new handshake with new keys.
+• There is no session resumption. A counter can never restart under an old key.
+
+Replay and reorder (Profile E):
+• Receiver keeps highest_seq and a 64-envelope sliding bitmap.
+• Accept if seq > highest_seq, or seq is within the window and its bit is unset. Then mark it.
+• Reject if seq ≤ highest_seq − 64, or its bit is already set.
+• The tag is verified BEFORE the window is updated. A forged seq cannot move the window.
+• Loss: gaps are allowed; missing envelopes are not retransmitted by this layer.
+
+Profile I enablement criteria (all required, from B2 evidence):
+  I-1 Genesis guarantees in-order delivery with no loss per direction (O-1 resolved).
+  I-2 Both endpoints' envelope counters stay in lockstep across the observed test duration, with zero divergence.
+  I-3 Restart behavior is proven to force a new handshake (no counter resume).
+  I-4 A deliberate drop or reorder test fails closed (tag failure → session terminated), never silently mis-decrypts.
+Until all four pass and the Human Gate approves, Profile I stays disabled in code, not merely unconfigured.
+
+Desynchronization recovery:
+• 48 consecutive tag failures (≈ 1 s) → terminate the session, zeroize, return to pre-session, accept a new handshake.
+• Residual risk (recorded in the threat model): an on-path attacker can force this by injecting garbage. This is denial of service, not compromise.
+
+⸻
+
+A1.5 BOUNCER ADMISSION AND REVOCATION STATE MACHINE
+
+Principle: a valid signature is not permission. Admission is a Bouncer decision bound to (kid, auth_ref, scope, expiry).
+
+States
+  PRE_SESSION → ADMISSION_PENDING → ADMITTED → (REVALIDATING) → ADMITTED | SUSPENDED → TERMINATED
+
+Transitions
+  PRE_SESSION → ADMISSION_PENDING    M1 passes steps 1–5 (A1.1.2)
+  ADMISSION_PENDING → ADMITTED        Bouncer.admit = PERMIT and M3 verified
+  ADMISSION_PENDING → TERMINATED      DENY, timeout or any failure
+  ADMITTED → REVALIDATING             revalidation due (poll interval)
+  REVALIDATING → ADMITTED             Bouncer.status = VALID
+  REVALIDATING → TERMINATED           Bouncer.status = REVOKED or EXPIRED
+  REVALIDATING → SUSPENDED            Bouncer unreachable or the answer is not VALID/REVOKED/EXPIRED
+  SUSPENDED → ADMITTED                Bouncer.status = VALID within 5 s
+  SUSPENDED → TERMINATED              5 s elapsed, or REVOKED/EXPIRED
+  ADMITTED → TERMINATED               revocation push received, out-of-scope record, close record, hard limit, desync (A1.4)
+  any → TERMINATED                    any internal error (fail closed)
+
+Per-envelope checks (every envelope, before delivery):
+  1. State is ADMITTED. (SUSPENDED: no envelopes are sent, and received ones are dropped.)
+  2. Local auth expiry has not passed (cheap clock check every envelope).
+  3. Tag valid and replay window OK (A1.4).
+  4. Operation is inside the admitted scope. An out-of-scope record terminates the session (no partial acceptance).
+
+Revocation timing, defined separately as Seat B required:
+  P  Poll interval: every 48 envelopes or 1.0 s wall clock, whichever comes first. TEST CANDIDATE.
+  D  Detection latency: time from revocation at Bouncer to this endpoint learning it. D ≤ P + Bouncer response time (polling), or the push delivery time (when push is used).
+  E  Enforcement latency: time from learning to the last envelope accepted. E ≤ 1 revolution (20.75 ms), because the decision applies at the next envelope boundary.
+  T  Termination latency = D + E. TEST CANDIDATE target: T ≤ 1.1 s with polling. B2 measures actual T at p50/p99/max. Nothing is claimed immediate.
+
+In-flight handling:
+• Envelopes delivered before the decision stand and are logged as accepted under the then-valid authorization.
+• Envelopes received after the decision are dropped and logged.
+• On TERMINATED: send a close record (0x03) if the session is still cryptographically valid, then zeroize everything.
+
+Scope changes:
+• Narrowing: an authorization refresh record (0x04) carrying a new Bouncer-signed auth_ref triggers an immediate rekey that binds the new auth_hash.
+• Widening: never in-session. It requires a new handshake with fresh Bouncer admission.
+
+Caching: a cached authorization result expires at the next poll, and immediately on any scope change.
+
+Fail-closed rule: no path from any failure state leads to ADMITTED without a fresh VALID answer from Bouncer.
+
+⸻
+
+A1.6 REKEY
+
+Triggers (first to occur):
+  • 1 hour since epoch start (≈ 173,475 envelopes at 48.1875 Hz). This is the operative limit at full rate.
+  • seq = 2^20 (≈ 6.04 h at full rate; a guard).
+  • Immediately: scope narrowing (A1.5), Human Gate instruction.
+  Revocation, failure and widening do NOT rekey. They terminate.
+
+Procedure (in-session, inside rec_type 0x02 records under the current epoch):
+  1. I sends RK1 = M1 format (msg_type 0x11, fresh ek, fresh nonce), signed with ctx "ZERVAN-PQC-R3 rk1".
+  2. R sends RK2 = M2 format (msg_type 0x12), signed with ctx "ZERVAN-PQC-R3 rk2", with fin_R.
+  3. I sends RK3 = M3 format (msg_type 0x13), signed with ctx "ZERVAN-PQC-R3 rk3", with fin_I.
+  4. TH_rk(e) = SHA-384(RK1 ‖ RK2 ‖ RK3). Derive epoch e keys (A1.2).
+  5. Cutover: each side sends under epoch e starting with the first envelope after RK3 is sent (I) or verified (R).
+  6. Drain: the receiver keeps epoch e−1 keys for 64 envelopes or 1 s, whichever comes first, for in-flight envelopes. Then it zeroizes them.
+Either side may be the rekey initiator. If both start at once, the side with the lexicographically lower kid continues and the other abandons its attempt.
+
+Interrupted rekey:
+• A rekey that does not complete within 15 s is abandoned. Its partial state is zeroized and the current epoch continues.
+• At most 3 failed attempts per epoch. Then terminate.
+• If the hard stop (seq = 2^21) arrives before a rekey succeeds, terminate.
+
+Crash recovery: no session state survives a crash (A1.4). Recovery is a fresh handshake and fresh Bouncer admission.
+
+⸻
+
+A1.7 P-256 EXCLUSION AUDIT (NEW PACKAGE)
+
+Scope: source, direct and transitive dependencies, runtime configuration, key formats, handshake negotiation, fixtures, and deployment files.
+
+Procedure:
+  1. Source scan: search all files for P-256, P256, secp256r1, prime256v1, NIST P-256, ECDH, ECDSA, ES256, EC_KEY, SECP256R1, OID 1.2.840.10045.3.1.7, OID 1.2.840.10045.2.1, X9.62. Every hit is listed with path and line.
+  2. Dependency inventory: lock file with exact versions and hashes. For each dependency, record whether it contains EC/P-256 code.
+  3. Reachability: for any dependency containing P-256 code, show that no ZERVAN code path calls it. Report it under "bundled but unreachable." This is reported, not hidden.
+  4. Runtime enforcement (all required):
+     • The suite registry holds exactly one entry, 0x0001. A startup self-test fails if any other suite is registered.
+     • The key loader accepts only ML-DSA-65 and ML-KEM-768 encodings and rejects any EC key or EC OID.
+     • No configuration option names a curve, a fallback or a legacy mode.
+     • The handshake rejects any version other than 0x0003 or suite other than 0x0001.
+  5. Fixtures: no P-256 keys are generated or stored. The negative tests use inert byte strings carrying the EC OID header, built without any EC library, and they must be rejected. These fixtures are listed separately in the report.
+  6. Deployment: no P-256 certificates, keys or environment variables are referenced.
+
+PASS criteria: zero reachable P-256 paths, an enabled-path count of 0, all negative tests rejected, and the report retained in the package.
+
+⸻
+
+A1.8 THREAT MODEL, TRACEABILITY, GATE BOUNDARIES, PROVENANCE, CUTOVER
+
+A1.8.1 Threat model (adversary: active network attacker on the transport; may hold a future quantum computer; may compromise one endpoint)
+
+  ID     Threat                                    Control                                              Test
+  TH-01  Man-in-the-middle at handshake            ML-DSA signatures over full transcripts; pinned kid_R  T-HS-03
+  TH-02  Transcript or field substitution          Signatures and MACs cover exact wire bytes             T-HS-04
+  TH-03  KEM key substitution                      ek_I inside the signed M1; ct inside the signed TH2s    T-HS-05
+  TH-04  Downgrade                                 Single suite; no negotiation                          T-P256-03
+  TH-05  Replay of handshake                       time_I window, nonce cache, fresh nonces in KDF        T-HS-06
+  TH-06  Replay or reorder of envelopes            seq in AAD, 64-envelope window                         T-ENV-04
+  TH-07  Reflection (I→R echoed back)              Direction-separated keys and direction byte in AAD     T-ENV-05
+  TH-08  Nonce reuse                               Monotonic seq; no persistence; no resumption           T-NONCE-01..03
+  TH-09  Wrong identity or scope                   Bouncer admission; scope enforced per record           T-AUTH-02
+  TH-10  Revoked authority kept alive by session   Poll + push; T = D + E measured                        T-REV-01..03
+  TH-11  Harvest now, decrypt later (quantum)      ML-KEM-768; no classical key exchange                  T-KEM-01
+  TH-12  Long-term key compromise exposing past    Ephemeral KEM; zeroization (C1–C4)                     T-FS-01..02
+  TH-13  Endpoint compromise                       Per-session scope; no Human Gate authority via transport  T-COMP-01
+  TH-14  Denial of service (garbage, floods)       Rate limits; fragment limits; desync termination       T-DOS-01
+                                                   (Residual: on-path attacker can always force termination.)
+  TH-15  Identity / turnover tampering             Both are AAD                                           T-ENV-06
+
+A1.8.2 Requirement-to-test traceability
+
+  Req      Requirement                                              Tests
+  R-01     Single suite, no P-256 anywhere enabled                  T-P256-01..04
+  R-02     ML-DSA-65 conformance, hedged, context strings           T-DSA-01 (KAT), T-DSA-02 (context mismatch rejected)
+  R-03     ML-KEM-768 conformance and input validation              T-KEM-01 (KAT), T-KEM-02 (invalid ek), T-KEM-03 (invalid ct → implicit rejection → fin fails)
+  R-04     HKDF-SHA-384 and AES-256-GCM conformance                 T-KDF-01, T-AEAD-01 (official vectors)
+  R-05     Mutual authentication                                    T-HS-01..06
+  R-06     Exact byte layout 381 / 127 / 4                          T-ENV-01..03
+  R-07     Identity and turnover authenticated                      T-ENV-06
+  R-08     Nonce uniqueness, no resume                              T-NONCE-01..03
+  R-09     Replay and reorder window                                T-ENV-04
+  R-10     Revocation T = D + E within target                       T-REV-01..03
+  R-11     Fail-closed on every failure path                        T-FAIL-01..05
+  R-12     Rekey, interrupted rekey, drain                          T-RK-01..05
+  R-13     Secrets zeroized, never persisted                        T-FS-02
+  R-14     Genesis integration unchanged (1,542 / 48.1875 / 4 × 128) T-GEN-01..03
+  R-15     Performance measured, not claimed                        T-PERF-01..06 (mean, p50, p95, p99, max; memory; throughput)
+  R-16     Existing regression still passes                         Existing suites, counts recorded
+
+A1.8.3 Gate boundaries — where independent signature verification is required
+
+  G1  Artifact admission (Zero / canon store)       Always verify ML-DSA manifest signature + Beagle Gate 0 hashes
+  G2  Session establishment                         Verify both handshake signatures every time
+  G3  Interior envelope movement                    AEAD only; no signature verification
+  G4  Export across a trust boundary (customer S3, SIEM)   Verify durable artifact signatures; the session is not trusted
+  G5  Human Gate actions (freeze, promotion, cutover, rollback)   Verify a Human Gate–signed authorization record every time; never cached
+
+Human Gate signing key: a dedicated ML-DSA-65 key held by AJ, registered in INK, used only for G5 records.
+
+A1.8.4 Durable signed provenance record
+  Manifest: RFC 8785 canonical JSON with fields
+    artifact_id, version, sha384, sha256_legacy (if a frozen artifact), origin_kid, scope, policy, created_utc
+  Integers that may exceed 2^53 are encoded as strings (I-JSON requirement for RFC 8785).
+  Detached signature object:
+    { "alg": "ML-DSA-65", "ctx": "ZERVAN-MANIFEST-v1", "kid": <hex>, "sig": <base64> }
+  Frozen SHA-256 hashes are recorded as-is and never rehashed.
+
+A1.8.5 Cutover acceptance criteria (all required; the Human Gate decides)
+  1. Every B2 test in A1.8.2 executed, with evidence and reproducible commands retained.
+  2. P-256 exclusion audit PASS (A1.7).
+  3. Forward-secrecy conditions C1–C4 demonstrated, or the residual risk explicitly accepted by the Human Gate.
+  4. Revocation T measured at p99 and max, and accepted by the Human Gate.
+  5. Seat C PASS and Seat B independent PASS on the single candidate package.
+  6. Rollback package (current P-256 baseline) hash recorded and verified.
+  7. Human Gate–signed cutover record (G5).
+  Procedure: legacy operation is disabled by an explicit, signed configuration change. There is no mixed mode and no automatic fallback.
+
+A1.8.6 Rollback criteria
+  • Rollback is a Human Gate–signed recovery decision only.
+  • It reinstates the frozen legacy package by hash and terminates all PQC sessions.
+  • The PQC package is retained, frozen, for analysis.
+  • No component ever downgrades automatically.
+
+⸻
+
+UNRESOLVED ISSUES FOR SEAT B REVIEW
+
+  O-1  Confirm Genesis carries one envelope stream per direction at 48.1875 Hz, and whether order and loss are deterministic. This blocks Profile I and fixes all rates.
+  O-2  Confirm the 3 B inner header (record type + length) is acceptable. Without it, usable data rises by 3 B but record types and partial fills cannot be expressed.
+  O-3  Choose the implementation for B2 with explicit zeroization (condition C1). A pure-Python stack cannot meet C1; record the choice or the accepted residual risk.
+  O-4  Push revocation: available from Bouncer, or polling only? This decides the D term.
+  O-5  Confirm the timer values (5 s message, 15 s handshake, 5 s suspend, 30 s clock skew). They are proposals.
+  O-6  Human Gate signing-key custody for G5 (device, backup, loss procedure).
+
+A1 EXIT
+This specification goes to Seat B for one independent review. No B2 result is claimed from design review. After Seat B's review and the Human Gate's direction, B2 builds one candidate package, validated once.
+
+— Seat C
