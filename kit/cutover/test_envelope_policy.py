@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Envelope policy and anchor tests (T-ENV-01..18): baseline, indeterminate, activation, G5 rollback, G5 abort.
+"""Envelope policy and anchor tests (T-ENV-01..19): baseline, indeterminate, activation, G5 rollback, G5 abort.
 
 Run by kit/cutover/run_cutover_qualification.py:
     python3 -I -B test_envelope_policy.py <repo_root> <results.json>
@@ -609,6 +609,42 @@ class EnvelopePolicy(unittest.TestCase):
         mutate("anchor publish time differs", lambda: rel("cutover-anchor-1").update(published_at=iso(2400)))
         mutate("a later anchor release exists", lambda: self.env.release("cutover-anchor-2", ANCHOR, 3700))
         mutate("staged anchor file missing", lambda: os.remove(os.path.join(R, "cutover", "EVIDENCE.json")))
+
+
+    def test_T_ENV_19_completed_activation_needs_rollback_not_abort(self):
+        """F-07: once an activation is committed (PQC-R8 active in any commit of HEAD's history, merges included), an
+        abort is refused even with a valid G5 signature and releases, and only a V4 rollback restores P-256. Without
+        complete history the abort is indeterminate."""
+        R, g = self.env.root, self.env.git
+        self.env.chain()
+        g("checkout", "-q", "-b", "cutover")
+        g("add", "-A")
+        g("commit", "-qm", "activation")
+        g("checkout", "-q", "main")
+        g("merge", "-q", "--no-ff", "-m", "merge cutover", "cutover")
+        self.assertEqual(self.E.load(R)["state"], "activated")
+        self.env.abort(anchor_at=1500)
+        with self.assertRaises(self.E.PolicyError) as cm:
+            self.E.load(R)
+        self.assertIn("signed rollback", str(cm.exception))
+        self.refused_everywhere("abort after a committed activation")
+        self.anchor_fails("abort after a committed activation")
+        g("checkout", "-q", "--", "ENVELOPE_POLICY.json")
+        for n in ABORT:
+            os.remove(os.path.join(R, "cutover", n))
+        self.env.releases = [r for r in self.env.releases if r["tag_name"] != "abort-1"]
+        self.env.rollback()
+        self.assertEqual(self.E.load(R)["state"], "rolled_back")
+        self.anchor_passes()
+        Env()  # an abort in a repository whose history cannot be established
+        self.env.stuck()
+        self.env.abort()
+        self.assertEqual(self.E.load(R)["state"], "aborted")
+        shutil.rmtree(os.path.join(R, ".git"))
+        with self.assertRaises(self.E.PolicyError) as cm:
+            self.E.load(R)
+        self.assertIn("indeterminate", str(cm.exception))
+        self.refused_everywhere("abort without established history")
 
 
 def main():

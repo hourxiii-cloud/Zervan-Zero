@@ -19,7 +19,7 @@ Human Gate rulings (2026-12-20), recorded as given:
 | F-02 offline AR reference self-asserted | The six anchor files are published as assets of an immutable release `cutover-anchor-N`. `kit/cutover/verify_envelope_state.py` checks that the release exists, is published and immutable, has exactly those assets, that each asset's GitHub digest and downloaded bytes equal `cutover/`, and that its publish time equals the recorded activation time. The recorded times come from GitHub, not from the person committing. |
 | F-03 CI required the baseline | The runner starts the tests from a baseline fixture and checks only that the committed policy verifies, in whatever state it is in. |
 | F-04 tests and fingerprint enforcement | T-ENV-12 to T-ENV-16 added (16 tests, 15 mutants). `check_cutover_build.py` always compares the pin with `APPROVED_FINGERPRINT.txt`. |
-| F-05 ceremony gaps | Interrupted ceremony: an anchor release published but never finished is recovered by a G5-signed Abort Record in its own immutable release (below; T-ENV-18). RT1 via the immutable release; V0 in the module; a signed evidence record (ctx "ZERVAN-PQC-R3 G5 evidence") binds the policy module, the two wired tools and the anchor checker to the cutover build, so changing any of them after activation refuses every envelope operation until new evidence is signed (T-ENV-14); post-activation CI (`envelope-state` workflow); V4 rollback through a signed record and its own immutable release. |
+| F-05 ceremony gaps | Interrupted ceremony: an anchor release published but never finished is recovered by a G5-signed Abort Record in its own immutable release (below; T-ENV-18); after a completed activation only a rollback is accepted (F-07; T-ENV-19). RT1 via the immutable release; V0 in the module; a signed evidence record (ctx "ZERVAN-PQC-R3 G5 evidence") binds the policy module, the two wired tools and the anchor checker to the cutover build, so changing any of them after activation refuses every envelope operation until new evidence is signed (T-ENV-14); post-activation CI (`envelope-state` workflow); V4 rollback through a signed record and its own immutable release. |
 | F-06 `cutover/` alone not durable | The releases are the durable log: a baseline policy while any `cutover-anchor-*` release exists fails the anchor check, and the latest transition release must match the committed state. Offline, the module tells a verified baseline (complete local Git history, nothing under `cutover/` ever) from an indeterminate one (no Git, not the work-tree top, shallow clone, Git error), which refuses every envelope operation (T-ENV-17). |
 
 ## Entry criteria (spec A1.8.5, as corrected by R3-1 §C5 and R3-2 §D3). All required; the Human Gate decides.
@@ -120,7 +120,11 @@ the baseline fail the anchor check, and rollback is not available, because nothi
 
 The Abort Record is signed with the same G5 key under ctx "ZERVAN-PQC-R3 G5 abort" and published as its own immutable
 release. The result is the committed state "aborted": P-256 active, with the anchor records and the abort records kept
-in `cutover/`. The module checks RT5 and V1-V3 on the Abort Record; it does not require the Cutover Record to verify,
+in `cutover/`. An abort is only for an activation that never completed: if any commit in main's history (merges and
+side lines included) has a policy with PQC-R8 active, the abort is refused, by the module and by `stage-abort`, and
+only a signed rollback restores P-256 (Seat B F-07; T-ENV-19). That check needs complete local history, like the
+baseline; main's history is the evidence of a completed activation, protected by branch protection. An activation
+committed only on a branch that never merged did not complete, so an abort is still allowed there. The module checks RT5 and V1-V3 on the Abort Record; it does not require the Cutover Record to verify,
 because the activation never took effect. The anchor check requires the anchor and abort releases to be published and
 immutable, their assets to equal `cutover/`, both publish times to equal the recorded times, and the abort release to
 be the latest transition. In a Codespace on `main`, on a new branch, with the production vault built as in step 2

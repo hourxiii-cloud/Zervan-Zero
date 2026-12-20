@@ -346,6 +346,10 @@ def main(argv):
                      "nothing written")
         if not a.release.startswith("cutover-anchor-"):
             sys.exit("--release must name the published cutover-anchor-* release")
+        done = E._activation_committed(REPO)
+        if done:
+            sys.exit(f"an activation was committed ({done[:12]}); undo it with a signed rollback, not an abort; "
+                     f"nothing written")
         rels, rel = fetch_release(a.release)
         if rel is None or rel.get("draft") is not False or not rel.get("published_at"):
             sys.exit(f"release {a.release} is not published; nothing to abort (delete cutover/ instead)")

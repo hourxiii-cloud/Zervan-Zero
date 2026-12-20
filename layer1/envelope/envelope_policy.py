@@ -13,7 +13,9 @@ switch acts on. The policy lives in ENVELOPE_POLICY.json at the repository root.
   Verified activation           PQC-R8 only (ML-DSA-65). ECDSA and RSA-PSS refused.
   Verified G5 rollback          P-256, through a Rollback Record signed with the same G5 key (spec V4).
   Verified G5 abort             P-256, after an activation whose anchor release was published but never finished,
-                                through an Abort Record signed with the same G5 key (Seat B F-05).
+                                through an Abort Record signed with the same G5 key (Seat B F-05). Only while
+                                complete local history shows no commit with PQC-R8 active; after a completed
+                                activation, only a rollback restores P-256 (Seat B F-07).
   Anything else                 Neither suite: every envelope operation is refused.
 
 The absence of a transition cannot be signed (the G5 key does not exist before the ceremony), so offline the baseline
@@ -251,6 +253,15 @@ def _cutover_seen(repo):
     None when complete local history shows no cutover. Raises PolicyError when that history cannot be established."""
     if os.path.lexists(os.path.join(repo, "cutover")):
         return "cutover/ exists"
+    _full_history(repo)
+    if _git(repo, "log", "--format=%H", "HEAD", "--", "cutover"):
+        return "cutover/ is in this repository's history"
+    return None
+
+
+def _full_history(repo):
+    """Complete local history, or PolicyError: the repository is the top of its own Git work tree, the clone is not
+    shallow, HEAD resolves."""
     top = _git(repo, "rev-parse", "--show-toplevel")
     if os.path.realpath(top) != os.path.realpath(repo):
         raise PolicyError("indeterminate: the repository is not the top of its own Git work tree; every envelope "
@@ -259,8 +270,22 @@ def _cutover_seen(repo):
         raise PolicyError("indeterminate: shallow clone, history incomplete; every envelope operation is refused "
                           "(use a full clone)")
     _git(repo, "rev-parse", "--verify", "HEAD")
-    if _git(repo, "log", "--format=%H", "HEAD", "--", "cutover"):
-        return "cutover/ is in this repository's history"
+
+
+def _activation_committed(repo):
+    """The first commit in HEAD's complete history whose ENVELOPE_POLICY.json has PQC-R8 active, or None (Seat B F-07:
+    a completed activation is undone only by a V4 rollback, never by an abort). Raises PolicyError when that history
+    cannot be established. Every commit that touched the policy is read, merges and side lines included."""
+    _full_history(repo)
+    commits = _git(repo, "log", "--full-history", "-m", "--format=%H", "HEAD", "--", POLICY_NAME).split()
+    for h in dict.fromkeys(commits):
+        try:
+            r = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{h}:{POLICY_NAME}"], capture_output=True,
+                               timeout=60)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise PolicyError(f"indeterminate: policy history cannot be read ({type(exc).__name__}); refused")
+        if r.returncode == 0 and b'"active":"PQC-R8"' in r.stdout:
+            return h
     return None
 
 
@@ -312,6 +337,10 @@ def load(repo=None):
             and isinstance(ab.get("anchor_release"), str) and ab["anchor_release"].startswith("cutover-anchor-") \
             and isinstance(ab.get("abort_release"), str) and ab["abort_release"].startswith("abort-") \
             and ab["aborted_utc"] > ab["anchor_published_utc"]:
+        done = _activation_committed(repo)
+        if done:
+            raise PolicyError(f"abort refused: an activation was committed ({done[:12]}); after a completed "
+                              f"activation P-256 returns only through a signed rollback (V4)")
         _verify(repo, ab, "abort_record", "abort_signature", ab["aborted_utc"], "abort", v0=False)
         return {"active": "P-256", "state": "aborted", "disabled": [], "anchor_release": ab["anchor_release"],
                 "abort_release": ab["abort_release"]}
