@@ -1,0 +1,38 @@
+# Rust crate audit for frozen PQC candidate R8's native vault: inventory, checksums, RustSec advisories, yanked, licenses.
+name: pqc-r8-crate-audit
+on:
+  push:
+    paths: ["kit/qualification/run_r8_crate_audit.py", ".github/workflows/pqc-crate-audit.yml", "candidates/pqc-r8/**"]
+  pull_request:
+    paths: ["kit/qualification/run_r8_crate_audit.py", ".github/workflows/pqc-crate-audit.yml", "candidates/pqc-r8/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Rust toolchain pinned by the candidate (1.97.0)
+        working-directory: candidates/pqc-r8/native/zvault
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
+      - name: cargo-audit 0.23.0 and the RustSec advisory database
+        run: |
+          cargo +1.97.0 install cargo-audit --locked --version 0.23.0 --root "$RUNNER_TEMP/tools"
+          git clone --depth 1 https://github.com/rustsec/advisory-db.git "$RUNNER_TEMP/advisory-db"
+      - name: Crate audit (verified copy of frozen R8)
+        run: python3 -I -B kit/qualification/run_r8_crate_audit.py "$RUNNER_TEMP/audit" --cargo-audit "$RUNNER_TEMP/tools/bin/cargo-audit" --advisory-db "$RUNNER_TEMP/advisory-db"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crate-audit-report
+          path: |
+            ${{ runner.temp }}/audit/CRATE_AUDIT_REPORT.json
+            ${{ runner.temp }}/audit/CRATE_AUDIT_REPORT.md
+            ${{ runner.temp }}/audit/logs/*.log
