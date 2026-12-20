@@ -1,0 +1,38 @@
+# R-19 "Genesis transport behaviour (O-1)" for frozen PQC candidate R8 over frozen Genesis Transport R3.
+name: pqc-r19-genesis-transport
+on:
+  push:
+    paths: ["kit/qualification/**", ".github/workflows/pqc-r19.yml", "candidates/pqc-r8/**", "candidates/genesis-transport-r3/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
+  pull_request:
+    paths: ["kit/qualification/**", ".github/workflows/pqc-r19.yml", "candidates/pqc-r8/**", "candidates/genesis-transport-r3/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  r19:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt jsonschema==4.26.0
+      - name: Rust toolchain pinned by the candidate (1.97.0)
+        working-directory: candidates/pqc-r8/native/zvault
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
+      - name: R-19 run (Genesis Transport R3 qualification over PQC R8, recorded by hash)
+        run: |
+          sudo prlimit --pid $$ --memlock=67108864:67108864
+          python3 -I -B kit/qualification/run_r19_transport.py "$RUNNER_TEMP/r19" --trials 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r19-report
+          path: |
+            ${{ runner.temp }}/r19/R19_REPORT.json
+            ${{ runner.temp }}/r19/R19_REPORT.md
+            ${{ runner.temp }}/r19/logs/*.log
+            ${{ runner.temp }}/r19/gtx/*.json
