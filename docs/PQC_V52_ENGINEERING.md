@@ -165,8 +165,8 @@ which is exactly the mismatch it exists to catch; the merge cleared it and every
 
 ## 8. Open items, residual risks and boundaries
 
-- **Layer 1 manifest signing.** `zervan_compiler.sign_manifest` and `validate_envelope.verify_signature` support the
-  classical algorithms only and now refuse. ML-DSA-65 manifests work through `pqc_sign_manifest` /
+- **Layer 1 manifest signing.** `zervan_compiler.sign_manifest` (ECDSA-SHA512, RSA-PSS-SHA512) and
+  `validate_envelope.verify_signature` (ECDSA-SHA512) support classical algorithms only and now refuse. ML-DSA-65 manifests work through `pqc_sign_manifest` /
   `pqc_verify_manifest`; adding an ML-DSA-65 algorithm to the Layer 1 manifest format (schema, signer key id, which
   O-6 key signs) is not built.
 - **Operational keys.** Production K1 node keys and K3-op delegations are not provisioned in this repository; the

@@ -84,7 +84,7 @@ survives; audit records what fails.
 |---|---|
 | `layer1/envelope/envelope_policy.py` | Decides and verifies the envelope state (below). `require_classical(alg)` before any ECDSA/RSA operation, `require_pqc()` before any ML-DSA one; `pqc_sign_manifest` / `pqc_verify_manifest` for ML-DSA-65 manifests |
 | `layer1/compiler/zervan_compiler.py` | Layer 1 manifest canonicalization (NFC, sorted, no floats) and SHA-512 identity; `sign_manifest` signs with ECDSA-SHA512 or RSA-PSS-SHA512 only, so it is refused while PQC-R8 is active |
-| `kit/layer1/tools/validate_envelope.py` | Layer 1 envelope validator (fail-closed); `verify_signature` is classical only, so it is refused while PQC-R8 is active |
+| `kit/layer1/tools/validate_envelope.py` | Layer 1 envelope validator (fail-closed); `verify_signature` verifies ECDSA-SHA512 only, so it is refused while PQC-R8 is active |
 
 **Envelope states** (`ENVELOPE_POLICY.json`, verified by `envelope_policy.load()`):
 | State | Suite allowed | How it is reached |
@@ -160,7 +160,7 @@ sums. `kit/cutover/check_cutover_build.py` proves nothing else differs.
 | `pqc-candidate` | PQC R8 changes | PQC R8's own qualification |
 | `pqc-r16`, `pqc-r19`, `pqc-dev1`, `pqc-crate-audit`, `genesis-transport` | their inputs change | the R-16, R-19, DEV-1, crate audit and Genesis Transport runners |
 | `p2-runner-preflight` | manual only | the approved P2 runner preflight |
-| all of the above | any tag push | the full set (every run on the `v52.0.0` tag was successful) |
+| every push-triggered workflow above | any tag push | path filters do not apply to tags, so all of them run (every run on the `v52.0.0` tag was successful); `p2-runner-preflight` is manual only and does not |
 
 ### GitHub releases (the transition log)
 Release immutability is enabled: a published release's tag and assets can never change.
