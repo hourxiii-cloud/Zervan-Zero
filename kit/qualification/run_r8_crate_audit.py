@@ -14,8 +14,9 @@ Checks (all must PASS):
   1. Repository clean; R8 SHA256SUMS = frozen tag value; R8 copied to <out_dir>/verified/ and every file verified.
   2. Inventory from the verified Cargo.lock: 47 packages = 46 from crates.io (each with a checksum) + zvault itself.
   3. cargo fetch --locked into a private CARGO_HOME; every downloaded .crate's SHA-256 equals its Cargo.lock checksum.
-  4. cargo tree for each vault build (production, test-export, control-no-scrub); every compiled package is in the lock.
-  5. cargo-audit against the advisory database: 0 vulnerabilities; and, as a negative control, the same tool and
+  4. The toolchain is the candidate's pin (rust-toolchain.toml); each vault build (production, test-export,
+     control-no-scrub) compiles, and every package in its dependency graph (cargo tree) is in the lock.
+  5. The advisory database is a clean checkout, unchanged during the run; cargo-audit against it: 0 vulnerabilities; and, as a negative control, the same tool and
      database must flag a synthetic lock holding sha2 0.9.7 (RUSTSEC-2021-0100).
   6. crates.io index: no locked version is yanked; the index checksum equals the Cargo.lock checksum.
   7. Every license expression offers MIT or Apache-2.0.
@@ -139,8 +140,8 @@ def strip_rust(src):
                 else:
                     i += 1
             out.append(" ")
-        elif c == "r" and re.match(r'r#*"', src[i:i + 10]) and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] == "_")):
-            m = re.match(r'r(#*)"', src[i:])
+        elif c in "rbc" and re.match(r'[bc]?r#*"', src[i:i + 12]) and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] == "_")):
+            m = re.match(r'[bc]?r(#*)"', src[i:])  # raw, raw byte (br) and raw C (cr) strings
             j = src.find('"' + m.group(1), i + len(m.group(0)))
             i = n if j < 0 else j + 1 + len(m.group(1))
             out.append('""')
@@ -267,6 +268,12 @@ def main():
         cenv = {"CARGO_HOME": home, "CARGO_TARGET_DIR": os.path.join(out, "target")}
         if "RUSTUP_HOME" not in os.environ:
             cenv["RUSTUP_HOME"] = os.path.join(os.path.expanduser("~"), ".rustup")
+        tc = {t: run(f"0_{t}_version", [t, "--version"], zv, logs, cenv)[1].strip() for t in ("cargo", "rustc")}
+        rep["toolchain"] = tc
+        pin = re.search(r'channel\s*=\s*"([^"]+)"', open(os.path.join(zv, "rust-toolchain.toml"), encoding="utf-8").read())
+        rep["toolchain_pinned"] = pin.group(1) if pin else None
+        checks.append((f"toolchain is the candidate's pin {rep['toolchain_pinned']} ({tc['rustc']}; {tc['cargo']})",
+                       bool(pin) and all(v.split()[1:2] == [pin.group(1)] for v in tc.values())))
         s, _ = run("1_cargo_fetch", ["cargo", "fetch", "--locked"], zv, logs, cenv)
         rep["steps"].append(s)
         checks.append(("cargo fetch --locked into a private CARGO_HOME", s["exit"] == 0))
@@ -286,17 +293,29 @@ def main():
         lock_ids = {f"{p['name']} v{p['version']}" for p in pk}
         compiled = {}
         for name, feat in BUILDS:
+            b, _ = run(f"2_cargo_build_{name}", ["cargo", "build", "--release", "--locked", "--offline"] + feat, zv, logs,
+                       cenv)
+            rep["steps"].append(b)
+            checks.append((f"vault build {name} compiles (cargo build --release --locked --offline)", b["exit"] == 0))
             s, txt = run(f"2_cargo_tree_{name}", ["cargo", "tree", "--locked", "--offline", "-e", "normal,build",
                                                   "--prefix", "none", "--format", "{p}"] + feat, zv, logs, cenv)
             rep["steps"].append(s)
             compiled[name] = sorted({l.split(" (")[0].strip() for l in txt.splitlines() if l.strip()})
-            checks.append((f"cargo tree {name}: {len(compiled[name])} packages compiled, all in Cargo.lock",
+            checks.append((f"cargo tree {name}: {len(compiled[name])} packages in the built graph, all in Cargo.lock",
                            s["exit"] == 0 and bool(compiled[name]) and set(compiled[name]) <= lock_ids))
         rep["compiled"] = {k: len(v) for k, v in compiled.items()}
         rep["compiled_packages"] = compiled
         anyb = set().union(*compiled.values())
         rep["in_lock_not_compiled"] = sorted(lock_ids - anyb)
 
+        def dbstate():
+            r = subprocess.run(["git", "-C", db, "status", "--porcelain", "--untracked-files=all"], capture_output=True,
+                               text=True)
+            h = subprocess.run(["git", "-C", db, "rev-parse", "HEAD"], capture_output=True, text=True)
+            return (r.returncode == 0 and h.returncode == 0, r.stdout, h.stdout.strip())
+        db_before = dbstate()
+        checks.append(("advisory database is a clean Git checkout (no modified or untracked files)",
+                       db_before[0] and db_before[1] == "" and len(db_before[2]) == 40))
         s, txt = run("3_cargo_audit", [tool, "audit", "--db", db, "--no-fetch", "--file", lockfile, "--json"],
                      zv, logs, cenv)
         rep["steps"].append(s)
@@ -313,6 +332,9 @@ def main():
                        ca != {} and vul.get("found") is False and vul.get("count") == 0
                        and rep["cargo_audit"]["dependency_count"] == EXPECTED_PACKAGES))
         rep["advisories_for_these_names"] = advisories_for(db, {p["name"] for p in reg})
+        db_after = dbstate()
+        checks.append(("advisory database unchanged during the audit (same commit, still clean)",
+                       db_after == db_before and db_after[1] == ""))
         neg = os.path.join(out, "negative-control")
         os.makedirs(neg)
         with open(os.path.join(neg, "Cargo.lock"), "w", encoding="utf-8") as f:
