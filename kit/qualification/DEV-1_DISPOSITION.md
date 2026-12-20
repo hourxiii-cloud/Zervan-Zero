@@ -29,23 +29,44 @@ Code: `candidates/pqc-r8/zpqc/session.py` lines 679–680 (`REC_AUTH_REFRESH` �
 ## Why the control holds
 
 - The control objective is that a session never continues under more authority than it currently has. With R8,
-  once a 0x04 arrives nothing more is accepted on that session (tested: T-DEV1-01, -02, -04, -05).
-- Every traffic key binds auth_hash (spec A1.2: "A new authorization means new keys"). A new handshake derives new
-  keys bound to the new auth_hash and goes through full Bouncer admission, which is at least as strict as a rekey
-  inside the old session (T-DEV1-07). This is reasoning from the spec and code, not a separate measurement.
+  once a 0x04 arrives the receiver zeroizes its traffic secrets and accepts nothing more on that session (tested:
+  T-DEV1-01, -02, -04, -05).
+- Every traffic key binds auth_hash (spec A1.2: "A new authorization means new keys"). A new handshake between the
+  same peers derives new keys bound to the new auth_hash and goes through full Bouncer admission: it is admitted with
+  the narrower scope (T-DEV1-07), and refused when it asks for more than the grant or uses the revoked grant
+  (T-DEV1-08). That this is at least as strict as a rekey inside the old session is reasoning from the spec and
+  code, not a separate measurement.
 - Narrowing and widening now take the same path, so there is one fewer code path.
+
+## The sending side (finding, reported to the Human Gate 2026-12-19)
+
+R8 ends the receiving side with `terminate()`, which sends no close record. A1.5 ("In-flight handling") says: "On
+TERMINATED: send a close record (0x03) if the session is still cryptographically valid". On this path R8 does not.
+Measured on the frozen code (`run_dev1_auth_refresh.py` observations):
+
+- The sender is not told. It stays ADMITTED and may keep sending envelopes; the receiver accepts none of them.
+- If the old grant is revoked at the Bouncer, the sender ends itself through its revocation poll in 0.851 s
+  (T-DEV1-09 asserts ≤ 1.1 s, the A1.5 target T).
+- If nothing else happens, the sender stays ADMITTED until its scheduled rekey fails three times: 3,674.6 s of
+  simulated time ("three abandoned rekeys (D6)").
+
+Nothing is accepted under the old scope in either case; the cost is a half-open sender. R8 has no code path that
+sends a 0x04, so only a peer that does not run R8 would be left this way. The disposition of this finding is the
+Human Gate's.
 
 ## Cost
 
-Each in-session narrowing drops the link until a new handshake completes. R8 `evidence/perf.json`, handshake
+Each in-session narrowing drops the session until a new handshake completes. R8 `evidence/perf.json`, handshake
 completion p50 (simulator protocol time, 200 trials): 0.789 s with no loss, 0.996 s at 5% loss, 1.183 s at 10%,
-1.598 s at 20%. These are not transport measurements (open item O-1). No data moves on the link during the gap.
+1.598 s at 20%. These are not transport measurements (open item O-1). Nothing is accepted on the old session during
+the gap.
 
 ## Evidence
 
 R8's own suite never sends a 0x04 record. The alternative control is tested by:
 
-- `kit/qualification/test_dev1_auth_refresh.py`: T-DEV1-01..07, run on a verified copy of the frozen R8 code.
+- `kit/qualification/test_dev1_auth_refresh.py`: T-DEV1-01..09, run on a verified copy of the frozen R8 code,
+  plus recorded observations of the sending side.
 - `kit/qualification/run_dev1_auth_refresh.py`: checks R8's pin, the R8 report row and the CI gate entry; runs the
   tests on the verified copy with R8's test-export vault; runs two mutants of the 0x04 branch (ignore the record;
   rekey instead), both of which the tests must catch; confirms nothing in the repository changed.

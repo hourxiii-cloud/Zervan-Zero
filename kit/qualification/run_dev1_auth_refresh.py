@@ -8,14 +8,15 @@ record; this runner tests that path without touching the frozen candidate. From 
 
     python3 -I -B kit/qualification/run_dev1_auth_refresh.py <out_dir>
 
-<out_dir> must be outside the repository, not the filesystem root, and either new, empty, or a previous output of
-this runner (it carries the marker file .dev1_runner_output). Only one run may use it at a time. Steps:
+<out_dir> must be outside the repository, not the filesystem root, and new or empty: this runner never deletes
+anything. Only one run may use it (an exclusive lock file created with O_EXCL, never through a link). Steps:
   1. Snapshot every tracked file (SHA-256) and the Git status; R8's SHA256SUMS must equal its frozen tag value; R8's
      report must list DEV-1 as NOT IMPLEMENTED and kit/tools/ci_gate.py must admit exactly that status for DEV-1.
   2. R8 is copied into <out_dir>/verified/ and every copied file is checked against its SHA256SUMS. Everything
      below runs from that copy only. Its zpqc/session.py must hold exactly one 0x04 branch, and it must terminate.
   3. The R8 test-export vault is built from the verified copy (cargo --release --locked, as R8's own unit tests use).
-  4. kit/qualification/test_dev1_auth_refresh.py (T-DEV1-01..07) runs against the verified copy: all must PASS.
+  4. kit/qualification/test_dev1_auth_refresh.py (T-DEV1-01..09) runs against the verified copy: all must PASS.
+     Its observations of the sending side are recorded in the report as measured facts.
   5. Mutation check: two mutant copies replace the 0x04 branch (ignore the record; rekey instead of terminating).
      The same tests must FAIL on each mutant.
   6. The verified copy is re-checked, and the repository snapshot is taken again: every tracked file byte-identical,
@@ -42,9 +43,8 @@ R8 = "pqc-r8"
 R8_SUMS = "f9ed1f77127a5094003c782f897bc801b929dc9bcd0935accd94f159d2d753a2"  # tag v52.0.0-rc.5
 BRANCH = '            self.terminate("auth refresh not implemented in this candidate (narrowing requires new session)")\n'
 MUTANTS = {"ignore_record": "            pass\n", "rekey_instead": "            self.start_rekey()\n"}
-EXPECTED_TESTS = 7
-MARKER = ".dev1_runner_output"
-TIMEOUT = 1800
+EXPECTED_TESTS = 9
+TIMEOUT = 600  # per step; the workflow allows 60 min for the build plus three test runs
 
 
 def sha(p):
@@ -123,7 +123,7 @@ def load(path):
 
 
 def prepare_out(arg):
-    """Resolve and validate the output directory, then clear only this runner's own previous output."""
+    """Resolve and validate the output directory: outside the repository, not the root, new or empty."""
     out = os.path.realpath(arg)
     repo = os.path.realpath(REPO)
     if out == os.path.sep or os.path.dirname(out) == out:
@@ -133,9 +133,8 @@ def prepare_out(arg):
     if os.path.exists(out):
         if not os.path.isdir(out) or os.path.islink(arg):
             raise SystemExit("output path exists and is not a plain directory")
-        entries = [e for e in os.listdir(out) if e != ".lock"]
-        if entries and not os.path.isfile(os.path.join(out, MARKER)):
-            raise SystemExit(f"refusing to clear a non-empty directory that is not this runner's output ({MARKER} missing)")
+        if os.listdir(out):
+            raise SystemExit("refusing a non-empty output directory (this runner never deletes anything)")
     os.makedirs(out, exist_ok=True)
     return out
 
@@ -156,21 +155,12 @@ def main():
     except SystemExit as exc:
         print(exc)
         return 2
-    lock = open(os.path.join(out, ".lock"), "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    try:  # O_EXCL: fails if .lock exists in any form (file, link); a second run on this directory stops here
+        fd = os.open(os.path.join(out, ".lock"), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         print("another DEV-1 run is using this output directory")
         return 2
-    for name in os.listdir(out):  # this runner's own previous output only (checked in prepare_out)
-        if name == ".lock":
-            continue
-        p = os.path.join(out, name)
-        if os.path.islink(p) or os.path.isfile(p):
-            os.remove(p)
-        else:
-            shutil.rmtree(p)
-    open(os.path.join(out, MARKER), "w").write("DEV-1 runner output directory; cleared at the start of each run\n")
     logs = os.path.join(out, "logs")
     os.makedirs(logs)
 
@@ -224,7 +214,8 @@ def main():
         step, res = run_tests("2_dev1_tests", verified, lib, out, logs)
         rep["steps"].append(step)
         rep["tests"] = res.get("tests", [])
-        checks.append((f"T-DEV1-01..07 on the verified copy: {res.get('passed')}/{res.get('total')} PASS",
+        rep["observations"] = res.get("observations")
+        checks.append((f"T-DEV1-01..09 on the verified copy: {res.get('passed')}/{res.get('total')} PASS",
                        step["exit"] == 0 and res.get("total") == EXPECTED_TESTS and res.get("passed") == EXPECTED_TESTS))
 
         rep["mutants"] = {}
@@ -268,7 +259,8 @@ def main():
           f"pqc-r8 SHA256SUMS expected `{s.get('expected')}` · observed `{s.get('observed_before')}`", "",
           "| Check | Result |", "|---|---|"] + [f"| {c['check']} | {c['result']} |" for c in rep["checks"]] + \
          ["", "| Test | Result |", "|---|---|"] + [f"| {t['test']} | {t['result']} |" for t in rep.get("tests", [])] + \
-         ["", f"Mutants: {rep.get('mutants')}", "", rep["disposition"], "", rep["scope"]]
+         ["", f"Mutants: {rep.get('mutants')}", "", f"Observations (measured, not checks): {rep.get('observations')}",
+          "", rep["disposition"], "", rep["scope"]]
     with open(os.path.join(out, "DEV1_REPORT.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")
     for c in rep["checks"]:
