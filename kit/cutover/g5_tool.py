@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Human Gate cutover and rollback tool (spec R3-1 TB1-TB2, R3-2 §D3, V4), anchored in GitHub immutable releases.
+"""Human Gate cutover, rollback and abort tool (spec R3-1 TB1-TB2, R3-2 §D3, V4), anchored in GitHub immutable releases.
 
 Human Gate rulings (2026-12-20): the cutover and any rollback are signed with a SEPARATE ML-DSA-65 key used only for
 G5 (not the master gate key), made the same way as the master gate key (Codespace session) and sealed as two
@@ -9,10 +9,11 @@ layer1/envelope/envelope_policy.py (hashlib + cryptography), never the cutover b
 
   keygen --out DIR                     new G5 key; two sealed copies (.zgk + printable .txt) and TBR.json
   make-ar --tbr TBR.json --rollback-sha256 HEX --out AR.json      Anchor Record; prints its SHA-256 (paper, RT3)
-  make-cr | make-rr --ar AR.json --not-before UTC --not-after UTC --out FILE    Cutover / Rollback Record
+  make-cr | make-rr | make-abort --ar AR.json --not-before UTC --not-after UTC --out FILE
+                                       Cutover / Rollback / Abort Record
   make-evidence --freeze-tag TAG --out EVIDENCE.json             binds the policy module, wired tools and anchor
                                        checker (as in this checkout) to the cutover build
-  sign --kind cutover|rollback|evidence --key COPY --tbr TBR.json --in FILE --out FILE.sig
+  sign --kind cutover|rollback|abort|evidence --key COPY --tbr TBR.json --in FILE --out FILE.sig
   stage-activation --offline-ar-sha256 HEX --ar --tbr --cr --cr-sig --evidence --evidence-sig
                                        checks RT5, V0-V2, the evidence and the window NOW; copies the six files into
                                        cutover/; prints the release commands. Policy unchanged.
@@ -22,6 +23,12 @@ layer1/envelope/envelope_policy.py (hashlib + cryptography), never the cutover b
                                        restores the previous policy
   stage-rollback --rr RR.json --rr-sig RR.sig        same for a rollback (two files)
   finish-rollback --release rollback-N
+  stage-abort --release cutover-anchor-N --offline-ar-sha256 HEX --abort ABORT.json --abort-sig ABORT.sig
+                                       for an anchor release that was published but whose activation never finished
+                                       (Seat B F-05): fills cutover/ from the published release (or checks it
+                                       against it), checks RT5, V1-V3 of the Abort Record NOW; policy unchanged
+  finish-abort --release abort-N       writes the aborted (P-256) policy with both releases' publish times; both
+                                       checks; any failure restores the previous policy
 Never paste a passphrase or a sealed copy into a chat. The passphrase is read with a hidden prompt.
 """
 import argparse
@@ -41,7 +48,8 @@ PKG = os.path.join(REPO, "candidates", "pqc-r8-cutover")
 CUT = os.path.join(REPO, "cutover")
 BEGIN, END = "-----BEGIN ZERVAN G5 SIGNING KEY SEALED-----", "-----END ZERVAN G5 SIGNING KEY SEALED-----"
 CTX = {"cutover": "ZERVAN-PQC-R3 G5 cutover", "rollback": "ZERVAN-PQC-R3 G5 rollback",
-       "evidence": "ZERVAN-PQC-R3 G5 evidence"}
+       "abort": "ZERVAN-PQC-R3 G5 abort", "evidence": "ZERVAN-PQC-R3 G5 evidence"}
+ABORT_STATE = os.path.join(CUT, ".abort_state.json")
 
 
 def load(path, name):
@@ -135,6 +143,15 @@ def finish(kind, tag):
                  anchor_release=tag, activated_utc=when)
         new = {"active": "PQC-R8", "disabled": E.DISABLED, "policy": "ZERVAN-ENVELOPE-POLICY-v1",
                "package": E.PACKAGE, "cutover": c}
+    elif kind == "abort":
+        if old != E.BASELINE or not os.path.isfile(ABORT_STATE):
+            sys.exit("not a staged abort (run stage-abort first); nothing written")
+        st0 = json.loads(open(ABORT_STATE).read())
+        ab = {k: "cutover/" + n for n, k in S.ABORT_ASSETS.items()}
+        ab.update(anchor_record="cutover/AR.json", trust_bootstrap_record="cutover/TBR.json", abort_release=tag,
+                  aborted_utc=when, **st0)
+        new = {"active": "P-256", "disabled": [], "policy": "ZERVAN-ENVELOPE-POLICY-v1", "package": E.PACKAGE,
+               "abort": ab}
     else:
         if cur.get("active") != "PQC-R8":
             sys.exit("the current policy is not PQC-R8; nothing to roll back")
@@ -153,8 +170,9 @@ def finish(kind, tag):
         open(path, "wb").write(old)
         print("restored the previous policy; nothing changed")
         raise
-    if kind == "activate":
-        os.remove(os.path.join(CUT, ".offline_ar_sha256"))
+    for leftover in (os.path.join(CUT, ".offline_ar_sha256"), ABORT_STATE) if kind in ("activate", "abort") else ():
+        if os.path.lexists(leftover):
+            os.remove(leftover)
     print(f"DONE: envelope state {st['state']} ({st['active']}). Commit ENVELOPE_POLICY.json and cutover/ on a branch.")
     return 0
 
@@ -166,7 +184,7 @@ def main(argv):
     m = sub.add_parser("make-ar")
     for x in ("--tbr", "--rollback-sha256", "--out"):
         m.add_argument(x, required=True)
-    for name in ("make-cr", "make-rr"):
+    for name in ("make-cr", "make-rr", "make-abort"):
         c = sub.add_parser(name)
         for x in ("--ar", "--not-before", "--not-after", "--out"):
             c.add_argument(x, required=True)
@@ -183,7 +201,10 @@ def main(argv):
     sr = sub.add_parser("stage-rollback")
     for x in ("--rr", "--rr-sig"):
         sr.add_argument(x, required=True)
-    for name in ("finish-activation", "finish-rollback"):
+    sab = sub.add_parser("stage-abort")
+    for x in ("--release", "--offline-ar-sha256", "--abort", "--abort-sig"):
+        sab.add_argument(x, required=True)
+    for name in ("finish-activation", "finish-rollback", "finish-abort"):
         sub.add_parser(name).add_argument("--release", required=True)
     a = ap.parse_args(argv)
 
@@ -227,14 +248,14 @@ def main(argv):
         print(f"AR.json SHA-256 (write this on paper, RT3): {sha(ar)}")
         return 0
 
-    if a.cmd in ("make-cr", "make-rr"):
+    if a.cmd in ("make-cr", "make-rr", "make-abort"):
         crypto, g5, V = vault()
         ar = open(a.ar, "rb").read()
         r = json.loads(ar)
         nb, na = utc(a.not_before), utc(a.not_after)
         if not nb < na:
             sys.exit("not-before must be earlier than not-after")
-        action = "activate" if a.cmd == "make-cr" else "rollback"
+        action = {"make-cr": "activate", "make-rr": "rollback", "make-abort": "abort"}[a.cmd]
         rec = g5.make_record(action, ar, r["pqc_package_sha256"], r["rollback_package_sha256"], nb, na)
         open(a.out, "wb").write(rec)
         print(f"{os.path.basename(a.out)} SHA-256: {sha(rec)}  window {a.not_before} .. {a.not_after}")
@@ -252,7 +273,7 @@ def main(argv):
     if a.cmd == "sign":
         crypto, g5, V = vault()
         data = open(getattr(a, "in"), "rb").read()
-        want = {"cutover": "activate", "rollback": "rollback"}.get(a.kind)
+        want = {"cutover": "activate", "rollback": "rollback", "abort": "abort"}.get(a.kind)
         if want and json.loads(data).get("action") != want:
             sys.exit(f"this record's action is not {want!r}; nothing signed")
         if a.kind == "evidence" and json.loads(data).get("purpose") != "ZERVAN-PQC cutover evidence":
@@ -319,7 +340,60 @@ def main(argv):
               "cutover/RR.sig\n  gh release edit rollback-1 --draft=false")
         return 0
 
-    return finish("activate" if a.cmd == "finish-activation" else "rollback", a.release)
+    if a.cmd == "stage-abort":
+        if open(policy_path(), "rb").read() != E.BASELINE:
+            sys.exit("the policy is not the P-256 baseline (a finished activation is undone by a rollback); "
+                     "nothing written")
+        if not a.release.startswith("cutover-anchor-"):
+            sys.exit("--release must name the published cutover-anchor-* release")
+        rels, rel = fetch_release(a.release)
+        if rel is None or rel.get("draft") is not False or not rel.get("published_at"):
+            sys.exit(f"release {a.release} is not published; nothing to abort (delete cutover/ instead)")
+        assets = {x["name"]: x for x in rel.get("assets", [])}
+        if set(assets) != set(S.ANCHOR_ASSETS):
+            sys.exit(f"release {a.release} does not have exactly the six anchor assets; nothing written")
+        for n in S.ABORT_ASSETS:
+            if os.path.lexists(os.path.join(CUT, n)):
+                sys.exit(f"cutover/{n} already exists; nothing written")
+        made_dir = not os.path.isdir(CUT)
+        if made_dir:
+            os.mkdir(CUT)
+        written = []
+        try:
+            for n in S.ANCHOR_ASSETS:
+                b = S.github_download(assets[n])
+                if assets[n].get("digest") != "sha256:" + sha(b):
+                    sys.exit(f"downloaded {n} does not match its GitHub digest; nothing trusted")
+                dst = os.path.join(CUT, n)
+                if os.path.lexists(dst):
+                    if open(dst, "rb").read() != b:
+                        sys.exit(f"cutover/{n} differs from the published release; nothing written")
+                else:
+                    open(dst, "wb").write(b)
+                    written.append(n)
+            for n, p in (("ABORT.json", a.abort), ("ABORT.sig", a.abort_sig)):
+                open(os.path.join(CUT, n), "wb").write(open(p, "rb").read())
+                written.append(n)
+            ab = {"anchor_record": "cutover/AR.json", "trust_bootstrap_record": "cutover/TBR.json",
+                  "abort_record": "cutover/ABORT.json", "abort_signature": "cutover/ABORT.sig",
+                  "offline_ar_sha256": a.offline_ar_sha256.lower()}
+            E._verify(REPO, ab, "abort_record", "abort_signature", int(time.time()), "abort", v0=False)
+            open(ABORT_STATE, "w").write(json.dumps({"offline_ar_sha256": ab["offline_ar_sha256"],
+                                                     "anchor_release": a.release,
+                                                     "anchor_published_utc": S.epoch(rel["published_at"])}))
+        except BaseException:
+            for n in written:
+                os.remove(os.path.join(CUT, n))
+            if made_dir and not os.listdir(CUT):
+                os.rmdir(CUT)
+            raise
+        print("STAGED: RT5 and the Abort Record (V1-V3) pass now. Publish the abort release next:")
+        print("  gh release create abort-1 --draft --title 'Zervan abort 1' --notes 'G5 abort' cutover/ABORT.json "
+              "cutover/ABORT.sig\n  gh release edit abort-1 --draft=false")
+        return 0
+
+    return finish({"finish-activation": "activate", "finish-rollback": "rollback", "finish-abort": "abort"}[a.cmd],
+                  a.release)
 
 
 if __name__ == "__main__":

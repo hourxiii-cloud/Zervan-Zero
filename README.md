@@ -75,7 +75,9 @@ Transport candidates remain under tags `v52.0.0-rc.1`…`rc.4` and `gtx-revB-r2`
 ## Envelope policy
 `ENVELOPE_POLICY.json` says which signature suite Zervan's envelope tools may use (`layer1/envelope/envelope_policy.py`).
 It is the P-256 baseline until the Human Gate's signed cutover switches it to PQC R8 and turns P-256 off; no mixed mode,
-no fallback. After a cutover, P-256 returns only through a signed rollback record (restoring the old file is refused).
+no fallback. After a cutover, P-256 returns only through a signed rollback record (restoring the old file is refused);
+an activation published but never finished is undone by a signed abort record. Without complete Git history the
+baseline is indeterminate and every envelope operation is refused.
 The module verifies the state itself (hashlib and `cryptography`, no candidate code), and every transition is anchored
 in a GitHub immutable release, checked by the `envelope-state` workflow. Readiness, the ceremony and rollback:
 `kit/cutover/CUTOVER_READINESS.md`.

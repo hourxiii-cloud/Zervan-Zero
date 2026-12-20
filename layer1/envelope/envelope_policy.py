@@ -5,11 +5,20 @@ from P-256 to PQC R8 and turns P-256 off, followed by the cutover release tag; t
 with the separate G5 key; the transition state is anchored in GitHub immutable releases. This module is the thing that
 switch acts on. The policy lives in ENVELOPE_POLICY.json at the repository root. States (Seat B, F-06):
 
-  Initial baseline              P-256. Accepted only byte-for-byte as BASELINE and only while no cutover exists: no
-                                cutover/ folder and, in a Git work tree, no cutover/CR.json in HEAD's history.
+  Verified baseline             P-256. Accepted only byte-for-byte as BASELINE, only with no cutover/ folder, and
+                                only in a complete local Git history (the repository is the work-tree top, the clone
+                                is not shallow, HEAD resolves) in which nothing under cutover/ ever appears.
+  Indeterminate                 BASELINE bytes where that history cannot be established (no Git, not a repository,
+                                a shallow clone, a Git error): every envelope operation is refused (Seat B F-06).
   Verified activation           PQC-R8 only (ML-DSA-65). ECDSA and RSA-PSS refused.
   Verified G5 rollback          P-256, through a Rollback Record signed with the same G5 key (spec V4).
+  Verified G5 abort             P-256, after an activation whose anchor release was published but never finished,
+                                through an Abort Record signed with the same G5 key (Seat B F-05).
   Anything else                 Neither suite: every envelope operation is refused.
+
+The absence of a transition cannot be signed (the G5 key does not exist before the ceremony), so offline the baseline
+rests on complete local history; its independent authority is kit/cutover/verify_envelope_state.py against the
+immutable releases, with branch protection on main.
 
 Verification runs here, in the existing environment, with hashlib and the `cryptography` package only. No code from
 the cutover build is imported or executed to verify anything (spec R3-2 V0; Seat B F-01). In order:
@@ -38,12 +47,14 @@ CLASSICAL = ("ECDSA-SHA512", "RSA-PSS-SHA512")
 BASELINE = b'{"active":"P-256","disabled":[],"policy":"ZERVAN-ENVELOPE-POLICY-v1"}\n'
 DISABLED = ["ECDSA-SHA512", "P-256", "RSA-PSS-SHA512"]
 CTX = {"activate": b"ZERVAN-PQC-R3 G5 cutover", "rollback": b"ZERVAN-PQC-R3 G5 rollback",
-       "evidence": b"ZERVAN-PQC-R3 G5 evidence", "manifest": b"ZERVAN-MANIFEST-v1"}
+       "abort": b"ZERVAN-PQC-R3 G5 abort", "evidence": b"ZERVAN-PQC-R3 G5 evidence", "manifest": b"ZERVAN-MANIFEST-v1"}
 LABEL = "ZERVAN-PQC-R3 "  # R8 zpqc/constants.py LABEL, for the key id
 MLDSA65_PK, MLDSA65_SIG = 1952, 3309
 CUTOVER_KEYS = {"anchor_record", "trust_bootstrap_record", "cutover_record", "cutover_signature", "evidence",
                 "evidence_signature", "offline_ar_sha256", "anchor_release", "activated_utc"}
 ROLLBACK_KEYS = {"rollback_record", "rollback_signature", "rollback_release", "rolled_back_utc"}
+ABORT_KEYS = {"anchor_record", "trust_bootstrap_record", "offline_ar_sha256", "anchor_release", "anchor_published_utc",
+              "abort_record", "abort_signature", "abort_release", "aborted_utc"}
 BOUND_FILES = ("layer1/envelope/envelope_policy.py", "layer1/compiler/zervan_compiler.py",
                "kit/layer1/tools/validate_envelope.py", "kit/cutover/verify_envelope_state.py")
 
@@ -161,18 +172,30 @@ def _package_ok(root):
                 raise PolicyError(f"cutover build file differs from its SHA256SUMS: {rel}")
 
 
-def _verify(repo, c, record_key, sig_key, at, action):
-    """RT5, V0, V1, V2, V3 for one signed record, in the existing environment. Returns the anchored key and the AR."""
+def _verify(repo, c, record_key, sig_key, at, action, v0=True):
+    """RT5, V0, V1, V2, V3 for one signed record, in the existing environment. Returns the anchored key and the AR.
+    An abort runs no cutover-build code and never activated it, so it skips V0 (v0=False)."""
     ar = _read(repo, c["anchor_record"])
     if _sha256(ar) != c["offline_ar_sha256"]:
         raise PolicyError("RT5: Anchor Record does not match the recorded offline reference")
     a = _record(ar, "Anchor Record")
     root = os.path.join(repo, *PACKAGE.split("/"))
+    if v0:
+        _check_package(repo, root, a)
+    tbr = _read(repo, c["trust_bootstrap_record"])
+    return _bind_and_check(repo, c, record_key, sig_key, at, action, ar, a, tbr)
+
+
+def _check_package(repo, root, a):
+    """V0: the cutover build is intact and is the one the Anchor Record names."""
     _package_ok(root)
     if _sha256(_read(repo, PACKAGE + "/SHA256SUMS.txt")) != a.get("pqc_package_sha256") or \
             _sha256(_read(repo, PACKAGE + "/zpqc/g5.py")) != a.get("verifier_sha256"):
         raise PolicyError("V0: cutover build or verifier hash differs from the Anchor Record")
-    tbr = _read(repo, c["trust_bootstrap_record"])
+
+
+def _bind_and_check(repo, c, record_key, sig_key, at, action, ar, a, tbr):
+    """V1, V2, V3."""
     if _sha256(tbr) != a.get("tbr_sha256") or _sha384(tbr).hex() != a.get("tbr_sha384"):
         raise PolicyError("V1: Trust Bootstrap Record hash differs from the Anchor Record")
     t = _record(tbr, "Trust Bootstrap Record")
@@ -211,17 +234,33 @@ def _evidence(repo, c, pk, a):
             raise PolicyError(f"EV: {rel} differs from the signed evidence (changing it needs new signed evidence)")
 
 
+def _git(repo, *args):
+    try:
+        r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise PolicyError(f"indeterminate: Git history cannot be established ({type(exc).__name__}); every envelope "
+                          f"operation is refused (use a full clone)")
+    if r.returncode != 0:
+        raise PolicyError(f"indeterminate: git {args[0]} failed ({r.stderr.strip()[:120]}); every envelope operation "
+                          f"is refused (use a full clone)")
+    return r.stdout.strip()
+
+
 def _cutover_seen(repo):
-    """Why this repository counts as cut over, or None: a cutover/ folder, or cutover/CR.json in HEAD's Git history."""
+    """Why this repository counts as cut over (a cutover/ folder, or anything under cutover/ in HEAD's history), or
+    None when complete local history shows no cutover. Raises PolicyError when that history cannot be established."""
     if os.path.lexists(os.path.join(repo, "cutover")):
         return "cutover/ exists"
-    try:
-        r = subprocess.run(["git", "-C", repo, "log", "--format=%H", "HEAD", "--", "cutover/CR.json"],
-                           capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if r.returncode == 0 and r.stdout.strip():
-        return "cutover/CR.json is in this repository's history"
+    top = _git(repo, "rev-parse", "--show-toplevel")
+    if os.path.realpath(top) != os.path.realpath(repo):
+        raise PolicyError("indeterminate: the repository is not the top of its own Git work tree; every envelope "
+                          "operation is refused")
+    if _git(repo, "rev-parse", "--is-shallow-repository") != "false":
+        raise PolicyError("indeterminate: shallow clone, history incomplete; every envelope operation is refused "
+                          "(use a full clone)")
+    _git(repo, "rev-parse", "--verify", "HEAD")
+    if _git(repo, "log", "--format=%H", "HEAD", "--", "cutover"):
+        return "cutover/ is in this repository's history"
     return None
 
 
@@ -265,6 +304,17 @@ def load(repo=None):
         _verify(repo, dict(c, **rb), "rollback_record", "rollback_signature", rb["rolled_back_utc"], "rollback")
         return {"active": "P-256", "state": "rolled_back", "disabled": [], "anchor_release": c["anchor_release"],
                 "rollback_release": rb["rollback_release"]}
+    ab = p.get("abort")
+    if p.get("active") == "P-256" and set(p) == {"active", "disabled", "policy", "package", "abort"} \
+            and p.get("policy") == "ZERVAN-ENVELOPE-POLICY-v1" and p.get("package") == PACKAGE and p["disabled"] == [] \
+            and isinstance(ab, dict) and set(ab) == ABORT_KEYS \
+            and all(isinstance(ab.get(k), int) for k in ("anchor_published_utc", "aborted_utc")) \
+            and isinstance(ab.get("anchor_release"), str) and ab["anchor_release"].startswith("cutover-anchor-") \
+            and isinstance(ab.get("abort_release"), str) and ab["abort_release"].startswith("abort-") \
+            and ab["aborted_utc"] > ab["anchor_published_utc"]:
+        _verify(repo, ab, "abort_record", "abort_signature", ab["aborted_utc"], "abort", v0=False)
+        return {"active": "P-256", "state": "aborted", "disabled": [], "anchor_release": ab["anchor_release"],
+                "abort_release": ab["abort_release"]}
     raise PolicyError(f"{POLICY_NAME} is not the baseline, a verified activation or a verified rollback")
 
 

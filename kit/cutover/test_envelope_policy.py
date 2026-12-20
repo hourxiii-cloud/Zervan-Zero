@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Envelope policy and anchor tests (T-ENV-01..16): baseline, verified activation, verified G5 rollback, neither.
+"""Envelope policy and anchor tests (T-ENV-01..18): baseline, indeterminate, activation, G5 rollback, G5 abort.
 
 Run by kit/cutover/run_cutover_qualification.py:
     python3 -I -B test_envelope_policy.py <repo_root> <results.json>
 with ZPQC_VAULT_LIB set to a vault built from the cutover build (used only to make test keys and signatures),
 ZERVAN_CUTOVER_PKG set to a verified copy of the cutover build and ZERVAN_SRC_ROOT set to a copy of the policy, module,
 wired tools and anchor checker (the runner sets all three). Tests run in one temporary repository copy, reset before
-every test, so nothing in the repository changes. The G5 key here is a fresh TEST key, never the Human Gate's.
+every test, so nothing in the repository changes. The copy is a full (non-shallow) Git repository with the baseline
+committed, so the baseline is verifiable. The G5 key here is a fresh TEST key, never the Human Gate's.
 """
 import base64
 import hashlib
@@ -27,6 +28,7 @@ PKG_SRC = os.environ.get("ZERVAN_CUTOVER_PKG") or os.path.join(REPO, PKG_REL)
 COPY = ("ENVELOPE_POLICY.json", "layer1/envelope/envelope_policy.py", "layer1/compiler/zervan_compiler.py",
         "kit/layer1/tools/validate_envelope.py", "kit/cutover/verify_envelope_state.py")
 BASELINE = b'{"active":"P-256","disabled":[],"policy":"ZERVAN-ENVELOPE-POLICY-v1"}\n'
+ABORT = {"ABORT.json": "abort_record", "ABORT.sig": "abort_signature"}
 ANCHOR = {"AR.json": "anchor_record", "TBR.json": "trust_bootstrap_record", "CR.json": "cutover_record",
           "CR.sig": "cutover_signature", "EVIDENCE.json": "evidence", "EVIDENCE.sig": "evidence_signature"}
 _n = [0]
@@ -75,10 +77,17 @@ class Env:
         if os.path.islink(pol):
             os.remove(pol)
         open(pol, "wb").write(BASELINE)  # the baseline fixture, whatever the committed state is (F-03)
+        self.git("init", "-q", "-b", "main")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "baseline fixture")
         self.E = load_module(os.path.join(self.root, "layer1", "envelope", "envelope_policy.py"))
         self.S = load_module(os.path.join(self.root, "kit", "cutover", "verify_envelope_state.py"))
         self.baseline = BASELINE
         self.releases, self.blobs = [], {}
+
+    def git(self, *a, root=None):
+        return subprocess.run(["git", "-C", root or self.root, "-c", "user.name=t", "-c", "user.email=t@t",
+                               "-c", "commit.gpgsign=false", *a], capture_output=True, text=True, check=True).stdout
 
     def g5(self):
         """The cutover build's own crypto (test key generation and signing only)."""
@@ -119,6 +128,28 @@ class Env:
         self.releases, self.blobs = [], {}
         self.release("cutover-anchor-1", ANCHOR, when)
         return self.policy(activated=when)
+
+    def stuck(self, publish_at=2500):
+        """Published but unfinished: the six files staged, the anchor release published (here outside the signed
+        window, so the activation can never verify), the policy still the baseline."""
+        self.chain(at=publish_at)
+        self.write(BASELINE)
+
+    def abort(self, window=(3000, 4000), at=3500, ctx=None, sign_with=None, action="abort", anchor_at=2500,
+              offline=None):
+        g5, crypto = self.g5()
+        ar = open(os.path.join(self.root, "cutover", "AR.json"), "rb").read()
+        a = json.loads(ar)
+        rec = g5.make_record(action, ar, a["pqc_package_sha256"], a["rollback_package_sha256"], window[0], window[1])
+        self.put("ABORT.json", rec)
+        self.put("ABORT.sig", g5.sign_record(sign_with or self.sk, rec, ctx or "ZERVAN-PQC-R3 G5 abort"))
+        self.release("abort-1", ABORT, at)
+        ab = {"anchor_record": "cutover/AR.json", "trust_bootstrap_record": "cutover/TBR.json",
+              "abort_record": "cutover/ABORT.json", "abort_signature": "cutover/ABORT.sig",
+              "offline_ar_sha256": offline or self.ar_sha, "anchor_release": "cutover-anchor-1",
+              "anchor_published_utc": anchor_at, "abort_release": "abort-1", "aborted_utc": at}
+        self.write(self.E.canonical({"active": "P-256", "disabled": [], "policy": "ZERVAN-ENVELOPE-POLICY-v1",
+                                     "package": PKG_REL, "abort": ab}))
 
     def release(self, tag, names, when, immutable=True, draft=False):
         assets = []
@@ -352,24 +383,16 @@ class EnvelopePolicy(unittest.TestCase):
             self.refused_everywhere("rollback " + why)
 
     def test_T_ENV_11_history_remembers_a_cutover(self):
-        R = self.env.root
-        g = lambda *a: subprocess.run(["git", "-C", R, "-c", "user.name=t", "-c", "user.email=t@t", *a],  # noqa: E731
-                                      capture_output=True, text=True, check=True)
-        try:
-            g("init", "-q", "-b", "main")
-            g("add", "-A")
-            g("commit", "-qm", "baseline")
-            self.assertEqual(self.E.load(R)["active"], "P-256")
-            self.env.chain()
-            g("add", "-A")
-            g("commit", "-qm", "cutover")
-            shutil.rmtree(os.path.join(R, "cutover"))
-            self.env.write(self.env.baseline)
-            g("add", "-A")
-            g("commit", "-qm", "quiet revert")
-            self.refused_everywhere("baseline restored and cutover/ deleted, but the cutover is in history")
-        finally:
-            shutil.rmtree(os.path.join(R, ".git"), ignore_errors=True)
+        R, g = self.env.root, self.env.git
+        self.assertEqual(self.E.load(R)["active"], "P-256")
+        self.env.chain()
+        g("add", "-A")
+        g("commit", "-qm", "cutover")
+        shutil.rmtree(os.path.join(R, "cutover"))
+        self.env.write(self.env.baseline)
+        g("add", "-A")
+        g("commit", "-qm", "quiet revert")
+        self.refused_everywhere("baseline restored and cutover/ deleted, but the cutover is in history")
 
     def test_T_ENV_12_verification_never_runs_cutover_code(self):
         """V0 before execution (F-01): load() verifies an activation, and refuses a tampered verifier, without ever
@@ -493,6 +516,99 @@ class EnvelopePolicy(unittest.TestCase):
         self.env.chain()
         open(os.path.join(R, "cutover", "CR.sig"), "r+b").write(b"\x00\x01")
         self.assertEqual((ours(), r8(1500)), (False, False))
+
+
+    def refused_at(self, root, why):
+        with self.assertRaises(self.E.PolicyError, msg=why) as cm:
+            self.E.load(root)
+        self.assertIn("indeterminate", str(cm.exception), msg=why)
+        for alg in self.E.CLASSICAL:
+            with self.assertRaises(self.E.PolicyError, msg=why):
+                self.E.require_classical(alg, root)
+        with self.assertRaises(self.E.PolicyError, msg=why):
+            self.E.require_pqc(root)
+
+    def test_T_ENV_17_baseline_without_established_history_is_indeterminate(self):
+        """F-06: an unavailable history is not an established absence of history. The baseline is refused (every
+        envelope operation) with no Git, outside a repository, in a nested copy, in a shallow clone, and when Git
+        cannot run; it is accepted only with complete local history."""
+        R = self.env.root
+        self.assertEqual(self.E.load(R)["state"], "baseline")
+        shutil.rmtree(os.path.join(R, ".git"))
+        self.refused_at(R, "no Git repository")
+        outer = tempfile.mkdtemp(prefix="outer_")
+        try:
+            nested = os.path.join(outer, "zz")
+            shutil.copytree(R, nested)
+            self.env.git("init", "-q", root=outer)
+            self.env.git("commit", "-q", "--allow-empty", "-m", "outer", root=outer)
+            self.refused_at(nested, "copy nested inside another repository")
+        finally:
+            shutil.rmtree(outer, ignore_errors=True)
+        Env()
+        self.env.git("commit", "-q", "--allow-empty", "-m", "second")
+        shallow = tempfile.mkdtemp(prefix="shallow_")
+        try:
+            subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + R, os.path.join(shallow, "c")],
+                           check=True, capture_output=True)
+            self.refused_at(os.path.join(shallow, "c"), "shallow clone")
+        finally:
+            shutil.rmtree(shallow, ignore_errors=True)
+        old = os.environ.get("PATH", "")
+        os.environ["PATH"] = ""
+        try:
+            self.refused_at(R, "Git cannot run")
+        finally:
+            os.environ["PATH"] = old
+        self.assertEqual(self.E.load(R)["state"], "baseline")
+
+    def test_T_ENV_18_signed_abort_recovers_an_unfinished_activation(self):
+        """F-05: published but unfinished (here: published outside the signed window, so it can never activate). The
+        baseline is refused and the anchor check fails; a G5-signed Abort Record in its own immutable release restores
+        P-256 and passes the anchor check; every way the abort can be wrong refuses everything."""
+        R = self.env.root
+        self.env.stuck()
+        self.refused_everywhere("published but unfinished, baseline kept")
+        self.anchor_fails("baseline while an anchor release exists")
+        self.env.abort()
+        st = self.E.load(R)
+        self.assertEqual(st["state"], "aborted")
+        for alg in self.E.CLASSICAL:
+            self.E.require_classical(alg, R)
+        with self.assertRaises(self.E.PolicyError):
+            self.E.require_pqc(R)
+        self.anchor_passes()
+        g5, crypto = self.env.g5()
+        other, _ = crypto.dsa_generate()
+        for why, kw in (("signed under the rollback context", {"ctx": g5.CTX_ROLLBACK}),
+                        ("signed by another key", {"sign_with": other}),
+                        ("record says rollback", {"action": "rollback"}),
+                        ("time before the window", {"at": 2999}),
+                        ("time after the window", {"at": 4001}),
+                        ("offline AR reference differs", {"offline": "00" * 32}),
+                        ("abort not after the anchor", {"anchor_at": 3500})):
+            self.env.stuck()
+            self.env.abort(**kw)
+            self.refused_everywhere("abort " + why)
+        self.env.stuck()
+        self.env.abort()
+        open(os.path.join(R, "cutover", "ABORT.sig"), "r+b").write(b"\x00\x01")
+        self.refused_everywhere("abort signature altered")
+
+        def mutate(why, fn):
+            self.env.stuck()
+            self.env.abort()
+            self.anchor_passes()  # valid before the change
+            fn()
+            self.anchor_fails(why)
+
+        rel = lambda tag: next(r for r in self.env.releases if r["tag_name"] == tag)  # noqa: E731
+        mutate("abort release missing", lambda: self.env.releases.remove(rel("abort-1")))
+        mutate("abort release not immutable", lambda: rel("abort-1").update(immutable=False))
+        mutate("abort publish time differs", lambda: rel("abort-1").update(published_at=iso(3600)))
+        mutate("anchor publish time differs", lambda: rel("cutover-anchor-1").update(published_at=iso(2400)))
+        mutate("a later anchor release exists", lambda: self.env.release("cutover-anchor-2", ANCHOR, 3700))
+        mutate("staged anchor file missing", lambda: os.remove(os.path.join(R, "cutover", "EVIDENCE.json")))
 
 
 def main():

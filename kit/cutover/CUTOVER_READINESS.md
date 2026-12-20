@@ -19,8 +19,8 @@ Human Gate rulings (2026-12-20), recorded as given:
 | F-02 offline AR reference self-asserted | The six anchor files are published as assets of an immutable release `cutover-anchor-N`. `kit/cutover/verify_envelope_state.py` checks that the release exists, is published and immutable, has exactly those assets, that each asset's GitHub digest and downloaded bytes equal `cutover/`, and that its publish time equals the recorded activation time. The recorded times come from GitHub, not from the person committing. |
 | F-03 CI required the baseline | The runner starts the tests from a baseline fixture and checks only that the committed policy verifies, in whatever state it is in. |
 | F-04 tests and fingerprint enforcement | T-ENV-12 to T-ENV-16 added (16 tests, 15 mutants). `check_cutover_build.py` always compares the pin with `APPROVED_FINGERPRINT.txt`. |
-| F-05 ceremony gaps | RT1 via the immutable release; V0 in the module; a signed evidence record (ctx "ZERVAN-PQC-R3 G5 evidence") binds the policy module, the two wired tools and the anchor checker to the cutover build, so changing any of them after activation refuses every envelope operation until new evidence is signed (T-ENV-14); post-activation CI (`envelope-state` workflow); V4 rollback through a signed record and its own immutable release. |
-| F-06 `cutover/` alone not durable | The releases are the durable log: a baseline policy while any `cutover-anchor-*` release exists fails the anchor check, and the latest transition release must match the committed state. |
+| F-05 ceremony gaps | Interrupted ceremony: an anchor release published but never finished is recovered by a G5-signed Abort Record in its own immutable release (below; T-ENV-18). RT1 via the immutable release; V0 in the module; a signed evidence record (ctx "ZERVAN-PQC-R3 G5 evidence") binds the policy module, the two wired tools and the anchor checker to the cutover build, so changing any of them after activation refuses every envelope operation until new evidence is signed (T-ENV-14); post-activation CI (`envelope-state` workflow); V4 rollback through a signed record and its own immutable release. |
+| F-06 `cutover/` alone not durable | The releases are the durable log: a baseline policy while any `cutover-anchor-*` release exists fails the anchor check, and the latest transition release must match the committed state. Offline, the module tells a verified baseline (complete local Git history, nothing under `cutover/` ever) from an indeterminate one (no Git, not the work-tree top, shallow clone, Git error), which refuses every envelope operation (T-ENV-17). |
 
 ## Entry criteria (spec A1.8.5, as corrected by R3-1 §C5 and R3-2 §D3). All required; the Human Gate decides.
 
@@ -105,9 +105,38 @@ Each command prints what it wrote; stop at the first error. Until step 11 the po
     ```
 13. Delete the Codespace.
 
-If the ceremony stops before step 10, delete `cutover/` and nothing has changed. If it stops after step 10, the
-published anchor release makes the baseline fail the anchor check, so finish the activation (step 11 can be re-run
-while the Cutover Record's window is open) or perform a rollback.
+If the ceremony stops before step 10, delete `cutover/` and nothing has changed.
+
+If it stops after step 10 (the anchor release is published but step 11 did not finish), the published release makes
+the baseline fail the anchor check, and rollback is not available, because nothing was activated:
+- Step 11 can be re-run. It checks the Cutover Record's window at the release's publish time, so it can succeed only
+  if the release was published inside that window.
+- If the release is not immutable (immutability was off when it was published), it can never pass the anchor check.
+  Delete that release and its tag in GitHub, then delete `cutover/`; the baseline then passes again.
+- Otherwise (an immutable release that cannot be finished, for example one published outside the window), run the
+  abort below.
+
+## Abort an unfinished activation (Human Gate approval 2026-12-20; Seat B F-05)
+
+The Abort Record is signed with the same G5 key under ctx "ZERVAN-PQC-R3 G5 abort" and published as its own immutable
+release. The result is the committed state "aborted": P-256 active, with the anchor records and the abort records kept
+in `cutover/`. The module checks RT5 and V1-V3 on the Abort Record; it does not require the Cutover Record to verify,
+because the activation never took effect. The anchor check requires the anchor and abort releases to be published and
+immutable, their assets to equal `cutover/`, both publish times to equal the recorded times, and the abort release to
+be the latest transition. In a Codespace on `main`, on a new branch, with the production vault built as in step 2
+(`stage-abort` downloads the six anchor files from the release if `cutover/` is gone, and checks them against it if
+it is there):
+
+1. Upload `AR.json` (from the release or the paper-checked copy) and one sealed G5 copy and `TBR.json` to `/tmp/g5`.
+2. `python3 -I -B kit/cutover/g5_tool.py make-abort --ar /tmp/g5/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out /tmp/g5/ABORT.json`
+3. `python3 -I -B kit/cutover/g5_tool.py sign --kind abort --key /tmp/g5/zervan_g5_copy1.txt --tbr /tmp/g5/TBR.json --in /tmp/g5/ABORT.json --out /tmp/g5/ABORT.sig`
+4. Type the AR SHA-256 from paper:
+   `python3 -I -B kit/cutover/g5_tool.py stage-abort --release cutover-anchor-1 --offline-ar-sha256 <AR SHA-256 from paper> --abort /tmp/g5/ABORT.json --abort-sig /tmp/g5/ABORT.sig`
+5. Publish the abort release (the two commands it prints), then
+   `python3 -I -B kit/cutover/g5_tool.py finish-abort --release abort-1`
+6. `git add ENVELOPE_POLICY.json cutover`, commit, PR, CI green, Human Gate merges. Delete the Codespace.
+
+A new cutover attempt after an abort or a rollback is not supported by these tools; it would need its own design.
 
 ## Rollback (Human Gate approval 2026-12-20; spec A1.8.6, V4)
 
@@ -125,12 +154,25 @@ verifying. In a Codespace on `main`, on a new branch, with the production vault 
    `python3 -I -B kit/cutover/g5_tool.py finish-rollback --release rollback-1`
 5. Commit `ENVELOPE_POLICY.json` and `cutover/RR.*`, PR, CI green, Human Gate merges. Delete the Codespace.
 
+## Offline baseline boundary (Seat B F-06)
+
+A missing transition cannot be signed: the G5 key does not exist before the ceremony. Offline, the module accepts the
+P-256 baseline only with complete local Git history (the repository is the top of its own work tree, the clone is not
+shallow, HEAD resolves, nothing under `cutover/` appears in HEAD's history); anything less is indeterminate and every
+envelope operation is refused. Local history is still only as good as the clone (an old commit checked out, or a
+rewritten local history, would show no cutover). The independent authority for the baseline is the `envelope-state`
+workflow against the immutable releases, with branch protection on `main`. Signing or verifying from a zip copy or a
+shallow clone is refused; use a full clone.
+
 ## Not run here
 
 The ceremony against real GitHub releases has not been run: it would publish an immutable release, which cannot be
 undone. It was dry-run end to end in a scratch copy with throwaway keys and simulated releases (activation, rollback,
 and refusals for a wrong AR hash, an unpublished release, a release that is not immutable, a Cutover Record signed as
-evidence and a Rollback Record signed as a cutover). The `gh` commands and the release API fields (`immutable`,
+evidence and a Rollback Record signed as a cutover). The abort was dry-run the same way from a stuck state (anchor
+published, finish failed, `cutover/` then deleted): `stage-abort` refilled `cutover/` from the release, refused a
+wrong AR hash and an unpublished abort release, and `finish-abort` reached the aborted state with the anchor check
+passing. The `gh` commands and the release API fields (`immutable`,
 asset `digest`, `published_at`) are as GitHub documents them; the envelope-state workflow checks them live on every
 run (baseline today: no transition release).
 

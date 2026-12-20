@@ -12710,21 +12710,51 @@
     },
     {
       "path": "envelope/envelope_policy.py",
-      "line": 38,
+      "line": 47,
       "token": "v1",
       "classification": "HISTORICAL_V1_FAMILY"
     },
     {
       "path": "envelope/envelope_policy.py",
-      "line": 41,
+      "line": 50,
       "token": "v1",
       "classification": "HISTORICAL_V1_FAMILY"
     },
     {
       "path": "envelope/envelope_policy.py",
-      "line": 249,
+      "line": 175,
+      "token": "v0",
+      "classification": "HISTORICAL_V0_FAMILY"
+    },
+    {
+      "path": "envelope/envelope_policy.py",
+      "line": 177,
+      "token": "v0",
+      "classification": "HISTORICAL_V0_FAMILY"
+    },
+    {
+      "path": "envelope/envelope_policy.py",
+      "line": 183,
+      "token": "v0",
+      "classification": "HISTORICAL_V0_FAMILY"
+    },
+    {
+      "path": "envelope/envelope_policy.py",
+      "line": 288,
       "token": "v1",
       "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "envelope/envelope_policy.py",
+      "line": 309,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "envelope/envelope_policy.py",
+      "line": 315,
+      "token": "v0",
+      "classification": "HISTORICAL_V0_FAMILY"
     },
     {
       "path": "freeze/middleware/CR_GENERIC_CHAT_MIDDLEWARE_ONLY_EXPLICIT_V42_5_4.md",
