@@ -48,46 +48,67 @@ commit, and a `git archive` zip of it is attached to that release as an asset. T
 
 ## Ceremony (after the freeze, criteria 3-6 ruled and Seat B PASS)
 
-Before step 5, download the rollback zip from the freeze release and check its SHA-256 (`sha256sum`). Everything runs in one Codespace on `main` (with PR #39 merged), from the iPad. Passphrases are typed at hidden
-prompts; never paste a passphrase or a sealed copy into a chat. The G5 passphrase is new: not the master gate key's.
-Each command prints what it wrote; stop at the first error. Until step 11 the policy stays at the P-256 baseline.
+The freeze is done (Human Gate, 2026-12-20): immutable release `v52.0.0-rc.6` on `c8b7026`, with the rollback
+package `zervan-zero-c8b7026.zip`, SHA-256 `6b1dbe78befb8c6658be36cf41367cca75dbe82f34fe0dc36c6c32ebc1fa8a91`
+(verified file by file against `c8b7026` before publishing).
 
-1. Open a Codespace on `hourxiii-cloud/Zervan-Zero`, branch `main`. In its terminal:
+Everything runs in one Codespace on `main`, from the iPad, in one terminal (the `export` in step 2 lasts only for
+that terminal). The G5 key files go in `.g5/` inside the repository folder, so the Explorer shows them for download.
+Git ignores `.g5/` during ordinary staging, but a forced add (`git add -f`) would still stage it: never stage sealed
+key material, and check the staged list in step 12 before committing. Passphrases are typed at hidden prompts; never paste a
+passphrase or a sealed copy into a chat. The G5 passphrase is new: not the master gate key's. Each command prints what
+it wrote; stop at the first error. Until step 11 the policy stays at the P-256 baseline.
+
+1. Open a new Codespace on `hourxiii-cloud/Zervan-Zero`, branch `main` (green Code button, Codespaces tab, Create
+   codespace on main). In its terminal:
    ```
-   git checkout -b cutover && python3 -m pip install -r requirements.txt
+   git checkout -b cutover
+   python3 -m pip install -q -r requirements.txt && gh --version && rustc --version
+   ```
+   The second line must print a `gh` version and `rustc 1.97.0`. If it says `gh: command not found` (a Codespace made
+   before the devcontainer included the GitHub CLI), install it, then run the second line again:
+   ```
+   sudo mkdir -p -m 755 /etc/apt/keyrings && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null && sudo apt-get update -q && sudo apt-get install -y gh
    ```
 2. Build the cutover build's production vault outside the package, then point the tools at it:
    ```
-   (cd candidates/pqc-r8-cutover/native/zvault && cargo build --release --locked --target-dir /tmp/zv)
-   export ZPQC_VAULT_LIB=/tmp/zv/release/libzvault.so
+   (cd candidates/pqc-r8-cutover/native/zvault && cargo build --release --locked --target-dir /tmp/zv) && export ZPQC_VAULT_LIB=/tmp/zv/release/libzvault.so
    ```
 3. Make the G5 key (two sealed copies and the Trust Bootstrap Record):
    ```
-   python3 -I -B kit/cutover/g5_tool.py keygen --out /tmp/g5
+   python3 -I -B kit/cutover/g5_tool.py keygen --out .g5
    ```
-4. Download `/tmp/g5/zervan_g5_copy1.txt`, `zervan_g5_copy2.txt` and `TBR.json` to the iPad (Explorer, right-click,
-   Download). Store the two copies in two different places.
-5. Make the Anchor Record, with the rollback package hash from the freeze. Write the printed AR SHA-256 on paper (RT3):
+4. In the Explorer, open `.g5` and download `zervan_g5_copy1.txt`, `zervan_g5_copy2.txt` and `TBR.json` to the iPad
+   (right-click or long-press each file, Download). Store the two copies in two different places, as with the master
+   gate key. Keep `TBR.json`: a rollback or an abort needs it.
+5. Check the rollback package from the freeze release, then make the Anchor Record. Write the printed AR SHA-256 on
+   paper (RT3):
    ```
-   python3 -I -B kit/cutover/g5_tool.py make-ar --tbr /tmp/g5/TBR.json --rollback-sha256 <rollback zip SHA-256> --out /tmp/g5/AR.json
+   gh release download v52.0.0-rc.6 -p zervan-zero-c8b7026.zip -D /tmp --clobber && sha256sum /tmp/zervan-zero-c8b7026.zip
    ```
-6. Make the Cutover Record for a 24-hour window starting now (UTC):
+   It must print `6b1dbe78befb8c6658be36cf41367cca75dbe82f34fe0dc36c6c32ebc1fa8a91` (check it against your paper).
+   Then:
    ```
-   python3 -I -B kit/cutover/g5_tool.py make-cr --ar /tmp/g5/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out /tmp/g5/CR.json
+   python3 -I -B kit/cutover/g5_tool.py make-ar --tbr .g5/TBR.json --rollback-sha256 6b1dbe78befb8c6658be36cf41367cca75dbe82f34fe0dc36c6c32ebc1fa8a91 --out .g5/AR.json
+   ```
+6. Make the Cutover Record for a 24-hour window starting now (UTC). The anchor release (step 10) must be published
+   inside this window:
+   ```
+   python3 -I -B kit/cutover/g5_tool.py make-cr --ar .g5/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out .g5/CR.json
    ```
 7. Make the evidence record (binds this checkout's policy module, wired tools and anchor checker to the cutover build):
    ```
-   python3 -I -B kit/cutover/g5_tool.py make-evidence --freeze-tag <freeze tag> --out /tmp/g5/EVIDENCE.json
+   python3 -I -B kit/cutover/g5_tool.py make-evidence --freeze-tag v52.0.0-rc.6 --out .g5/EVIDENCE.json
    ```
 8. Sign both with one sealed copy (the passphrase is asked each time):
    ```
-   python3 -I -B kit/cutover/g5_tool.py sign --kind cutover --key /tmp/g5/zervan_g5_copy1.txt --tbr /tmp/g5/TBR.json --in /tmp/g5/CR.json --out /tmp/g5/CR.sig
-   python3 -I -B kit/cutover/g5_tool.py sign --kind evidence --key /tmp/g5/zervan_g5_copy1.txt --tbr /tmp/g5/TBR.json --in /tmp/g5/EVIDENCE.json --out /tmp/g5/EVIDENCE.sig
+   python3 -I -B kit/cutover/g5_tool.py sign --kind cutover --key .g5/zervan_g5_copy1.txt --tbr .g5/TBR.json --in .g5/CR.json --out .g5/CR.sig
+   python3 -I -B kit/cutover/g5_tool.py sign --kind evidence --key .g5/zervan_g5_copy1.txt --tbr .g5/TBR.json --in .g5/EVIDENCE.json --out .g5/EVIDENCE.sig
    ```
 9. Stage (type the AR SHA-256 from paper, not from the screen; this is RT5). It checks RT5, V0-V3 and the evidence now
    and copies the six files into `cutover/`:
    ```
-   python3 -I -B kit/cutover/g5_tool.py stage-activation --offline-ar-sha256 <AR SHA-256 from paper> --ar /tmp/g5/AR.json --tbr /tmp/g5/TBR.json --cr /tmp/g5/CR.json --cr-sig /tmp/g5/CR.sig --evidence /tmp/g5/EVIDENCE.json --evidence-sig /tmp/g5/EVIDENCE.sig
+   python3 -I -B kit/cutover/g5_tool.py stage-activation --offline-ar-sha256 <AR SHA-256 from paper> --ar .g5/AR.json --tbr .g5/TBR.json --cr .g5/CR.json --cr-sig .g5/CR.sig --evidence .g5/EVIDENCE.json --evidence-sig .g5/EVIDENCE.sig
    ```
 10. Publish the anchor release (the two commands the stage step prints). Publishing makes it immutable:
     ```
@@ -99,11 +120,28 @@ Each command prints what it wrote; stop at the first error. Until step 11 the po
     ```
     python3 -I -B kit/cutover/g5_tool.py finish-activation --release cutover-anchor-1
     ```
-12. Commit and open the PR; CI (including `envelope-state`) must be green; the Human Gate merges and tags `v52.0.0`:
+12. Stage only the policy and the cutover records, and check the staged list:
     ```
-    git add ENVELOPE_POLICY.json cutover && git commit -m "Envelope cutover: PQC-R8 active, P-256 off (G5 signed)" && git push -u origin cutover
+    git add ENVELOPE_POLICY.json cutover && git diff --cached --name-only
     ```
-13. Delete the Codespace.
+    It must list exactly `ENVELOPE_POLICY.json`, `cutover/AR.json`, `cutover/CR.json`, `cutover/CR.sig`,
+    `cutover/EVIDENCE.json`, `cutover/EVIDENCE.sig` and `cutover/TBR.json`, and nothing under `.g5/`. If anything else
+    is listed, run `git reset -q` and stop. Then commit, push and open the pull request:
+    ```
+    git commit -m "Envelope cutover: PQC-R8 active, P-256 off (G5 signed)" && git push -u origin cutover && gh pr create --base main --head cutover --title "Envelope cutover: PQC-R8 active, P-256 off (G5 signed)" --body "G5 cutover ceremony. Anchor release cutover-anchor-1. Freeze v52.0.0-rc.6."
+    ```
+    Seat C checks the PR's CI (including `envelope-state` against the anchor release) and the diff (only
+    `ENVELOPE_POLICY.json` and `cutover/`); the Human Gate approves the merge; Seat C merges it.
+13. Tag `v52.0.0` on the merge commit, as an immutable release (Seat C gives the merge commit's full SHA). Create it as
+    a draft; Seat C confirms its target; then publish:
+    ```
+    gh release create v52.0.0 --draft --target <merge commit SHA> --title "Zervan v52.0.0" --notes "PQC R8 active, P-256 off: G5-signed cutover (anchor cutover-anchor-1), freeze v52.0.0-rc.6."
+    gh release edit v52.0.0 --draft=false
+    ```
+14. Clear the key folder, then delete the Codespace:
+    ```
+    rm -rf .g5
+    ```
 
 If the ceremony stops before step 10, delete `cutover/` and nothing has changed.
 
@@ -134,32 +172,39 @@ be the latest transition. In a Codespace on `main`, on a new branch, with the pr
 (`stage-abort` downloads the six anchor files from the release if `cutover/` is gone, and checks them against it if
 it is there):
 
-1. Upload `AR.json` (from the release or the paper-checked copy) and one sealed G5 copy and `TBR.json` to `/tmp/g5`.
-2. `python3 -I -B kit/cutover/g5_tool.py make-abort --ar /tmp/g5/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out /tmp/g5/ABORT.json`
-3. `python3 -I -B kit/cutover/g5_tool.py sign --kind abort --key /tmp/g5/zervan_g5_copy1.txt --tbr /tmp/g5/TBR.json --in /tmp/g5/ABORT.json --out /tmp/g5/ABORT.sig`
+1. Run ceremony steps 1 and 2 (branch name `abort` instead of `cutover`). Make the `.g5` folder (`mkdir -p .g5`;
+   fine if it already exists) and upload into it (Explorer, drag in, or right-click Upload) one sealed G5 copy and
+   `TBR.json`; get `AR.json` and name the copy you uploaded (copy 1 or copy 2):
+   `gh release download cutover-anchor-1 -p AR.json -D .g5 --clobber && K=$(ls .g5/zervan_g5_copy[12].txt | head -n1) && echo $K`
+2. `python3 -I -B kit/cutover/g5_tool.py make-abort --ar .g5/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out .g5/ABORT.json`
+3. `python3 -I -B kit/cutover/g5_tool.py sign --kind abort --key "$K" --tbr .g5/TBR.json --in .g5/ABORT.json --out .g5/ABORT.sig`
 4. Type the AR SHA-256 from paper:
-   `python3 -I -B kit/cutover/g5_tool.py stage-abort --release cutover-anchor-1 --offline-ar-sha256 <AR SHA-256 from paper> --abort /tmp/g5/ABORT.json --abort-sig /tmp/g5/ABORT.sig`
+   `python3 -I -B kit/cutover/g5_tool.py stage-abort --release cutover-anchor-1 --offline-ar-sha256 <AR SHA-256 from paper> --abort .g5/ABORT.json --abort-sig .g5/ABORT.sig`
 5. Publish the abort release (the two commands it prints), then
    `python3 -I -B kit/cutover/g5_tool.py finish-abort --release abort-1`
-6. `git add ENVELOPE_POLICY.json cutover`, commit, PR, CI green, Human Gate merges. Delete the Codespace.
+6. `git add ENVELOPE_POLICY.json cutover`, commit, PR, CI green, Human Gate merges. `rm -rf .g5`, then delete the
+   Codespace.
 
 A new cutover attempt after an abort or a rollback is not supported by these tools; it would need its own design.
 
 ## Rollback (Human Gate approval 2026-12-20; spec A1.8.6, V4)
 
 Once a cutover exists, putting the baseline file back does not undo it: the envelope module refuses the baseline bytes
-while `cutover/` exists or `cutover/CR.json` is anywhere in HEAD's history, and the anchor check fails while an anchor
+while `cutover/` exists or anything under `cutover/` is in HEAD's history, and the anchor check fails while an anchor
 release exists. P-256 returns only through a Rollback Record signed with the same G5 key under ctx "ZERVAN-PQC-R3 G5
 rollback", published as an immutable release, at a time inside its signed window, with the cutover chain itself still
-verifying. In a Codespace on `main`, on a new branch, with the production vault built as in step 2:
+verifying. In a Codespace on `main`, after ceremony steps 1 and 2 (branch name `rollback` instead of `cutover`):
 
 1. `python3 -I -B kit/cutover/g5_tool.py make-rr --ar cutover/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out /tmp/RR.json`
-2. Upload one sealed G5 copy to the Codespace, then:
-   `python3 -I -B kit/cutover/g5_tool.py sign --kind rollback --key <copy file> --tbr cutover/TBR.json --in /tmp/RR.json --out /tmp/RR.sig`
+2. Make the `.g5` folder (`mkdir -p .g5`; fine if it already exists), upload one sealed G5 copy into it (Explorer,
+   drag in, or right-click Upload), name it (copy 1 or copy 2), then sign:
+   `K=$(ls .g5/zervan_g5_copy[12].txt | head -n1) && echo $K`
+   `python3 -I -B kit/cutover/g5_tool.py sign --kind rollback --key "$K" --tbr cutover/TBR.json --in /tmp/RR.json --out /tmp/RR.sig`
 3. `python3 -I -B kit/cutover/g5_tool.py stage-rollback --rr /tmp/RR.json --rr-sig /tmp/RR.sig`
 4. Publish the rollback release (the two commands it prints), then
    `python3 -I -B kit/cutover/g5_tool.py finish-rollback --release rollback-1`
-5. Commit `ENVELOPE_POLICY.json` and `cutover/RR.*`, PR, CI green, Human Gate merges. Delete the Codespace.
+5. Commit `ENVELOPE_POLICY.json` and `cutover/RR.*`, PR, CI green, Human Gate merges. `rm -rf .g5`, then delete the
+   Codespace.
 
 ## Offline baseline boundary (Seat B F-06)
 

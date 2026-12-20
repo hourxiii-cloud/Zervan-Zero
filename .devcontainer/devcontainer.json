@@ -2,7 +2,8 @@
   "name": "Zervan-Zero",
   "image": "mcr.microsoft.com/devcontainers/python:3.13",
   "features": {
-    "ghcr.io/devcontainers/features/rust:1": { "version": "1.97.0", "profile": "minimal" }
+    "ghcr.io/devcontainers/features/rust:1": { "version": "1.97.0", "profile": "minimal" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "runArgs": ["--ulimit", "memlock=67108864:67108864"],
   "containerEnv": { "PYTHONDONTWRITEBYTECODE": "1" },
