@@ -1,0 +1,37 @@
+# DEV-1 alternative control (A1.5 scope narrowing) for frozen PQC candidate R8: T-DEV1-01..07 plus mutation check.
+name: pqc-dev1-auth-refresh
+on:
+  push:
+    paths: ["kit/qualification/**", ".github/workflows/pqc-dev1.yml", "candidates/pqc-r8/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
+  pull_request:
+    paths: ["kit/qualification/**", ".github/workflows/pqc-dev1.yml", "candidates/pqc-r8/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dev1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt jsonschema==4.26.0
+      - name: Rust toolchain pinned by the candidate (1.97.0)
+        working-directory: candidates/pqc-r8/native/zvault
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
+      - name: DEV-1 run (0x04 path on the verified frozen R8 copy, with mutation check)
+        run: |
+          sudo prlimit --pid $$ --memlock=67108864:67108864
+          python3 -I -B kit/qualification/run_dev1_auth_refresh.py "$RUNNER_TEMP/dev1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dev1-report
+          path: |
+            ${{ runner.temp }}/dev1/DEV1_REPORT.json
+            ${{ runner.temp }}/dev1/DEV1_REPORT.md
+            ${{ runner.temp }}/dev1/logs/*.log

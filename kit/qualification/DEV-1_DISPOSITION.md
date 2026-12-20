@@ -1,0 +1,56 @@
+# DEV-1 disposition — PQC R8 in-session scope narrowing (A1.5)
+
+| Field | Value |
+|---|---|
+| Item | DEV-1, "In-session scope narrowing (A1.5 authorization refresh 0x04)" |
+| Candidate | `candidates/pqc-r8` (frozen, tag `v52.0.0-rc.5`, SHA256SUMS `f9ed1f77127a5094003c782f897bc801b929dc9bcd0935accd94f159d2d753a2`) |
+| Status in the R8 report | NOT IMPLEMENTED (unchanged; the frozen report is not edited) |
+| Disposition | **Accepted permanently: control met by an alternative mechanism** |
+| Decided by | Human Gate (AJ), 2026-12-19 20:56 America/New_York (2026-12-20 01:56Z) |
+| Recorded by | Seat C |
+
+## Ruling (Human Gate, in his words)
+
+> "There's no reason to build new code for a function that's already implemented via other measures. So yeah,
+> dev-1 is totally fine as a permanent deviation. I mean, I don't even see it as a deviation because, again, the
+> control is established. It's just using a different function."
+
+Option (b), implementing the 0x04 refresh as a new candidate R9, is not taken. No code changes.
+
+## The substitution, stated openly
+
+| | Spec A1.5 ("Scope changes") | PQC R8 |
+|---|---|---|
+| Narrowing | An authorization refresh record (0x04) carrying a new Bouncer-signed auth_ref triggers an immediate rekey that binds the new auth_hash | A 0x04 record terminates the session; the narrower scope takes effect through a new handshake with fresh Bouncer admission |
+| Widening | Never in-session; new handshake with fresh Bouncer admission | Same |
+
+Code: `candidates/pqc-r8/zpqc/session.py` lines 679–680 (`REC_AUTH_REFRESH` → `terminate(...)`).
+
+## Why the control holds
+
+- The control objective is that a session never continues under more authority than it currently has. With R8,
+  once a 0x04 arrives nothing more is accepted on that session (tested: T-DEV1-01, -02, -04, -05).
+- Every traffic key binds auth_hash (spec A1.2: "A new authorization means new keys"). A new handshake derives new
+  keys bound to the new auth_hash and goes through full Bouncer admission, which is at least as strict as a rekey
+  inside the old session (T-DEV1-07). This is reasoning from the spec and code, not a separate measurement.
+- Narrowing and widening now take the same path, so there is one fewer code path.
+
+## Cost
+
+Each in-session narrowing drops the link until a new handshake completes. R8 `evidence/perf.json`, handshake
+completion p50 (simulator protocol time, 200 trials): 0.789 s with no loss, 0.996 s at 5% loss, 1.183 s at 10%,
+1.598 s at 20%. These are not transport measurements (open item O-1). No data moves on the link during the gap.
+
+## Evidence
+
+R8's own suite never sends a 0x04 record. The alternative control is tested by:
+
+- `kit/qualification/test_dev1_auth_refresh.py`: T-DEV1-01..07, run on a verified copy of the frozen R8 code.
+- `kit/qualification/run_dev1_auth_refresh.py`: checks R8's pin, the R8 report row and the CI gate entry; runs the
+  tests on the verified copy with R8's test-export vault; runs two mutants of the 0x04 branch (ignore the record;
+  rekey instead), both of which the tests must catch; confirms nothing in the repository changed.
+- `.github/workflows/pqc-dev1.yml` runs it in CI and uploads `DEV1_REPORT.json/.md`.
+
+`kit/tools/ci_gate.py` is unchanged: it already admits DEV-1 only as NOT IMPLEMENTED.
+
+Virtual/model scope. Frozen candidate not modified. No promotion, no freeze, no cutover.
