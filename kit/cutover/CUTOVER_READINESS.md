@@ -53,8 +53,9 @@ package `zervan-zero-c8b7026.zip`, SHA-256 `6b1dbe78befb8c6658be36cf41367cca75db
 (verified file by file against `c8b7026` before publishing).
 
 Everything runs in one Codespace on `main`, from the iPad, in one terminal (the `export` in step 2 lasts only for
-that terminal). The G5 key files go in `.g5/` inside the repository folder, which Git ignores, so the Explorer shows
-them for download and they can never be committed. Passphrases are typed at hidden prompts; never paste a
+that terminal). The G5 key files go in `.g5/` inside the repository folder, so the Explorer shows them for download.
+Git ignores `.g5/` during ordinary staging, but a forced add (`git add -f`) would still stage it: never stage sealed
+key material, and check the staged list in step 12 before committing. Passphrases are typed at hidden prompts; never paste a
 passphrase or a sealed copy into a chat. The G5 passphrase is new: not the master gate key's. Each command prints what
 it wrote; stop at the first error. Until step 11 the policy stays at the P-256 baseline.
 
@@ -119,9 +120,15 @@ it wrote; stop at the first error. Until step 11 the policy stays at the P-256 b
     ```
     python3 -I -B kit/cutover/g5_tool.py finish-activation --release cutover-anchor-1
     ```
-12. Commit, push and open the pull request:
+12. Stage only the policy and the cutover records, and check the staged list:
     ```
-    git add ENVELOPE_POLICY.json cutover && git commit -m "Envelope cutover: PQC-R8 active, P-256 off (G5 signed)" && git push -u origin cutover && gh pr create --base main --head cutover --title "Envelope cutover: PQC-R8 active, P-256 off (G5 signed)" --body "G5 cutover ceremony. Anchor release cutover-anchor-1. Freeze v52.0.0-rc.6."
+    git add ENVELOPE_POLICY.json cutover && git diff --cached --name-only
+    ```
+    It must list exactly `ENVELOPE_POLICY.json`, `cutover/AR.json`, `cutover/CR.json`, `cutover/CR.sig`,
+    `cutover/EVIDENCE.json`, `cutover/EVIDENCE.sig` and `cutover/TBR.json`, and nothing under `.g5/`. If anything else
+    is listed, run `git reset -q` and stop. Then commit, push and open the pull request:
+    ```
+    git commit -m "Envelope cutover: PQC-R8 active, P-256 off (G5 signed)" && git push -u origin cutover && gh pr create --base main --head cutover --title "Envelope cutover: PQC-R8 active, P-256 off (G5 signed)" --body "G5 cutover ceremony. Anchor release cutover-anchor-1. Freeze v52.0.0-rc.6."
     ```
     Seat C checks the PR's CI (including `envelope-state` against the anchor release) and the diff (only
     `ENVELOPE_POLICY.json` and `cutover/`); the Human Gate approves the merge; Seat C merges it.
