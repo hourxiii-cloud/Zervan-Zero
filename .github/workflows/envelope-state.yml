@@ -1,0 +1,33 @@
+# Envelope state against its independent anchor (Human Gate ruling 2026-12-20: GitHub immutable releases; Seat B
+# F-02, F-05, F-06). Verifies the committed ENVELOPE_POLICY.json offline (RT5, V0-V3, evidence) and checks it against
+# the published cutover-anchor-* / rollback-* releases: immutable, exact assets, digests and bytes equal to cutover/,
+# publish time equal to the recorded time, latest transition. Before the ceremony it checks that no anchor exists.
+# Read only. Runs on every push and pull request, when a release changes, daily, and on demand.
+name: envelope-state
+on:
+  push:
+  pull_request:
+  release:
+    types: [published, edited, deleted, unpublished]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  envelope-state:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt
+      - name: Envelope state vs GitHub immutable releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I -B kit/cutover/verify_envelope_state.py "$GITHUB_REPOSITORY"

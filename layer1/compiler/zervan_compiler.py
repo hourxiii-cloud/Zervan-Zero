@@ -85,6 +85,26 @@ def sha512_id(data: bytes) -> str:
 
 # ---- Signing helpers (RSA-PSS-SHA512 and ECDSA-SHA512) ----
 
+def _envelope_policy():
+    """The envelope policy module (layer1/envelope/envelope_policy.py), found by walking up from this file. If it
+    cannot be found (for example a copy of this tool outside the repository), every classical operation is refused."""
+    import importlib.util
+    import os
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        for rel in (("layer1", "envelope", "envelope_policy.py"), ("envelope", "envelope_policy.py")):
+            path = os.path.join(d, *rel)
+            if os.path.isfile(path):
+                spec = importlib.util.spec_from_file_location("zervan_envelope_policy", path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                return mod
+        up = os.path.dirname(d)
+        if up == d:
+            raise RuntimeError("envelope policy module not found: classical signing and verification refused")
+        d = up
+
+
 @dataclass(frozen=True)
 class SignatureResult:
     alg: str
@@ -123,6 +143,7 @@ def sign_sha512_digest(
     )
     signer_key_id = key_id_from_public_key_spki_der(public_spki_der)
 
+    _envelope_policy().require_classical(alg)  # cutover: refused once the active envelope is PQC-R8
     if alg == "RSA-PSS-SHA512":
         signature = priv.sign(
             digest64,

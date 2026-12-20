@@ -56,6 +56,25 @@ def load_public_key_pem(path: str) -> bytes:
     with open(path, "rb") as f:
         return f.read()
 
+def _envelope_policy():
+    """The envelope policy module (layer1/envelope/envelope_policy.py), found by walking up from this file. If it
+    cannot be found (for example a copy of this tool outside the repository), every classical operation is refused."""
+    import importlib.util
+    import os
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        for rel in (("layer1", "envelope", "envelope_policy.py"), ("envelope", "envelope_policy.py")):
+            path = os.path.join(d, *rel)
+            if os.path.isfile(path):
+                spec = importlib.util.spec_from_file_location("zervan_envelope_policy", path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                return mod
+        up = os.path.dirname(d)
+        if up == d:
+            raise RuntimeError("envelope policy module not found: classical signing and verification refused")
+        d = up
+
 def verify_signature(public_key_pem: bytes, data: bytes, sig_b64: str) -> None:
     """
     ECDSA verify. Requires cryptography.
@@ -69,6 +88,7 @@ def verify_signature(public_key_pem: bytes, data: bytes, sig_b64: str) -> None:
             "cryptography is required for signature verification. Install: pip install cryptography"
         ) from e
 
+    _envelope_policy().require_classical("ECDSA-SHA512")  # cutover: refused once the active envelope is PQC-R8
     pub = serialization.load_pem_public_key(public_key_pem)
     sig = base64.b64decode(sig_b64)
 

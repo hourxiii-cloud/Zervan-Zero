@@ -16,6 +16,10 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 | `tools/check_pinned_evidence.py` | Resolves every SHA-256 file pin in the Layer 1 records (run by `verify_slim.py`) |
 | `qualification/run_r16_regression.py` | R-16 for PQC R8: frozen verifiers before and after the full PQC R8 qualification in one workspace, nothing frozen changed |
 | `qualification/run_r19_transport.py` | R-19 for PQC R8: the Genesis Transport R3 qualification over PQC R8, recorded against both candidates by hash |
+| `cutover/make_cutover_build.py`, `cutover/check_cutover_build.py`, `cutover/APPROVED_FINGERPRINT.txt` | Build and check the PQC R8 cutover build: frozen R8 with the Human Gate's master gate key fingerprint pinned, nothing else changed; the pin must equal the approved fingerprint |
+| `cutover/run_cutover_qualification.py`, `cutover/test_envelope_policy.py` | Qualify the cutover candidate: the cutover build's full qualification re-run, envelope tests T-ENV-01..20 and 23 mutants |
+| `cutover/g5_tool.py`, `cutover/CUTOVER_READINESS.md` | The Human Gate's cutover ceremony tool (separate G5 key, Anchor Record, Cutover, Rollback and Abort Records, signed evidence, stage and finish around an immutable release) and the readiness record with the step-by-step ceremony |
+| `cutover/verify_envelope_state.py` | Checks the committed envelope state against its anchor, the published GitHub immutable releases (`envelope-state` workflow) |
 | `qualification/run_r8_crate_audit.py` | Rust crate audit of PQC R8's native vault: 47-package inventory, checksums, RustSec advisories, yanked status, licenses; unsafe counts recorded |
 | `qualification/DEV-1_DISPOSITION.md` | Human Gate disposition of PQC R8 DEV-1: A1.5 scope narrowing met by termination and a new handshake, accepted permanently |
 | `qualification/run_dev1_auth_refresh.py`, `qualification/test_dev1_auth_refresh.py` | DEV-1 evidence: T-DEV1-01..09 on a verified copy of frozen PQC R8, plus a mutation check of the 0x04 branch |
