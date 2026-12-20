@@ -5,3 +5,5 @@ __pycache__/
 /.qualification/
 .DS_Store
 _incoming/
+# G5 ceremony key folder (sealed key copies): never committed
+/.g5/
