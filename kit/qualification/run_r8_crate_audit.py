@@ -15,7 +15,8 @@ Checks (all must PASS):
   2. Inventory from the verified Cargo.lock: 47 packages = 46 from crates.io (each with a checksum) + zvault itself.
   3. cargo fetch --locked into a private CARGO_HOME; every downloaded .crate's SHA-256 equals its Cargo.lock checksum.
   4. cargo tree for each vault build (production, test-export, control-no-scrub); every compiled package is in the lock.
-  5. cargo-audit against the advisory database: 0 vulnerabilities.
+  5. cargo-audit against the advisory database: 0 vulnerabilities; and, as a negative control, the same tool and
+     database must flag a synthetic lock holding sha2 0.9.7 (RUSTSEC-2021-0100).
   6. crates.io index: no locked version is yanked; the index checksum equals the Cargo.lock checksum.
   7. Every license expression offers MIT or Apache-2.0.
   8. The verified copy is unchanged afterwards; every tracked file byte-identical; Git status unchanged.
@@ -312,6 +313,18 @@ def main():
                        ca != {} and vul.get("found") is False and vul.get("count") == 0
                        and rep["cargo_audit"]["dependency_count"] == EXPECTED_PACKAGES))
         rep["advisories_for_these_names"] = advisories_for(db, {p["name"] for p in reg})
+        neg = os.path.join(out, "negative-control")
+        os.makedirs(neg)
+        with open(os.path.join(neg, "Cargo.lock"), "w", encoding="utf-8") as f:
+            f.write('version = 4\n\n[[package]]\nname = "sha2"\nversion = "0.9.7"\nsource = "%s"\nchecksum = "%s"\n'
+                    % (CRATES_IO, "0" * 64))
+        s, txt = run("3b_cargo_audit_negative_control", [tool, "audit", "--db", db, "--no-fetch", "--file",
+                                                         os.path.join(neg, "Cargo.lock"), "--json"], neg, logs, cenv)
+        rep["steps"].append(s)
+        nc = json.loads(txt) if txt.strip().startswith("{") else {}
+        ids = [v["advisory"]["id"] for v in nc.get("vulnerabilities", {}).get("list", [])]
+        checks.append((f"negative control: the same tool and database flag a known-vulnerable lock (sha2 0.9.7 -> {ids})",
+                       "RUSTSEC-2021-0100" in ids))
 
         yanked, idx_bad, newer = [], [], {}
         for p in reg:
