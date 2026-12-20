@@ -123,8 +123,11 @@ release. The result is the committed state "aborted": P-256 active, with the anc
 in `cutover/`. An abort is only for an activation that never completed: if any commit in main's history (merges and
 side lines included) has a policy with PQC-R8 active, the abort is refused, by the module and by `stage-abort`, and
 only a signed rollback restores P-256 (Seat B F-07; T-ENV-19). That check needs complete local history, like the
-baseline; main's history is the evidence of a completed activation, protected by branch protection. An activation
-committed only on a branch that never merged did not complete, so an abort is still allowed there. The module checks RT5 and V1-V3 on the Abort Record; it does not require the Cutover Record to verify,
+baseline; main's history is the evidence of a completed activation, protected by branch protection. A historical
+policy that exists but cannot be read makes the abort indeterminate (refused); a commit where the policy was deleted
+counts as confirmed absence. The check reads HEAD's ancestry, so run it from `main` (or a branch based on `main`): an
+activation committed only on a branch that never merged into `main` did not complete and is not in that ancestry, so
+an abort is still allowed there; checked out from that branch itself, the abort is refused. The module checks RT5 and V1-V3 on the Abort Record; it does not require the Cutover Record to verify,
 because the activation never took effect. The anchor check requires the anchor and abort releases to be published and
 immutable, their assets to equal `cutover/`, both publish times to equal the recorded times, and the abort release to
 be the latest transition. In a Codespace on `main`, on a new branch, with the production vault built as in step 2

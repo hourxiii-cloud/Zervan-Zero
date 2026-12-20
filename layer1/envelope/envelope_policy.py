@@ -275,16 +275,22 @@ def _full_history(repo):
 def _activation_committed(repo):
     """The first commit in HEAD's complete history whose ENVELOPE_POLICY.json has PQC-R8 active, or None (Seat B F-07:
     a completed activation is undone only by a V4 rollback, never by an abort). Raises PolicyError when that history
-    cannot be established. Every commit that touched the policy is read, merges and side lines included."""
+    cannot be established. Every commit that touched the policy is read, merges and side lines included. A commit
+    where the policy is confirmed absent (ls-tree) is skipped; one where it exists but cannot be read is
+    indeterminate."""
     _full_history(repo)
     commits = _git(repo, "log", "--full-history", "-m", "--format=%H", "HEAD", "--", POLICY_NAME).split()
     for h in dict.fromkeys(commits):
+        if not _git(repo, "ls-tree", "--name-only", h, "--", POLICY_NAME):
+            continue  # confirmed absent at this commit (the policy was deleted there)
         try:
             r = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{h}:{POLICY_NAME}"], capture_output=True,
                                timeout=60)
         except (OSError, subprocess.SubprocessError) as exc:
             raise PolicyError(f"indeterminate: policy history cannot be read ({type(exc).__name__}); refused")
-        if r.returncode == 0 and b'"active":"PQC-R8"' in r.stdout:
+        if r.returncode != 0:
+            raise PolicyError(f"indeterminate: {POLICY_NAME} at commit {h[:12]} exists but cannot be read; refused")
+        if b'"active":"PQC-R8"' in r.stdout:
             return h
     return None
 

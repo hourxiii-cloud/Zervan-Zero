@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Envelope policy and anchor tests (T-ENV-01..19): baseline, indeterminate, activation, G5 rollback, G5 abort.
+"""Envelope policy and anchor tests (T-ENV-01..20): baseline, indeterminate, activation, G5 rollback, G5 abort.
 
 Run by kit/cutover/run_cutover_qualification.py:
     python3 -I -B test_envelope_policy.py <repo_root> <results.json>
@@ -645,6 +645,34 @@ class EnvelopePolicy(unittest.TestCase):
             self.E.load(R)
         self.assertIn("indeterminate", str(cm.exception))
         self.refused_everywhere("abort without established history")
+
+
+    def test_T_ENV_20_unreadable_policy_history_is_indeterminate(self):
+        """F-07: a commit where the policy is confirmed absent (deleted) counts as no activation; a commit where the
+        policy exists but its object cannot be read makes the abort indeterminate, never "no activation"."""
+        R, g = self.env.root, self.env.git
+        os.remove(os.path.join(R, "ENVELOPE_POLICY.json"))
+        g("commit", "-qam", "policy deleted")
+        self.env.write(self.env.baseline)
+        g("add", "ENVELOPE_POLICY.json")
+        g("commit", "-qm", "policy restored")
+        self.env.stuck()
+        self.env.abort()
+        self.assertEqual(self.E.load(R)["state"], "aborted", "a deleted policy in history is confirmed absence")
+        Env()
+        self.env.chain()
+        g("add", "ENVELOPE_POLICY.json")
+        g("commit", "-qm", "activation (policy only)")
+        blob = g("rev-parse", "HEAD:ENVELOPE_POLICY.json").strip()
+        obj = os.path.join(R, ".git", "objects", blob[:2], blob[2:])
+        self.assertTrue(os.path.isfile(obj), "policy blob is a loose object")
+        os.chmod(obj, 0o644)
+        os.remove(obj)
+        self.env.abort(anchor_at=1500)
+        with self.assertRaises(self.E.PolicyError) as cm:
+            self.E.load(R)
+        self.assertIn("exists but cannot be read", str(cm.exception))
+        self.refused_everywhere("abort with an unreadable historical policy")
 
 
 def main():

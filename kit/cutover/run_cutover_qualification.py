@@ -10,9 +10,9 @@ outside the repository and never the filesystem root. It never reuses, clears or
   2. The cutover build is copied to <out_dir>/verified/ and every file checked against its SHA256SUMS; everything below
      runs from that copy. Its full qualification is re-run (same command as R-16) and kit/tools/ci_gate.py must pass;
      the requirement results must equal those in the build's committed evidence.
-  3. The envelope tests (T-ENV-01..19) run on copies of the policy module, wired tools and anchor checker, starting
+  3. The envelope tests (T-ENV-01..20) run on copies of the policy module, wired tools and anchor checker, starting
      from a P-256 baseline fixture, with the vault the qualification built: all must PASS.
-  4. Mutation check: twenty-two mutants of layer1/envelope/envelope_policy.py and kit/cutover/verify_envelope_state.py,
+  4. Mutation check: twenty-three mutants of layer1/envelope/envelope_policy.py and kit/cutover/verify_envelope_state.py,
      each of which the tests must catch.
   5. The committed policy verifies offline in whatever state it is in (baseline before the ceremony, activated after;
      Seat B F-03: the runner no longer requires the baseline); the verified copy is unchanged; every tracked file is
@@ -75,9 +75,11 @@ MUTANTS = {  # name: (file, exact text, replacement); each text occurs exactly o
     "anchor_abort_not_latest": (ANC, 'latest == ab["abort_release"]))\n', "True))\n"),
     "abort_after_activation": (MOD, "        done = _activation_committed(repo)\n        if done:\n            raise",
                                "        done = None\n        if done:\n            raise"),
+    "unreadable_policy_as_absent": (MOD, "        if r.returncode != 0:\n            raise PolicyError(f\"indeterminate: {POLICY_NAME}",
+                                    "        if False:\n            raise PolicyError(f\"indeterminate: {POLICY_NAME}"),
     "anchor_baseline_ignores_log": (ANC, "for r in log]})\", not log))\n", "for r in log]})\", True))\n"),
 }
-EXPECTED_TESTS = 19
+EXPECTED_TESTS = 20
 TIMEOUT = 7200
 
 
@@ -223,7 +225,7 @@ def main():
 
         s, r = suite("3_envelope_tests", src)
         rep["envelope_tests"] = r.get("tests", [])
-        checks.append((f"envelope tests T-ENV-01..19: {r.get('passed')}/{r.get('total')} PASS",
+        checks.append((f"envelope tests T-ENV-01..20: {r.get('passed')}/{r.get('total')} PASS",
                        s["exit"] == 0 and r.get("total") == EXPECTED_TESTS and r.get("passed") == EXPECTED_TESTS))
         rep["mutants"] = {}
         for name, (target, old_t, new_t) in MUTANTS.items():
