@@ -28,13 +28,13 @@ Human Gate rulings (2026-12-20), recorded as given:
 |---|---|---|---|
 | 1 | Every B2 test executed, evidence and commands retained | R8 report 20 PASS / 117 tests; R-16, R-19, DEV-1 and the crate audit pass on main through `kit/qualification/`; the cutover build's own qualification re-runs in `run_cutover_qualification.py` | Met |
 | 2 | P-256 exclusion audit PASS | R-01 PASS, 0 enabled paths (`evidence/p256_audit.json`) | Met |
-| 3 | Forward secrecy C1–C4 demonstrated, or residual risk accepted | C1 (ephemeral secrets zeroized) and C3 (no secret persisted): R-13 PASS, memory inspection 3/3 with 0 copies and a negative control that detects residue. C2 (ML-KEM-768 IND-CCA2): a FIPS 203 assumption, not testable. C4 (fresh randomness): R-08 nonce uniqueness and no-resume tests; randomness from the OS through `getrandom`. No DRBG health test was found in R8 | Needs the Human Gate's ruling: C1/C3 demonstrated, C2 accepted as an assumption, C4's missing DRBG health test accepted or not |
-| 4 | Revocation T at p99 and max, accepted | `perf.json` M1 (200 trials, simulator protocol time): p99 0.955 s, max 0.975 s against the proposed p99 ≤ 1.1 s, max ≤ 1.5 s; enforcement E max 0.0208 s (≤ 1 revolution); fail-closed when unreachable 200/200 | Measured; needs the Human Gate's acceptance |
+| 3 | Forward secrecy C1–C4 demonstrated, or residual risk accepted | C1 (ephemeral secrets zeroized) and C3 (no secret persisted): R-13 PASS, memory inspection 3/3 with 0 copies and a negative control that detects residue. C2 (ML-KEM-768 IND-CCA2): a FIPS 203 assumption, not testable. C4 (fresh randomness): R-08 nonce uniqueness and no-resume tests; randomness from the OS through `getrandom`. No DRBG health test was found in R8 | Met by Human Gate ruling (2026-12-20): C1 and C3 accepted as demonstrated; C2 accepted as an assumption; C4's missing DRBG health test accepted as residual risk |
+| 4 | Revocation T at p99 and max, accepted | `perf.json` M1 (200 trials, simulator protocol time): p99 0.955 s, max 0.975 s against the proposed p99 ≤ 1.1 s, max ≤ 1.5 s; enforcement E max 0.0208 s (≤ 1 revolution); fail-closed when unreachable 200/200 | Met by Human Gate ruling (2026-12-20): limits and measurements accepted |
 | 5 | Seat C PASS and Seat B independent PASS on the single candidate package | `run_cutover_qualification.py` report | Seat B re-review pending |
-| 6 | Rollback package (P-256 baseline) hash recorded and verified | Proposed below | Needs the Human Gate's ruling |
+| 6 | Rollback package (P-256 baseline) hash recorded and verified | Defined below | Definition approved by the Human Gate (2026-12-20); the hash is recorded and checked at the freeze and ceremony |
 | 7 | Human Gate-signed cutover record (G5) | `kit/cutover/g5_tool.py` | At the ceremony |
 
-**Rollback package (proposal).** Rolling back means returning to the state just before activation: main with the
+**Rollback package (Human Gate approved definition, 2026-12-20).** Rolling back means returning to the state just before activation: main with the
 cutover candidate merged and the policy still at the P-256 baseline. At the freeze, the Human Gate tags that merge
 commit, and a `git archive` zip of it is attached to that release as an asset. That zip's SHA-256 is
 `rollback_package_sha256` in the Anchor Record and the Cutover Record.
@@ -48,7 +48,7 @@ commit, and a `git archive` zip of it is attached to that release as an asset. T
 
 ## Ceremony (after the freeze, criteria 3-6 ruled and Seat B PASS)
 
-Everything runs in one Codespace on `main` (with PR #39 merged), from the iPad. Passphrases are typed at hidden
+Before step 5, download the rollback zip from the freeze release and check its SHA-256 (`sha256sum`). Everything runs in one Codespace on `main` (with PR #39 merged), from the iPad. Passphrases are typed at hidden
 prompts; never paste a passphrase or a sealed copy into a chat. The G5 passphrase is new: not the master gate key's.
 Each command prints what it wrote; stop at the first error. Until step 11 the policy stays at the P-256 baseline.
 
