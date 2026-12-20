@@ -1,0 +1,39 @@
+# PQC cutover candidate: the cutover build (frozen R8 + the Human Gate's master gate key fingerprint) and the envelope
+# policy and module. Re-runs the cutover build's full qualification, the envelope tests and their mutation check.
+name: pqc-cutover-candidate
+on:
+  push:
+    paths: ["candidates/pqc-r8-cutover/**", "candidates/pqc-r8/**", "kit/cutover/**", ".github/workflows/pqc-cutover.yml", "ENVELOPE_POLICY.json", "layer1/envelope/**", "layer1/compiler/**", "kit/layer1/tools/validate_envelope.py", "kit/tools/ci_gate.py", "kit/vectors/**", "requirements.txt"]
+  pull_request:
+    paths: ["candidates/pqc-r8-cutover/**", "candidates/pqc-r8/**", "kit/cutover/**", ".github/workflows/pqc-cutover.yml", "ENVELOPE_POLICY.json", "layer1/envelope/**", "layer1/compiler/**", "kit/layer1/tools/validate_envelope.py", "kit/tools/ci_gate.py", "kit/vectors/**", "requirements.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cutover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt jsonschema==4.26.0
+      - name: Rust toolchain pinned by the candidate (1.97.0)
+        working-directory: candidates/pqc-r8-cutover/native/zvault
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
+      - name: Cutover candidate qualification (verified copy; nothing activated)
+        run: |
+          sudo prlimit --pid $$ --memlock=67108864:67108864
+          python3 -I -B kit/cutover/run_cutover_qualification.py "$RUNNER_TEMP/cutover"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cutover-qualification-report
+          path: |
+            ${{ runner.temp }}/cutover/CUTOVER_QUALIFICATION_REPORT.json
+            ${{ runner.temp }}/cutover/CUTOVER_QUALIFICATION_REPORT.md
+            ${{ runner.temp }}/cutover/logs/*.log
+            ${{ runner.temp }}/cutover/pqc/*.json

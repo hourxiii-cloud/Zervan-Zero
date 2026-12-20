@@ -72,6 +72,11 @@ Everything removed from this branch is still on `main` at `3b9c238` and in the f
 Zero R1 `c2658a1f…fdc48`, Layer 1 rebuilt `9b6e913e…dceff`, Flow/Submask `b7f4fd98…6b07`. Earlier PQC and Genesis
 Transport candidates remain under tags `v52.0.0-rc.1`…`rc.4` and `gtx-revB-r2`.
 
+## Envelope policy
+`ENVELOPE_POLICY.json` says which signature suite Zervan's envelope tools may use (`layer1/envelope/envelope_policy.py`).
+It is the P-256 baseline until the Human Gate's signed cutover switches it to PQC R8 and turns P-256 off; no mixed mode,
+no fallback. Readiness and the ceremony: `kit/cutover/CUTOVER_READINESS.md`.
+
 ## Versioning rule
 - The repository is at `v51.1.0-revB`, the frozen baseline.
 - The PQC work travels as `v52.0.0-rc`. `v52.0.0` is tagged only together with a Human-Gate-signed cutover record.
