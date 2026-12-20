@@ -8,8 +8,8 @@ From the repository root:
 
     python3 -I -B kit/qualification/run_r19_transport.py <out_dir> [--trials N]
 
-<out_dir> must be outside the repository, not the filesystem root, and either new, empty, or a previous
-output of this runner (it carries the marker file .r19_runner_output). Only one run may use it at a time.
+<out_dir> must be outside the repository, not the filesystem root, and new or empty: this runner never
+deletes anything. Only one run may use it (an exclusive lock file created with O_EXCL, never through a link).
 Steps:
   1. Snapshot every tracked file (SHA-256) and the Git status; both candidates' SHA256SUMS must equal their
      frozen tag values, and Genesis Transport R3 must pin exactly PQC R8's SHA256SUMS.
@@ -49,7 +49,6 @@ CANDIDATES = {
     "genesis-transport-r3": "ebe1051c71af4dff36c2240b0b372d902ba1305b69b0cdab9a5cfb5f4b3a798d",  # tag gtx-revB-r3
 }
 EXPECTED_ITEMS = ("G-01", "G-02", "G-03", "G-04", "G-05", "R-19")
-MARKER = ".r19_runner_output"
 QUAL_TIMEOUT = 7200  # covers the transport qualification's own 7,200 s allowance for R-19
 
 
@@ -130,7 +129,7 @@ def load(path):
 
 
 def prepare_out(arg):
-    """Resolve and validate the output directory, then clear only this runner's own previous output."""
+    """Resolve and validate the output directory: outside the repository, not the root, new or empty."""
     out = os.path.realpath(arg)
     repo = os.path.realpath(REPO)
     if out == os.path.sep or os.path.dirname(out) == out:
@@ -140,9 +139,8 @@ def prepare_out(arg):
     if os.path.exists(out):
         if not os.path.isdir(out) or os.path.islink(arg):
             raise SystemExit("output path exists and is not a plain directory")
-        entries = [e for e in os.listdir(out) if e != ".lock"]
-        if entries and not os.path.isfile(os.path.join(out, MARKER)):
-            raise SystemExit(f"refusing to clear a non-empty directory that is not this runner's output ({MARKER} missing)")
+        if os.listdir(out):
+            raise SystemExit("refusing a non-empty output directory (this runner never deletes anything)")
     os.makedirs(out, exist_ok=True)
     return out
 
@@ -161,21 +159,12 @@ def main():
     except SystemExit as exc:
         print(exc)
         return 2
-    lock = open(os.path.join(out, ".lock"), "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    try:  # O_EXCL: fails if .lock exists in any form (file, link); a second run on this directory stops here
+        fd = os.open(os.path.join(out, ".lock"), os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         print("another R-19 run is using this output directory")
         return 2
-    for name in os.listdir(out):  # this runner's own previous output only (checked in prepare_out)
-        if name in (".lock",):
-            continue
-        p = os.path.join(out, name)
-        if os.path.islink(p) or os.path.isfile(p):
-            os.remove(p)
-        else:
-            shutil.rmtree(p)
-    open(os.path.join(out, MARKER), "w").write("R-19 runner output directory; cleared at the start of each run\n")
     logs = os.path.join(out, "logs")
     os.makedirs(logs)
 

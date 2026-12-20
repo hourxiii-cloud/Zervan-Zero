@@ -51,8 +51,12 @@ Measured on the frozen code (`run_dev1_auth_refresh.py` observations):
   simulated time ("three abandoned rekeys (D6)").
 
 Nothing is accepted under the old scope in either case; the cost is a half-open sender. R8 has no code path that
-sends a 0x04, so only a peer that does not run R8 would be left this way. The disposition of this finding is the
-Human Gate's.
+sends a 0x04, so only a peer that does not run R8 would be left this way.
+
+**Disposition (Human Gate, AJ, 2026-12-19 21:49 America/New_York): option (a), accepted.** No R9. The narrowing
+procedure is: revoke the old grant at the Bouncer, then reconnect under the narrower grant. Revoking the old grant
+ends the sender through its own revocation poll within 1.1 s (T-DEV1-09); the new handshake is admitted only with
+the narrower scope (T-DEV1-07, T-DEV1-08).
 
 ## Cost
 
