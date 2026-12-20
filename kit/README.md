@@ -15,6 +15,7 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 | `tools/ci_gate.py` | PQC qualification gate used by CI (unchanged) |
 | `tools/check_pinned_evidence.py` | Resolves every SHA-256 file pin in the Layer 1 records (run by `verify_slim.py`) |
 | `qualification/run_r16_regression.py` | R-16 for PQC R8: frozen verifiers before and after the full PQC R8 qualification in one workspace, nothing frozen changed |
+| `qualification/run_r19_transport.py` | R-19 for PQC R8: the Genesis Transport R3 qualification over PQC R8, recorded against both candidates by hash |
 | `historical_pins/` | Byte-exact copies of the 4 superseded versions that historical pins name (from the Central archive) |
 | `PINNED_EVIDENCE_RECORD.json` | Pins that do not resolve to current bytes, each with its reason and where the pinned bytes are |
 | `vectors/` | NIST ACVP and Wycheproof vectors used by the PQC qualification (unchanged) |
