@@ -8,8 +8,8 @@ From the repository root:
 
     python3 -I -B kit/qualification/run_r19_transport.py <out_dir> [--trials N]
 
-<out_dir> must be outside the repository, not the filesystem root, and new or empty: this runner never
-deletes anything. Only one run may use it (an exclusive lock file created with O_EXCL, never through a link).
+<out_dir> must not exist yet; its parent must. The runner creates it as a private directory (this user, mode 0700),
+outside the repository and never the filesystem root. It never reuses, clears or deletes anything.
 Steps:
   1. Snapshot every tracked file (SHA-256) and the Git status; both candidates' SHA256SUMS must equal their
      frozen tag values, and Genesis Transport R3 must pin exactly PQC R8's SHA256SUMS.
@@ -34,6 +34,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -129,19 +130,25 @@ def load(path):
 
 
 def prepare_out(arg):
-    """Resolve and validate the output directory: outside the repository, not the root, new or empty."""
+    """Create a new private output directory: owned by this user, mode 0700, outside the repository, not the root.
+    Any path that already exists is refused, so this runner never reuses, clears or deletes anything, and no other
+    user can write into (or, under a sticky /tmp or a fresh CI temp folder, rename) the directory while it runs."""
     out = os.path.realpath(arg)
     repo = os.path.realpath(REPO)
     if out == os.path.sep or os.path.dirname(out) == out:
         raise SystemExit("refusing to use the filesystem root as the output directory")
     if os.path.commonpath([out, repo]) in (out, repo):
         raise SystemExit("refusing to write inside (or above) the repository")
-    if os.path.exists(out):
-        if not os.path.isdir(out) or os.path.islink(arg):
-            raise SystemExit("output path exists and is not a plain directory")
-        if os.listdir(out):
-            raise SystemExit("refusing a non-empty output directory (this runner never deletes anything)")
-    os.makedirs(out, exist_ok=True)
+    if os.path.lexists(arg) or os.path.lexists(out):
+        raise SystemExit("refusing an existing output path: give a new directory (this runner never reuses or deletes)")
+    try:
+        os.mkdir(out, 0o700)  # atomic: fails if anything appeared at this path in the meantime
+    except OSError as exc:
+        raise SystemExit(f"cannot create the output directory ({exc.strerror}); its parent must exist")
+    os.chmod(out, 0o700)
+    st = os.lstat(out)
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.geteuid() or stat.S_IMODE(st.st_mode) != 0o700:
+        raise SystemExit("output directory is not a private directory owned by this user")
     return out
 
 

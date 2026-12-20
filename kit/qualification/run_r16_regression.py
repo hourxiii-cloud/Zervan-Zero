@@ -7,7 +7,9 @@ closes that gap without touching the frozen candidate. From the repository root:
 
     python3 -I -B kit/qualification/run_r16_regression.py <out_dir> [--trials N]
 
-<out_dir> must be outside the repository. Steps, in one workspace, one process tree:
+<out_dir> must not exist yet; its parent must. The runner creates it as a private directory (this user, mode 0700),
+outside the repository and never the filesystem root. It never reuses, clears or deletes anything.
+Steps, in one workspace, one process tree:
   1. Snapshot every tracked file (SHA-256) and the Git status of the repository.
   2. BEFORE: Zero core verifier (core/.../verify_zero.py) and slim verifier (kit/verify_slim.py).
   3. The frozen Skyfall model is read from the core zip into <out_dir> (hash-pinned).
@@ -21,7 +23,7 @@ nothing is written inside the repository.
 import hashlib
 import json
 import os
-import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -78,6 +80,29 @@ def run(name, cmd, cwd, log_dir, timeout=3600):
             "last_line": lines[-1][:200] if lines else ""}
 
 
+def prepare_out(arg):
+    """Create a new private output directory: owned by this user, mode 0700, outside the repository, not the root.
+    Any path that already exists is refused, so this runner never reuses, clears or deletes anything, and no other
+    user can write into (or, under a sticky /tmp or a fresh CI temp folder, rename) the directory while it runs."""
+    out = os.path.realpath(arg)
+    repo = os.path.realpath(REPO)
+    if out == os.path.sep or os.path.dirname(out) == out:
+        raise SystemExit("refusing to use the filesystem root as the output directory")
+    if os.path.commonpath([out, repo]) in (out, repo):
+        raise SystemExit("refusing to write inside (or above) the repository")
+    if os.path.lexists(arg) or os.path.lexists(out):
+        raise SystemExit("refusing an existing output path: give a new directory (this runner never reuses or deletes)")
+    try:
+        os.mkdir(out, 0o700)  # atomic: fails if anything appeared at this path in the meantime
+    except OSError as exc:
+        raise SystemExit(f"cannot create the output directory ({exc.strerror}); its parent must exist")
+    os.chmod(out, 0o700)
+    st = os.lstat(out)
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.geteuid() or stat.S_IMODE(st.st_mode) != 0o700:
+        raise SystemExit("output directory is not a private directory owned by this user")
+    return out
+
+
 def verifiers(tag, log_dir):
     core = run(f"{tag}_core_verifier", [sys.executable, "-I", "-B", "verify_zero.py"], CORE, log_dir)
     core["pass"] = core["exit"] == 0 and core["last_line"].startswith("Canon promotion: False") and \
@@ -92,24 +117,17 @@ def main():
     if not args:
         print(__doc__)
         return 64
-    out = os.path.realpath(args[0])
-    repo = os.path.realpath(REPO)
-    if out == repo or out.startswith(repo + os.sep) or repo.startswith(out + os.sep):
-        print("refusing to write inside (or above) the repository")
-        return 2
     trials = args[args.index("--trials") + 1] if "--trials" in args else "200"
     if not trials.isdigit() or int(trials) < 1:
         print("--trials must be a positive integer")
         return 2
-    # Fresh output every run: a report left by an earlier run can never be read as this run's.
-    for stale in ("logs", "pqc", "model.py", "R16_REPORT.json", "R16_REPORT.md"):
-        sp = os.path.join(out, stale)
-        if os.path.islink(sp) or os.path.isfile(sp):
-            os.remove(sp)
-        elif os.path.isdir(sp):
-            shutil.rmtree(sp)
+    try:  # a new private directory every run: a report left by an earlier run can never be read as this run's
+        out = prepare_out(args[0])
+    except SystemExit as exc:
+        print(exc)
+        return 2
     logs = os.path.join(out, "logs")
-    os.makedirs(logs, exist_ok=True)
+    os.makedirs(logs)
     rep = {"requirement": "R-16", "title": "Existing regression still passes",
            "candidate": "candidates/pqc-r8 (frozen, tag v52.0.0-rc.5)",
            "commit": git("rev-parse", "HEAD").strip(), "tree": git("rev-parse", "HEAD^{tree}").strip(),
