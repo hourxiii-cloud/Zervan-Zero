@@ -1,0 +1,38 @@
+# R-16 "Existing regression still passes" for frozen PQC candidate R8, in one workspace.
+name: pqc-r16-existing-regression
+on:
+  push:
+    paths: ["kit/qualification/**", ".github/workflows/pqc-r16.yml", "candidates/pqc-r8/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
+  pull_request:
+    paths: ["kit/qualification/**", ".github/workflows/pqc-r16.yml", "candidates/pqc-r8/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  r16:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt jsonschema==4.26.0
+      - name: Rust toolchain pinned by the candidate (1.97.0)
+        working-directory: candidates/pqc-r8/native/zvault
+        run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
+      - name: R-16 run (frozen verifiers before and after the full PQC R8 qualification)
+        run: |
+          sudo prlimit --pid $$ --memlock=67108864:67108864
+          python3 -I -B kit/qualification/run_r16_regression.py "$RUNNER_TEMP/r16" --trials 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r16-report
+          path: |
+            ${{ runner.temp }}/r16/R16_REPORT.json
+            ${{ runner.temp }}/r16/R16_REPORT.md
+            ${{ runner.temp }}/r16/logs/*.log
+            ${{ runner.temp }}/r16/pqc/*.json
