@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Envelope policy tests (T-ENV-01..08): P-256 baseline, PQC-R8 after a verified cutover chain, fail closed, no fallback.
+"""Envelope policy tests (T-ENV-01..11): P-256 baseline, PQC-R8 after a verified cutover chain, fail closed, no fallback.
 
 Run by kit/cutover/run_cutover_qualification.py:
     python3 -I -B test_envelope_policy.py <repo_root> <results.json>
@@ -83,6 +83,20 @@ class Env:
             open(os.path.join(self.root, "cutover", n), "wb").write(b)
         self.ar_sha = hashlib.sha256(ar).hexdigest()
         return self.policy(activated=(window[0] + window[1]) // 2)
+
+    def rollback(self, window=(3000, 4000), at=3500, ctx=None, sign_with=None, action="rollback"):
+        """Write a Rollback Record for the current chain, sign it and switch the policy to the P-256 rollback form."""
+        g5, crypto = self.g5()
+        ar = open(os.path.join(self.root, "cutover", "AR.json"), "rb").read()
+        a = json.loads(ar)
+        rr = g5.make_record(action, ar, a["pqc_package_sha256"], a["rollback_package_sha256"], window[0], window[1])
+        sig = g5.sign_record(sign_with or self.sk, rr, ctx or g5.CTX_ROLLBACK)
+        open(os.path.join(self.root, "cutover", "RR.json"), "wb").write(rr)
+        open(os.path.join(self.root, "cutover", "RR.sig"), "wb").write(sig)
+        p = json.loads(open(os.path.join(self.root, "ENVELOPE_POLICY.json"), "rb").read())
+        p.update(active="P-256", disabled=[], rollback={"rollback_record": "cutover/RR.json",
+                                                         "rollback_signature": "cutover/RR.sig", "rolled_back_utc": at})
+        self.write(self.E.canonical(p))
 
     def policy(self, activated, **over):
         p = {"active": "PQC-R8", "disabled": ["ECDSA-SHA512", "P-256", "RSA-PSS-SHA512"],
@@ -249,6 +263,58 @@ class EnvelopePolicy(unittest.TestCase):
         comp, _ = self.env.tools()
         with self.assertRaises(Exception):
             comp.sign_sha512_digest(hashlib.sha512(b"x").digest(), "RSA-PSS-SHA512", priv)
+
+    def test_T_ENV_09_cutover_cannot_be_undone_by_restoring_the_baseline(self):
+        """After a cutover, the baseline bytes are refused, with or without the cutover/ folder still present."""
+        self.env.chain()
+        self.env.write(self.env.baseline)
+        self.refused_everywhere("baseline restored while cutover/ exists")
+
+    def test_T_ENV_10_signed_rollback_restores_p256(self):
+        """A Rollback Record signed with the G5 key under the rollback context, inside its window, brings P-256 back;
+        PQC is then refused. Wrong context, wrong key, wrong action or a time outside the window: refused everywhere."""
+        R = self.env.root
+        self.env.chain()
+        self.env.rollback()
+        pol = self.E.load(R)
+        self.assertEqual((pol["active"], pol.get("rolled_back")), ("P-256", True))
+        for alg in self.E.CLASSICAL:
+            self.E.require_classical(alg, R)
+        with self.assertRaises(self.E.PolicyError):
+            self.E.require_pqc(R)
+        g5, crypto = self.env.g5()
+        other, _ = crypto.dsa_generate()
+        for why, kw in (("signed under the cutover context", {"ctx": g5.CTX_CUTOVER}),
+                        ("signed by another key", {"sign_with": other}),
+                        ("record says activate", {"action": "activate"}),
+                        ("time before the window", {"at": 2999}),
+                        ("time after the window", {"at": 4001})):
+            self.env.chain()
+            self.env.rollback(**kw)
+            self.refused_everywhere("rollback " + why)
+
+    def test_T_ENV_11_history_remembers_a_cutover(self):
+        """In a Git work tree, deleting cutover/ and restoring the baseline does not undo a cutover: cutover/CR.json in
+        HEAD's history is enough to refuse the baseline."""
+        import subprocess
+        R = self.env.root
+        g = lambda *a: subprocess.run(["git", "-C", R, "-c", "user.name=t", "-c", "user.email=t@t", *a],  # noqa: E731
+                                      capture_output=True, text=True, check=True)
+        try:
+            g("init", "-q", "-b", "main")
+            g("add", "-A")
+            g("commit", "-qm", "baseline")
+            self.assertEqual(self.E.load(R)["active"], "P-256")
+            self.env.chain()
+            g("add", "-A")
+            g("commit", "-qm", "cutover")
+            shutil.rmtree(os.path.join(R, "cutover"))
+            self.env.write(self.env.baseline)
+            g("add", "-A")
+            g("commit", "-qm", "quiet revert")
+            self.refused_everywhere("baseline restored and cutover/ deleted, but the cutover is in history")
+        finally:
+            shutil.rmtree(os.path.join(R, ".git"), ignore_errors=True)
 
 
 def main():

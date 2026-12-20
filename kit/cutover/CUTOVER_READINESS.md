@@ -70,4 +70,22 @@ passphrase or a sealed copy into a chat. The G5 passphrase is new: not the maste
     tags `v52.0.0`.
 12. Delete the Codespace.
 
-A failure at any step leaves the P-256 baseline in place. Virtual/model scope.
+A failure at any step leaves the P-256 baseline in place.
+
+## Rollback (Human Gate approval 2026-12-20; spec A1.8.6, V4)
+
+Once a cutover exists, putting the baseline file back does not undo it: the envelope module refuses the baseline bytes
+while `cutover/` exists, and, in a Git work tree, while `cutover/CR.json` is anywhere in HEAD's history. P-256 returns
+only through a Rollback Record signed with the same G5 key under ctx "ZERVAN-PQC-R3 G5 rollback", verified at a time
+inside its signed window, with the cutover chain itself still verifying. Recommended alongside: turn on branch
+protection for `main` (no force pushes), so the history the check relies on cannot be rewritten. In a Codespace on
+`main`, with the production vault built as in step 2:
+
+1. `python3 -I -B kit/cutover/g5_tool.py make-rr --ar cutover/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out /tmp/RR.json`
+2. Upload one sealed G5 copy to the Codespace, then:
+   `python3 -I -B kit/cutover/g5_tool.py sign-rr --key <copy file> --tbr cutover/TBR.json --rr /tmp/RR.json --out /tmp/RR.sig`
+3. RT5 as before: compare the bucket's AR version ID and SHA-256 with the paper copy.
+4. `python3 -I -B kit/cutover/g5_tool.py rollback --offline-ar-sha256 <AR SHA-256 from paper> --rr /tmp/RR.json --sig /tmp/RR.sig`
+5. Commit `ENVELOPE_POLICY.json` and `cutover/RR.*` on a branch, PR, CI green, Human Gate merges. Delete the Codespace.
+
+Virtual/model scope.

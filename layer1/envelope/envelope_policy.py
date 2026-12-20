@@ -15,12 +15,18 @@ The policy lives in ENVELOPE_POLICY.json at the repository root and has exactly 
   and its ML-DSA-65 signature, at the recorded activation time. Then ML-DSA-65 is the only suite: ECDSA and RSA-PSS
   are refused.
 
+  P-256 after a rollback (Human Gate approval 2026-12-20). Once a cutover exists (a cutover/ folder, or cutover/CR.json
+  anywhere in HEAD's Git history), the baseline bytes are refused: restoring the old file does not undo a cutover. P-256
+  returns only with a rollback policy whose activation chain still verifies and whose rollback record is signed with
+  the same G5 key under ctx "ZERVAN-PQC-R3 G5 rollback" (spec V4), at a time inside its signed window.
+
 Anything else (missing file, unknown form, an extra or changed field, a failed check) raises PolicyError, and every
 signing and verification call refuses. Nothing ever falls back to the other suite.
 """
 import hashlib
 import json
 import os
+import subprocess
 import sys
 
 POLICY_NAME = "ENVELOPE_POLICY.json"
@@ -28,6 +34,7 @@ PACKAGE = "candidates/pqc-r8-cutover"
 CLASSICAL = ("ECDSA-SHA512", "RSA-PSS-SHA512")
 BASELINE = b'{"active":"P-256","disabled":[],"policy":"ZERVAN-ENVELOPE-POLICY-v1"}\n'
 PQC_KEYS = {"active", "disabled", "policy", "package", "cutover"}
+ROLLBACK_KEYS = {"rollback_record", "rollback_signature", "rolled_back_utc"}
 CUTOVER_KEYS = {"anchor_record", "trust_bootstrap_record", "cutover_record", "cutover_signature",
                 "offline_ar_sha256", "activated_utc"}
 
@@ -109,6 +116,40 @@ def _g5(root):
     return g5
 
 
+def _cutover_seen(repo):
+    """Why this repository counts as cut over, or None. A cutover/ folder counts; in a Git work tree, so does any commit
+    in HEAD's history that holds cutover/CR.json (deleting the folder does not undo a cutover). If Git is unavailable
+    only the folder is checked."""
+    if os.path.lexists(os.path.join(repo, "cutover")):
+        return "cutover/ exists"
+    try:
+        r = subprocess.run(["git", "-C", repo, "log", "--format=%H", "HEAD", "--", "cutover/CR.json"],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode == 0 and r.stdout.strip():
+        return "cutover/CR.json is in this repository's history"
+    return None
+
+
+def _verify(repo, c, record_key, sig_key, now, action):
+    """The cutover build's own G5 chain (RT5, V0-V3) for one signed record. Any failure raises PolicyError."""
+    root = os.path.join(repo, *PACKAGE.split("/"))
+    _package_ok(root)
+    g5 = _g5(root)
+    try:
+        res = g5.verify_activation(
+            offline_ar_sha256=c["offline_ar_sha256"], ar=_read(repo, c["anchor_record"]),
+            tbr=_read(repo, c["trust_bootstrap_record"]),
+            pkg=_read(repo, PACKAGE + "/SHA256SUMS.txt"), verifier=_read(repo, PACKAGE + "/zpqc/g5.py"),
+            record=_read(repo, c[record_key]), sig=_read(repo, c[sig_key]), now=now, action=action)
+    except PolicyError:
+        raise
+    except Exception as exc:  # G5Failure, CryptoFailure, VaultError, malformed records: all refuse
+        raise PolicyError(f"cutover chain does not verify: {type(exc).__name__}: {exc}")
+    return res
+
+
 def load(repo=None):
     """Return the verified policy as {"active": "P-256"|"PQC-R8", ...}. Raises PolicyError on anything else."""
     if not (repo or REPO_DEFAULT):
@@ -119,40 +160,34 @@ def load(repo=None):
         raise PolicyError(f"{POLICY_NAME} missing: every envelope operation is refused")
     raw = open(path, "rb").read()
     if raw == BASELINE:
-        return {"active": "P-256", "disabled": [], "verified": "baseline (byte-for-byte)"}
+        seen = _cutover_seen(repo)
+        if seen:
+            raise PolicyError(f"P-256 baseline refused: {seen}; P-256 returns only through a signed rollback record")
+        return {"active": "P-256", "disabled": [], "verified": "baseline (byte-for-byte, no cutover)"}
     try:
         p = json.loads(raw)
     except ValueError:
         raise PolicyError(f"{POLICY_NAME} is not JSON")
     if not isinstance(p, dict) or canonical(p) != raw:
         raise PolicyError(f"{POLICY_NAME} is not in canonical form")
-    if p.get("active") == "P-256":
-        raise PolicyError("a P-256 policy is accepted only byte-for-byte as the frozen baseline")
-    if (set(p) != PQC_KEYS or p["policy"] != "ZERVAN-ENVELOPE-POLICY-v1" or p["active"] != "PQC-R8"
-            or p["disabled"] != ["ECDSA-SHA512", "P-256", "RSA-PSS-SHA512"] or p["package"] != PACKAGE
-            or not isinstance(p["cutover"], dict) or set(p["cutover"]) != CUTOVER_KEYS
-            or not isinstance(p["cutover"]["activated_utc"], int)):
-        raise PolicyError(f"{POLICY_NAME} is not a valid PQC-R8 policy")
-    c = p["cutover"]
-    root = os.path.join(repo, *PACKAGE.split("/"))
-    _package_ok(root)
-    g5 = _g5(root)
-    try:
-        res = g5.verify_activation(
-            offline_ar_sha256=c["offline_ar_sha256"], ar=_read(repo, c["anchor_record"]),
-            tbr=_read(repo, c["trust_bootstrap_record"]),
-            pkg=_read(repo, PACKAGE + "/SHA256SUMS.txt"), verifier=_read(repo, PACKAGE + "/zpqc/g5.py"),
-            record=_read(repo, c["cutover_record"]), sig=_read(repo, c["cutover_signature"]),
-            now=c["activated_utc"], action="activate")
-    except PolicyError:
-        raise
-    except Exception as exc:  # G5Failure, CryptoFailure, VaultError, malformed records: all refuse
-        raise PolicyError(f"cutover chain does not verify: {type(exc).__name__}: {exc}")
-    return {"active": "PQC-R8", "disabled": p["disabled"], "verified": res, "package": PACKAGE}
+    c = p.get("cutover")
+    shape = (p.get("policy") == "ZERVAN-ENVELOPE-POLICY-v1" and p.get("package") == PACKAGE and isinstance(c, dict)
+             and set(c) == CUTOVER_KEYS and isinstance(c.get("activated_utc"), int))
+    if shape and p.get("active") == "PQC-R8" and set(p) == PQC_KEYS \
+            and p["disabled"] == ["ECDSA-SHA512", "P-256", "RSA-PSS-SHA512"]:
+        res = _verify(repo, c, "cutover_record", "cutover_signature", c["activated_utc"], "activate")
+        return {"active": "PQC-R8", "disabled": p["disabled"], "verified": res, "package": PACKAGE}
+    rb = p.get("rollback")
+    if shape and p.get("active") == "P-256" and set(p) == PQC_KEYS | {"rollback"} and p["disabled"] == [] \
+            and isinstance(rb, dict) and set(rb) == ROLLBACK_KEYS and isinstance(rb.get("rolled_back_utc"), int):
+        _verify(repo, c, "cutover_record", "cutover_signature", c["activated_utc"], "activate")
+        res = _verify(repo, dict(c, **rb), "rollback_record", "rollback_signature", rb["rolled_back_utc"], "rollback")
+        return {"active": "P-256", "disabled": [], "verified": res, "rolled_back": True}
+    raise PolicyError(f"{POLICY_NAME} is not the baseline, a verified PQC-R8 policy or a verified rollback")
 
 
 def require_classical(alg, repo=None):
-    """Called before any ECDSA or RSA-PSS operation. Allowed only while the verified policy is the P-256 baseline."""
+    """Called before any ECDSA or RSA-PSS operation. Allowed only while the verified policy is P-256 (baseline or rollback)."""
     if alg not in CLASSICAL:
         raise PolicyError(f"unknown classical algorithm {alg!r}")
     pol = load(repo)

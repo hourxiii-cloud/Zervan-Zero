@@ -10,9 +10,9 @@ outside the repository and never the filesystem root. It never reuses, clears or
   2. The cutover build is copied to <out_dir>/verified/ and every file checked against its SHA256SUMS; everything below
      runs from that copy. Its full qualification is re-run (same command as R-16) and kit/tools/ci_gate.py must pass;
      the requirement results must equal those in the build's committed evidence.
-  3. The envelope tests (T-ENV-01..08) run on copies of the policy, module and wired tools with the vault the
+  3. The envelope tests (T-ENV-01..11) run on copies of the policy, module and wired tools with the vault the
      qualification built: all must PASS.
-  4. Mutation check: five mutants of layer1/envelope/envelope_policy.py, each of which the tests must catch.
+  4. Mutation check: seven mutants of layer1/envelope/envelope_policy.py, each of which the tests must catch.
   5. The committed policy is the P-256 baseline; the verified copy is unchanged; every tracked file is byte-identical;
      Git status unchanged.
 What carries over from frozen R8 without a rerun, because check 1 proves the files are byte-identical: R-19 (transport
@@ -47,8 +47,11 @@ MUTANTS = {
     "fallback_to_p256": ('        raise PolicyError(f"cutover chain does not verify: {type(exc).__name__}: {exc}")\n',
                          '        return {"active": "P-256", "disabled": [], "verified": "fallback"}\n'),
     "skip_package_check": ("    _package_ok(root)\n", "    pass\n"),
+    "baseline_ignores_cutover": ("        seen = _cutover_seen(repo)\n", "        seen = None\n"),
+    "rollback_without_signature": ('        res = _verify(repo, dict(c, **rb), "rollback_record", "rollback_signature", '
+                                   'rb["rolled_back_utc"], "rollback")\n', "        res = {}\n"),
 }
-EXPECTED_TESTS = 8
+EXPECTED_TESTS = 11
 TIMEOUT = 7200
 
 
@@ -189,7 +192,7 @@ def main():
 
         s, r = suite("3_envelope_tests", src)
         rep["envelope_tests"] = r.get("tests", [])
-        checks.append((f"envelope tests T-ENV-01..08: {r.get('passed')}/{r.get('total')} PASS",
+        checks.append((f"envelope tests T-ENV-01..11: {r.get('passed')}/{r.get('total')} PASS",
                        s["exit"] == 0 and r.get("total") == EXPECTED_TESTS and r.get("passed") == EXPECTED_TESTS))
         rep["mutants"] = {}
         for name, (old_t, new_t) in MUTANTS.items():
