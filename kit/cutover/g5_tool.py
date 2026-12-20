@@ -1,30 +1,27 @@
 #!/usr/bin/env python3
-"""Human Gate cutover tool (spec R3-1 TB1-TB2, R3-2 §D3), using the cutover build's own vault and G5 module.
+"""Human Gate cutover and rollback tool (spec R3-1 TB1-TB2, R3-2 §D3, V4), anchored in GitHub immutable releases.
 
-Human Gate rulings (2026-12-20): the cutover is signed with a SEPARATE ML-DSA-65 key used only for G5 (not the master
-gate key), made the same way as the master gate key (Codespace session: create it, copy it, clear it), and sealed as two
-passphrase copies. Run from the repository root, with ZPQC_VAULT_LIB set to the cutover build's PRODUCTION vault:
+Human Gate rulings (2026-12-20): the cutover and any rollback are signed with a SEPARATE ML-DSA-65 key used only for
+G5 (not the master gate key), made the same way as the master gate key (Codespace session) and sealed as two
+passphrase copies; the transition state is anchored in GitHub immutable releases. Run from the repository root.
+Commands that make or use the key need ZPQC_VAULT_LIB set to the cutover build's PRODUCTION vault; the checks use only
+layer1/envelope/envelope_policy.py (hashlib + cryptography), never the cutover build's own code.
 
-  g5_tool.py keygen --out DIR            new G5 key in the vault; two sealed copies (.zgk + printable .txt) and the
-                                         Trust Bootstrap Record TBR.json; prints the key id and the TBR hash
-  g5_tool.py make-ar --tbr TBR.json --rollback-sha256 HEX --out AR.json
-                                         Anchor Record: TBR hashes, key id, cutover build package and verifier hashes,
-                                         rollback package hash. Prints its SHA-256: write it on paper (RT3)
-  g5_tool.py make-cr --ar AR.json --not-before UTC --not-after UTC --out CR.json
-                                         Cutover Record for the activation window (UTC as YYYY-MM-DDTHH:MM:SSZ)
-  g5_tool.py sign-cr --key COPY --tbr TBR.json --cr CR.json --out CR.sig
-                                         unseal one copy with the passphrase and sign the CR (ctx "ZERVAN-PQC-R3 G5 cutover")
-  g5_tool.py activate --offline-ar-sha256 HEX --ar AR.json --tbr TBR.json --cr CR.json --sig CR.sig
-                                         RT5 + V0-V3 now; if all pass, copies the records into cutover/ and writes the
-                                         PQC-R8 ENVELOPE_POLICY.json, then re-loads it through the envelope module.
-                                         Any failure leaves the P-256 baseline in place.
-  g5_tool.py make-rr --ar cutover/AR.json --not-before UTC --not-after UTC --out RR.json
-  g5_tool.py sign-rr --key COPY --tbr cutover/TBR.json --rr RR.json --out RR.sig
-                                         Rollback Record and its signature (ctx "ZERVAN-PQC-R3 G5 rollback", spec V4)
-  g5_tool.py rollback --offline-ar-sha256 HEX --rr RR.json --sig RR.sig
-                                         verifies the rollback chain now; if it passes, copies the records into cutover/
-                                         and writes the P-256 rollback policy (restoring the baseline file is refused
-                                         once a cutover exists). Any failure leaves the PQC-R8 policy in place.
+  keygen --out DIR                     new G5 key; two sealed copies (.zgk + printable .txt) and TBR.json
+  make-ar --tbr TBR.json --rollback-sha256 HEX --out AR.json      Anchor Record; prints its SHA-256 (paper, RT3)
+  make-cr | make-rr --ar AR.json --not-before UTC --not-after UTC --out FILE    Cutover / Rollback Record
+  make-evidence --freeze-tag TAG --out EVIDENCE.json             binds the policy module, wired tools and anchor
+                                       checker (as in this checkout) to the cutover build
+  sign --kind cutover|rollback|evidence --key COPY --tbr TBR.json --in FILE --out FILE.sig
+  stage-activation --offline-ar-sha256 HEX --ar --tbr --cr --cr-sig --evidence --evidence-sig
+                                       checks RT5, V0-V2, the evidence and the window NOW; copies the six files into
+                                       cutover/; prints the release commands. Policy unchanged.
+  finish-activation --release cutover-anchor-N
+                                       reads the published release from GitHub; writes the PQC-R8 policy with the
+                                       release's publish time; runs the offline check and the anchor check; any failure
+                                       restores the previous policy
+  stage-rollback --rr RR.json --rr-sig RR.sig        same for a rollback (two files)
+  finish-rollback --release rollback-N
 Never paste a passphrase or a sealed copy into a chat. The passphrase is read with a hidden prompt.
 """
 import argparse
@@ -35,16 +32,38 @@ import hashlib
 import importlib.util
 import json
 import os
-import shutil
+import subprocess
 import sys
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PKG = os.path.join(REPO, "candidates", "pqc-r8-cutover")
+CUT = os.path.join(REPO, "cutover")
 BEGIN, END = "-----BEGIN ZERVAN G5 SIGNING KEY SEALED-----", "-----END ZERVAN G5 SIGNING KEY SEALED-----"
-sys.path.insert(0, PKG)
-from zpqc import crypto, g5  # noqa: E402
-from zpqc import vault as V  # noqa: E402
+CTX = {"cutover": "ZERVAN-PQC-R3 G5 cutover", "rollback": "ZERVAN-PQC-R3 G5 rollback",
+       "evidence": "ZERVAN-PQC-R3 G5 evidence"}
+
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+E = load(os.path.join(REPO, "layer1", "envelope", "envelope_policy.py"), "zervan_envelope_policy")
+S = load(os.path.join(REPO, "kit", "cutover", "verify_envelope_state.py"), "zervan_envelope_state")
+
+
+def vault():
+    """The cutover build's crypto and G5 modules, for key work only (after V0 has authenticated the package)."""
+    E._package_ok(PKG)
+    sys.path.insert(0, PKG)
+    from zpqc import crypto, g5  # noqa: E402
+    from zpqc import vault as V  # noqa: E402
+    if hasattr(V.lib(), "zv_test_import"):
+        sys.exit("refusing: use the cutover build's PRODUCTION vault (not the test-export build)")
+    return crypto, g5, V
 
 
 def sha(b):
@@ -70,7 +89,7 @@ def armor(blob, created, kid):
                      + [b64[i:i + 64] for i in range(0, len(b64), 64)] + [END, ""])
 
 
-def read_copy(path):
+def read_copy(path, V):
     data = open(path, "rb").read()
     if data.startswith(b"-----BEGIN"):
         text = data.decode("ascii")
@@ -83,58 +102,93 @@ def read_copy(path):
     return data
 
 
-def require_production_vault():
-    if hasattr(V.lib(), "zv_test_import"):
-        sys.exit("refusing: use the cutover build's PRODUCTION vault (not the test-export build)")
+def policy_path():
+    return os.path.join(REPO, E.POLICY_NAME)
 
 
-def package_bytes():
-    return open(os.path.join(PKG, "SHA256SUMS.txt"), "rb").read(), open(os.path.join(PKG, "zpqc", "g5.py"), "rb").read()
+def fetch_release(tag):
+    slug = os.environ.get("GITHUB_REPOSITORY") or "hourxiii-cloud/Zervan-Zero"
+    if not os.environ.get("GITHUB_TOKEN"):
+        try:
+            os.environ["GITHUB_TOKEN"] = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True,
+                                                        check=True).stdout.strip()
+        except Exception:
+            pass
+    rels = S.github_releases(slug)
+    return rels, next((r for r in rels if r["tag_name"] == tag), None)
 
 
-def _policy_module():
-    spec = importlib.util.spec_from_file_location("zervan_envelope_policy",
-                                                  os.path.join(REPO, "layer1", "envelope", "envelope_policy.py"))
-    E = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(E)
-    return E
+def finish(kind, tag):
+    """Write the new policy from the published release, then run both checks; restore on any failure."""
+    rels, rel = fetch_release(tag)
+    if rel is None or rel.get("draft") is not False or not rel.get("published_at"):
+        sys.exit(f"release {tag} is not published; nothing written")
+    when = S.epoch(rel["published_at"])
+    path = policy_path()
+    old = open(path, "rb").read()
+    cur = json.loads(old)
+    if kind == "activate":
+        if old != E.BASELINE:
+            sys.exit("the current policy is not the P-256 baseline; nothing written")
+        c = {k: "cutover/" + n for n, k in S.ANCHOR_ASSETS.items()}
+        c.update(offline_ar_sha256=open(os.path.join(CUT, ".offline_ar_sha256")).read().strip(),
+                 anchor_release=tag, activated_utc=when)
+        new = {"active": "PQC-R8", "disabled": E.DISABLED, "policy": "ZERVAN-ENVELOPE-POLICY-v1",
+               "package": E.PACKAGE, "cutover": c}
+    else:
+        if cur.get("active") != "PQC-R8":
+            sys.exit("the current policy is not PQC-R8; nothing to roll back")
+        rb = {k: "cutover/" + n for n, k in S.ROLLBACK_ASSETS.items()}
+        rb.update(rollback_release=tag, rolled_back_utc=when)
+        new = dict(cur, active="P-256", disabled=[], rollback=rb)
+    open(path, "wb").write(E.canonical(new))
+    try:
+        st = E.load(REPO)
+        checks = S.check(REPO, rels, S.github_download)
+        for c_, ok in checks:
+            print(f"{'PASS' if ok else 'FAIL'}  {c_}")
+        if not all(ok for _, ok in checks):
+            raise SystemExit("anchor check failed")
+    except BaseException:
+        open(path, "wb").write(old)
+        print("restored the previous policy; nothing changed")
+        raise
+    if kind == "activate":
+        os.remove(os.path.join(CUT, ".offline_ar_sha256"))
+    print(f"DONE: envelope state {st['state']} ({st['active']}). Commit ENVELOPE_POLICY.json and cutover/ on a branch.")
+    return 0
 
 
 def main(argv):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    k = sub.add_parser("keygen")
-    k.add_argument("--out", required=True)
+    sub.add_parser("keygen").add_argument("--out", required=True)
     m = sub.add_parser("make-ar")
-    m.add_argument("--tbr", required=True)
-    m.add_argument("--rollback-sha256", required=True)
-    m.add_argument("--out", required=True)
-    c = sub.add_parser("make-cr")
-    c.add_argument("--ar", required=True)
-    c.add_argument("--not-before", required=True)
-    c.add_argument("--not-after", required=True)
-    c.add_argument("--out", required=True)
-    s = sub.add_parser("sign-cr")
-    for x in ("--key", "--tbr", "--cr", "--out"):
+    for x in ("--tbr", "--rollback-sha256", "--out"):
+        m.add_argument(x, required=True)
+    for name in ("make-cr", "make-rr"):
+        c = sub.add_parser(name)
+        for x in ("--ar", "--not-before", "--not-after", "--out"):
+            c.add_argument(x, required=True)
+    ev = sub.add_parser("make-evidence")
+    for x in ("--freeze-tag", "--out"):
+        ev.add_argument(x, required=True)
+    s = sub.add_parser("sign")
+    s.add_argument("--kind", choices=sorted(CTX), required=True)
+    for x in ("--key", "--tbr", "--in", "--out"):
         s.add_argument(x, required=True)
-    rr = sub.add_parser("make-rr")
-    rr.add_argument("--ar", required=True)
-    rr.add_argument("--not-before", required=True)
-    rr.add_argument("--not-after", required=True)
-    rr.add_argument("--out", required=True)
-    sr = sub.add_parser("sign-rr")
-    for x in ("--key", "--tbr", "--rr", "--out"):
+    sa = sub.add_parser("stage-activation")
+    for x in ("--offline-ar-sha256", "--ar", "--tbr", "--cr", "--cr-sig", "--evidence", "--evidence-sig"):
+        sa.add_argument(x, required=True)
+    sr = sub.add_parser("stage-rollback")
+    for x in ("--rr", "--rr-sig"):
         sr.add_argument(x, required=True)
-    rb = sub.add_parser("rollback")
-    for x in ("--offline-ar-sha256", "--rr", "--sig"):
-        rb.add_argument(x, required=True)
-    v = sub.add_parser("activate")
-    for x in ("--offline-ar-sha256", "--ar", "--tbr", "--cr", "--sig"):
-        v.add_argument(x, required=True)
+    for name in ("finish-activation", "finish-rollback"):
+        sub.add_parser(name).add_argument("--release", required=True)
     a = ap.parse_args(argv)
 
     if a.cmd == "keygen":
-        require_production_vault()
+        crypto, g5, V = vault()
         if os.path.lexists(a.out):
             sys.exit("output folder already exists; give a new one")
         os.mkdir(a.out, 0o700)
@@ -161,18 +215,20 @@ def main(argv):
         return 0
 
     if a.cmd == "make-ar":
+        crypto, g5, V = vault()
         tbr = open(a.tbr, "rb").read()
-        t = json.loads(tbr)
         if len(a.rollback_sha256) != 64:
             sys.exit("--rollback-sha256 must be 64 hex characters")
-        pkg, ver = package_bytes()
-        ar = g5.make_ar(tbr, bytes.fromhex(t["kid"]), pkg, ver, a.rollback_sha256.lower(),
+        pkg = open(os.path.join(PKG, "SHA256SUMS.txt"), "rb").read()
+        ver = open(os.path.join(PKG, "zpqc", "g5.py"), "rb").read()
+        ar = g5.make_ar(tbr, bytes.fromhex(json.loads(tbr)["kid"]), pkg, ver, a.rollback_sha256.lower(),
                         time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
         open(a.out, "wb").write(ar)
         print(f"AR.json SHA-256 (write this on paper, RT3): {sha(ar)}")
         return 0
 
     if a.cmd in ("make-cr", "make-rr"):
+        crypto, g5, V = vault()
         ar = open(a.ar, "rb").read()
         r = json.loads(ar)
         nb, na = utc(a.not_before), utc(a.not_after)
@@ -181,95 +237,89 @@ def main(argv):
         action = "activate" if a.cmd == "make-cr" else "rollback"
         rec = g5.make_record(action, ar, r["pqc_package_sha256"], r["rollback_package_sha256"], nb, na)
         open(a.out, "wb").write(rec)
-        print(f"{'CR' if action == 'activate' else 'RR'}.json SHA-256: {sha(rec)}  window {a.not_before} .. {a.not_after}")
+        print(f"{os.path.basename(a.out)} SHA-256: {sha(rec)}  window {a.not_before} .. {a.not_after}")
         return 0
 
-    if a.cmd in ("sign-cr", "sign-rr"):
-        require_production_vault()
-        blob = read_copy(a.key)
-        t = json.loads(open(a.tbr, "rb").read())
-        rec = open(a.cr if a.cmd == "sign-cr" else a.rr, "rb").read()
-        want = "activate" if a.cmd == "sign-cr" else "rollback"
-        if json.loads(rec).get("action") != want:
+    if a.cmd == "make-evidence":
+        files = {rel: sha(open(os.path.join(REPO, rel), "rb").read()) for rel in E.BOUND_FILES}
+        ev = E.jcs({"purpose": "ZERVAN-PQC cutover evidence", "freeze_tag": a.freeze_tag,
+                    "pqc_package_sha256": sha(open(os.path.join(PKG, "SHA256SUMS.txt"), "rb").read()),
+                    "files": files, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        open(a.out, "wb").write(ev)
+        print(f"EVIDENCE.json SHA-256: {sha(ev)}")
+        return 0
+
+    if a.cmd == "sign":
+        crypto, g5, V = vault()
+        data = open(getattr(a, "in"), "rb").read()
+        want = {"cutover": "activate", "rollback": "rollback"}.get(a.kind)
+        if want and json.loads(data).get("action") != want:
             sys.exit(f"this record's action is not {want!r}; nothing signed")
-        sk, pk = crypto.zgk1_open(blob, passphrase(False))
+        if a.kind == "evidence" and json.loads(data).get("purpose") != "ZERVAN-PQC cutover evidence":
+            sys.exit("this is not an evidence record; nothing signed")
+        t = json.loads(open(a.tbr, "rb").read())
+        sk, pk = crypto.zgk1_open(read_copy(a.key, V), passphrase(False))
         try:
             if crypto.kid_of(pk).hex() != t["kid"]:
                 sys.exit("this sealed copy is not the key named in the TBR; nothing signed")
-            sig = g5.sign_record(sk, rec, g5.CTX_CUTOVER if want == "activate" else g5.CTX_ROLLBACK)
+            sig = crypto.dsa_sign(sk, data, CTX[a.kind])
         finally:
             sk.zeroize()
         open(a.out, "wb").write(sig)
-        print(f"{'CR' if want == 'activate' else 'RR'}.sig written ({len(sig)} bytes), SHA-256 {sha(sig)}")
+        print(f"{os.path.basename(a.out)} written ({len(sig)} bytes), SHA-256 {sha(sig)}")
         return 0
 
-    if a.cmd == "rollback":
-        E = _policy_module()
-        pol_path = os.path.join(REPO, E.POLICY_NAME)
-        cur = json.loads(open(pol_path, "rb").read())
+    if a.cmd == "stage-activation":
+        if open(policy_path(), "rb").read() != E.BASELINE or os.path.lexists(CUT):
+            sys.exit("not in the baseline state, or cutover/ already exists; nothing written")
+        src = {"anchor_record": a.ar, "trust_bootstrap_record": a.tbr, "cutover_record": a.cr,
+               "cutover_signature": a.cr_sig, "evidence": a.evidence, "evidence_signature": a.evidence_sig}
+        os.mkdir(CUT)
+        names = {k: n for n, k in S.ANCHOR_ASSETS.items()}
+        try:
+            for k, p in src.items():
+                open(os.path.join(CUT, names[k]), "wb").write(open(p, "rb").read())
+            c = {k: "cutover/" + names[k] for k in src}
+            c["offline_ar_sha256"] = a.offline_ar_sha256.lower()
+            pk, ar = E._verify(REPO, c, "cutover_record", "cutover_signature", int(time.time()), "activate")
+            E._evidence(REPO, c, pk, ar)
+            open(os.path.join(CUT, ".offline_ar_sha256"), "w").write(c["offline_ar_sha256"] + "\n")
+        except BaseException:
+            for n in os.listdir(CUT):
+                os.remove(os.path.join(CUT, n))
+            os.rmdir(CUT)
+            raise
+        print("STAGED: RT5, V0-V2, evidence and the window pass now. Publish the anchor release next:")
+        print("  gh release create cutover-anchor-1 --draft --title 'Zervan cutover anchor 1' --notes 'G5 cutover anchor' "
+              + " ".join("cutover/" + n for n in S.ANCHOR_ASSETS) + "\n  gh release edit cutover-anchor-1 --draft=false")
+        return 0
+
+    if a.cmd == "stage-rollback":
+        cur = json.loads(open(policy_path(), "rb").read())
         if cur.get("active") != "PQC-R8":
             sys.exit("the current policy is not PQC-R8; nothing to roll back")
-        E.load(REPO)  # the cutover being undone must itself verify
-        c = cur["cutover"]
-        now = int(time.time())
-        pkg, ver = package_bytes()
-        rr, sig = open(a.rr, "rb").read(), open(a.sig, "rb").read()
-        g5.verify_activation(offline_ar_sha256=a.offline_ar_sha256.lower(), ar=open(os.path.join(REPO, c["anchor_record"]), "rb").read(),
-                             tbr=open(os.path.join(REPO, c["trust_bootstrap_record"]), "rb").read(), pkg=pkg, verifier=ver,
-                             record=rr, sig=sig, now=now, action="rollback")
-        if a.offline_ar_sha256.lower() != c["offline_ar_sha256"]:
-            sys.exit("the offline AR hash differs from the one the cutover used; nothing written")
-        for n, b in (("RR.json", rr), ("RR.sig", sig)):
-            if os.path.lexists(os.path.join(REPO, "cutover", n)):
+        E.load(REPO)
+        for n in S.ROLLBACK_ASSETS:
+            if os.path.lexists(os.path.join(CUT, n)):
                 sys.exit(f"cutover/{n} already exists; nothing written")
-        for n, b in (("RR.json", rr), ("RR.sig", sig)):
-            open(os.path.join(REPO, "cutover", n), "wb").write(b)
-        old = open(pol_path, "rb").read()
-        pol = dict(cur, active="P-256", disabled=[], rollback={"rollback_record": "cutover/RR.json",
-                                                              "rollback_signature": "cutover/RR.sig", "rolled_back_utc": now})
-        open(pol_path, "wb").write(E.canonical(pol))
+        written = []
         try:
-            res = E.load(REPO)
-        except Exception:
-            open(pol_path, "wb").write(old)
-            for n in ("RR.json", "RR.sig"):
-                os.remove(os.path.join(REPO, "cutover", n))
+            for n, p in (("RR.json", a.rr), ("RR.sig", a.rr_sig)):
+                open(os.path.join(CUT, n), "wb").write(open(p, "rb").read())
+                written.append(n)
+            rb = {"rollback_record": "cutover/RR.json", "rollback_signature": "cutover/RR.sig"}
+            E._verify(REPO, dict(cur["cutover"], **rb), "rollback_record", "rollback_signature", int(time.time()),
+                      "rollback")
+        except BaseException:
+            for n in written:
+                os.remove(os.path.join(CUT, n))
             raise
-        print(f"ROLLED BACK: envelope policy is {res['active']} (signed rollback). Commit ENVELOPE_POLICY.json and cutover/.")
+        print("STAGED: the rollback record verifies now. Publish the rollback release next:")
+        print("  gh release create rollback-1 --draft --title 'Zervan rollback 1' --notes 'G5 rollback' cutover/RR.json "
+              "cutover/RR.sig\n  gh release edit rollback-1 --draft=false")
         return 0
 
-    # activate
-    now = int(time.time())
-    pkg, ver = package_bytes()
-    files = {"anchor_record": a.ar, "trust_bootstrap_record": a.tbr, "cutover_record": a.cr, "cutover_signature": a.sig}
-    data = {k: open(v, "rb").read() for k, v in files.items()}
-    g5.verify_activation(offline_ar_sha256=a.offline_ar_sha256.lower(), ar=data["anchor_record"],
-                         tbr=data["trust_bootstrap_record"], pkg=pkg, verifier=ver, record=data["cutover_record"],
-                         sig=data["cutover_signature"], now=now, action="activate")
-    out = os.path.join(REPO, "cutover")
-    if os.path.lexists(out):
-        sys.exit("cutover/ already exists; nothing written")
-    os.mkdir(out)
-    names = {"anchor_record": "AR.json", "trust_bootstrap_record": "TBR.json", "cutover_record": "CR.json",
-             "cutover_signature": "CR.sig"}
-    for k, n in names.items():
-        open(os.path.join(out, n), "wb").write(data[k])
-    E = _policy_module()
-    pol_path = os.path.join(REPO, E.POLICY_NAME)
-    baseline = open(pol_path, "rb").read()
-    pol = {"active": "PQC-R8", "disabled": ["ECDSA-SHA512", "P-256", "RSA-PSS-SHA512"],
-           "policy": "ZERVAN-ENVELOPE-POLICY-v1", "package": E.PACKAGE,
-           "cutover": dict({k: "cutover/" + n for k, n in names.items()},
-                           offline_ar_sha256=a.offline_ar_sha256.lower(), activated_utc=now)}
-    open(pol_path, "wb").write(E.canonical(pol))
-    try:
-        res = E.load(REPO)
-    except Exception:
-        open(pol_path, "wb").write(baseline)
-        shutil.rmtree(out)
-        raise
-    print(f"ACTIVATED: envelope policy is {res['active']}; P-256 disabled. Commit ENVELOPE_POLICY.json and cutover/.")
-    return 0
+    return finish("activate" if a.cmd == "finish-activation" else "rollback", a.release)
 
 
 if __name__ == "__main__":

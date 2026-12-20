@@ -10,11 +10,14 @@ outside the repository and never the filesystem root. It never reuses, clears or
   2. The cutover build is copied to <out_dir>/verified/ and every file checked against its SHA256SUMS; everything below
      runs from that copy. Its full qualification is re-run (same command as R-16) and kit/tools/ci_gate.py must pass;
      the requirement results must equal those in the build's committed evidence.
-  3. The envelope tests (T-ENV-01..11) run on copies of the policy, module and wired tools with the vault the
-     qualification built: all must PASS.
-  4. Mutation check: seven mutants of layer1/envelope/envelope_policy.py, each of which the tests must catch.
-  5. The committed policy is the P-256 baseline; the verified copy is unchanged; every tracked file is byte-identical;
-     Git status unchanged.
+  3. The envelope tests (T-ENV-01..16) run on copies of the policy module, wired tools and anchor checker, starting
+     from a P-256 baseline fixture, with the vault the qualification built: all must PASS.
+  4. Mutation check: fifteen mutants of layer1/envelope/envelope_policy.py and kit/cutover/verify_envelope_state.py,
+     each of which the tests must catch.
+  5. The committed policy verifies offline in whatever state it is in (baseline before the ceremony, activated after;
+     Seat B F-03: the runner no longer requires the baseline); the verified copy is unchanged; every tracked file is
+     byte-identical; Git status unchanged. The anchor itself (GitHub immutable releases) is checked by
+     kit/cutover/verify_envelope_state.py in the envelope-state workflow.
 What carries over from frozen R8 without a rerun, because check 1 proves the files are byte-identical: R-19 (transport
 behaviour), DEV-1 (0x04 tests) and the crate audit (same Cargo.lock). Report: <out_dir>/CUTOVER_QUALIFICATION_REPORT.*
 """
@@ -37,21 +40,34 @@ import make_cutover_build as M  # noqa: E402
 
 REPO, DST = M.REPO, M.DST
 SRC_FILES = ("ENVELOPE_POLICY.json", "layer1/envelope/envelope_policy.py", "layer1/compiler/zervan_compiler.py",
-             "kit/layer1/tools/validate_envelope.py")
+             "kit/layer1/tools/validate_envelope.py", "kit/cutover/verify_envelope_state.py")
 MOD = "layer1/envelope/envelope_policy.py"
-MUTANTS = {
-    "baseline_any_p256": ("    if raw == BASELINE:\n", '    if b\'"P-256"\' in raw:\n'),
-    "skip_chain_check": ("        res = g5.verify_activation(\n", "        res = {} if True else g5.verify_activation(\n"),
-    "classical_always_allowed": ('    if pol["active"] != "P-256":\n        raise PolicyError(f"{alg} refused',
+ANC = "kit/cutover/verify_envelope_state.py"
+MUTANTS = {  # name: (file, exact text, replacement); each text occurs exactly once
+    "baseline_any_p256": (MOD, "    if raw == BASELINE:\n", '    if b\'"P-256"\' in raw:\n'),
+    "skip_signature_check": (MOD, "        MLDSA65PublicKey.from_public_bytes(pk).verify(sig, msg, ctx)\n", "        pass\n"),
+    "classical_always_allowed": (MOD, '    if pol["active"] != "P-256":\n        raise PolicyError(f"{alg} refused',
                                  '    if False:\n        raise PolicyError(f"{alg} refused'),
-    "fallback_to_p256": ('        raise PolicyError(f"cutover chain does not verify: {type(exc).__name__}: {exc}")\n',
-                         '        return {"active": "P-256", "disabled": [], "verified": "fallback"}\n'),
-    "skip_package_check": ("    _package_ok(root)\n", "    pass\n"),
-    "baseline_ignores_cutover": ("        seen = _cutover_seen(repo)\n", "        seen = None\n"),
-    "rollback_without_signature": ('        res = _verify(repo, dict(c, **rb), "rollback_record", "rollback_signature", '
-                                   'rb["rolled_back_utc"], "rollback")\n', "        res = {}\n"),
+    "fallback_to_p256": (MOD, '    raise PolicyError(f"{POLICY_NAME} is not the baseline, a verified activation or a '
+                              'verified rollback")\n', '    return {"active": "P-256", "state": "baseline", "disabled": []}\n'),
+    "skip_rt5": (MOD, '    if _sha256(ar) != c["offline_ar_sha256"]:\n', "    if False:\n"),
+    "skip_package_check": (MOD, "    _package_ok(root)\n", "    pass\n"),
+    "skip_v0_anchor_compare": (MOD, '    if _sha256(_read(repo, PACKAGE + "/SHA256SUMS.txt")) != a.get("pqc_package_sha256") or \\\n',
+                               "    if False and \\\n"),
+    "skip_window": (MOD, '            and r["not_before"] <= at <= r["not_after"]):\n', "            and True):\n"),
+    "skip_evidence": (MOD, '        _evidence(repo, c, pk, a)\n        return {"active": "PQC-R8"',
+                      '        return {"active": "PQC-R8"'),
+    "baseline_ignores_cutover": (MOD, "        seen = _cutover_seen(repo)\n", "        seen = None\n"),
+    "rollback_without_signature": (MOD, '        _verify(repo, dict(c, **rb), "rollback_record", "rollback_signature", '
+                                        'rb["rolled_back_utc"], "rollback")\n', "        pass\n"),
+    "skip_module_provenance": (MOD, '                raise PolicyError(f"loaded module {name} is not from the '
+                                    'authenticated cutover build")\n', "                pass\n"),
+    "anchor_ignores_immutable": (ANC, 'rel.get("draft") is False and rel.get("immutable") is True))',
+                                 'rel.get("draft") is False))'),
+    "anchor_ignores_publish_time": (ANC, "                pub == recorded))\n", "                True))\n"),
+    "anchor_baseline_ignores_log": (ANC, "for r in log]})\", not log))\n", "for r in log]})\", True))\n"),
 }
-EXPECTED_TESTS = 11
+EXPECTED_TESTS = 16
 TIMEOUT = 7200
 
 
@@ -148,9 +164,14 @@ def main():
             os.makedirs(os.path.dirname(os.path.join(src, rel)) or src, exist_ok=True)
             shutil.copy2(os.path.join(REPO, rel), os.path.join(src, rel))
         src_sums = {rel: M.sha(os.path.join(src, rel)) for rel in SRC_FILES}
-        checks.append(("committed ENVELOPE_POLICY.json is the P-256 baseline",
-                       open(os.path.join(src, "ENVELOPE_POLICY.json"), "rb").read()
-                       == b'{"active":"P-256","disabled":[],"policy":"ZERVAN-ENVELOPE-POLICY-v1"}\n'))
+        s, txt = run("1a_committed_state", [sys.executable, "-I", "-B", "-c",
+                                            "import importlib.util,sys;s=importlib.util.spec_from_file_location('e',"
+                                            "sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);"
+                                            "p=m.load(sys.argv[2]);print(p['state'],p['active'])",
+                                            os.path.join(REPO, MOD), REPO], REPO, logs)
+        rep["steps"].append(s)
+        rep["committed_state"] = txt.strip().splitlines()[-1] if txt.strip() else ""
+        checks.append((f"committed ENVELOPE_POLICY.json verifies offline ({rep['committed_state']})", s["exit"] == 0))
 
         model = os.path.join(out, "model.py")
         z = zipfile.ZipFile(M.SKYFALL_ZIP)
@@ -192,15 +213,15 @@ def main():
 
         s, r = suite("3_envelope_tests", src)
         rep["envelope_tests"] = r.get("tests", [])
-        checks.append((f"envelope tests T-ENV-01..11: {r.get('passed')}/{r.get('total')} PASS",
+        checks.append((f"envelope tests T-ENV-01..16: {r.get('passed')}/{r.get('total')} PASS",
                        s["exit"] == 0 and r.get("total") == EXPECTED_TESTS and r.get("passed") == EXPECTED_TESTS))
         rep["mutants"] = {}
-        for name, (old_t, new_t) in MUTANTS.items():
+        for name, (target, old_t, new_t) in MUTANTS.items():
             mroot = os.path.join(out, "mutants", name)
             for rel in SRC_FILES:
                 os.makedirs(os.path.dirname(os.path.join(mroot, rel)) or mroot, exist_ok=True)
                 shutil.copy2(os.path.join(src, rel), os.path.join(mroot, rel))
-            mp = os.path.join(mroot, MOD)
+            mp = os.path.join(mroot, target)
             body = open(mp, encoding="utf-8").read()
             applied = body.count(old_t) == 1
             open(mp, "w", encoding="utf-8").write(body.replace(old_t, new_t))
@@ -227,7 +248,8 @@ def main():
     rep["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     rep["carried_over_from_frozen_R8"] = ("R-19, DEV-1 and the crate audit: their inputs are byte-identical in the "
                                           "cutover build (check_cutover_build), so their results on R8 hold")
-    rep["scope"] = "Virtual/model scope. Nothing activated, frozen or promoted; the committed policy stays P-256."
+    rep["scope"] = ("Virtual/model scope. The runner activates, freezes and promotes nothing; it reports the committed "
+                    "state as it finds it.")
     json.dump(rep, open(os.path.join(out, "CUTOVER_QUALIFICATION_REPORT.json"), "w", encoding="utf-8"), indent=1)
     md = [f"# PQC cutover candidate qualification: {rep['result']}", "",
           f"Commit `{rep.get('commit')}` · cutover build SHA256SUMS `{rep.get('cutover_sha256sums')}`", "",

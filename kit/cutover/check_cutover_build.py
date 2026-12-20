@@ -3,15 +3,17 @@
 
     python3 -I -B kit/cutover/check_cutover_build.py [<96-hex fingerprint>]
 
-Without an argument, the fingerprint is read from the cutover build and reported, so anyone can compare it with the
-Human Gate's own record of the master gate key fingerprint. Checks (all must PASS):
+The pinned fingerprint must equal kit/cutover/APPROVED_FINGERPRINT.txt, the master gate key (K3) fingerprint the Human
+Gate confirmed character for character on 2026-12-20 (Seat B F-04: CI enforces it, with or without an argument). An
+argument, if given, must equal it too. Checks (all must PASS):
   1. Frozen R8's SHA256SUMS is the tag value and every R8 file matches it.
   2. Every cutover-build file matches the cutover SHA256SUMS; no unlisted files, no bytecode.
   3. File set = frozen R8's file set + CUTOVER_BUILD.md.
   4. Every file outside evidence/ is byte-identical to frozen R8, except zpqc/trust_root.py, tests/test_custody.py,
      CUTOVER_BUILD.md and SHA256SUMS.txt.
   5. zpqc/trust_root.py and tests/test_custody.py are frozen R8 with exactly the approved replacement and nothing else.
-  6. The pinned fingerprint is 48 bytes and is neither the test root nor a test signing key (and equals the argument).
+  6. The pinned fingerprint is 48 bytes, is neither the test root nor a test signing key, equals
+     APPROVED_FINGERPRINT.txt (and the argument, if given).
   7. The build's own evidence: integrity PASS, package pqc-r8-cutover, and kit/tools/ci_gate.py passes on it.
 """
 import hashlib
@@ -88,6 +90,13 @@ def main():
     sys.path.pop(0)
     not_test = bool(fp) and bytes.fromhex(fp) != TR.TEST_ROOT_FP and bytes.fromhex(fp) not in TR.TEST_DENY
     checks.append((f"pinned fingerprint is 48 bytes and not a test key ({fp})", not_test))
+    try:
+        approved = open(os.path.join(HERE, "APPROVED_FINGERPRINT.txt"), encoding="ascii").read()
+    except OSError:
+        approved = ""
+    approved_ok = re.fullmatch(r"[0-9a-f]{96}\n", approved) is not None
+    checks.append((f"pinned fingerprint equals kit/cutover/APPROVED_FINGERPRINT.txt ({approved.strip() or 'missing'})",
+                   approved_ok and fp == approved.strip()))
     if arg is not None:
         checks.append(("pinned fingerprint equals the one given", fp == arg))
 

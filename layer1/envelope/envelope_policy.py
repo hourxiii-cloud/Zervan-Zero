@@ -1,31 +1,34 @@
 """Zervan envelope policy: which signature suite Zervan's envelope tools may use. Fail closed, no mixed mode, no fallback.
 
-Human Gate ruling (2026-12-20): cutover is a signed configuration change on Zero main that switches the active envelope
-from P-256 to PQC R8 and turns P-256 off, followed by the cutover release tag. This module is the thing that
-switch acts on.
-The policy lives in ENVELOPE_POLICY.json at the repository root and has exactly two accepted forms:
+Human Gate rulings (2026-12-20): cutover is a signed configuration change on Zero main that switches the active envelope
+from P-256 to PQC R8 and turns P-256 off, followed by the cutover release tag; the cutover and any rollback are signed
+with the separate G5 key; the transition state is anchored in GitHub immutable releases. This module is the thing that
+switch acts on. The policy lives in ENVELOPE_POLICY.json at the repository root. States (Seat B, F-06):
 
-  P-256 (the baseline, before cutover). Accepted only byte-for-byte as BASELINE below: the current authorized state,
-  pinned here exactly like every other frozen value. Classical signing (ECDSA-SHA512, RSA-PSS-SHA512) is allowed;
-  ML-DSA envelopes are refused.
+  Initial baseline              P-256. Accepted only byte-for-byte as BASELINE and only while no cutover exists: no
+                                cutover/ folder and, in a Git work tree, no cutover/CR.json in HEAD's history.
+  Verified activation           PQC-R8 only (ML-DSA-65). ECDSA and RSA-PSS refused.
+  Verified G5 rollback          P-256, through a Rollback Record signed with the same G5 key (spec V4).
+  Anything else                 Neither suite: every envelope operation is refused.
 
-  PQC-R8 (after cutover). Accepted only if the Human Gate's signed cutover chain verifies with the cutover build's
-  own G5 verifier (candidates/pqc-r8-cutover/zpqc/g5.py, spec R3-2 §D3): the cutover build matches its SHA256SUMS;
-  verify_activation(RT5, V0, V1, V2, V3) passes on the Anchor Record, the Trust Bootstrap Record, the Cutover Record
-  and its ML-DSA-65 signature, at the recorded activation time. Then ML-DSA-65 is the only suite: ECDSA and RSA-PSS
-  are refused.
-
-  P-256 after a rollback (Human Gate approval 2026-12-20). Once a cutover exists (a cutover/ folder, or cutover/CR.json
-  anywhere in HEAD's Git history), the baseline bytes are refused: restoring the old file does not undo a cutover. P-256
-  returns only with a rollback policy whose activation chain still verifies and whose rollback record is signed with
-  the same G5 key under ctx "ZERVAN-PQC-R3 G5 rollback" (spec V4), at a time inside its signed window.
-
-Anything else (missing file, unknown form, an extra or changed field, a failed check) raises PolicyError, and every
-signing and verification call refuses. Nothing ever falls back to the other suite.
+Verification runs here, in the existing environment, with hashlib and the `cryptography` package only. No code from
+the cutover build is imported or executed to verify anything (spec R3-2 V0; Seat B F-01). In order:
+  RT5  the Anchor Record's SHA-256 equals the recorded offline reference;
+  V0   every cutover-build file matches its SHA256SUMS, and SHA256SUMS and zpqc/g5.py match the Anchor Record;
+  V1   the Trust Bootstrap Record matches the Anchor Record, and its key id and key hash match its public key;
+  V2   the record's ML-DSA-65 signature verifies with that key and the record's context string; the record commits
+       to this Anchor Record and its package hashes;
+  V3   the recorded event time (the anchor release's publish time) lies inside the record's signed window;
+  EV   the evidence record, signed with the same key, binds this module, the two wired tools and the anchor checker
+       to the cutover build; each named file must match.
+Independent provenance of the recorded references (the anchor releases' immutability, asset digests and publish
+times) is checked by kit/cutover/verify_envelope_state.py in CI, against GitHub; this module works offline.
 """
+import base64
 import hashlib
 import json
 import os
+import struct
 import subprocess
 import sys
 
@@ -33,17 +36,27 @@ POLICY_NAME = "ENVELOPE_POLICY.json"
 PACKAGE = "candidates/pqc-r8-cutover"
 CLASSICAL = ("ECDSA-SHA512", "RSA-PSS-SHA512")
 BASELINE = b'{"active":"P-256","disabled":[],"policy":"ZERVAN-ENVELOPE-POLICY-v1"}\n'
-PQC_KEYS = {"active", "disabled", "policy", "package", "cutover"}
-ROLLBACK_KEYS = {"rollback_record", "rollback_signature", "rolled_back_utc"}
-CUTOVER_KEYS = {"anchor_record", "trust_bootstrap_record", "cutover_record", "cutover_signature",
-                "offline_ar_sha256", "activated_utc"}
+DISABLED = ["ECDSA-SHA512", "P-256", "RSA-PSS-SHA512"]
+CTX = {"activate": b"ZERVAN-PQC-R3 G5 cutover", "rollback": b"ZERVAN-PQC-R3 G5 rollback",
+       "evidence": b"ZERVAN-PQC-R3 G5 evidence", "manifest": b"ZERVAN-MANIFEST-v1"}
+LABEL = "ZERVAN-PQC-R3 "  # R8 zpqc/constants.py LABEL, for the key id
+MLDSA65_PK, MLDSA65_SIG = 1952, 3309
+CUTOVER_KEYS = {"anchor_record", "trust_bootstrap_record", "cutover_record", "cutover_signature", "evidence",
+                "evidence_signature", "offline_ar_sha256", "anchor_release", "activated_utc"}
+ROLLBACK_KEYS = {"rollback_record", "rollback_signature", "rollback_release", "rolled_back_utc"}
+BOUND_FILES = ("layer1/envelope/envelope_policy.py", "layer1/compiler/zervan_compiler.py",
+               "kit/layer1/tools/validate_envelope.py", "kit/cutover/verify_envelope_state.py")
+
+
+class PolicyError(Exception):
+    pass
 
 
 def _find_repo():
     """The nearest folder above this module that holds ENVELOPE_POLICY.json (the repository root); None if none."""
     d = os.path.dirname(os.path.abspath(__file__))
     while True:
-        if os.path.lexists(os.path.join(d, "ENVELOPE_POLICY.json")):
+        if os.path.lexists(os.path.join(d, POLICY_NAME)):
             return d
         up = os.path.dirname(d)
         if up == d:
@@ -54,16 +67,63 @@ def _find_repo():
 REPO_DEFAULT = _find_repo()
 
 
-class PolicyError(Exception):
-    pass
-
-
 def canonical(obj) -> bytes:
+    """The policy file's own form: sorted keys, no spaces, UTF-8, trailing newline."""
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8") + b"\n"
 
 
-def _sha(b: bytes) -> str:
+def jcs(obj) -> bytes:
+    """RFC 8785 for the records R8 emits (same rules as R8 zpqc/enc.canonical_json; parity tested in T-ENV-16)."""
+    def ser(o):
+        if isinstance(o, dict):
+            items = sorted(o.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+            return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + ser(v) for k, v in items) + "}"
+        if isinstance(o, list):
+            return "[" + ",".join(ser(x) for x in o) + "]"
+        if isinstance(o, float) or (isinstance(o, int) and not isinstance(o, bool) and abs(o) >= 2 ** 53):
+            raise PolicyError("number outside the canonical record subset")
+        return json.dumps(o, ensure_ascii=False)
+    return ser(obj).encode("utf-8")
+
+
+def _sha256(b):
     return hashlib.sha256(b).hexdigest()
+
+
+def _sha384(b):
+    return hashlib.sha384(b).digest()
+
+
+def _lp(b):
+    return struct.pack(">I", len(b)) + b
+
+
+def kid_of(pk: bytes) -> bytes:
+    """R8 zpqc/crypto.kid_of: SHA-384(lp(LABEL + "kid") || lp(pk)) (parity tested in T-ENV-16)."""
+    return _sha384(_lp((LABEL + "kid").encode("ascii")) + _lp(pk))
+
+
+def _record(raw, what):
+    try:
+        obj = json.loads(raw)
+    except ValueError:
+        raise PolicyError(f"{what} is not JSON")
+    if not isinstance(obj, dict) or jcs(obj) != raw:
+        raise PolicyError(f"{what} is not canonical (RFC 8785)")
+    return obj
+
+
+def _mldsa_verify(pk, sig, msg, ctx):
+    try:
+        from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey
+    except ImportError:
+        raise PolicyError("the cryptography package with ML-DSA-65 is required to verify; refused")
+    if len(pk) != MLDSA65_PK or len(sig) != MLDSA65_SIG:
+        raise PolicyError("ML-DSA-65 key or signature has the wrong length")
+    try:
+        MLDSA65PublicKey.from_public_bytes(pk).verify(sig, msg, ctx)
+    except Exception:
+        raise PolicyError(f"ML-DSA-65 signature does not verify (ctx {ctx.decode()})")
 
 
 def _read(repo, rel):
@@ -75,6 +135,7 @@ def _read(repo, rel):
 
 
 def _package_ok(root):
+    """V0, part 1: every cutover-build file matches its SHA256SUMS (hashlib only; nothing is executed)."""
     sums = os.path.join(root, "SHA256SUMS.txt")
     if not os.path.isfile(sums):
         raise PolicyError("cutover build has no SHA256SUMS.txt")
@@ -96,30 +157,62 @@ def _package_ok(root):
         raise PolicyError("cutover build file set differs from its SHA256SUMS")
     for rel, h in want.items():
         with open(os.path.join(root, rel), "rb") as f:
-            if _sha(f.read()) != h:
+            if _sha256(f.read()) != h:
                 raise PolicyError(f"cutover build file differs from its SHA256SUMS: {rel}")
 
 
-def _g5(root):
-    """The cutover build's own G5 module. Refuses if a zpqc package from anywhere else is already loaded."""
-    loaded = sys.modules.get("zpqc")
-    if loaded is not None:
-        if os.path.realpath(os.path.dirname(os.path.dirname(loaded.__file__))) != os.path.realpath(root):
-            raise PolicyError("a zpqc package from another location is already loaded")
-    else:
-        sys.path.insert(0, root)
+def _verify(repo, c, record_key, sig_key, at, action):
+    """RT5, V0, V1, V2, V3 for one signed record, in the existing environment. Returns the anchored key and the AR."""
+    ar = _read(repo, c["anchor_record"])
+    if _sha256(ar) != c["offline_ar_sha256"]:
+        raise PolicyError("RT5: Anchor Record does not match the recorded offline reference")
+    a = _record(ar, "Anchor Record")
+    root = os.path.join(repo, *PACKAGE.split("/"))
+    _package_ok(root)
+    if _sha256(_read(repo, PACKAGE + "/SHA256SUMS.txt")) != a.get("pqc_package_sha256") or \
+            _sha256(_read(repo, PACKAGE + "/zpqc/g5.py")) != a.get("verifier_sha256"):
+        raise PolicyError("V0: cutover build or verifier hash differs from the Anchor Record")
+    tbr = _read(repo, c["trust_bootstrap_record"])
+    if _sha256(tbr) != a.get("tbr_sha256") or _sha384(tbr).hex() != a.get("tbr_sha384"):
+        raise PolicyError("V1: Trust Bootstrap Record hash differs from the Anchor Record")
+    t = _record(tbr, "Trust Bootstrap Record")
     try:
-        from zpqc import g5  # noqa: E402
-    finally:
-        if sys.path and sys.path[0] == root:
-            sys.path.pop(0)
-    return g5
+        pk = base64.b64decode(t["pk"], validate=True)
+    except Exception:
+        raise PolicyError("V1: Trust Bootstrap Record public key is not base64")
+    if t.get("purpose") != "ZERVAN-PQC-R3 human-gate-key" or t.get("alg") != "ML-DSA-65" \
+            or _sha384(pk).hex() != t.get("pk_sha384") or kid_of(pk).hex() != t.get("kid") \
+            or t.get("kid") != a.get("human_gate_kid"):
+        raise PolicyError("V1: Trust Bootstrap Record key binding mismatch")
+    rec, sig = _read(repo, c[record_key]), _read(repo, c[sig_key])
+    _mldsa_verify(pk, sig, rec, CTX[action])
+    r = _record(rec, f"{action} record")
+    if r.get("action") != action or r.get("ar_sha256") != _sha256(ar) \
+            or r.get("pqc_package_sha256") != a.get("pqc_package_sha256") \
+            or r.get("rollback_package_sha256") != a.get("rollback_package_sha256"):
+        raise PolicyError(f"V2: {action} record does not commit to this Anchor Record and its package hashes")
+    if not (isinstance(r.get("not_before"), int) and isinstance(r.get("not_after"), int)
+            and r["not_before"] <= at <= r["not_after"]):
+        raise PolicyError(f"V3: recorded {action} time is outside the signed window")
+    return pk, a
+
+
+def _evidence(repo, c, pk, a):
+    """EV: the evidence record binds the qualified policy module, wired tools and anchor checker to the cutover build."""
+    ev = _read(repo, c["evidence"])
+    _mldsa_verify(pk, _read(repo, c["evidence_signature"]), ev, CTX["evidence"])
+    e = _record(ev, "evidence record")
+    files = e.get("files")
+    if e.get("purpose") != "ZERVAN-PQC cutover evidence" or e.get("pqc_package_sha256") != a.get("pqc_package_sha256") \
+            or not isinstance(files, dict) or set(files) != set(BOUND_FILES):
+        raise PolicyError("EV: evidence record does not bind this cutover build and the required files")
+    for rel, h in files.items():
+        if _sha256(_read(repo, rel)) != h:
+            raise PolicyError(f"EV: {rel} differs from the signed evidence (changing it needs new signed evidence)")
 
 
 def _cutover_seen(repo):
-    """Why this repository counts as cut over, or None. A cutover/ folder counts; in a Git work tree, so does any commit
-    in HEAD's history that holds cutover/CR.json (deleting the folder does not undo a cutover). If Git is unavailable
-    only the folder is checked."""
+    """Why this repository counts as cut over, or None: a cutover/ folder, or cutover/CR.json in HEAD's Git history."""
     if os.path.lexists(os.path.join(repo, "cutover")):
         return "cutover/ exists"
     try:
@@ -132,26 +225,8 @@ def _cutover_seen(repo):
     return None
 
 
-def _verify(repo, c, record_key, sig_key, now, action):
-    """The cutover build's own G5 chain (RT5, V0-V3) for one signed record. Any failure raises PolicyError."""
-    root = os.path.join(repo, *PACKAGE.split("/"))
-    _package_ok(root)
-    g5 = _g5(root)
-    try:
-        res = g5.verify_activation(
-            offline_ar_sha256=c["offline_ar_sha256"], ar=_read(repo, c["anchor_record"]),
-            tbr=_read(repo, c["trust_bootstrap_record"]),
-            pkg=_read(repo, PACKAGE + "/SHA256SUMS.txt"), verifier=_read(repo, PACKAGE + "/zpqc/g5.py"),
-            record=_read(repo, c[record_key]), sig=_read(repo, c[sig_key]), now=now, action=action)
-    except PolicyError:
-        raise
-    except Exception as exc:  # G5Failure, CryptoFailure, VaultError, malformed records: all refuse
-        raise PolicyError(f"cutover chain does not verify: {type(exc).__name__}: {exc}")
-    return res
-
-
 def load(repo=None):
-    """Return the verified policy as {"active": "P-256"|"PQC-R8", ...}. Raises PolicyError on anything else."""
+    """Return the verified state {"active": "P-256"|"PQC-R8", "state": ...}. Raises PolicyError on anything else."""
     if not (repo or REPO_DEFAULT):
         raise PolicyError(f"{POLICY_NAME} not found above {os.path.abspath(__file__)}: every envelope operation is refused")
     repo = os.path.realpath(repo or REPO_DEFAULT)
@@ -163,7 +238,7 @@ def load(repo=None):
         seen = _cutover_seen(repo)
         if seen:
             raise PolicyError(f"P-256 baseline refused: {seen}; P-256 returns only through a signed rollback record")
-        return {"active": "P-256", "disabled": [], "verified": "baseline (byte-for-byte, no cutover)"}
+        return {"active": "P-256", "state": "baseline", "disabled": []}
     try:
         p = json.loads(raw)
     except ValueError:
@@ -172,22 +247,29 @@ def load(repo=None):
         raise PolicyError(f"{POLICY_NAME} is not in canonical form")
     c = p.get("cutover")
     shape = (p.get("policy") == "ZERVAN-ENVELOPE-POLICY-v1" and p.get("package") == PACKAGE and isinstance(c, dict)
-             and set(c) == CUTOVER_KEYS and isinstance(c.get("activated_utc"), int))
-    if shape and p.get("active") == "PQC-R8" and set(p) == PQC_KEYS \
-            and p["disabled"] == ["ECDSA-SHA512", "P-256", "RSA-PSS-SHA512"]:
-        res = _verify(repo, c, "cutover_record", "cutover_signature", c["activated_utc"], "activate")
-        return {"active": "PQC-R8", "disabled": p["disabled"], "verified": res, "package": PACKAGE}
+             and set(c) == CUTOVER_KEYS and isinstance(c.get("activated_utc"), int)
+             and isinstance(c.get("anchor_release"), str) and c["anchor_release"].startswith("cutover-anchor-"))
+    if shape and p.get("active") == "PQC-R8" and set(p) == {"active", "disabled", "policy", "package", "cutover"} \
+            and p["disabled"] == DISABLED:
+        pk, a = _verify(repo, c, "cutover_record", "cutover_signature", c["activated_utc"], "activate")
+        _evidence(repo, c, pk, a)
+        return {"active": "PQC-R8", "state": "activated", "disabled": DISABLED, "anchor_release": c["anchor_release"]}
     rb = p.get("rollback")
-    if shape and p.get("active") == "P-256" and set(p) == PQC_KEYS | {"rollback"} and p["disabled"] == [] \
-            and isinstance(rb, dict) and set(rb) == ROLLBACK_KEYS and isinstance(rb.get("rolled_back_utc"), int):
-        _verify(repo, c, "cutover_record", "cutover_signature", c["activated_utc"], "activate")
-        res = _verify(repo, dict(c, **rb), "rollback_record", "rollback_signature", rb["rolled_back_utc"], "rollback")
-        return {"active": "P-256", "disabled": [], "verified": res, "rolled_back": True}
-    raise PolicyError(f"{POLICY_NAME} is not the baseline, a verified PQC-R8 policy or a verified rollback")
+    if shape and p.get("active") == "P-256" and set(p) == {"active", "disabled", "policy", "package", "cutover",
+                                                          "rollback"} and p["disabled"] == [] \
+            and isinstance(rb, dict) and set(rb) == ROLLBACK_KEYS and isinstance(rb.get("rolled_back_utc"), int) \
+            and isinstance(rb.get("rollback_release"), str) and rb["rollback_release"].startswith("rollback-") \
+            and rb["rolled_back_utc"] >= c["activated_utc"]:
+        pk, a = _verify(repo, c, "cutover_record", "cutover_signature", c["activated_utc"], "activate")
+        _evidence(repo, c, pk, a)
+        _verify(repo, dict(c, **rb), "rollback_record", "rollback_signature", rb["rolled_back_utc"], "rollback")
+        return {"active": "P-256", "state": "rolled_back", "disabled": [], "anchor_release": c["anchor_release"],
+                "rollback_release": rb["rollback_release"]}
+    raise PolicyError(f"{POLICY_NAME} is not the baseline, a verified activation or a verified rollback")
 
 
 def require_classical(alg, repo=None):
-    """Called before any ECDSA or RSA-PSS operation. Allowed only while the verified policy is P-256 (baseline or rollback)."""
+    """Called before any ECDSA or RSA-PSS operation. Allowed only while the verified state is P-256."""
     if alg not in CLASSICAL:
         raise PolicyError(f"unknown classical algorithm {alg!r}")
     pol = load(repo)
@@ -197,20 +279,47 @@ def require_classical(alg, repo=None):
 
 
 def require_pqc(repo=None):
-    """Called before any ML-DSA envelope operation. Allowed only while the verified policy is PQC-R8."""
+    """Called before any ML-DSA envelope operation. Allowed only while the verified state is PQC-R8."""
     pol = load(repo)
     if pol["active"] != "PQC-R8":
         raise PolicyError(f"ML-DSA-65 envelopes refused: the active envelope is {pol['active']}")
-    return pol, _g5(os.path.join(os.path.realpath(repo or REPO_DEFAULT), *PACKAGE.split("/")))  # load() ran: set
+    return pol
+
+
+def _g5(root):
+    """The cutover build's G5 module, for signing only, after load() has authenticated the package (V0). Refuses if a
+    zpqc package from anywhere else is already loaded, or if any loaded zpqc module is not from this package."""
+    loaded = sys.modules.get("zpqc")
+    if loaded is not None:
+        if os.path.realpath(os.path.dirname(os.path.dirname(loaded.__file__))) != os.path.realpath(root):
+            raise PolicyError("a zpqc package from another location is already loaded")
+    else:
+        sys.path.insert(0, root)
+    try:
+        from zpqc import g5  # noqa: E402
+    finally:
+        if sys.path and sys.path[0] == root:
+            sys.path.pop(0)
+    for name, mod in list(sys.modules.items()):
+        if name == "zpqc" or name.startswith("zpqc."):
+            f = getattr(mod, "__file__", None)
+            if f and os.path.commonpath([os.path.realpath(f), os.path.realpath(root)]) != os.path.realpath(root):
+                raise PolicyError(f"loaded module {name} is not from the authenticated cutover build")
+    return g5
 
 
 def pqc_sign_manifest(manifest, sk, pk, repo=None):
-    """Sign with ML-DSA-65 through the cutover build (zpqc.g5.sign_manifest). Returns (canonical_body, signature)."""
-    _, g5 = require_pqc(repo)
+    """Sign with ML-DSA-65 through the authenticated cutover build's vault (zpqc.g5.sign_manifest)."""
+    require_pqc(repo)
+    g5 = _g5(os.path.join(os.path.realpath(repo or REPO_DEFAULT), *PACKAGE.split("/")))
     return g5.sign_manifest(sk, pk, manifest)
 
 
 def pqc_verify_manifest(pk, body, sigobj, repo=None):
-    _, g5 = require_pqc(repo)
-    g5.verify_manifest(pk, body, sigobj)
+    """Verify an ML-DSA-65 manifest signature here, with the cryptography package (no candidate code)."""
+    require_pqc(repo)
+    if not isinstance(sigobj, dict) or sigobj.get("alg") != "ML-DSA-65" or sigobj.get("ctx") != CTX["manifest"].decode() \
+            or sigobj.get("kid") != kid_of(pk).hex():
+        raise PolicyError("manifest signature metadata")
+    _mldsa_verify(pk, base64.b64decode(sigobj["sig"]), body, CTX["manifest"])
     return True

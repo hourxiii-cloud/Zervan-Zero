@@ -1,11 +1,11 @@
 # PQC cutover candidate: the cutover build (frozen R8 + the Human Gate's master gate key fingerprint) and the envelope
-# policy and module. Re-runs the cutover build's full qualification, the envelope tests and their mutation check.
+# policy, module and anchor checker. Re-runs the cutover build's full qualification, the envelope tests and their mutation check.
 name: pqc-cutover-candidate
 on:
   push:
-    paths: ["candidates/pqc-r8-cutover/**", "candidates/pqc-r8/**", "kit/cutover/**", ".github/workflows/pqc-cutover.yml", "ENVELOPE_POLICY.json", "layer1/envelope/**", "layer1/compiler/**", "kit/layer1/tools/validate_envelope.py", "kit/tools/ci_gate.py", "kit/vectors/**", "requirements.txt"]
+    paths: ["candidates/pqc-r8-cutover/**", "candidates/pqc-r8/**", "kit/cutover/**", ".github/workflows/pqc-cutover.yml", "ENVELOPE_POLICY.json", "layer1/envelope/**", "layer1/compiler/**", "kit/layer1/tools/validate_envelope.py", "cutover/**", "kit/tools/ci_gate.py", "kit/vectors/**", "requirements.txt"]
   pull_request:
-    paths: ["candidates/pqc-r8-cutover/**", "candidates/pqc-r8/**", "kit/cutover/**", ".github/workflows/pqc-cutover.yml", "ENVELOPE_POLICY.json", "layer1/envelope/**", "layer1/compiler/**", "kit/layer1/tools/validate_envelope.py", "kit/tools/ci_gate.py", "kit/vectors/**", "requirements.txt"]
+    paths: ["candidates/pqc-r8-cutover/**", "candidates/pqc-r8/**", "kit/cutover/**", ".github/workflows/pqc-cutover.yml", "ENVELOPE_POLICY.json", "layer1/envelope/**", "layer1/compiler/**", "kit/layer1/tools/validate_envelope.py", "cutover/**", "kit/tools/ci_gate.py", "kit/vectors/**", "requirements.txt"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

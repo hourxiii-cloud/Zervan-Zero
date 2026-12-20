@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Envelope policy tests (T-ENV-01..11): P-256 baseline, PQC-R8 after a verified cutover chain, fail closed, no fallback.
+"""Envelope policy and anchor tests (T-ENV-01..16): baseline, verified activation, verified G5 rollback, neither.
 
 Run by kit/cutover/run_cutover_qualification.py:
     python3 -I -B test_envelope_policy.py <repo_root> <results.json>
-with ZPQC_VAULT_LIB set to a vault built from the cutover build, ZERVAN_CUTOVER_PKG to a verified copy of the cutover
-build and ZERVAN_SRC_ROOT to a copy of the policy, module and wired tools (the runner sets all three). Each test runs in its own temporary copy of the parts
-of the repository the policy reads (layer1/envelope, the two wired tools, ENVELOPE_POLICY.json and the cutover
-build), so nothing in the repository is changed. The G5 key used here is generated fresh per run: a TEST key, never the
-Human Gate's.
+with ZPQC_VAULT_LIB set to a vault built from the cutover build (used only to make test keys and signatures),
+ZERVAN_CUTOVER_PKG set to a verified copy of the cutover build and ZERVAN_SRC_ROOT set to a copy of the policy, module,
+wired tools and anchor checker (the runner sets all three). Tests run in one temporary repository copy, reset before
+every test, so nothing in the repository changes. The G5 key here is a fresh TEST key, never the Human Gate's.
 """
 import base64
 import hashlib
@@ -15,16 +14,21 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 REPO = os.path.realpath(sys.argv[1]) if __name__ == "__main__" and len(sys.argv) > 2 else os.environ.get("ZERVAN_REPO", "")
 PKG_REL = "candidates/pqc-r8-cutover"
-SRC_ROOT = os.environ.get("ZERVAN_SRC_ROOT") or REPO  # where the policy, module and wired tools are copied from
-PKG_SRC = os.environ.get("ZERVAN_CUTOVER_PKG") or os.path.join(REPO, PKG_REL)  # the cutover build (verified copy)
+SRC_ROOT = os.environ.get("ZERVAN_SRC_ROOT") or REPO
+PKG_SRC = os.environ.get("ZERVAN_CUTOVER_PKG") or os.path.join(REPO, PKG_REL)
 COPY = ("ENVELOPE_POLICY.json", "layer1/envelope/envelope_policy.py", "layer1/compiler/zervan_compiler.py",
-        "kit/layer1/tools/validate_envelope.py")
+        "kit/layer1/tools/validate_envelope.py", "kit/cutover/verify_envelope_state.py")
+BASELINE = b'{"active":"P-256","disabled":[],"policy":"ZERVAN-ENVELOPE-POLICY-v1"}\n'
+ANCHOR = {"AR.json": "anchor_record", "TBR.json": "trust_bootstrap_record", "CR.json": "cutover_record",
+          "CR.sig": "cutover_signature", "EVIDENCE.json": "evidence", "EVIDENCE.sig": "evidence_signature"}
 _n = [0]
 
 
@@ -38,9 +42,13 @@ def load_module(path):
     return m
 
 
+def iso(t):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+
 class Env:
     """One temporary repository copy per process (the cutover build's zpqc can be imported from one place only), reset
-    before every test: baseline policy, no cutover/ records, cutover build restored from a pristine copy."""
+    before every test: baseline policy fixture, no cutover/ records, no .git, code and cutover build restored."""
     _shared = None
 
     def __init__(self):
@@ -52,23 +60,42 @@ class Env:
             pristine = tempfile.mkdtemp(prefix="envpkg_")
             shutil.copytree(PKG_SRC, os.path.join(pristine, "pkg"),
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "target"))
-            Env._shared = (root, os.path.join(pristine, "pkg"))
-        self.root, self.pristine = Env._shared
+            src = {rel: open(os.path.join(root, rel), "rb").read() for rel in COPY if rel != "ENVELOPE_POLICY.json"}
+            Env._shared = (root, os.path.join(pristine, "pkg"), src)
+        self.root, self.pristine, src = Env._shared
+        for rel, b in src.items():
+            open(os.path.join(self.root, rel), "wb").write(b)
         pkg = os.path.join(self.root, PKG_REL)
         if os.path.isdir(pkg):
             shutil.rmtree(pkg)
         shutil.copytree(self.pristine, pkg)
         shutil.rmtree(os.path.join(self.root, "cutover"), ignore_errors=True)
-        shutil.copy2(os.path.join(SRC_ROOT, "ENVELOPE_POLICY.json"), os.path.join(self.root, "ENVELOPE_POLICY.json"))
+        shutil.rmtree(os.path.join(self.root, ".git"), ignore_errors=True)
+        pol = os.path.join(self.root, "ENVELOPE_POLICY.json")
+        if os.path.islink(pol):
+            os.remove(pol)
+        open(pol, "wb").write(BASELINE)  # the baseline fixture, whatever the committed state is (F-03)
         self.E = load_module(os.path.join(self.root, "layer1", "envelope", "envelope_policy.py"))
-        self.baseline = open(os.path.join(self.root, "ENVELOPE_POLICY.json"), "rb").read()
+        self.S = load_module(os.path.join(self.root, "kit", "cutover", "verify_envelope_state.py"))
+        self.baseline = BASELINE
+        self.releases, self.blobs = [], {}
 
     def g5(self):
-        self.E._g5(os.path.join(self.root, PKG_REL))
-        from zpqc import g5, crypto  # noqa: E402  (the cutover build's, loaded by _g5)
+        """The cutover build's own crypto (test key generation and signing only)."""
+        root = os.path.join(self.root, PKG_REL)
+        if "zpqc" not in sys.modules:
+            sys.path.insert(0, root)
+        from zpqc import g5, crypto  # noqa: E402
+        if sys.path and sys.path[0] == root:
+            sys.path.pop(0)
         return g5, crypto
 
-    def chain(self, window=(1000, 2000), sign_with=None, rollback="ab" * 32):
+    def put(self, name, b):
+        os.makedirs(os.path.join(self.root, "cutover"), exist_ok=True)
+        open(os.path.join(self.root, "cutover", name), "wb").write(b)
+
+    def chain(self, window=(1000, 2000), at=None, sign_with=None, rollback="ab" * 32, ev=None, ev_ctx=None):
+        """A complete, valid activation: G5 test key, TBR, AR, CR, evidence, and the anchor release (fake)."""
         g5, crypto = self.g5()
         sk, pk = crypto.dsa_generate()
         self.sk, self.pk = sk, pk
@@ -78,51 +105,72 @@ class Env:
         ar = g5.make_ar(tbr, crypto.kid_of(pk), pkg, ver, rollback, "2026-12-20T00:00:00Z")
         cr = g5.make_record("activate", ar, hashlib.sha256(pkg).hexdigest(), rollback, window[0], window[1])
         sig = g5.sign_record(sign_with or sk, cr, g5.CTX_CUTOVER)
-        os.makedirs(os.path.join(self.root, "cutover"), exist_ok=True)
-        for n, b in (("AR.json", ar), ("TBR.json", tbr), ("CR.json", cr), ("CR.sig", sig)):
-            open(os.path.join(self.root, "cutover", n), "wb").write(b)
+        files = {rel: hashlib.sha256(open(os.path.join(self.root, rel), "rb").read()).hexdigest()
+                 for rel in self.E.BOUND_FILES}
+        evd = ev if ev is not None else {"purpose": "ZERVAN-PQC cutover evidence", "freeze_tag": "test",
+                                          "pqc_package_sha256": hashlib.sha256(pkg).hexdigest(), "files": files}
+        evb = self.E.jcs(evd)
+        evs = crypto.dsa_sign(sk, evb, ev_ctx or "ZERVAN-PQC-R3 G5 evidence")
+        for n, b in (("AR.json", ar), ("TBR.json", tbr), ("CR.json", cr), ("CR.sig", sig), ("EVIDENCE.json", evb),
+                     ("EVIDENCE.sig", evs)):
+            self.put(n, b)
         self.ar_sha = hashlib.sha256(ar).hexdigest()
-        return self.policy(activated=(window[0] + window[1]) // 2)
+        when = at if at is not None else (window[0] + window[1]) // 2
+        self.releases, self.blobs = [], {}
+        self.release("cutover-anchor-1", ANCHOR, when)
+        return self.policy(activated=when)
 
-    def rollback(self, window=(3000, 4000), at=3500, ctx=None, sign_with=None, action="rollback"):
-        """Write a Rollback Record for the current chain, sign it and switch the policy to the P-256 rollback form."""
-        g5, crypto = self.g5()
-        ar = open(os.path.join(self.root, "cutover", "AR.json"), "rb").read()
-        a = json.loads(ar)
-        rr = g5.make_record(action, ar, a["pqc_package_sha256"], a["rollback_package_sha256"], window[0], window[1])
-        sig = g5.sign_record(sign_with or self.sk, rr, ctx or g5.CTX_ROLLBACK)
-        open(os.path.join(self.root, "cutover", "RR.json"), "wb").write(rr)
-        open(os.path.join(self.root, "cutover", "RR.sig"), "wb").write(sig)
-        p = json.loads(open(os.path.join(self.root, "ENVELOPE_POLICY.json"), "rb").read())
-        p.update(active="P-256", disabled=[], rollback={"rollback_record": "cutover/RR.json",
-                                                         "rollback_signature": "cutover/RR.sig", "rolled_back_utc": at})
-        self.write(self.E.canonical(p))
+    def release(self, tag, names, when, immutable=True, draft=False):
+        assets = []
+        for n in names:
+            b = open(os.path.join(self.root, "cutover", n), "rb").read()
+            key = f"{tag}/{n}"
+            self.blobs[key] = b
+            assets.append({"name": n, "digest": "sha256:" + hashlib.sha256(b).hexdigest(), "url": key})
+        self.releases = [r for r in self.releases if r["tag_name"] != tag]
+        self.releases.append({"tag_name": tag, "draft": draft, "immutable": immutable, "published_at": iso(when),
+                              "assets": assets})
+
+    def download(self, asset):
+        return self.blobs[asset["url"]]
 
     def policy(self, activated, **over):
+        c = {k: "cutover/" + n for n, k in ANCHOR.items()}
+        c.update(offline_ar_sha256=self.ar_sha, anchor_release="cutover-anchor-1", activated_utc=activated)
         p = {"active": "PQC-R8", "disabled": ["ECDSA-SHA512", "P-256", "RSA-PSS-SHA512"],
-             "policy": "ZERVAN-ENVELOPE-POLICY-v1", "package": PKG_REL,
-             "cutover": {"anchor_record": "cutover/AR.json", "trust_bootstrap_record": "cutover/TBR.json",
-                         "cutover_record": "cutover/CR.json", "cutover_signature": "cutover/CR.sig",
-                         "offline_ar_sha256": self.ar_sha, "activated_utc": activated}}
+             "policy": "ZERVAN-ENVELOPE-POLICY-v1", "package": PKG_REL, "cutover": c}
         for k, v in over.items():
-            if k in p["cutover"]:
-                p["cutover"][k] = v
+            if k in c:
+                c[k] = v
             else:
                 p[k] = v
         self.write(self.E.canonical(p))
         return p
 
+    def rollback(self, window=(3000, 4000), at=3500, ctx=None, sign_with=None, action="rollback"):
+        g5, crypto = self.g5()
+        ar = open(os.path.join(self.root, "cutover", "AR.json"), "rb").read()
+        a = json.loads(ar)
+        rr = g5.make_record(action, ar, a["pqc_package_sha256"], a["rollback_package_sha256"], window[0], window[1])
+        sig = g5.sign_record(sign_with or self.sk, rr, ctx or g5.CTX_ROLLBACK)
+        self.put("RR.json", rr)
+        self.put("RR.sig", sig)
+        self.release("rollback-1", ("RR.json", "RR.sig"), at)
+        p = json.loads(open(os.path.join(self.root, "ENVELOPE_POLICY.json"), "rb").read())
+        p.update(active="P-256", disabled=[], rollback={"rollback_record": "cutover/RR.json",
+                                                         "rollback_signature": "cutover/RR.sig",
+                                                         "rollback_release": "rollback-1", "rolled_back_utc": at})
+        self.write(self.E.canonical(p))
+
     def write(self, raw: bytes):
         open(os.path.join(self.root, "ENVELOPE_POLICY.json"), "wb").write(raw)
+
+    def anchor_check(self):
+        return self.S.check(self.root, self.releases, self.download)
 
     def tools(self):
         return (load_module(os.path.join(self.root, "layer1", "compiler", "zervan_compiler.py")),
                 load_module(os.path.join(self.root, "kit", "layer1", "tools", "validate_envelope.py")))
-
-    def close(self):
-        pol = os.path.join(self.root, "ENVELOPE_POLICY.json")
-        if os.path.islink(pol):
-            os.remove(pol)
 
 
 def ec_key():
@@ -139,9 +187,6 @@ class EnvelopePolicy(unittest.TestCase):
         self.env = Env()
         self.E = self.env.E
 
-    def tearDown(self):
-        self.env.close()
-
     def refused_everywhere(self, why):
         R = self.env.root
         with self.assertRaises(self.E.PolicyError, msg=why):
@@ -152,9 +197,17 @@ class EnvelopePolicy(unittest.TestCase):
         with self.assertRaises(self.E.PolicyError, msg=why + " (no PQC either)"):
             self.E.require_pqc(R)
 
+    def anchor_fails(self, why):
+        res = self.env.anchor_check()
+        self.assertFalse(all(ok for _, ok in res), msg=f"anchor check passed: {why}: {res}")
+
+    def anchor_passes(self):
+        res = self.env.anchor_check()
+        self.assertTrue(all(ok for _, ok in res), msg=str([c for c, ok in res if not ok]))
+
     def test_T_ENV_01_baseline_is_p256(self):
-        """The committed policy is the P-256 baseline: classical allowed, ML-DSA envelopes refused."""
-        self.assertEqual(self.E.load(self.env.root)["active"], "P-256")
+        """The baseline is P-256: classical allowed, ML-DSA envelopes refused."""
+        self.assertEqual(self.E.load(self.env.root)["state"], "baseline")
         for alg in self.E.CLASSICAL:
             self.E.require_classical(alg, self.env.root)
         with self.assertRaises(self.E.PolicyError):
@@ -177,10 +230,10 @@ class EnvelopePolicy(unittest.TestCase):
             self.env.write(raw)
             self.refused_everywhere(f"altered baseline {raw[:40]!r}")
 
-    def test_T_ENV_04_verified_cutover_switches_to_pqc_and_disables_classical(self):
+    def test_T_ENV_04_verified_activation_switches_to_pqc_only(self):
         self.env.chain()
         R = self.env.root
-        self.assertEqual(self.E.load(R)["active"], "PQC-R8")
+        self.assertEqual(self.E.load(R)["state"], "activated")
         for alg in self.E.CLASSICAL:
             with self.assertRaises(self.E.PolicyError):
                 self.E.require_classical(alg, R)
@@ -190,54 +243,62 @@ class EnvelopePolicy(unittest.TestCase):
             self.E.pqc_verify_manifest(self.env.pk, body.replace(b'"x"', b'"y"'), sigobj, R)
 
     def test_T_ENV_05_broken_chain_refuses_everything(self):
-        """Every way the cutover chain can fail refuses all envelope operations; none falls back to P-256."""
-        g5, crypto = self.env.g5()
+        """Every way the activation chain can fail refuses all envelope operations; none falls back to P-256."""
         cases = []
-        self.env.chain()
-        good = self.env.ar_sha
 
         def case(why, fn):
+            self.env = Env()  # each case starts from a clean copy, so it is refused for its own reason only
+            self.E = self.env.E
             self.env.chain()
+            self.assertEqual(self.E.load(self.env.root)["state"], "activated", f"{why}: chain not valid before the change")
             fn()
             cases.append(why)
             self.refused_everywhere(why)
 
+        cut = lambda n: os.path.join(self.env.root, "cutover", n)  # noqa: E731
         case("offline AR hash differs", lambda: self.env.policy(1500, offline_ar_sha256="00" * 32))
-        case("AR altered", lambda: open(os.path.join(self.env.root, "cutover", "AR.json"), "ab").write(b" "))
-        case("TBR altered", lambda: open(os.path.join(self.env.root, "cutover", "TBR.json"), "ab").write(b" "))
-        case("CR altered", lambda: open(os.path.join(self.env.root, "cutover", "CR.json"), "ab").write(b" "))
-        case("signature altered", lambda: open(os.path.join(self.env.root, "cutover", "CR.sig"), "r+b").write(b"\x00\x01"))
+        case("AR altered", lambda: open(cut("AR.json"), "ab").write(b" "))
+        case("TBR altered", lambda: open(cut("TBR.json"), "ab").write(b" "))
+        case("CR altered", lambda: open(cut("CR.json"), "ab").write(b" "))
+        case("signature altered", lambda: open(cut("CR.sig"), "r+b").write(b"\x00\x01"))
         case("activation time before the window", lambda: self.env.policy(999))
         case("activation time after the window", lambda: self.env.policy(2001))
         case("cutover build file changed", lambda: open(os.path.join(self.env.root, PKG_REL, "zpqc", "session.py"),
                                                        "a").write("\n"))
         case("cutover build G5 verifier changed", lambda: open(os.path.join(self.env.root, PKG_REL, "zpqc", "g5.py"),
                                                               "a").write("\n"))
-        case("P-256 not listed as disabled",
-             lambda: self.env.policy(1500, disabled=["ECDSA-SHA512", "RSA-PSS-SHA512"]))
+        def swap_package():
+            pk = os.path.join(self.env.root, PKG_REL)
+            f = os.path.join(pk, "zpqc", "session.py")
+            open(f, "a").write("\n")
+            new = hashlib.sha256(open(f, "rb").read()).hexdigest()
+            sums = os.path.join(pk, "SHA256SUMS.txt")
+            lines = [(new + "  zpqc/session.py") if ln.endswith("  zpqc/session.py") else ln
+                     for ln in open(sums, encoding="utf-8").read().splitlines()]
+            open(sums, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
+        case("cutover build replaced consistently (file and its SHA256SUMS line)", swap_package)
+        case("P-256 not listed as disabled", lambda: self.env.policy(1500, disabled=["ECDSA-SHA512", "RSA-PSS-SHA512"]))
         case("other package named", lambda: self.env.policy(1500, package="candidates/pqc-r8"))
         case("extra policy field", lambda: self.env.policy(1500, note="x"))
         case("record path outside the repository", lambda: self.env.policy(1500, cutover_signature="../CR.sig"))
+        case("anchor release name not an anchor", lambda: self.env.policy(1500, anchor_release="v52.0.0"))
         case("policy not canonical", lambda: self.env.write(open(os.path.join(self.env.root, "ENVELOPE_POLICY.json"),
                                                                  "rb").read().replace(b",", b", ")))
-        self.assertEqual(len(cases), 14)
-        self.assertTrue(good)
+        self.assertEqual(len(cases), 16)
 
     def test_T_ENV_06_signed_by_another_key(self):
-        """A CR signed by any key other than the one in the anchored TBR is refused."""
         g5, crypto = self.env.g5()
         other, _ = crypto.dsa_generate()
         self.env.chain(sign_with=other)
         self.refused_everywhere("CR signed by a key that is not the anchored G5 key")
 
     def test_T_ENV_07_wired_tools_follow_the_policy(self):
-        """The manifest signer (layer1 compiler) and the envelope validator (kit) work under P-256 and refuse after cutover."""
-        import hashlib as h
         from cryptography.hazmat.primitives import hashes
         from cryptography.hazmat.primitives.asymmetric import ec
         k, priv, pub = ec_key()
         comp, val = self.env.tools()
-        digest = h.sha512(b"payload").digest()
+        digest = hashlib.sha512(b"payload").digest()
         res, _ = comp.sign_sha512_digest(digest, "ECDSA-SHA512", priv)
         self.assertEqual(res.alg, "ECDSA-SHA512")
         sig = k.sign(b"payload", ec.ECDSA(hashes.SHA512()))
@@ -265,19 +326,15 @@ class EnvelopePolicy(unittest.TestCase):
             comp.sign_sha512_digest(hashlib.sha512(b"x").digest(), "RSA-PSS-SHA512", priv)
 
     def test_T_ENV_09_cutover_cannot_be_undone_by_restoring_the_baseline(self):
-        """After a cutover, the baseline bytes are refused, with or without the cutover/ folder still present."""
         self.env.chain()
         self.env.write(self.env.baseline)
         self.refused_everywhere("baseline restored while cutover/ exists")
 
     def test_T_ENV_10_signed_rollback_restores_p256(self):
-        """A Rollback Record signed with the G5 key under the rollback context, inside its window, brings P-256 back;
-        PQC is then refused. Wrong context, wrong key, wrong action or a time outside the window: refused everywhere."""
         R = self.env.root
         self.env.chain()
         self.env.rollback()
-        pol = self.E.load(R)
-        self.assertEqual((pol["active"], pol.get("rolled_back")), ("P-256", True))
+        self.assertEqual(self.E.load(R)["state"], "rolled_back")
         for alg in self.E.CLASSICAL:
             self.E.require_classical(alg, R)
         with self.assertRaises(self.E.PolicyError):
@@ -290,13 +347,11 @@ class EnvelopePolicy(unittest.TestCase):
                         ("time before the window", {"at": 2999}),
                         ("time after the window", {"at": 4001})):
             self.env.chain()
+            self.assertEqual(self.E.load(R)["state"], "activated")
             self.env.rollback(**kw)
             self.refused_everywhere("rollback " + why)
 
     def test_T_ENV_11_history_remembers_a_cutover(self):
-        """In a Git work tree, deleting cutover/ and restoring the baseline does not undo a cutover: cutover/CR.json in
-        HEAD's history is enough to refuse the baseline."""
-        import subprocess
         R = self.env.root
         g = lambda *a: subprocess.run(["git", "-C", R, "-c", "user.name=t", "-c", "user.email=t@t", *a],  # noqa: E731
                                       capture_output=True, text=True, check=True)
@@ -315,6 +370,129 @@ class EnvelopePolicy(unittest.TestCase):
             self.refused_everywhere("baseline restored and cutover/ deleted, but the cutover is in history")
         finally:
             shutil.rmtree(os.path.join(R, ".git"), ignore_errors=True)
+
+    def test_T_ENV_12_verification_never_runs_cutover_code(self):
+        """V0 before execution (F-01): load() verifies an activation, and refuses a tampered verifier, without ever
+        importing the cutover build's code (checked in a fresh interpreter)."""
+        self.env.chain()
+        probe = ("import importlib.util,sys\n"
+                 "s=importlib.util.spec_from_file_location('e',sys.argv[1]);m=importlib.util.module_from_spec(s)\n"
+                 "s.loader.exec_module(m)\n"
+                 "try:\n r=m.load(sys.argv[2])['state']\nexcept Exception as e:\n r='REFUSED'\n"
+                 "print(r, any(k=='zpqc' or k.startswith('zpqc.') for k in sys.modules))\n")
+        run = lambda: subprocess.run([sys.executable, "-I", "-B", "-c", probe,  # noqa: E731
+                                      os.path.join(self.env.root, "layer1", "envelope", "envelope_policy.py"),
+                                      self.env.root], capture_output=True, text=True).stdout.split()
+        self.assertEqual(run(), ["activated", "False"])
+        open(os.path.join(self.env.root, PKG_REL, "zpqc", "g5.py"), "a").write("\nraise SystemExit('executed')\n")
+        self.assertEqual(run(), ["REFUSED", "False"])
+
+    def test_T_ENV_13_signing_uses_only_the_authenticated_package(self):
+        """Loaded-module provenance (F-01): signing refuses if any loaded zpqc module is not from the cutover build."""
+        self.env.chain()
+        fake = tempfile.mkdtemp(prefix="fakezpqc_")
+        os.makedirs(os.path.join(fake, "zpqc"))
+        open(os.path.join(fake, "zpqc", "__init__.py"), "w").write("")
+        try:
+            sys.modules["zpqc.intruder"] = load_module(os.path.join(fake, "zpqc", "__init__.py"))
+            with self.assertRaises(self.E.PolicyError):
+                self.E.pqc_sign_manifest({"a": 1}, self.env.sk, self.env.pk, self.env.root)
+        finally:
+            sys.modules.pop("zpqc.intruder", None)
+            shutil.rmtree(fake, ignore_errors=True)
+        body, sigobj = self.E.pqc_sign_manifest({"a": 1}, self.env.sk, self.env.pk, self.env.root)
+        self.assertTrue(self.E.pqc_verify_manifest(self.env.pk, body, sigobj, self.env.root))
+
+    def test_T_ENV_14_evidence_binds_the_qualified_code(self):
+        """Evidence (F-05): the signed evidence must name the cutover build and match the policy module, the wired
+        tools and the anchor checker; otherwise nothing is allowed."""
+        for rel in self.E.BOUND_FILES:
+            self.env.chain()
+            self.assertEqual(self.E.load(self.env.root)["state"], "activated")
+            open(os.path.join(self.env.root, rel), "a").write("\n# changed\n")
+            self.refused_everywhere(f"{rel} changed after the evidence was signed")
+            Env()  # restore the files
+        self.env.chain(ev={"purpose": "ZERVAN-PQC cutover evidence", "freeze_tag": "t", "pqc_package_sha256": "00" * 32,
+                           "files": {}})
+        self.refused_everywhere("evidence for another package")
+        self.env.chain(ev_ctx="ZERVAN-PQC-R3 G5 cutover")
+        self.refused_everywhere("evidence signed under the cutover context")
+        self.env.chain()
+        os.remove(os.path.join(self.env.root, "cutover", "EVIDENCE.sig"))
+        self.refused_everywhere("evidence signature missing")
+
+    def test_T_ENV_15_anchor_check_against_immutable_releases(self):
+        """Independent anchor (F-02, F-06): the committed state must match published immutable releases."""
+        self.anchor_passes()  # baseline, no releases
+        self.env.chain()
+        self.anchor_passes()
+
+        def mutate(why, fn):
+            self.env.chain()
+            self.anchor_passes()  # valid before the change
+            fn(self.env.releases[0])
+            self.anchor_fails(why)
+
+        mutate("release missing", lambda r: self.env.releases.clear())
+        mutate("release not immutable", lambda r: r.update(immutable=False))
+        mutate("release is a draft", lambda r: r.update(draft=True))
+        mutate("asset digest differs", lambda r: r["assets"][0].update(digest="sha256:" + "0" * 64))
+        mutate("downloaded bytes differ", lambda r: self.env.blobs.update({r["assets"][1]["url"]: b"x"}))
+        mutate("asset missing", lambda r: r["assets"].pop())
+        mutate("extra asset", lambda r: r["assets"].append({"name": "x", "digest": "sha256:" + "0" * 64, "url": "x"}))
+        mutate("publish time differs from the recorded time", lambda r: r.update(published_at=iso(1600)))
+        mutate("a later rollback release exists", lambda r: self.env.releases.append(
+            dict(r, tag_name="rollback-9", published_at=iso(1900), assets=[])))
+        self.env.chain()
+        self.env.write(self.env.baseline)
+        shutil.rmtree(os.path.join(self.env.root, "cutover"))
+        self.anchor_fails("baseline committed while an anchor release exists")
+        self.env.chain()
+        self.env.rollback()
+        self.anchor_passes()
+        self.env.releases = [r for r in self.env.releases if r["tag_name"] != "rollback-1"]
+        self.anchor_fails("rollback release missing")
+        self.env.chain()
+        self.env.rollback()
+        self.env.release("cutover-anchor-2", ANCHOR, 3600)
+        self.anchor_fails("rollback is not the latest transition")
+
+    def test_T_ENV_16_parity_with_the_cutover_build(self):
+        """The existing environment's canonical form and key id equal R8's, and its verdicts agree with R8's own
+        g5.verify_activation on valid and broken chains."""
+        g5, crypto = self.env.g5()
+        from zpqc import enc  # noqa: E402
+        for obj in ({"b": 1, "a": "x", "é": [1, "y", None, True]}, {"z": {"y": [], "x": 0}}):
+            self.assertEqual(self.E.jcs(obj), enc.canonical_json(obj))
+        for _ in range(3):
+            _, pk = crypto.dsa_generate()
+            self.assertEqual(self.E.kid_of(pk), crypto.kid_of(pk))
+        R = self.env.root
+        cut = lambda n: open(os.path.join(R, "cutover", n), "rb").read()  # noqa: E731
+
+        def r8(at):
+            pkg = open(os.path.join(R, PKG_REL, "SHA256SUMS.txt"), "rb").read()
+            ver = open(os.path.join(R, PKG_REL, "zpqc", "g5.py"), "rb").read()
+            try:
+                g5.verify_activation(offline_ar_sha256=self.env.ar_sha, ar=cut("AR.json"), tbr=cut("TBR.json"),
+                                     pkg=pkg, verifier=ver, record=cut("CR.json"), sig=cut("CR.sig"), now=at)
+                return True
+            except Exception:
+                return False
+
+        def ours():
+            try:
+                self.E.load(R)
+                return True
+            except self.E.PolicyError:
+                return False
+
+        for at in (1500, 999, 2001):
+            self.env.chain(at=at)
+            self.assertEqual(ours(), r8(at), f"verdicts differ at {at}")
+        self.env.chain()
+        open(os.path.join(R, "cutover", "CR.sig"), "r+b").write(b"\x00\x01")
+        self.assertEqual((ours(), r8(1500)), (False, False))
 
 
 def main():
