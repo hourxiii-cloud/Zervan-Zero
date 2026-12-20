@@ -61,10 +61,11 @@ it wrote; stop at the first error. Until step 11 the policy stays at the P-256 b
 1. Open a new Codespace on `hourxiii-cloud/Zervan-Zero`, branch `main` (green Code button, Codespaces tab, Create
    codespace on main). In its terminal:
    ```
-   git checkout -b cutover && python3 -m pip install -q -r requirements.txt && gh --version && rustc --version
+   git checkout -b cutover
+   python3 -m pip install -q -r requirements.txt && gh --version && rustc --version
    ```
-   It must print a `gh` version and `rustc 1.97.0`. If it says `gh: command not found` (a Codespace made before the
-   devcontainer included the GitHub CLI), install it, then run step 1 again:
+   The second line must print a `gh` version and `rustc 1.97.0`. If it says `gh: command not found` (a Codespace made
+   before the devcontainer included the GitHub CLI), install it, then run the second line again:
    ```
    sudo mkdir -p -m 755 /etc/apt/keyrings && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null && sudo apt-get update -q && sudo apt-get install -y gh
    ```
@@ -164,11 +165,12 @@ be the latest transition. In a Codespace on `main`, on a new branch, with the pr
 (`stage-abort` downloads the six anchor files from the release if `cutover/` is gone, and checks them against it if
 it is there):
 
-1. Run ceremony steps 1 and 2 (branch name `abort` instead of `cutover`). Make a `.g5` folder (`mkdir .g5`) and
-   upload into it (Explorer, drag in, or right-click Upload) one sealed G5 copy and `TBR.json`; get `AR.json` with
-   `gh release download cutover-anchor-1 -p AR.json -D .g5`.
+1. Run ceremony steps 1 and 2 (branch name `abort` instead of `cutover`). Make the `.g5` folder (`mkdir -p .g5`;
+   fine if it already exists) and upload into it (Explorer, drag in, or right-click Upload) one sealed G5 copy and
+   `TBR.json`; get `AR.json` and name the copy you uploaded (copy 1 or copy 2):
+   `gh release download cutover-anchor-1 -p AR.json -D .g5 --clobber && K=$(ls .g5/zervan_g5_copy[12].txt | head -n1) && echo $K`
 2. `python3 -I -B kit/cutover/g5_tool.py make-abort --ar .g5/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out .g5/ABORT.json`
-3. `python3 -I -B kit/cutover/g5_tool.py sign --kind abort --key .g5/zervan_g5_copy1.txt --tbr .g5/TBR.json --in .g5/ABORT.json --out .g5/ABORT.sig`
+3. `python3 -I -B kit/cutover/g5_tool.py sign --kind abort --key "$K" --tbr .g5/TBR.json --in .g5/ABORT.json --out .g5/ABORT.sig`
 4. Type the AR SHA-256 from paper:
    `python3 -I -B kit/cutover/g5_tool.py stage-abort --release cutover-anchor-1 --offline-ar-sha256 <AR SHA-256 from paper> --abort .g5/ABORT.json --abort-sig .g5/ABORT.sig`
 5. Publish the abort release (the two commands it prints), then
@@ -187,9 +189,10 @@ rollback", published as an immutable release, at a time inside its signed window
 verifying. In a Codespace on `main`, after ceremony steps 1 and 2 (branch name `rollback` instead of `cutover`):
 
 1. `python3 -I -B kit/cutover/g5_tool.py make-rr --ar cutover/AR.json --not-before $(date -u +%Y-%m-%dT%H:%M:%SZ) --not-after $(date -u -d '+24 hour' +%Y-%m-%dT%H:%M:%SZ) --out /tmp/RR.json`
-2. Make a `.g5` folder (`mkdir .g5`), upload one sealed G5 copy into it (Explorer, drag in, or right-click Upload),
-   then:
-   `python3 -I -B kit/cutover/g5_tool.py sign --kind rollback --key .g5/zervan_g5_copy1.txt --tbr cutover/TBR.json --in /tmp/RR.json --out /tmp/RR.sig`
+2. Make the `.g5` folder (`mkdir -p .g5`; fine if it already exists), upload one sealed G5 copy into it (Explorer,
+   drag in, or right-click Upload), name it (copy 1 or copy 2), then sign:
+   `K=$(ls .g5/zervan_g5_copy[12].txt | head -n1) && echo $K`
+   `python3 -I -B kit/cutover/g5_tool.py sign --kind rollback --key "$K" --tbr cutover/TBR.json --in /tmp/RR.json --out /tmp/RR.sig`
 3. `python3 -I -B kit/cutover/g5_tool.py stage-rollback --rr /tmp/RR.json --rr-sig /tmp/RR.sig`
 4. Publish the rollback release (the two commands it prints), then
    `python3 -I -B kit/cutover/g5_tool.py finish-rollback --release rollback-1`
