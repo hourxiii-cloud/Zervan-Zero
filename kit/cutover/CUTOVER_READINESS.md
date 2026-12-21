@@ -48,6 +48,10 @@ commit, and a `git archive` zip of it is attached to that release as an asset. T
 
 ## Ceremony (after the freeze, criteria 3-6 ruled and Seat B PASS)
 
+**Performed 2026-12-20** by the Human Gate: anchor `cutover-anchor-1` published 21:03:37Z, PR #41 merged as
+`e97de86`, `v52.0.0` published 21:35:07Z; PQC-R8 active, P-256 off. The full record is in
+`docs/PQC_V52_ENGINEERING.md`, section 7. The steps below stay as the reference procedure.
+
 The freeze is done (Human Gate, 2026-12-20): immutable release `v52.0.0-rc.6` on `c8b7026`, with the rollback
 package `zervan-zero-c8b7026.zip`, SHA-256 `6b1dbe78befb8c6658be36cf41367cca75dbe82f34fe0dc36c6c32ebc1fa8a91`
 (verified file by file against `c8b7026` before publishing).
@@ -63,9 +67,11 @@ it wrote; stop at the first error. Until step 11 the policy stays at the P-256 b
    codespace on main). In its terminal:
    ```
    git checkout -b cutover
-   python3 -m pip install -q -r requirements.txt && gh --version && rustc --version
+   python3 -m venv /tmp/venv && /tmp/venv/bin/python -m pip install -q -r requirements.txt && source /tmp/venv/bin/activate && python3 -I -c "from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey;print('ok')" && gh --version && rustc --version
    ```
-   The second line must print a `gh` version and `rustc 1.97.0`. If it says `gh: command not found` (a Codespace made
+   The second line must print `ok`, a `gh` version and `rustc 1.97.0`, and the prompt then shows `(venv)`. The
+   virtual environment is required: the tools run as `python3 -I`, which ignores the per-user package folder where a
+   plain `pip install` puts `cryptography` in a Codespace (found at step 9 of the 2026-12-20 ceremony). If it says `gh: command not found` (a Codespace made
    before the devcontainer included the GitHub CLI), install it, then run the second line again:
    ```
    sudo mkdir -p -m 755 /etc/apt/keyrings && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null && sudo apt-get update -q && sudo apt-get install -y gh
