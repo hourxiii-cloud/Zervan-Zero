@@ -19,10 +19,10 @@ v52.0.0).
 | Path | Status | Contents |
 |---|---|---|
 | `core/` | FROZEN-CURRENT | Zero R1 instantiation package, unchanged: 12 files, byte-identical to the R8-pinned archive (`c2658a1f…fdc48`) |
-| `layer1/` | SLIM CANDIDATE (Human Gate review) | 685 files: the Layer 1 system Zervan runs, taken from the frozen Layer 1 rebuilt spine plus the corrections listed below |
+| `layer1/` | SLIM CANDIDATE (Human Gate review) | 686 files: the 685 of the slim selection (the Layer 1 system Zervan runs, taken from the frozen Layer 1 rebuilt spine plus the corrections listed below) and `layer1/envelope/envelope_policy.py`, added by the PQC cutover (PR #39) |
 | `candidates/pqc-r8/` | FROZEN (tag `v52.0.0-rc.5`), not canon | PQC R8, byte-identical to the tagged tree |
 | `candidates/genesis-transport-r3/` | FROZEN (tag `gtx-revB-r3`), not canon | Genesis Transport R3, byte-identical to the tagged tree |
-| `candidates/pqc-r8-cutover/` | ACTIVE (v52.0.0), not canon | The cutover build: frozen PQC R8 with the master gate key fingerprint pinned, nothing else changed (`SHA256SUMS.txt` `ab8bd371…f871e`) |
+| `candidates/pqc-r8-cutover/` | ACTIVE (v52.0.0), not canon | The cutover build: frozen PQC R8 whose only functional change is the pinned master gate key fingerprint; the matching test, a build note, its evidence and its sums also differ (`SHA256SUMS.txt` `ab8bd371…f871e`; proven by `kit/cutover/check_cutover_build.py`) |
 | `ENVELOPE_POLICY.json`, `cutover/` | ACTIVE (v52.0.0) | The signed envelope state (PQC-R8) and the six G5 records it rests on; anchored in release `cutover-anchor-1` |
 | `docs/` | Documentation | Instantiation guide, module and tool guide, PQC v52.0.0 engineering record |
 | `kit/` | Verification kit | Tests and validators for `layer1/` (290 files, mirrored paths), test vectors, `verify_slim.py`, `tools/` |

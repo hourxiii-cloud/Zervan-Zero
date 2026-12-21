@@ -50,8 +50,11 @@ Then:
 git clone https://github.com/hourxiii-cloud/Zervan-Zero.git && cd Zervan-Zero
 python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt jsonschema==4.26.0 && source .venv/bin/activate
 ```
-Always a full clone. A shallow clone (`--depth`) makes the envelope state indeterminate and every envelope operation
-is refused (see `docs/MODULES.md`, envelope policy).
+Always a full clone: complete qualification needs it (step 1 checks it). Git history is what the envelope module
+uses to decide the baseline and abort states: with baseline bytes, a shallow clone (`--depth`) or a copy without
+`.git` is indeterminate and every envelope operation is refused, and an abort cannot be accepted without complete
+history. The activated (and rolled-back) state verifies from its signed records alone, so on today's `main` a
+shallow clone or an extracted copy still loads as activated (see `docs/MODULES.md`, envelope policy).
 
 ## 2. Instantiate (the POST)
 
@@ -73,7 +76,8 @@ audit; see `docs/MODULES.md`); CI runs all of them on every tag.
 ### The receipt
 Record, for the commit you ran: the full SHA, step 2-6 verdicts and any non-PASS line verbatim. The v52.0.0
 instantiation receipt (Seat C, fresh full clone of `e97de86`, 2026-12-20) read:
-- envelope state 12/12 PASS, activated (PQC-R8), anchor `cutover-anchor-1` published and immutable, latest transition;
+- envelope state 12/12 PASS (the anchor checker's 12 checks, the first of which is the offline verification),
+  activated (PQC-R8), anchor `cutover-anchor-1` published and immutable, latest transition;
 - `SLIM ZERO: PASS` (1,018 files; pqc-r8 62/62; genesis-transport-r3 25/25; observers 10/10; regression 1,814/1,814
   and 25/25; core equal to the R8 pin; repository unchanged);
 - cutover qualification PASS (20 PASS / 0 FAIL / 2 NOT RUN / 1 NOT IMPLEMENTED, the frozen build's own record;
@@ -88,8 +92,9 @@ A different result on the same commit is a finding: stop and report it, do not r
 ```
 python3 -I -B -c "import importlib.util as u;s=u.spec_from_file_location('e','layer1/envelope/envelope_policy.py');m=u.module_from_spec(s);s.loader.exec_module(m);print(m.load('.'))"
 ```
-Prints the verified state, e.g. `{'active': 'PQC-R8', 'state': 'activated', ...}`. Any tampering, a missing record,
-a shallow clone or no Git refuses with a `PolicyError` instead of guessing.
+Prints the verified state, e.g. `{'active': 'PQC-R8', 'state': 'activated', ...}`. Any tampering or a missing record
+refuses with a `PolicyError` instead of guessing; so does a baseline or abort state whose Git history cannot be
+established.
 
 ### Sign and verify with ML-DSA-65 (PQC-R8)
 The envelope module exposes the policy-enforced signing path while PQC-R8 is active (the candidate package's own

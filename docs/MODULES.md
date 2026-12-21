@@ -90,7 +90,7 @@ survives; audit records what fails.
 | State | Suite allowed | How it is reached |
 |---|---|---|
 | verified baseline | P-256 (ECDSA/RSA) | the exact baseline bytes, no `cutover/`, complete Git history with nothing under `cutover/` ever |
-| indeterminate | none | baseline bytes without established history (no Git, shallow clone, nested copy, Git error) |
+| indeterminate | none | baseline bytes without established history (no Git, shallow clone, nested copy, Git error); an abort likewise needs complete history. The activated and rolled-back states verify from their signed records without Git history |
 | **activated (current)** | **PQC-R8 (ML-DSA-65) only** | a G5-signed Cutover Record anchored in an immutable release, verified RT5 → V0 → V1 → V2 → V3 plus signed evidence |
 | rolled back | P-256 | a G5-signed Rollback Record in its own immutable release, with the cutover chain still verifying |
 | aborted | P-256 | a G5-signed Abort Record for an anchor published but never activated; refused once any commit had PQC-R8 active |
