@@ -134,9 +134,10 @@ Layer 1 has its own initialization contract: read `layer1/VERSION`, `layer1/VERS
 entry, registered dependencies, admissions, receipts); stop on missing evidence, failed verification or contradictory
 identity (`layer1/README.md`). Its guides: `layer1/docs/USER_MANUAL.md`, `ARCHITECTURE_GUIDE.md`,
 `DEVELOPER_GUIDE.md`, `AUDIT_GUIDE.md`, `OPERATIONS_GUIDE.md`. Layer 1 does not need `kit/`, which only proves it.
-Envelope operations (signing or verifying) need the whole repository: the root `ENVELOPE_POLICY.json`, `cutover/`,
-the cutover build and the Git history. A copy of `layer1/` on its own finds no policy and refuses every envelope
-operation (fail-closed by design).
+Envelope operations (signing or verifying) need the root `ENVELOPE_POLICY.json` and the verification dependencies
+that apply to its state (in the activated state, `cutover/` and the cutover build). Complete Git history is
+additionally required for baseline and abort decisions. A copy of `layer1/` on its own lacks the policy and refuses
+every envelope operation (fail-closed by design).
 
 ### Bootstrap the core
 `core/ZERVAN_ZERO_RevB_Instantiation_Candidate_2026-12-01/START.md`: read `ZERO_REGISTER.json`, then

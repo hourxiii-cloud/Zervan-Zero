@@ -173,4 +173,4 @@ Release immutability is enabled: a published release's tag and assets can never 
 
 ### Repository protection
 `main` is protected: no force pushes, no deletion, for administrators too. The envelope module reads `main`'s
-history, so this is part of the trust chain.
+history for its baseline and abort decisions, so this is part of the trust chain.
