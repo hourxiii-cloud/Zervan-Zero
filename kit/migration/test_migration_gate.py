@@ -573,6 +573,20 @@ check("module unit: first line of the module is covered", _mu("import os\ndef g(
 check("module unit: line right after a definition is covered", _mu("def g():\n    return 1\nX = 2\n") != _mu("def g():\n    return 1\nX = 3\n"))
 check("module unit: a definition's own body is not part of it", _mu("def g():\n    return 1\nX = 2\n") == _mu("def g():\n    return 5\nX = 2\n"))
 
+# golden values computed by hand, not by the code under test
+_src = b"import os\n\n@deco\ndef f():\n    return 1\nX = 2\nif True:\n    def g():\n        pass\nclass C:\n    def m(self):\n        pass\n"
+_skel = b"import os\n\n\x00DEF f\nX = 2\nif True:\n\x00DEF g\n\x00DEF C\n"
+_d = G.enumerate_defs(_src)
+check("golden: module unit = exact bytes outside outermost definitions, with ordered markers",
+      _d["<module>"][0] == hashlib.sha256(_skel).hexdigest())
+check("golden: definition body = exact bytes from the decorator line to the last line",
+      _d["f"][0] == hashlib.sha256(b"@deco\ndef f():\n    return 1\n").hexdigest()
+      and _d["C.m"][0] == hashlib.sha256(b"    def m(self):\n        pass\n").hexdigest()
+      and _d["g"][0] == hashlib.sha256(b"    def g():\n        pass\n").hexdigest())
+check("golden: exactly these units", sorted(_d) == ["<module>", "C", "C.m", "f", "g"])
+check("deleting a subscript or attribute does not crash reference analysis",
+      G._py_refs(b"d = {}\ndel d['k']\nclass A:\n    pass\na = A()\ndel a.x\n", "x.py")[0] == set())
+
 # connectivity edges seen on the real tree
 def _conn(files_, rel_, qual_):
     d = tempfile.mkdtemp(); build(d, files_); ix = G.scan_zero(d)
@@ -606,6 +620,10 @@ check("artifact absent with a same-name file of other content elsewhere -> F4 (n
       {f["class"][:3].strip() for f in rep_["failures"]} == {"F4"})
 rep_ = run(req_edit=lambda req: [r.update(body_sha256="", ambiguous_candidates=["x"]) for r in req if r["qualname"] == "scale"])
 check("ambiguous version detail names the ruling", "version ruling required" in rep_["failures"][0]["detail"])
+rep_ = run(mutate=write("data/table.bin", "older central version\n"),
+           req_edit=lambda req: [r.update(superseded_sha256=[sha("older central version\n")]) for r in req if r["path"] == "data/table.bin"])
+check("artifact carrying a superseded Central version -> F11",
+      [f["class"][:3].strip() for f in rep_["failures"]] == ["F11"])
 rep_ = run(mutate=write("data/table.bin", "tampered at its placement\n"))
 check("artifact wrong at its own placement -> F3 with the file's hash as evidence",
       [(f["class"][:3].strip(), f["evidence"]) for f in rep_["failures"]]
@@ -742,7 +760,8 @@ try:
     gitrun(_g, "merge", "-q", "--no-ff", "-m", "merge feature", "feature", date="2026-01-04T06:00:00")
     build(_g, {"merged.py": "def mg():\n    return 'after merge'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "post", date="2026-01-04T07:00:00")
     os.remove(os.path.join(_g, "dup1.zip")); build(_g, {"dup3.zip": nested_zip(1, "zipped.sh", "echo zipped\n")})
-    build(_g, {"source/amb.txt": "version x\n", "payload/amb.txt": "version y\n"})
+    # git blob order and SHA-256 order disagree for these two contents, so an unsorted candidate list is visible
+    build(_g, {"source/amb.txt": "version x12\n", "payload/amb.txt": "version y12\n"})
     gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "memo + ambiguous", date="2026-01-04T08:00:00")
     build(_g, {"gone.md": "temporary\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c4", date="2026-01-05T00:00:00")
     os.remove(os.path.join(_g, "gone.md")); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c5", date="2026-01-06T00:00:00")
@@ -800,11 +819,33 @@ try:
     check("register: identical archive met again at HEAD under a new name still yields its units at HEAD",
           reg.get("zipped.sh::<script>", {}).get("owner") == "99 Unplaced")
     _amb = reg.get("amb.txt::<artifact>", {})
-    _first = "source/amb.txt" if sha("version x\n") < sha("version y\n") else "payload/amb.txt"
+    _first = "source/amb.txt" if sha("version x12\n") < sha("version y12\n") else "payload/amb.txt"
     check("register: ambiguous unit at different paths -> its location is the first candidate's",
           _amb.get("body_sha256") == "" and _amb.get("central_location") == _first
-          and _amb.get("ambiguous_candidates") == sorted([sha("version x\n"), sha("version y\n")]), str(_amb.get("central_location")))
-    _recs = json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))["required"]
+          and _amb.get("ambiguous_candidates") == sorted([sha("version x12\n"), sha("version y12\n")]), str(_amb.get("central_location")))
+    _raw2 = json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))
+    _amb_ids = sorted(i for i, r_ in reg.items() if r_.get("body_sha256") == "")
+    check("register: summary and report list exactly the ambiguous records",
+          _raw2["summary"]["ambiguous"] == len(_amb_ids) == len(rep_r["ambiguous"]) > 0
+          and sorted(a_["identity"] for a_ in rep_r["ambiguous"]) == _amb_ids)
+    check("register report: each ambiguous candidate carries its locations",
+          all(set(c_) == {"frontier_commits", "at_central_head", "locations"} and c_["locations"]
+              for a_ in rep_r["ambiguous"] for c_ in a_["candidates"].values()))
+    _raw2 = json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))
+    _recs = _raw2["required"]
+    check("register file: header keys written in sorted order, required list last",
+          [k for k in _raw2 if k != "required"] == sorted(k for k in _raw2 if k != "required") and list(_raw2)[-1] == "required")
+    _v1, _v2 = G.sha(b"def f():\n    return 1\n"), G.sha(b"def f():\n    return 2\n")
+    check("golden: complete record of a normal unit (every field)", {k: v for k, v in reg["m.py::f"].items()} == {
+        "identity": "m.py::f", "path": "m.py", "qualname": "f", "kind": "def", "owner": "03 Test stage", "artifact": False,
+        "versions": 2, "central_location": "m.py", "body_sha256": _v2, "superseded_sha256": [_v1], "executable": False},
+        json.dumps(reg["m.py::f"])[:200])
+    _a = reg["doc.md::<artifact>"]
+    check("golden: complete record of an ambiguous unit (every field)", set(_a) == {
+        "identity", "path", "qualname", "kind", "owner", "artifact", "versions", "central_location", "body_sha256",
+        "superseded_sha256", "ambiguous_candidates", "detail"} and _a["body_sha256"] == "" and _a["superseded_sha256"] == []
+        and _a["ambiguous_candidates"] == sorted([sha("side\n"), sha("main\n")]) and _a["versions"] == 3
+        and "Human Gate version ruling required" in _a["detail"], json.dumps(_a)[:200])
     check("register file: every record's keys are written in sorted order", _recs and all(list(r) == sorted(r) for r in _recs))
     check("register: canonical path reached from several originals is reported",
           sorted(rep_r["path_map_multi_origin"].get("tie.txt", [])) == ["payload/tie.txt", "source/tie.txt"])
