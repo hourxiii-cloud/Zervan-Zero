@@ -106,9 +106,17 @@ def read_bounded(path, limit):
     /dev/zero or a huge file can no longer exhaust the job)."""
     if not regular(path):
         return None
-    with open(path, "rb") as fh:
-        data = fh.read(limit + 1)
-    return None if len(data) > limit else data
+    parts, n = [], 0
+    with open(path, "rb") as fh:                # chunked: read(limit) would reserve `limit` bytes even for a tiny file
+        while True:
+            chunk = fh.read(1 << 20)
+            if not chunk:
+                break
+            n += len(chunk)
+            if n > limit:
+                return None
+            parts.append(chunk)
+    return b"".join(parts)
 
 
 def units(path):

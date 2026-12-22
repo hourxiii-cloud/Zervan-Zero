@@ -945,6 +945,14 @@ with open(p_, "wb") as fh:
 check("R8-04 a file over the size bound is not read whole", G.read_bounded(p_, G.MAX_UNIT_BYTES) is None)
 check("R8-04 a file at the bound is read", G.read_bounded(p_, G.MAX_UNIT_BYTES + 1) is not None)
 shutil.rmtree(big)
+_probe2 = ("import resource, sys; resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30)); sys.path.insert(0, sys.argv[1]);"
+           "import migration_gate as G; G.MAX_UNIT_BYTES = 4 << 30; open(sys.argv[2], 'w').write('x = 1\\n');"
+           "print(G.read_bounded(sys.argv[2], G.MAX_UNIT_BYTES) == b'x = 1\\n')")
+_tf = tempfile.mktemp(suffix=".py")
+r_ = subprocess.run([sys.executable, "-I", "-B", "-c", _probe2, HERE, _tf], capture_output=True, text=True, timeout=60)
+check("R8-04 a bound far above available memory does not reserve memory for a small file (1 GB cap, 4 GB bound)",
+      r_.stdout.strip() == "True", (r_.stdout + r_.stderr)[-160:])
+os.path.exists(_tf) and os.remove(_tf)
 lk = tempfile.mkdtemp(); os.symlink("/dev/zero", os.path.join(lk, "z.py"))
 _probe = ("import resource, sys; resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30)); sys.path.insert(0, sys.argv[1]);"
           "import migration_gate as G; print(G.units(sys.argv[2]) == ({}, b''))")

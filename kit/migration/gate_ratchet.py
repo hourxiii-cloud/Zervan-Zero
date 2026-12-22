@@ -167,11 +167,17 @@ MAX_GOVERNING_BYTES = 64 * 2**20
 
 def _read_small(q):
     """Bytes of a regular file of at most MAX_GOVERNING_BYTES; ValueError otherwise (reported, never fatal)."""
-    with open(q, "rb") as fh:
-        data = fh.read(MAX_GOVERNING_BYTES + 1)
-    if len(data) > MAX_GOVERNING_BYTES:
-        raise ValueError(f"larger than {MAX_GOVERNING_BYTES} bytes")
-    return data
+    parts, n = [], 0
+    with open(q, "rb") as fh:                   # chunked: never reserves the whole bound up front
+        while True:
+            chunk = fh.read(1 << 20)
+            if not chunk:
+                break
+            n += len(chunk)
+            if n > MAX_GOVERNING_BYTES:
+                raise ValueError(f"larger than {MAX_GOVERNING_BYTES} bytes")
+            parts.append(chunk)
+    return b"".join(parts)
 
 
 def describe_ruling_pr(repo, gov):
