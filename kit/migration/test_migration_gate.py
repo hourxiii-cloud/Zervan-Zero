@@ -612,6 +612,22 @@ rep_ = run(excl=[{"identity": "pkg/core.py::scale", "ruling_id": "HG-3", "ruling
            rulings={"HG-3": {"sha256": "a" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "c" * 64}})
 check("M12b ruling covers the identity but not the change -> F12",
       {f["class"][:3].strip() for f in rep_["failures"]} == {"F12"})
+# R9-02 (found by the PR-02 break box: the exclusion's ruling hash was untested; D3 now relies on exclusions)
+_X = "data/table.bin::<artifact>"
+_good_r = {"HG-X": {"sha256": "a" * 64, "covers": [_X], "change_sha256": "c" * 64}}
+_good_e = {"identity": _X, "ruling_id": "HG-X", "ruling_sha256": "a" * 64, "change_sha256": "c" * 64}
+rep_ = run(mutate=rm("data/table.bin"), excl=[_good_e], rulings=_good_r)
+check("R9-02 a valid exclusion takes a failing identity out of the result", rep_["failures"] == [] and rep_["result"] == "PASS",
+      str([(f["identity"], f["class"][:3]) for f in rep_["failures"]]))
+for label, e_, r_, want in (
+        ("ruling hash differs", {**_good_e, "ruling_sha256": "b" * 64}, _good_r, "F5"),
+        ("ruling id unknown", {**_good_e, "ruling_id": "HG-NONE"}, _good_r, "F5"),
+        ("identity not in covers", _good_e, {"HG-X": {**_good_r["HG-X"], "covers": []}}, "F12"),
+        ("change hash differs", {**_good_e, "change_sha256": "d" * 64}, _good_r, "F12")):
+    rep_ = run(mutate=rm("data/table.bin"), excl=[e_], rulings=r_)
+    check(f"R9-02 exclusion with {label} -> {want} (the identity is not silently dropped)",
+          [(f["identity"], f["class"][:3].strip()) for f in rep_["failures"]] == [(_X, want)],
+          str([(f["identity"], f["class"][:3]) for f in rep_["failures"]]))
 rep_ = run(req_edit=lambda req: [r.update(kind="contract") for r in req if r["path"] == "contracts/meter.schema.json"],
            mutate=rm("contracts/meter.schema.json"))
 check("contract kind missing -> F8", {f["class"][:3].strip() for f in rep_["failures"]} == {"F8"})
