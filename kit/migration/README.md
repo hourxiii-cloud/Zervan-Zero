@@ -22,7 +22,7 @@ verified.
 | File | Purpose |
 |---|---|
 | `migration_gate.py` | The gate (also the one enumeration/hash function `register.py` uses) |
-| `test_migration_gate.py` | Self-test (251): Seat B's 12 mutations and 6 rev-2 attacks, Seat B's 5 rev-3 attacks 7 rev-4, 6 rev-5 and 4 rev-6 findings, mutation-testing gap cases (tier table, F10 forms, binding forms, provenance, manifest forms, ratchet exit codes end to end, register exec/kinds/archives/owner ties), Seat C attacks (incl. trigger filters, runner manifest, discover, loading by path), schema, CLI, 11 ratchet cases, 7 mode cases, register on real git fixtures (ancestry vs timestamp, divergence, 10-deep ZIP, CRLF, artifacts, bytecode, owner, determinism across hash seeds) |
+| `test_migration_gate.py` | Self-test (322; FR-28 corrected the stale count of 251): Seat B's 12 mutations and 6 rev-2 attacks, Seat B's 5 rev-3 attacks 7 rev-4, 6 rev-5 and 4 rev-6 findings, mutation-testing gap cases (tier table, F10 forms, binding forms, provenance, manifest forms, ratchet exit codes end to end, register exec/kinds/archives/owner ties), Seat C attacks (incl. trigger filters, runner manifest, discover, loading by path), schema, CLI, 11 ratchet cases, 7 mode cases, register on real git fixtures (ancestry vs timestamp, divergence, 10-deep ZIP, CRLF, artifacts, bytecode, owner, determinism across hash seeds) |
 | `gate_ratchet.py` | Compares a tree with `GATE_BASELINE.json` using ONLY the trusted copies of the governing inputs; modes SELF / NORMAL / RULING / MIXED |
 | `REQUIRED_CENTRAL_488bbf9.json` | Required units, one per line; SHA-256 pinned in the baseline |
 | `REGISTER_REPORT_488bbf9.json` | Archives opened, ambiguous identities with candidates, paths reached from several originals |
@@ -38,9 +38,17 @@ is not cryptographically authenticated. `migration-gate.yml` runs the PR's own c
 `main`, the trusted SELF run. The gate is red by design until the last migration PR lands. A NORMAL PR is judged
 against CURRENT `main` — the base tree, evaluated in the same run with the same gate and inputs — not against the
 stored baseline, so no PR can undo progress an earlier PR made. While `main` has defects, a NORMAL PR FAILS unless it
-lowers the count (this applies to every PR that changes no governing file, migration or not); at 0 defects nothing
-can go lower and the rule becomes "no regression". No requirement may regress, move to a worse tier, or change inside
+lowers the count, or passes as MAINTENANCE (ruling D1, below); at 0 defects nothing can go lower and the rule becomes
+"no regression" (ruling D2). No requirement may regress, move to a worse tier, or change inside
 its tier. A RULING PR may also change the `kit/SLIM_SHA256SUMS.txt` lines of governing files (and nothing else in that
 file). Files are never followed through symlinks and never read past a size bound (devices, FIFOs and links are not
-opened). This protects `main` only if branch protection requires `migration-gate-trusted` and requires branches to
+opened). Human Gate rulings of 2026-12-22 (`RULINGS.json`): **D1** — a NORMAL PR that does not lower the count passes
+only as MAINTENANCE: it changes at least one file, none where a required unit is placed (every required path under
+every placement root, excluded identities included), and the full gate result is identical to current `main`; its
+approval is the Human Gate's merge. **D2** — at 0 defects the rule is "no regression"; retiring the gate at 0 stays open.
+**D3** — Zero's own `VERSION_REFERENCES.json` and `.gitignore` stand at their paths; both identities are excluded
+(`EXCLUSIONS.json`), Central's versions stay in the register and report; the files the ruling keeps
+(`layer1/VERSION_REFERENCES.json`, `.gitignore`, `layer1/.gitignore`) must stay regular files at those paths, or the
+identity fails again (F4). Baseline after the rulings: 1,023.
+This protects `main` only if branch protection requires `migration-gate-trusted` and requires branches to
 be up to date before merging (the comparison is with the PR's base commit).
