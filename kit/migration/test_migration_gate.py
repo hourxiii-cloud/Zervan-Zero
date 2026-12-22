@@ -907,10 +907,39 @@ c = _cand(_t)
 rc, out = _main(_RT, ["--repo", c])
 check("R8-02 no change while defects remain FAILS (no migration progress)", rc == 1 and "no migration progress" in out, f"exit {rc}")
 shutil.rmtree(c)
+# R9-01 Human Gate ruling D1 (2026-12-22): MAINTENANCE — no placement path changed, gate result identical
 c = _cand(_t, write("layer1/new_tool.py", "def zz():\n    return 1\n"))
 rc, out = _main(_RT, ["--repo", c])
-check("R8-02 a non-migration change while defects remain FAILS", rc == 1 and "no migration progress" in out, f"exit {rc}")
+check("R9-01 a change outside every placement path with an identical result passes as MAINTENANCE",
+      rc == 0 and "RATCHET: PASS — MAINTENANCE" in out, f"exit {rc}: {out[-200:]}")
 shutil.rmtree(c)
+c = _cand(_t, write("docs/notes.md", "maintenance\n"))
+rc, out = _main(_RT, ["--repo", c])
+check("R9-01 a docs-only change passes as MAINTENANCE", rc == 0 and "MAINTENANCE" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, write("layer1/data/table.bin", "wrong bytes\n"))
+rc, out = _main(_RT, ["--repo", c])
+check("R9-01 a file written where a required unit is placed is NOT maintenance (FAIL)",
+      rc == 1 and "not maintenance:" in out and "where required units are placed" in out and "no migration progress" in out,
+      f"exit {rc}: {out[-300:]}")
+shutil.rmtree(c)
+c = _cand(_t, write("archive/data/table.bin", FILES["data/table.bin"]))
+rc, out = _main(_RT, ["--repo", c])
+check("R9-01 a non-placement change that alters the gate result is NOT maintenance (FAIL)",
+      rc == 1 and "the gate result differs from current main" in out, f"exit {rc}: {out[-300:]}")
+shutil.rmtree(c)
+_req9 = {"required": [{"path": "a.py"}, {"path": "d/x.json"}]}
+_R = ("layer1/", "kit/layer1/", "")
+check("R9-01 placement_paths = every required path under every root",
+      _RT.placement_paths(_req9, _R) == {"layer1/a.py", "kit/layer1/a.py", "a.py", "layer1/d/x.json", "kit/layer1/d/x.json", "d/x.json"})
+st = {"i": {"class": "F4", "evidence": []}}
+check("R9-01 maintenance(): empty change set -> not maintenance", _RT.maintenance([], _req9, st, st, _R)[0] is False)
+check("R9-01 maintenance(): kit/layer1 placement hit -> not maintenance", _RT.maintenance(["kit/layer1/a.py"], _req9, st, st, _R)[0] is False)
+check("R9-01 maintenance(): evidence change alone -> not maintenance",
+      _RT.maintenance(["docs/z.md"], _req9, st, {"i": {"class": "F4", "evidence": ["x"]}}, _R)[0] is False)
+check("R9-01 maintenance(): an identity newly failing -> not maintenance",
+      _RT.maintenance(["docs/z.md"], _req9, st, {**st, "j": {"class": "F4", "evidence": []}}, _R)[0] is False)
+check("R9-01 maintenance(): outside placements, identical -> maintenance", _RT.maintenance(["docs/z.md"], _req9, st, st, _R)[0] is True)
 
 # R8-03 (Sourcery, CONFIRMED): a ruling PR carries its own SLIM checksum lines and is still a RULING PR
 SUMS_REL = "kit/SLIM_SHA256SUMS.txt"
