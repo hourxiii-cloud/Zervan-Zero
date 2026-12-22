@@ -5,11 +5,11 @@
 "F11 superseded historical version substituted": 4,
 "F12 approval reference fabricated or mismatched": 0,
 "F2 required module missing": 328,
-"F3 unauthorized body change": 39,
+"F3 unauthorized body change": 40,
 "F4 required artifact missing": 343,
 "F5 exclusion without valid Human Gate ruling": 0,
 "F6 body only in an unrelated module": 135,
-"F7 present but no static reference found (runtime connectivity not verified)": 138,
+"F7 present but no static reference found (runtime connectivity not verified)": 137,
 "F8 required contract or schema missing": 16,
 "F9 required shell script missing": 14
 },
@@ -1848,7 +1848,7 @@
 "compiler/zervan_compiler.py::<module>": {
 "class": "F3",
 "evidence": [
-"layer1/compiler/zervan_compiler.py=dcf8513cabda3eb67fa1954fe9d01ef8a9db5174168a63e8b44e5d47256242a7"
+"layer1/compiler/zervan_compiler.py=791bcbc25713945bcf63f55f620d5508c185244c8c8abea9fe897e99e4778016"
 ]
 },
 "compiler/zervan_compiler.py::load_json_no_float": {
@@ -2180,8 +2180,9 @@
 ]
 },
 "promote_v42_5_1_to_main.sh::<script>": {
-"class": "F7",
+"class": "F3",
 "evidence": [
+"layer1/promote_v42_5_1_to_main.sh:mode=0o644",
 "layer1/promote_v42_5_1_to_main.sh=1a89b31a46b8efdc3f2403d4768208d76f97292fd67d3b32bf2810a37d90d9e8"
 ]
 },
@@ -2400,7 +2401,7 @@
 "scripts/validate_active_release_authority.py::<module>": {
 "class": "F3",
 "evidence": [
-"kit/layer1/scripts/validate_active_release_authority.py=b6907a6e6e3d194454ac16a87cde19689a2a345404789fdd404010a85f490804"
+"kit/layer1/scripts/validate_active_release_authority.py=d3cf0c4f63e505dca67001276d9cec10687a7d1ff09a6f69044956b8b2ca1db8"
 ]
 },
 "skyfall_buffer_leap_clean_frozen_v48_1_3/CLEAN_FREEZE_RECEIPT.md::<artifact>": {
@@ -3960,7 +3961,7 @@
 "tests/test_version_identity.py::<module>": {
 "class": "F3",
 "evidence": [
-"kit/layer1/tests/test_version_identity.py=95a8bb4f13708e2f380b472231c9b26e07cf6678d7dde963eeecea059f5a311a"
+"kit/layer1/tests/test_version_identity.py=31c1930c6956dafe0bbf8f461396c06f1c7b84e83648c2863481f7cbc2ef9350"
 ]
 },
 "tests/test_version_identity.py::VersionIdentityTests": {
@@ -4105,7 +4106,7 @@
 "tools/regenerate_version_references.py::<module>": {
 "class": "F3",
 "evidence": [
-"kit/layer1/tools/regenerate_version_references.py=2987eeb9a0f2d80de26dbe685ed89a5246633245f7b01cd45d2f14311e9062a0"
+"kit/layer1/tools/regenerate_version_references.py=3a0591b67aafa5e2d8038a5af0b8e8fea44c8c492303085f2336befb0495eae8"
 ]
 },
 "tools/regenerate_version_references.py::classify": {
@@ -4295,7 +4296,7 @@
 "tools/validate_authority_transition.py::<module>": {
 "class": "F3",
 "evidence": [
-"kit/layer1/tools/validate_authority_transition.py=8166a10d2959d4883df3380f34bcc8fd832cfb07bc5cb26d6ffa16c0daaea0ad"
+"kit/layer1/tools/validate_authority_transition.py=86047abcdac7a97436868e8db196ac1ada604bcf2e200d68acd23cb49f842fca"
 ]
 },
 "tools/validate_authority_transition.py::validate": {
@@ -4307,7 +4308,7 @@
 "tools/validate_envelope.py::<module>": {
 "class": "F3",
 "evidence": [
-"kit/layer1/tools/validate_envelope.py=28a7c0ba363c3d5792ce6c661eb476240aadc988e393b1d60496c38049b8690e"
+"kit/layer1/tools/validate_envelope.py=1803b3917622e767a3d8c9ebb637bf22046655a74760a363a9b44bd114f3027b"
 ]
 },
 "tools/validate_envelope.py::verify_signature": {
@@ -4409,7 +4410,7 @@
 "tools/validate_version_identity.py::<module>": {
 "class": "F3",
 "evidence": [
-"kit/layer1/tools/validate_version_identity.py=ed40a3323a57924ace3cf6a5f1298abe68997ad192d00f25151199d4b73bcf7a"
+"kit/layer1/tools/validate_version_identity.py=7e542bb7457d324819937e73491e307764b5254e30ac0a4eb99166ae06079fbe"
 ]
 },
 "tools/validate_version_identity.py::classify": {
@@ -4808,7 +4809,7 @@
 "required": 5105,
 "sha256": {
 "EXCLUSIONS.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-"REQUIRED_CENTRAL_488bbf9.json": "84d03ca9a06b45dae35fc9886d64a230f7356b681a385005b5021abfe7a58006",
+"REQUIRED_CENTRAL_488bbf9.json": "c6fa797d551483281be7fc2b30e495afe116e6ab88b608e9cb5edc125ff40d6f",
 "RULINGS.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
 },
 "total": 1029

@@ -58,7 +58,8 @@ def changed_files(repo):
     which can only make the verdict stricter (MIXED), never looser."""
     t, c = tree_files(TRUSTED_ROOT), tree_files(repo)
     both = set(t) & set(c)
-    return sorted({p for p in both if fsha(t[p]) != fsha(c[p])} | (set(t) ^ set(c)))
+    ex = lambda q: os.access(q, os.X_OK)                # B-R4-01: a permission change is a change
+    return sorted({p for p in both if fsha(t[p]) != fsha(c[p]) or ex(t[p]) != ex(c[p])} | (set(t) ^ set(c)))
 
 
 def mode_of(repo, changed=None):

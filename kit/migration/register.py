@@ -14,6 +14,8 @@ introduced it has another version introduced after it (descendant). One undomina
 than one (diverged branches, or two packaged copies introduced by the same commit) = AMBIGUOUS: listed for a
 Human Gate ruling; the register then records every undominated version as candidates and the gate accepts none of them
 until ruled (kind 'ambiguous' -> body_sha256 = '' never matches).
+Executable (B-R4-01): a script/artifact whose authoritative version is mode 100755 in every Central tree location must
+stay executable in Zero (ZIP members carry no git mode and are not marked).
 Owner (B-R2-13): pipeline stage from the fired Central wire map (CENTRAL_FILES.csv, path -> stage), majority over the
 identity's locations at Central HEAD, ties to the lowest stage name; identities seen only in history get
 'history-only'. Output is deterministic (no set or hash order reaches it).
@@ -99,12 +101,14 @@ def main(central, files_csv, out_dir):
             desc[p] |= desc[c] | (1 << pos[c])
 
     blob_commits = collections.defaultdict(set)  # (path, oid) -> commits
+    modes = {}                                    # (path, oid) -> git mode
     for c in commits:
         for line in git(central, "ls-tree", "-r", c).splitlines():
             meta, path = line.split("\t", 1)
             m = meta.split()
             if m[1] == "blob":
                 blob_commits[(path, m[2])].add(c)
+                modes[(path, m[2])] = m[0]
 
     stage_of = {}
     for row in csv.DictReader(open(files_csv)):
@@ -121,7 +125,11 @@ def main(central, files_csv, out_dir):
     head = git(central, "rev-parse", "HEAD").strip()
     blob_cache = {}
 
-    def add(ident, kind, cpath, qual, body, cs, loc):
+    vexec = collections.defaultdict(lambda: collections.defaultdict(list))   # identity -> body -> [tree file is 100755]
+
+    def add(ident, kind, cpath, qual, body, cs, loc, mode=None):
+        if mode is not None:
+            vexec[ident][body].append(mode == "100755")
         occ[ident][body] |= cs
         meta.setdefault(ident, {"kind": kind, "path": cpath, "qualname": qual})
         vlocs[ident][body].add(loc)
@@ -137,6 +145,7 @@ def main(central, files_csv, out_dir):
             members = [(path + "!" + chain, name, b) for chain, name, b in arch.expand(data, path)]
         else:
             members = [(path, path, data)]
+        tree_mode = None if path.lower().endswith(".zip") else modes.get((path, oid))
         for loc, name, b in members:
             if not isinstance(b, (bytes, bytearray)):
                 unreadable.append({"location": loc, "status": b}); continue
@@ -156,11 +165,11 @@ def main(central, files_csv, out_dir):
                     kind = "module" if q == "<module>" else "class" if isinstance(u[2], G.ast.ClassDef) else "def"
                     add(f"{cpath}::{q}", kind, cpath, q, u[0], cs, loc)
             elif is_code(name):
-                add(f"{cpath}::<script>", "script", cpath, "<script>", sha(b), cs, loc)
+                add(f"{cpath}::<script>", "script", cpath, "<script>", sha(b), cs, loc, tree_mode)
             else:
                 low = name.lower()
                 kind = "schema" if "schema" in low else "contract" if "contract" in low else "artifact"
-                add(f"{cpath}::<artifact>", kind, cpath, "<artifact>", sha(b), cs, loc)
+                add(f"{cpath}::<artifact>", kind, cpath, "<artifact>", sha(b), cs, loc, tree_mode)
 
     required, ambiguous = [], []
     for ident in sorted(occ):
@@ -202,6 +211,8 @@ def main(central, files_csv, out_dir):
                "central_location": sorted(vlocs[ident][at_front[0]] if len(at_front) == 1 else vlocs[ident][at_front[0]])[0]}
         if len(at_front) == 1:
             rec["body_sha256"] = at_front[0]
+            ex = vexec[ident].get(at_front[0], [])
+            rec["executable"] = bool(ex) and all(ex)      # B-R4-01: every tree copy of the authoritative version is 100755
             rec["superseded_sha256"] = sorted(set(vers) - {at_front[0]})
         else:
             rec.update(body_sha256="", superseded_sha256=[], ambiguous_candidates=at_front,

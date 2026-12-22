@@ -71,11 +71,19 @@ def enumerate_defs(data):
     tree = ast.parse(data)
     lines = data.splitlines(keepends=True)
     out = _enum_tree(tree, lines)
-    covered = set()
+    starts = {}
     for q, u in out.items():
         if "." not in q:
-            covered.update(range(u[3], u[4] + 1))
-    skel = b"".join(l for i, l in enumerate(lines, 1) if i not in covered)
+            starts[u[3]] = (q, u[4])
+    parts, i = [], 1
+    while i <= len(lines):                              # B-R4-07: an ordered marker keeps each definition's position
+        if i in starts:
+            q, end = starts[i]
+            parts.append(b"\x00DEF " + q.encode() + b"\n")
+            i = end + 1
+        else:
+            parts.append(lines[i - 1]); i += 1
+    skel = b"".join(parts)
     out["<module>"] = (sha(skel), None, None, 1, len(lines))
     return out
 
@@ -188,30 +196,95 @@ def _chain(node):
     return None
 
 
+MODVAR_CALLS = {"module_from_spec", "import_module", "run_path", "load_module", "load_source", "exec_module"}
+
+
+def _consts(expr, assigns, depth=0):
+    """String constants an expression is built from, following plain names one assignment deep (B-R4-04/05)."""
+    out = set()
+    for x in ast.walk(expr):
+        if isinstance(x, ast.Constant) and isinstance(x.value, str):
+            out.add(x.value)
+        elif isinstance(x, ast.Name) and depth < 2:
+            for v in assigns.get(x.id, ()):
+                out |= _consts(v, assigns, depth + 1)
+    return out
+
+
+def _package_of(rel):
+    for root in ROOTS:
+        if root and rel.startswith(root):
+            return rel[len(root):].split("/")[:-1]
+    return rel.split("/")[:-1]
+
+
 def _py_refs(src, rel):
-    """What a Python file statically references (B-R3-01/03). Only READ uses count (ast.Load); comments never
-    appear in an AST; an unused import is not a use. A use binds to the module it was imported from:
+    """What a Python file statically references. Only READ uses count (ast.Load); comments never appear in an AST;
+    an unused import is not a use. A use binds to the module it was imported from:
       from M import X … X          -> (M, X)
-      import M [as A] … A.X / M.X  -> (M, X)       (dotted chains resolved: import pkg.core; pkg.core.f -> (pkg.core, f))
+      import M [as A] … A.X / M.X  -> (M, X)       (dotted chains resolved)
       from P import m … m.X        -> (P.m, X)
-    __init__.py re-exports (from M import X) count as (M, X). Modules loaded by file path count only when the file
-    calls a loader (importlib spec_from_file_location, SourceFileLoader, runpy.run_path, …) and holds a string that
-    is exactly a path / file name ending in .py. Exact path strings in a file that executes processes (subprocess,
-    os.system, …) are command references."""
+    Relative imports resolve against the importing file's own package (B-R4-03); beyond the top they stay unresolved.
+    An imported name that is rebound anywhere in the file (assignment, def, class, parameter, loop/with/except target,
+    another import) no longer counts (B-R4-02; scope-insensitive, so it errs toward "not referenced").
+    __init__.py re-exports count. Loading by path: only the strings that are the ACTUAL argument of a loader call
+    (followed through variables) name the loaded file, and only attributes read on the module object the loader
+    produced count (B-R4-04). Commands: only the ACTUAL arguments of process calls (B-R4-05)."""
     tree = ast.parse(src)
-    alias = {}
+    pkg = _package_of(rel)
+    alias, assigns, rebound = {}, collections.defaultdict(list), collections.Counter()
     for n in ast.walk(tree):
         if isinstance(n, ast.Import):
             for a in n.names:
-                if a.asname:
-                    alias[a.asname] = ("mod", a.name)
-                else:
-                    alias[a.name.split(".")[0]] = ("mod", a.name.split(".")[0])
+                key = a.asname or a.name.split(".")[0]
+                rebound[key] += 1
+                alias[key] = ("mod", a.name if a.asname else a.name.split(".")[0])
         elif isinstance(n, ast.ImportFrom):
+            m = n.module or ""
+            if n.level:
+                up = pkg[:len(pkg) - (n.level - 1)] if n.level - 1 <= len(pkg) else None
+                m = None if up is None else ".".join(up + ([m] if m else []))
             for a in n.names:
-                alias[a.asname or a.name] = ("from", n.module or "", a.name)
-    refs, attrs, strings, calls = set(), set(), set(), set()
-    discover_args = set()
+                key = a.asname or a.name
+                rebound[key] += 1
+                if m is not None:
+                    alias[key] = ("from", m, a.name)
+        elif isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
+                for x in ast.walk(t):
+                    if isinstance(x, ast.Name):
+                        rebound[x.id] += 1
+                        if n.value is not None:
+                            assigns[x.id].append(n.value)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            rebound[n.name] += 1
+        elif isinstance(n, ast.arg):
+            rebound[n.arg] += 1
+        elif isinstance(n, ast.ExceptHandler) and n.name:
+            rebound[n.name] += 1
+        elif isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+            rebound[n.id] += 0                      # counted above for assignments; for/with/comprehension targets:
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.For, ast.AsyncFor, ast.comprehension)):
+            for x in ast.walk(n.target):
+                if isinstance(x, ast.Name):
+                    rebound[x.id] += 1
+        elif isinstance(n, ast.withitem) and n.optional_vars is not None:
+            for x in ast.walk(n.optional_vars):
+                if isinstance(x, ast.Name):
+                    rebound[x.id] += 1
+        elif isinstance(n, (ast.NamedExpr,)):
+            rebound[n.target.id] += 1
+    alias = {k: v for k, v in alias.items() if rebound[k] <= 1}
+    refs, attrs, calls = set(), set(), set()
+    loader_strs, exec_strs, discover_args, modvars = set(), set(), set(), set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and _call_name(n.value) in MODVAR_CALLS:
+            for t in n.targets:
+                ch = _chain(t)
+                if ch:
+                    modvars.add(".".join(ch))
+    loaded_attrs = set()
     for n in ast.walk(tree):
         if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
             b = alias.get(n.id)
@@ -220,32 +293,41 @@ def _py_refs(src, rel):
         elif isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load):
             attrs.add(n.attr)
             ch = _chain(n)
+            if ch and ".".join(ch[:-1]) in modvars:
+                loaded_attrs.add(ch[-1])
             if ch and ch[0] in alias:
                 b = alias[ch[0]]
                 base = b[1] if b[0] == "mod" else ".".join(x for x in (b[1], b[2]) if x)
                 refs.add((".".join([base] + ch[1:-1]), ch[-1]))
-        elif isinstance(n, ast.Constant) and isinstance(n.value, str):
-            strings.add(n.value)
         elif isinstance(n, ast.Call):
             cn = _call_name(n)
             calls.add(cn)
+            argv = list(n.args) + [k.value for k in n.keywords]
+            if cn in LOADER_CALLS:
+                for x in argv:
+                    loader_strs |= _consts(x, assigns)
+            if cn in EXEC_CALLS:
+                for x in argv:
+                    exec_strs |= _consts(x, assigns)
             if cn == "discover":
-                for x in ast.walk(n):
-                    if isinstance(x, ast.Constant) and isinstance(x.value, str):
-                        discover_args.add(x.value.rstrip("/"))
+                for x in argv:
+                    discover_args |= {v.rstrip("/") for v in _consts(x, assigns)}
     if rel.endswith("__init__.py"):
         for n in ast.walk(tree):
             if isinstance(n, ast.ImportFrom):
+                m = n.module or ""
+                if n.level:
+                    up = pkg[:len(pkg) - (n.level - 1)] if n.level - 1 <= len(pkg) else None
+                    if up is None:
+                        continue
+                    m = ".".join(up + ([m] if m else []))
                 for a in n.names:
-                    refs.add((n.module or "", a.name))
-    exact = {x for x in strings if _PATHLIKE.match(x)}
-    loaded = {x.rsplit("/", 1)[-1] for x in exact if x.endswith(".py")} if calls & LOADER_CALLS else set()
-    execs = set()
-    if calls & EXEC_CALLS:
-        execs = exact | {t for x in strings for t in x.split() if _PATHLIKE.match(t)}
-        if {"pytest", "discover"} & {t for x in strings for t in x.split()}:
-            discover_args |= {t.rstrip("/") for x in strings for t in x.split() if _PATHLIKE.match(t)}
-    return refs, attrs, loaded, execs, discover_args
+                    refs.add((m, a.name))
+    loaded = {x.rsplit("/", 1)[-1] for x in loader_strs if _PATHLIKE.match(x) and x.endswith(".py")}
+    execs = {t for x in exec_strs for t in x.split() if _PATHLIKE.match(t)}
+    if {"pytest", "discover"} & execs:
+        discover_args |= {t.rstrip("/") for t in execs}
+    return refs, attrs, (loaded, loaded_attrs), execs, discover_args
 
 
 GOVERNING_PREFIX = "kit/migration/"                         # the gate's own files never count as references
@@ -262,7 +344,8 @@ def scan_zero(root):
             files[os.path.relpath(p, root).replace(os.sep, "/")] = p
     ix = {"files": files, "sym": collections.defaultdict(set), "attr": collections.defaultdict(set),
           "loaded": collections.defaultdict(set), "exec": collections.defaultdict(set),
-          "discover": collections.defaultdict(set), "defs": {}}
+          "discover": collections.defaultdict(set), "defs": {},
+          "loadattr": collections.defaultdict(set)}
     for rel, p in files.items():
         base = rel.rsplit("/", 1)[-1]
         if rel.startswith(GOVERNING_PREFIX) or not (rel.endswith(TEXT_SCAN_EXT) or base == "Makefile"):
@@ -273,9 +356,12 @@ def scan_zero(root):
             continue
         if rel.endswith(".py"):
             try:
-                refs, attrs, loaded, execs, disc = _py_refs(data, rel)
+                refs, attrs, (loaded, lattrs), execs, disc = _py_refs(data, rel)
             except (SyntaxError, ValueError):
                 continue
+            for k in loaded:
+                for at in lattrs:
+                    ix["loadattr"][(k, at)].add(rel)
         else:
             toks = set(_TOK.findall(_strip_comments(data.decode("utf-8", "replace"), base)))
             refs = {(t.rsplit(".", 1)[0], t.rsplit(".", 1)[1]) for t in toks if "." in t and "/" not in t}
@@ -334,8 +420,10 @@ def _defs(ix, rel):
     return ix["defs"][rel]
 
 
-def _own_use(ix, rel, qualname, leaf):
-    """A READ use of `leaf` in its own module outside the definition's own subtree (recursion does not count)."""
+def _own_use(ix, rel, qualname, leaf, receivers=None):
+    """A READ use in its own module outside the definition's own subtree (recursion does not count; B-R3-04).
+    receivers None: only a plain Name `leaf` counts (B-R4-06: obj.f is not a use of module-level f).
+    receivers set: only Attribute `.leaf` whose receiver is one of them (self, cls, the class name, ClassName())."""
     tree, defs = _defs(ix, rel)
     if tree is None or qualname not in defs:
         return False
@@ -343,11 +431,41 @@ def _own_use(ix, rel, qualname, leaf):
     for n in ast.walk(tree):
         if id(n) in inside:
             continue
-        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id == leaf:
-            return True
-        if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load) and n.attr == leaf:
-            return True
+        if receivers is None:
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id == leaf:
+                return True
+        elif isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load) and n.attr == leaf:
+            v = n.value
+            if isinstance(v, ast.Call):
+                v = v.func
+            if isinstance(v, ast.Name) and v.id in receivers:
+                return True
     return False
+
+
+def _module_users(ix, rel):
+    if "users" not in ix:
+        ix["users"] = collections.defaultdict(set)
+        for (m, _), fs in ix["sym"].items():
+            ix["users"][("m", m)] |= fs
+        for (k, _), fs in ix["loadattr"].items():
+            ix["users"][("f", k)] |= fs
+    base = rel.rsplit("/", 1)[-1]
+    out = set(ix["users"].get(("f", base), ()))
+    for m in module_names(rel):
+        out |= ix["users"].get(("m", m), set())
+    return out
+
+
+def _constructed(ix, rel, cls):
+    """Names in the module assigned from ClassName(...): `result = C(...); result.m()` is a use of C.m."""
+    tree, _ = _defs(ix, rel)
+    out = set()
+    for n in ast.walk(tree) if tree is not None else ():
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name) \
+                and n.value.func.id == cls:
+            out |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+    return out
 
 
 UNITTEST_HOOKS = {"setUp", "tearDown", "setUpClass", "tearDownClass", "asyncSetUp", "asyncTearDown"}
@@ -384,7 +502,7 @@ def connected(rel, qualname, node, index, zero_files):
     if len(quals) == 1:
         if any(f != rel for m in names for f in ix["sym"].get((m, leaf), ())):
             return True
-        if set(ix["loaded"].get(base, ())) & set(ix["attr"].get(leaf, ())) - {rel}:
+        if any(f != rel for f in ix["loadattr"].get((base, leaf), ())):
             return True
         return _own_use(ix, rel, qualname, leaf)
     tree, defs = _defs(ix, rel)
@@ -392,7 +510,12 @@ def connected(rel, qualname, node, index, zero_files):
     if isinstance(defs.get(parent, (None, None, None))[2], ast.ClassDef):
         if not connected(rel, parent, None, index, zero_files):
             return False
-        return any(f != rel for f in ix["attr"].get(leaf, ())) or _own_use(ix, rel, qualname, leaf)
+        cls = re.sub(r"#\d+$", "", raw[-2])
+        # another file reads .leaf AND references the class (import of it, or loads its module by path)
+        # another file reads .leaf AND uses the method's module (imports anything from it, or loads it by path)
+        if (_module_users(ix, rel) & set(ix["attr"].get(leaf, ()))) - {rel}:
+            return True
+        return _own_use(ix, rel, qualname, leaf, receivers={"self", "cls", cls} | _constructed(ix, rel, cls))
     return _own_use(ix, rel, qualname, leaf)
 
 
@@ -516,6 +639,9 @@ def gate(required, exclusions, rulings, zero):
                     fail(6, r, "artifact found only outside its placement: " + ";".join(sorted(elsewhere))[:300], elsewhere)
                 else:
                     fail(8 if kind in ("contract", "schema") else 4, r, "artifact absent", [])
+            elif r.get("executable") and not all(os.access(files[h], os.X_OK) for h in hits):
+                fail(3, r, "executable permission lost on a placed copy (Central mode 100755)",
+                     ev + [f"{h}:mode={oct(os.stat(files[h]).st_mode & 0o777)}" for h in hits])
             elif any(fsha(h) != r["body_sha256"] for h in hits):
                 old = set(r.get("superseded_sha256") or [])
                 if any(fsha(h) in old for h in hits):
@@ -549,6 +675,10 @@ def gate(required, exclusions, rulings, zero):
                            "version ruling required", ev)
             else:
                 fail(3, r, "body differs from the authorized version in at least one copy", ev)
+            continue
+        if r.get("executable") and not all(os.access(files[h], os.X_OK) for h, _ in present):
+            fail(3, r, "executable permission lost on a placed copy (Central mode 100755)",
+                 ev + [f"{h}:mode={oct(os.stat(files[h]).st_mode & 0o777)}" for h, _ in present])
             continue
         if r["qualname"] == "<module>":
             continue                                            # module-level code: placement + version only

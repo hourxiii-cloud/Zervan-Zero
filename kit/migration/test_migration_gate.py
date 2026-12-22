@@ -105,6 +105,8 @@ def build(root, files):
     for rel, body in files.items():
         p = os.path.join(root, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "wb").write(body.encode() if isinstance(body, str) else body)
+        if rel.endswith(".sh"):
+            os.chmod(p, 0o755)
 
 
 def required(root):
@@ -112,7 +114,8 @@ def required(root):
     for rel in ("pkg/core.py", "tests/test_core.py", "tools/run.sh"):
         for q, u in G.units(os.path.join(root, rel))[0].items():
             req.append({"identity": f"{rel}::{q}", "path": rel, "qualname": q, "kind": "script" if q == "<script>" else "def",
-                        "owner": "fixture", "body_sha256": u[0], "superseded_sha256": [], "artifact": False})
+                        "owner": "fixture", "body_sha256": u[0], "superseded_sha256": [], "artifact": False,
+                        "executable": rel.endswith(".sh")})
     for rel, kind in (("contracts/meter.schema.json", "schema"), ("data/table.bin", "artifact")):
         req.append({"identity": f"{rel}::<artifact>", "path": rel, "qualname": "<artifact>", "kind": kind,
                     "owner": "fixture", "body_sha256": sha(FILES[rel]), "artifact": True})
@@ -169,13 +172,13 @@ def placed_copies(runtime_scale, kit_scale="return x * k"):
 V_RULING = lambda body: {"HG-V": {"versions": {"pkg/core.py::scale": body}}}
 cases = [
     ("baseline", {}, None),
-    ("M1 required function deleted", {"mutate": edit("pkg/core.py", OLD_SCALE, "")}, 1),
+    ("M1 required function deleted (its module changes too)", {"mutate": edit("pkg/core.py", OLD_SCALE, "")}, (1, 3)),
     ("M2 required module deleted", {"mutate": rm("pkg/core.py")}, 2),
     ("M3 unauthorized body change", {"mutate": edit("pkg/core.py", "return x * k", "return x * k + 1")}, 3),
     ("M4 required artifact deleted", {"mutate": rm("data/table.bin")}, 4),
     ("M5 exclusion without valid ruling", {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-X",
                                                       "ruling_sha256": "0" * 64, "change_sha256": "1" * 64}],
-                                            "mutate": edit("pkg/core.py", OLD_SCALE, "")}, 5),
+                                            "mutate": edit("pkg/core.py", OLD_SCALE, "")}, (3, 5)),
     ("M6 identical body in unrelated module", {"mutate": move("pkg/core.py", "other/misc.py")}, 6),
     ("M7 present but disconnected", {"mutate": edit("main.py", SCALE_CALL, NO_SCALE)}, 7),
     ("M8 required schema deleted", {"mutate": rm("contracts/meter.schema.json")}, 8),
@@ -188,7 +191,7 @@ cases = [
     ("M12 approval reference mismatched to the change",
      {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-1", "ruling_sha256": "a" * 64, "change_sha256": "b" * 64}],
       "rulings": {"HG-1": {"sha256": "a" * 64, "covers": ["pkg/core.py::add"], "change_sha256": "c" * 64}},
-      "mutate": edit("pkg/core.py", OLD_SCALE, "")}, 12),
+      "mutate": edit("pkg/core.py", OLD_SCALE, "")}, (3, 12)),
     ("N1 nested function changed", {"mutate": edit("pkg/core.py", "return m + 1", "return m + 2")}, 3),
     ("N2 conditional duplicate definition removed (the else: line is module-level code too)",
      {"mutate": edit("pkg/core.py", "else:\n    def cond_f():\n        return 2\n", "")}, (1, 3)),
@@ -196,8 +199,13 @@ cases = [
     ("N4 module only outside Zero's placement roots", {"mutate": seq(write("candidates/c1/pkg/core.py", CORE), rm("pkg/core.py"))}, 6),
     ("valid ruling excludes cleanly",
      {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-2", "ruling_sha256": "d" * 64, "change_sha256": "e" * 64}],
-      "rulings": {"HG-2": {"sha256": "d" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "e" * 64}},
+      "rulings": {"HG-2": {"sha256": "d" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "e" * 64},
+                  "HG-2V": {"versions": {"pkg/core.py::<module>": G.enumerate_defs(CORE.replace(OLD_SCALE, ""))["<module>"][0]}}},
       "mutate": seq(edit("pkg/core.py", OLD_SCALE, ""), edit("main.py", SCALE_CALL, NO_SCALE))}, None),
+    ("valid exclusion WITHOUT the module version ruling still fails on the module",
+     {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-2", "ruling_sha256": "d" * 64, "change_sha256": "e" * 64}],
+      "rulings": {"HG-2": {"sha256": "d" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "e" * 64}},
+      "mutate": seq(edit("pkg/core.py", OLD_SCALE, ""), edit("main.py", SCALE_CALL, NO_SCALE))}, 3),
     # ---- Seat B rev-2 executed attacks
     ("B-R2-01 caller replaced by a comment naming the function",
      {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "  # scale(2, 3) used to be called here")}, 7),
@@ -212,7 +220,7 @@ cases = [
     ("B-R2-03 corrupted runtime copy behind a correct kit copy", {"mutate": placed_copies("return 0")}, 3),
     ("B-R2-03b both placed copies correct", {"mutate": placed_copies("return x * k")}, None),
     ("B-R2-03c unit deleted from one placed copy", {"mutate": seq(placed_copies("return x * k"),
-                                                                  edit("layer1/pkg/core.py", OLD_SCALE, ""))}, 1),
+                                                                  edit("layer1/pkg/core.py", OLD_SCALE, ""))}, (1, 3)),
     ("B-R2-05 return before an unreachable assertion",
      {"mutate": edit("tests/test_core.py", "    assert add(2, 3) == 5", "    return\n    assert add(2, 3) == 5")}, 10),
     ("B-R2-05b if True: return before the assertion",
@@ -261,6 +269,37 @@ cases = [
                     edit("pkg/core.py", "    return x * k\n", "    return scale(x, k - 1) if k else 0\n")),
       "req_edit": lambda req: [r.update(body_sha256=G.sha(b"def scale(x, k):\n    return scale(x, k - 1) if k else 0\n"))
                                for r in req if r["qualname"] == "scale"]}, 7),
+    # ---- Seat B rev-4 findings
+    ("B-R4-01 executable bit removed from a required script", {"mutate": lambda root: os.chmod(os.path.join(root, "tools/run.sh"), 0o644)}, 3),
+    ("B-R4-02 imported name rebound before use",
+     {"mutate": edit("main.py", SCALE_CALL, "from pkg.core import add, scale, Meter\nscale = lambda *a: None\nprint(add(1, 2), scale(2, 3), Meter().read(1))")}, 7),
+    ("B-R4-03 relative import resolves inside its own package",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), write("pkg/user.py", "from .core import scale\nscale(1, 2)\n"))}, None),
+    ("B-R4-03b relative import beyond the top stays unresolved",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), write("pkg/user.py", "from ...core import scale\nscale(1, 2)\n"))}, 7),
+    ("B-R4-04 loader given another file; target name only in an unrelated string",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\n_s = importlib.util.spec_from_file_location('x', 'other.py')\n"
+                                                      "_m = importlib.util.module_from_spec(_s)\nunused = 'pkg/core.py'\nprint(_m.scale)")}, 7),
+    ("B-R4-04b loader path through a variable binds",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\nPATH = 'pkg/core.py'\n_s = importlib.util.spec_from_file_location('x', PATH)\n"
+                                                      "_m = importlib.util.module_from_spec(_s)\nprint(_m.scale(2, 3))")}, None),
+    ("B-R4-05 process call with another command; script named only in an unrelated string",
+     {"mutate": seq(write("Makefile", "check:\n\tpython3 -m pytest tests/test_core.py\n"),
+                    write("runner.py", 'import subprocess\nsubprocess.run(["true"])\nunused = "tools/run.sh"\n'))}, 7),
+    ("B-R4-05b process argument through a variable binds",
+     {"mutate": seq(write("Makefile", "check:\n\tpython3 -m pytest tests/test_core.py\n"),
+                    write("runner.py", 'import subprocess\nSCRIPT = "tools/run.sh"\nsubprocess.run(["sh", SCRIPT])\n'))}, None),
+    ("B-R4-06 unrelated obj.f in its own module does not connect module-level f",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), edit("pkg/core.py", "class Meter:", "def probe(obj):\n    return obj.scale\n\n\nclass Meter:")),
+      "req_edit": lambda req: [r.update(body_sha256=G.enumerate_defs(CORE.replace("class Meter:", "def probe(obj):\n    return obj.scale\n\n\nclass Meter:"))["<module>"][0])
+                               for r in req if r["qualname"] == "<module>" and r["path"] == "pkg/core.py"]}, 7),
+    ("B-R4-07 definition moved past module-level code changes the module",
+     {"mutate": seq(edit("pkg/core.py", OLD_SCALE + "\n\n", ""), edit("pkg/core.py", "if True:", OLD_SCALE + "\n\nif True:"))}, 3),
+    ("C-14 method used through a local built from its class in its own module",
+     {"mutate": seq(edit("main.py", SCALE_CALL, "from pkg.core import add, scale\nprint(add(1, 2), scale(2, 3))"),
+                    edit("pkg/core.py", "def deco(f):", "def use_meter():\n    m = Meter()\n    return m.read(1)\n\n\ndef deco(f):")),
+      "req_edit": lambda req: [r.update(body_sha256=G.enumerate_defs(CORE.replace("def deco(f):", "def use_meter():\n    m = Meter()\n    return m.read(1)\n\n\ndef deco(f):"))["<module>"][0])
+                               for r in req if r["qualname"] == "<module>" and r["path"] == "pkg/core.py"]}, None),
     ("C-13 module loaded by file path and attribute read",
      {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\n_s = importlib.util.spec_from_file_location('m', 'pkg/core.py')\n"
                                                       "_m = importlib.util.module_from_spec(_s)\nprint(_m.scale(2, 3))")}, None),
