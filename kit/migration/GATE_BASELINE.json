@@ -4,12 +4,12 @@
 "F10 test replaced with unconditional success": 0,
 "F11 superseded historical version substituted": 4,
 "F12 approval reference fabricated or mismatched": 0,
-"F2 required module missing": 281,
-"F3 unauthorized body change": 31,
+"F2 required module missing": 328,
+"F3 unauthorized body change": 39,
 "F4 required artifact missing": 343,
 "F5 exclusion without valid Human Gate ruling": 0,
-"F6 body only in an unrelated module": 129,
-"F7 present but no static reference found (runtime connectivity not verified)": 152,
+"F6 body only in an unrelated module": 135,
+"F7 present but no static reference found (runtime connectivity not verified)": 138,
 "F8 required contract or schema missing": 16,
 "F9 required shell script missing": 14
 },
@@ -290,6 +290,10 @@
 "layer1/call/INITIATION_STATEMENT_V42_5_3.md",
 "layer1/candidate/SpiderPersonaR2/source/INITIATION_STATEMENT_V42_5_3.md"
 ]
+},
+"INSTALL_V42_3_IMPLEMENTATION.py::<module>": {
+"class": "F2",
+"evidence": []
 },
 "INSTALL_V42_3_IMPLEMENTATION.py::git": {
 "class": "F2",
@@ -913,6 +917,10 @@
 "class": "F4",
 "evidence": []
 },
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/verify_freeze.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "Zervan_Incident_Response_CR_Package/MANIFEST.json::<artifact>": {
 "class": "F6",
 "evidence": [
@@ -1107,6 +1115,10 @@
 "class": "F9",
 "evidence": []
 },
+"assemble_abcd.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "baseline/VERSION.json::<artifact>": {
 "class": "F4",
 "evidence": []
@@ -1130,6 +1142,10 @@
 "evidence": [
 "layer1/contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md"
 ]
+},
+"benchmark.py::<module>": {
+"class": "F2",
+"evidence": []
 },
 "benchmark.py::measure": {
 "class": "F2",
@@ -1299,6 +1315,12 @@
 "class": "F4",
 "evidence": []
 },
+"candidate/tests/test_flow_math_admission.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_flow_math_admission.py"
+]
+},
 "candidate/tests/test_flow_math_admission.py::AdmissionTests": {
 "class": "F2",
 "evidence": []
@@ -1327,6 +1349,12 @@
 "class": "F6",
 "evidence": [
 "kit/layer1/tests/test_flow_math_admission.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
 ]
 },
 "candidate/tests/test_relational_flow_math.py::FlowMathTests": {
@@ -1431,6 +1459,10 @@
 "kit/layer1/tests/test_relational_flow_math.py"
 ]
 },
+"candidate/tests/test_scoped_state_admission.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests": {
 "class": "F2",
 "evidence": []
@@ -1456,6 +1488,10 @@
 "evidence": []
 },
 "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -1535,6 +1571,12 @@
 "class": "F2",
 "evidence": []
 },
+"candidate/tools/relational_flow_math.py::<module>": {
+"class": "F6",
+"evidence": [
+"layer1/tools/relational_flow_math.py"
+]
+},
 "candidate/tools/relational_flow_math.py::balance": {
 "class": "F6",
 "evidence": [
@@ -1571,6 +1613,10 @@
 "layer1/tools/relational_flow_math.py"
 ]
 },
+"candidate/tools/scoped_state_math.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "candidate/tools/scoped_state_math.py::check_scope": {
 "class": "F2",
 "evidence": []
@@ -1599,7 +1645,17 @@
 "class": "F2",
 "evidence": []
 },
+"candidate/tools/validate_flow_math_admission.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tools/validate_flow_math_admission.py"
+]
+},
 "candidate/tools/validate_flow_math_admission.py::validate": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/validate_scoped_state_admission.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -1789,10 +1845,22 @@
 "class": "F4",
 "evidence": []
 },
+"compiler/zervan_compiler.py::<module>": {
+"class": "F3",
+"evidence": [
+"layer1/compiler/zervan_compiler.py=dcf8513cabda3eb67fa1954fe9d01ef8a9db5174168a63e8b44e5d47256242a7"
+]
+},
 "compiler/zervan_compiler.py::load_json_no_float": {
 "class": "F7",
 "evidence": [
 "layer1/compiler/zervan_compiler.py=259f4efab2ae558e168061bc673c85c91c73b43b00c5863680440e46fc4c81d0"
+]
+},
+"compiler/zervan_compiler.py::sign_manifest": {
+"class": "F7",
+"evidence": [
+"layer1/compiler/zervan_compiler.py=5a516af19823801728cab6ceb40743f177353496e64222949b021da861e9a9eb"
 ]
 },
 "compiler/zervan_compiler.py::sign_sha512_digest": {
@@ -1905,11 +1973,19 @@
 "class": "F4",
 "evidence": []
 },
+"human_gate.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "human_gate.py::GateDenied": {
 "class": "F2",
 "evidence": []
 },
 "human_gate.py::evaluate_gate": {
+"class": "F2",
+"evidence": []
+},
+"install_authority_guard.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -1921,6 +1997,10 @@
 },
 "install_v42_4_closure.sh::<script>": {
 "class": "F9",
+"evidence": []
+},
+"intake_utils.py::<module>": {
+"class": "F2",
 "evidence": []
 },
 "intake_utils.py::IntakeError": {
@@ -1955,6 +2035,10 @@
 "class": "F2",
 "evidence": []
 },
+"make s5 002.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "make s5 002.py::group_mismatch": {
 "class": "F2",
 "evidence": []
@@ -1981,6 +2065,10 @@
 },
 "normalizers/cert_event/README.md::<artifact>": {
 "class": "F4",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::<module>": {
+"class": "F2",
 "evidence": []
 },
 "normalizers/cert_event/cert_event_normalizer.py::CanonicalEvent": {
@@ -2105,6 +2193,10 @@
 "class": "F4",
 "evidence": []
 },
+"reference/submask_candidate_reference.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "reference/submask_candidate_reference.py::indices": {
 "class": "F2",
 "evidence": []
@@ -2114,6 +2206,10 @@
 "evidence": []
 },
 "reference/submask_candidate_reference.py::selected_value": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -2301,6 +2397,12 @@
 "layer1/scripts/local_provenance_simulator.py=dd9740f8eab87321dfa2e9ba82dd03a3cac756729fe64084b19a65c1ef4127b8"
 ]
 },
+"scripts/validate_active_release_authority.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/scripts/validate_active_release_authority.py=b6907a6e6e3d194454ac16a87cde19689a2a345404789fdd404010a85f490804"
+]
+},
 "skyfall_buffer_leap_clean_frozen_v48_1_3/CLEAN_FREEZE_RECEIPT.md::<artifact>": {
 "class": "F6",
 "evidence": [
@@ -2362,6 +2464,12 @@
 "skyfall_buffer_leap_clean_frozen_v48_1_3/skyfall_buffer_leap_v48_1_3.png::<artifact>": {
 "class": "F4",
 "evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
 },
 "skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::Lane": {
 "class": "F6",
@@ -2547,6 +2655,10 @@
 "class": "F9",
 "evidence": []
 },
+"spider_persona_r2_package/integration/record_publication.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "spider_persona_r2_package/integration/record_publication.py::git": {
 "class": "F2",
 "evidence": []
@@ -2562,6 +2674,10 @@
 "evidence": [
 "layer1/candidate/SpiderPersonaR2/verification/QUALIFICATION_RECEIPT.md"
 ]
+},
+"spider_persona_r2_package/verification/validate_package.py::<module>": {
+"class": "F2",
+"evidence": []
 },
 "stage/azimuth_osprey/MANIFEST_SHA256.txt::<artifact>": {
 "class": "F4",
@@ -2579,6 +2695,18 @@
 "class": "F7",
 "evidence": [
 "kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=294333b8ccf4c08f3e3582b19eac5869d1d3e7859f4439965551632160238edd"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.reject_req": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=a6af892930e0f2895948b34faf6b9890e4dc909ed4ccbec6a3bc76c035008fe8"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.reject_ret": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=dbb16f6fe683ff2040be74df16dc8f19d9791d771005d998e3bd05a117dc020f"
 ]
 },
 "stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_authority": {
@@ -2715,12 +2843,20 @@
 "class": "F4",
 "evidence": []
 },
+"staged/v47.8_abcd/assemble_abcd.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "submask-development.patch::<artifact>": {
 "class": "F4",
 "evidence": []
 },
 "tatus --short::<artifact>": {
 "class": "F4",
+"evidence": []
+},
+"test_relational_maneuver.py::<module>": {
+"class": "F2",
 "evidence": []
 },
 "test_relational_maneuver.py::base_state": {
@@ -2767,6 +2903,10 @@
 "class": "F4",
 "evidence": []
 },
+"tests/test_124_return.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "tests/test_124_return.py::ReturnBoundaryTests": {
 "class": "F2",
 "evidence": []
@@ -2788,6 +2928,10 @@
 "evidence": []
 },
 "tests/test_124_return.py::test_frozen_124_return": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -2957,6 +3101,10 @@
 "kit/layer1/tests/test_native_v41_entry.py=16a7635216e4009795d4fc6ef01d1c0e6f24b760655a71623beab0c9bd47a045"
 ]
 },
+"tests/test_null_collapse_v42_5_2.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "tests/test_null_collapse_v42_5_2.py::CollapseTests": {
 "class": "F2",
 "evidence": []
@@ -3094,6 +3242,10 @@
 "evidence": []
 },
 "tests/test_null_collapse_v42_5_2.py::state": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_optimization_equivalence.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -3429,6 +3581,10 @@
 "kit/layer1/tests/test_ring8_aggregate_promotion_closure.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
 ]
 },
+"tests/test_scoped_state_admission.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "tests/test_scoped_state_admission.py::ScopedAdmissionTests": {
 "class": "F2",
 "evidence": []
@@ -3454,6 +3610,10 @@
 "evidence": []
 },
 "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -3539,6 +3699,10 @@
 "kit/layer1/tests/test_stability_receipt.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
 ]
 },
+"tests/test_submask_candidate.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "tests/test_submask_candidate.py::SubmaskCandidateTests": {
 "class": "F2",
 "evidence": []
@@ -3589,46 +3753,10 @@
 "kit/layer1/tests/test_transition_receipt.py=0a8f1d4be1e7aa2cf7fac2d5f175f2ecf28cf20283af0087afea5ce12c5713b3"
 ]
 },
-"tests/test_v40_candidate_continuity.py::ContinuityRegressionBoundaryFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_continuity.py=4f26544323be26fc4541a3bdd84f6877ab442ab8a4b5016709e4caa9c5cbb57a"
-]
-},
-"tests/test_v40_candidate_continuity.py::MinimumReplayFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_continuity.py=5e277eb606afe16070a00ebde936906106c0d63f8dc638d79605314c68c83d15"
-]
-},
-"tests/test_v40_candidate_continuity.py::ReplayReceiptSchemaFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_continuity.py=226bc1e7c64a1a60132f46e2ce30c5388c127c9f12bdc9ac41163b1a228e01d4"
-]
-},
-"tests/test_v40_candidate_continuity.py::ScarLedgerWriterFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_continuity.py=d970df764d2359869397417b01a5b1d11558dd0710e6ce3ec112b23084c15b6a"
-]
-},
-"tests/test_v40_candidate_continuity.py::ScarSchemaFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_continuity.py=e2a17b6e7fcb43c2eac99dedc7f07d8b2e02079763e4cb0a005116b5ca0846c4"
-]
-},
 "tests/test_v40_candidate_continuity.py::SchemaValidationError": {
 "class": "F1",
 "evidence": [
 "kit/layer1/tests/test_v40_candidate_continuity.py=ABSENT"
-]
-},
-"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_continuity.py=02929aa227d8b43b2ab0ed09ee3319b06113bafcc95f1c8b8fa178e82756c93f"
 ]
 },
 "tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_17_structured_repeating_one_third_terminates_and_requires_scar": {
@@ -3683,12 +3811,6 @@
 "class": "F1",
 "evidence": [
 "kit/layer1/tests/test_v40_candidate_continuity.py=ABSENT"
-]
-},
-"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_control_plane.py=afa742142a3183c6f177783fd6213f0f4209316e451f854523e0899803b59dd6"
 ]
 },
 "tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_activation_rejects_unbound_action_handler_registry": {
@@ -3835,64 +3957,10 @@
 "kit/layer1/tests/test_v40_candidate_controls.py=bd1382caa07f88f0e17e00d678eeaf0911dccefc84132b8aa0fcb4f25f487993"
 ]
 },
-"tests/test_v40_candidate_report_projection_schema.py::ReportProjectionSchemaFixtures": {
-"class": "F7",
+"tests/test_version_identity.py::<module>": {
+"class": "F3",
 "evidence": [
-"kit/layer1/tests/test_v40_candidate_report_projection_schema.py=0e551efa8ff09afa0a0e999bd0d1db751c6573e199ffd9d61fe3ab4726ed1722"
-]
-},
-"tests/test_v40_candidate_reporting_inventories.py::AnalyticalInventoryFreezeFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_inventories.py=44e7e65cf756956d406c198b544e8992deafab5384d5bf52c2b8a9ed5b2b2cb9"
-]
-},
-"tests/test_v40_candidate_reporting_inventories.py::ReportingRequirementInventoryFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_inventories.py=4659bc98a30aa3446faee749017dd6db5635a81d8de62c1941ce45fc7df85d61"
-]
-},
-"tests/test_v40_candidate_reporting_inventory_runtime.py::ReportingInventoryRuntimeFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_inventory_runtime.py=b93c3d38d2b4096c4f3167e5d5404d148194f82546364a097c7dbd148e584b1c"
-]
-},
-"tests/test_v40_candidate_reporting_production_schemas.py::ProductionEventSchemaFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_production_schemas.py=1a911b3fa843c9a4702a48311e2c6b184803762345f4949800a73efb3513228d"
-]
-},
-"tests/test_v40_candidate_reporting_production_schemas.py::ProductionStateSchemaFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_production_schemas.py=e8fd2453b663ffbbead7d3447df28a78374a9163bf7d2fb868813c66c1224569"
-]
-},
-"tests/test_v40_candidate_reporting_projection_runtime.py::ReportingProjectionRuntimeFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_projection_runtime.py=a192256784dc2e3f9d19b37c55ef87931dc7e919004c25770d2ea9a7909b97d4"
-]
-},
-"tests/test_v40_candidate_reporting_records.py::AnalysisRecordSchemaFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_records.py=b691ea82b86adcbc61625c15e9caddefbd1535144a7b672e4b0d4cf3a2cd4060"
-]
-},
-"tests/test_v40_candidate_reporting_records.py::EvidenceRecordSchemaFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_records.py=4e90e4a4098916a3d4e501180983e3fd209974a46eb6da0b520edec0779b13b3"
-]
-},
-"tests/test_v40_candidate_reporting_records.py::ReportingRecordRuntimeFixtures": {
-"class": "F7",
-"evidence": [
-"kit/layer1/tests/test_v40_candidate_reporting_records.py=05ba3c2544e9e687ba0460e0e80e332e5a27c121a48da23e9951b8ed46b5e6e1"
+"kit/layer1/tests/test_version_identity.py=95a8bb4f13708e2f380b472231c9b26e07cf6678d7dde963eeecea059f5a311a"
 ]
 },
 "tests/test_version_identity.py::VersionIdentityTests": {
@@ -3919,6 +3987,13 @@
 "kit/layer1/tests/test_version_identity.py=ABSENT"
 ]
 },
+"tools/__init__.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/__init__.py",
+"layer1/stage/azimuth_osprey/bridge/__init__.py"
+]
+},
 "tools/authority_transition.py::_canonical": {
 "class": "F7",
 "evidence": [
@@ -3936,6 +4011,10 @@
 "evidence": [
 "layer1/tools/cross_stage_integrity.py=da7ece021a2ebdf55c8e43fa7ff29479205e2aebb87471a95ba7000c8723c2f6"
 ]
+},
+"tools/hydrate.py::<module>": {
+"class": "F2",
+"evidence": []
 },
 "tools/hydrate.py::_enforce_uniqueness": {
 "class": "F2",
@@ -4005,6 +4084,10 @@
 "class": "F2",
 "evidence": []
 },
+"tools/keygen.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "tools/keygen.py::gen_ecdsa_p384": {
 "class": "F2",
 "evidence": []
@@ -4019,6 +4102,12 @@
 "layer1/tools/pmc_admit.sh=8c1763344c35b5aaab63c58e92f4c69a39e055d6d0166e5ae0deb3844481d019"
 ]
 },
+"tools/regenerate_version_references.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/regenerate_version_references.py=2987eeb9a0f2d80de26dbe685ed89a5246633245f7b01cd45d2f14311e9062a0"
+]
+},
 "tools/regenerate_version_references.py::classify": {
 "class": "F1",
 "evidence": [
@@ -4030,6 +4119,10 @@
 "evidence": [
 "kit/layer1/tools/regenerate_version_references.py=b3e88e94a63ac7cc08da98ec64f1bc2ab29892f7e4093a508c018e8899402b26"
 ]
+},
+"tools/scoped_state_math.py::<module>": {
+"class": "F2",
+"evidence": []
 },
 "tools/scoped_state_math.py::check_scope": {
 "class": "F2",
@@ -4056,6 +4149,10 @@
 "evidence": []
 },
 "tools/scoped_state_math.py::unsigned": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -4195,10 +4292,22 @@
 "kit/layer1/tools/validate_activation.py=ABSENT"
 ]
 },
+"tools/validate_authority_transition.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_authority_transition.py=8166a10d2959d4883df3380f34bcc8fd832cfb07bc5cb26d6ffa16c0daaea0ad"
+]
+},
 "tools/validate_authority_transition.py::validate": {
 "class": "F3",
 "evidence": [
 "kit/layer1/tools/validate_authority_transition.py=cbfdc1fc314b0f649688720bd1bc9cc5d6557c8583f8946677189d38d2cb6d67"
+]
+},
+"tools/validate_envelope.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_envelope.py=28a7c0ba363c3d5792ce6c661eb476240aadc988e393b1d60496c38049b8690e"
 ]
 },
 "tools/validate_envelope.py::verify_signature": {
@@ -4206,6 +4315,10 @@
 "evidence": [
 "kit/layer1/tools/validate_envelope.py=6d60a1b4389a8dc0418e30d3763890f731a9fc64f2d7eeda2b7d27a052fe2d85"
 ]
+},
+"tools/validate_null_collapse_v42_5_2.py::<module>": {
+"class": "F2",
+"evidence": []
 },
 "tools/validate_null_collapse_v42_5_2.py::append_event": {
 "class": "F2",
@@ -4273,6 +4386,16 @@
 "kit/layer1/tools/validate_representation_independence.py=46b12293665c1e81643b2058d4863e08e34bb11afaa2622d13d62c7b0517588a"
 ]
 },
+"tools/validate_ring5.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_ring5.py=ff99e21d800a210cbe617df3fec4639e923efae1e3294e229abe89b6af45efa1"
+]
+},
+"tools/validate_scoped_state_admission.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "tools/validate_scoped_state_admission.py::validate": {
 "class": "F2",
 "evidence": []
@@ -4281,6 +4404,12 @@
 "class": "F7",
 "evidence": [
 "kit/layer1/tools/validate_terrain_territory.py=368a57fa696b5b8a19b3c78d9bfe46085fe66debd9a8aa9891edea12f258f839"
+]
+},
+"tools/validate_version_identity.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_version_identity.py=ed40a3323a57924ace3cf6a5f1298abe68997ad192d00f25151199d4b73bcf7a"
 ]
 },
 "tools/validate_version_identity.py::classify": {
@@ -4595,11 +4724,47 @@
 "class": "F4",
 "evidence": []
 },
+"verification/validate_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_cardinal_inventory.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "verification/verify_cardinal_inventory.py::Slot": {
 "class": "F2",
 "evidence": []
 },
+"verification/verify_core_counts.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_jumping_spider_contract.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_preflight_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_range_cap.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_rotating_budget.py::<module>": {
+"class": "F2",
+"evidence": []
+},
 "verification/verify_rotating_budget.py::owner": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_v47_2_provenance.py::<module>": {
 "class": "F2",
 "evidence": []
 },
@@ -4614,13 +4779,37 @@
 "verification/verify_v47_2_provenance.py::verified_evidence": {
 "class": "F2",
 "evidence": []
+},
+"verify_equivalence.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verify_freeze.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verify_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verify_review.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verify_rewrite.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"zervan_authority_fix.py::<module>": {
+"class": "F2",
+"evidence": []
 }
 },
-"required": 4762,
+"required": 5105,
 "sha256": {
 "EXCLUSIONS.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-"REQUIRED_CENTRAL_488bbf9.json": "833a98b0e8a546b9042c30f8c85e74f644189112faad7a1573fd16431f2f5738",
+"REQUIRED_CENTRAL_488bbf9.json": "84d03ca9a06b45dae35fc9886d64a230f7356b681a385005b5021abfe7a58006",
 "RULINGS.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
 },
-"total": 982
+"total": 1029
 }

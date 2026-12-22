@@ -153,7 +153,8 @@ def main(central, files_csv, out_dir):
                     add(f"{cpath}::<unparsed module>", "artifact", cpath, "<artifact>", sha(b), cs, loc)
                     continue
                 for q, u in defs.items():
-                    add(f"{cpath}::{q}", "class" if isinstance(u[2], G.ast.ClassDef) else "def", cpath, q, u[0], cs, loc)
+                    kind = "module" if q == "<module>" else "class" if isinstance(u[2], G.ast.ClassDef) else "def"
+                    add(f"{cpath}::{q}", kind, cpath, q, u[0], cs, loc)
             elif is_code(name):
                 add(f"{cpath}::<script>", "script", cpath, "<script>", sha(b), cs, loc)
             else:

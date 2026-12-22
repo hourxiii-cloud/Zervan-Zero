@@ -11,12 +11,14 @@ Modes
   RULING   candidate changes governing files ONLY: nothing is evaluated; every change is listed (rulings, exclusions,
            required set, baseline, gate code). Exit 0. Authority is the Human Gate's merge of that PR, not this job.
   MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together.
+  The changed set is derived by comparing the candidate tree with the trusted tree (B-R3-05); --changed is only
+  cross-checked and reported when it omits files.
 Ratchet (per requirement, B-R2-15): FAIL if a requirement satisfied at baseline now fails; if a failing requirement
 moves to a worse tier (absent < module placed without the unit < only elsewhere < wrong version < unreferenced <
 satisfied); if it stays in its tier but its
 class or evidence changes; if the total rises; or if the required set's hash differs from the baseline's.
 Exit 0 pass, 1 regression / MIXED, 2 could not run.
-Usage: python3 -I -B gate_ratchet.py [--repo DIR --changed CHANGED_FILES.txt] [--write-baseline]"""
+Usage: python3 -I -B gate_ratchet.py [--repo DIR [--changed CHANGED_FILES.txt]] [--write-baseline]"""
 import argparse, hashlib, importlib.util, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,17 +42,36 @@ def fsha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest() if os.path.isfile(path) else None
 
 
-def mode_of(repo, changed):
-    """Pure: decide the mode from governing-file differences and the PR's changed-file list."""
+def tree_files(root):
+    out = {}
+    for d, dirs, fs in os.walk(root):
+        dirs[:] = [x for x in dirs if x != ".git"]
+        for f in fs:
+            p = os.path.join(d, f)
+            out[os.path.relpath(p, root).replace(os.sep, "/")] = p
+    return out
+
+
+def changed_files(repo):
+    """B-R3-05: the changed set is DERIVED by comparing every file of the candidate with the trusted tree, never taken
+    from a supplied list. A PR must be up to date with main: files changed on main since it branched show as changed,
+    which can only make the verdict stricter (MIXED), never looser."""
+    t, c = tree_files(TRUSTED_ROOT), tree_files(repo)
+    both = set(t) & set(c)
+    return sorted({p for p in both if fsha(t[p]) != fsha(c[p])} | (set(t) ^ set(c)))
+
+
+def mode_of(repo, changed=None):
+    """Pure: decide the mode from the candidate tree. `changed` (the PR's own list) is only cross-checked."""
     if os.path.realpath(repo) == os.path.realpath(TRUSTED_ROOT):
-        return "SELF", []
-    gov = [g for g in GOVERNING if fsha(os.path.join(repo, g)) != fsha(os.path.join(TRUSTED_ROOT, g))]
-    if changed is None:
-        return ("NEEDS_CHANGED_LIST" if gov else "NORMAL"), gov
-    other = [p for p in changed if p not in GOVERNING]
+        return "SELF", [], []
+    derived = changed_files(repo)
+    gov = [g for g in GOVERNING if g in derived]
+    other = [p for p in derived if p not in GOVERNING]
+    missing = sorted(set(derived) - set(changed)) if changed is not None else []
     if gov and other:
-        return "MIXED", gov
-    return ("RULING" if gov else "NORMAL"), gov
+        return "MIXED", gov, missing
+    return ("RULING" if gov else "NORMAL"), gov, missing
 
 
 def state_map(rep):
@@ -131,11 +152,11 @@ def main(argv=None):
     ap.add_argument("--write-baseline", action="store_true")
     a = ap.parse_args(argv)
     changed = [l.strip() for l in open(a.changed) if l.strip()] if a.changed else None
-    mode, gov = mode_of(a.repo, changed)
-    print(f"MODE: {mode} (governing inputs and gate code from {TRUSTED_ROOT})")
-    if mode == "NEEDS_CHANGED_LIST":
-        print("COULD NOT RUN: candidate differs in governing files; pass --changed so RULING vs MIXED can be decided")
-        return 2
+    mode, gov, missing = mode_of(a.repo, changed)
+    print(f"MODE: {mode} (governing inputs and gate code from {TRUSTED_ROOT}; changed set derived from the trees)")
+    if missing:
+        print(f"NOTE: the supplied changed-file list omits {len(missing)} changed file(s), e.g. {missing[:3]} — ignored; "
+              "the derived set decides")
     if mode == "MIXED":
         for l in describe_ruling_pr(a.repo, gov):
             print(l)

@@ -5,11 +5,10 @@ A required unit passes only when, in the Zero tree under test:
              present, and no copy elsewhere is accepted (a copy only elsewhere = F6)
   version    EVERY present copy carries the authorized version (exact-byte SHA-256 of the definition from its first
              decorator line to its last line; artifacts: SHA-256 of the file). One wrong copy fails the unit.
-  reference  (code only) static reference found: a Python AST use (name / attribute) in another file that imports the
-             defining module, or a use in its own module outside its own definition; constructors / operators via their
-             class; tests when Zero's runner lists them (kit/QUALIFIED_TESTS.json), a command names their file, or a
-             discovering runner is pointed at their directory; scripts when another file names them. Comments, unused
-             imports and workflow trigger filters never count. Runtime connectivity is NOT verified (F7 label).
+  module     every module's module-level code (imports, statements, guards outside its definitions) is a unit too
+  reference  (code only) a resolved static reference — see connected() and test_connected(). Comments, unused imports,
+             descriptive strings, workflow trigger filters and self-recursion never count. Runtime connectivity is NOT
+             verified (F7 label).
 Exclusions need a ruling entry consistent with the change. Consistency is not authentication: the ratchet only takes
 rulings from the trusted (base) revision, so a candidate PR cannot add its own (see gate_ratchet.py).
 
@@ -40,15 +39,7 @@ def is_code(name):
     return name.endswith(CODE_EXT) or name.rsplit("/", 1)[-1] == "Makefile"
 
 
-def enumerate_defs(data):
-    """Every function, class and method anywhere in a module (top level, nested, inside if/try/with/for, methods).
-    Qualified name = enclosing definitions joined by '.'; a repeated qualified name gets '#2', '#3'… in source order.
-    body hash = exact source BYTES from the first decorator line through the last line, line endings kept (B-R2-14).
-    Shared by register.py and the gate so the two can never hash differently."""
-    if isinstance(data, str):
-        data = data.encode()
-    tree = ast.parse(data)
-    lines = data.splitlines(keepends=True)
+def _enum_tree(tree, lines):
     out, seen = {}, {}
 
     def visit(node, prefix):
@@ -65,6 +56,27 @@ def enumerate_defs(data):
             else:
                 visit(ch, prefix)
     visit(tree, "")
+    return out
+
+
+def enumerate_defs(data):
+    """Every function, class and method anywhere in a module (top level, nested, inside if/try/with/for, methods).
+    Qualified name = enclosing definitions joined by '.'; a repeated qualified name gets '#2', '#3'… in source order.
+    body hash = exact source BYTES from the first decorator line through the last line, line endings kept (B-R2-14).
+    Plus one '<module>' unit (B-R3-02): exact bytes of every line outside the module's outermost definitions —
+    imports, module-level statements, guards, initialisation — so disabling or rebinding a module without touching
+    its functions is a change. Shared by register.py and the gate so the two can never hash differently."""
+    if isinstance(data, str):
+        data = data.encode()
+    tree = ast.parse(data)
+    lines = data.splitlines(keepends=True)
+    out = _enum_tree(tree, lines)
+    covered = set()
+    for q, u in out.items():
+        if "." not in q:
+            covered.update(range(u[3], u[4] + 1))
+    skel = b"".join(l for i, l in enumerate(lines, 1) if i not in covered)
+    out["<module>"] = (sha(skel), None, None, 1, len(lines))
     return out
 
 
@@ -155,29 +167,85 @@ def _strip_comments(text, kind):
     return "\n".join(out)
 
 
-def _py_refs(src):
-    """From a Python file's AST (B-R2-01/02; comments never appear in an AST): identifiers it USES (Name and
-    Attribute nodes, e.g. pkg.core.scale; an unused import does not count), the modules it imports (every dotted component and alias), and string
-    constants as path tokens (file paths named for importlib / subprocess)."""
-    names, mods, paths = set(), set(), set()
-    for n in ast.walk(ast.parse(src)):
-        if isinstance(n, ast.Name):
-            names.add(n.id)
-        elif isinstance(n, ast.Attribute):
-            names.add(n.attr)
-        elif isinstance(n, ast.Import):
+LOADER_CALLS = {"spec_from_file_location", "SourceFileLoader", "run_path", "import_module", "load_source"}
+EXEC_CALLS = {"run", "call", "check_call", "check_output", "Popen", "system", "execv", "execvp", "run_path",
+              "spawnv", "getoutput", "getstatusoutput"}
+_PATHLIKE = re.compile(r"^[A-Za-z0-9_./-]+$")
+
+
+def _call_name(c):
+    f = c.func
+    return f.attr if isinstance(f, ast.Attribute) else f.id if isinstance(f, ast.Name) else ""
+
+
+def _chain(node):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr); node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+        return parts[::-1]
+    return None
+
+
+def _py_refs(src, rel):
+    """What a Python file statically references (B-R3-01/03). Only READ uses count (ast.Load); comments never
+    appear in an AST; an unused import is not a use. A use binds to the module it was imported from:
+      from M import X … X          -> (M, X)
+      import M [as A] … A.X / M.X  -> (M, X)       (dotted chains resolved: import pkg.core; pkg.core.f -> (pkg.core, f))
+      from P import m … m.X        -> (P.m, X)
+    __init__.py re-exports (from M import X) count as (M, X). Modules loaded by file path count only when the file
+    calls a loader (importlib spec_from_file_location, SourceFileLoader, runpy.run_path, …) and holds a string that
+    is exactly a path / file name ending in .py. Exact path strings in a file that executes processes (subprocess,
+    os.system, …) are command references."""
+    tree = ast.parse(src)
+    alias = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
             for a in n.names:
-                mods.update(a.name.split("."))
+                if a.asname:
+                    alias[a.asname] = ("mod", a.name)
+                else:
+                    alias[a.name.split(".")[0]] = ("mod", a.name.split(".")[0])
         elif isinstance(n, ast.ImportFrom):
-            mods.update((n.module or "").split("."))
             for a in n.names:
-                mods.add(a.name)                                # `from pkg import core` imports module core;
-                                                                # an imported name alone is NOT a use (only Name /
-                                                                # Attribute nodes below count)
+                alias[a.asname or a.name] = ("from", n.module or "", a.name)
+    refs, attrs, strings, calls = set(), set(), set(), set()
+    discover_args = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+            b = alias.get(n.id)
+            if b and b[0] == "from":
+                refs.add((b[1], b[2]))
+        elif isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load):
+            attrs.add(n.attr)
+            ch = _chain(n)
+            if ch and ch[0] in alias:
+                b = alias[ch[0]]
+                base = b[1] if b[0] == "mod" else ".".join(x for x in (b[1], b[2]) if x)
+                refs.add((".".join([base] + ch[1:-1]), ch[-1]))
         elif isinstance(n, ast.Constant) and isinstance(n.value, str):
-            paths.update(_TOK.findall(n.value))
-    mods.discard("")
-    return names, mods, paths
+            strings.add(n.value)
+        elif isinstance(n, ast.Call):
+            cn = _call_name(n)
+            calls.add(cn)
+            if cn == "discover":
+                for x in ast.walk(n):
+                    if isinstance(x, ast.Constant) and isinstance(x.value, str):
+                        discover_args.add(x.value.rstrip("/"))
+    if rel.endswith("__init__.py"):
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom):
+                for a in n.names:
+                    refs.add((n.module or "", a.name))
+    exact = {x for x in strings if _PATHLIKE.match(x)}
+    loaded = {x.rsplit("/", 1)[-1] for x in exact if x.endswith(".py")} if calls & LOADER_CALLS else set()
+    execs = set()
+    if calls & EXEC_CALLS:
+        execs = exact | {t for x in strings for t in x.split() if _PATHLIKE.match(t)}
+        if {"pytest", "discover"} & {t for x in strings for t in x.split()}:
+            discover_args |= {t.rstrip("/") for x in strings for t in x.split() if _PATHLIKE.match(t)}
+    return refs, attrs, loaded, execs, discover_args
 
 
 GOVERNING_PREFIX = "kit/migration/"                         # the gate's own files never count as references
@@ -185,15 +253,16 @@ QUALIFIED_MANIFEST = "kit/QUALIFIED_TESTS.json"             # Zero's regression 
 
 
 def scan_zero(root):
-    """Index of the tree: files; per other file the names it references, the modules it imports, its path tokens."""
+    """Index of the tree (the gate's own files under kit/migration/ are never references)."""
     files = {}
     for d, dirs, fs in os.walk(root):
         dirs[:] = [x for x in dirs if x != ".git"]
         for f in fs:
             p = os.path.join(d, f)
             files[os.path.relpath(p, root).replace(os.sep, "/")] = p
-    name_refs, path_refs, imports = collections.defaultdict(set), collections.defaultdict(set), {}
-    discover_dirs = collections.defaultdict(set)        # dir -> files that run a discovering test runner on it
+    ix = {"files": files, "sym": collections.defaultdict(set), "attr": collections.defaultdict(set),
+          "loaded": collections.defaultdict(set), "exec": collections.defaultdict(set),
+          "discover": collections.defaultdict(set), "defs": {}}
     for rel, p in files.items():
         base = rel.rsplit("/", 1)[-1]
         if rel.startswith(GOVERNING_PREFIX) or not (rel.endswith(TEXT_SCAN_EXT) or base == "Makefile"):
@@ -204,23 +273,24 @@ def scan_zero(root):
             continue
         if rel.endswith(".py"):
             try:
-                names, mods, paths = _py_refs(data)
+                refs, attrs, loaded, execs, disc = _py_refs(data, rel)
             except (SyntaxError, ValueError):
-                names, mods, paths = set(), set(), set()
+                continue
         else:
             toks = set(_TOK.findall(_strip_comments(data.decode("utf-8", "replace"), base)))
-            parts = {x for t in toks for x in re.split(r"[./]", t) if x}
-            names = mods = parts
-            paths = toks
-        imports[rel] = mods | {t.rsplit("/", 1)[-1][:-3] for t in paths if t.endswith(".py")}
-        if {"discover", "pytest"} & (names | paths):
-            for t in paths:
-                discover_dirs[t.rstrip("/")].add(rel)
-        for t in names:
-            name_refs[t].add(rel)
-        for t in paths:
-            path_refs[t].add(rel)
-            path_refs[t.rstrip("/")].add(rel)
+            refs = {(t.rsplit(".", 1)[0], t.rsplit(".", 1)[1]) for t in toks if "." in t and "/" not in t}
+            attrs, loaded, execs = set(), set(), toks
+            disc = {t.rstrip("/") for t in toks} if {"discover", "pytest"} & toks else set()
+        for k in refs:
+            ix["sym"][k].add(rel)
+        for k in attrs:
+            ix["attr"][k].add(rel)
+        for k in loaded:
+            ix["loaded"][k].add(rel)
+        for k in execs:
+            ix["exec"][k].add(rel); ix["exec"][k.rstrip("/")].add(rel)
+        for k in disc:
+            ix["discover"][k].add(rel)
     qualified = {}
     qpath = files.get(QUALIFIED_MANIFEST)
     if qpath:
@@ -229,7 +299,8 @@ def scan_zero(root):
                 qualified[d.strip("/")] = set(ids)
         except (ValueError, AttributeError, OSError):
             qualified = {}
-    return files, name_refs, path_refs, imports, qualified, discover_dirs
+    ix["qualified"] = qualified
+    return ix
 
 
 def locate(files, path):
@@ -237,17 +308,44 @@ def locate(files, path):
     return [root + path for root in ROOTS if root + path in files]
 
 
-def _own_module_use(src_bytes, name, node):
-    """Uses of `name` in its own module's AST outside its own definition subtree."""
-    try:
-        tree = ast.parse(src_bytes)
-    except (SyntaxError, ValueError):
+def module_names(rel):
+    """Dotted names the module at rel can be imported as (every suffix of its path below a placement root)."""
+    out = set()
+    for root in ROOTS:
+        if root and not rel.startswith(root):
+            continue
+        parts = rel[len(root):-3].split("/")
+        if parts[-1] == "__init__":
+            parts = parts[:-1]
+        for i in range(len(parts)):
+            out.add(".".join(parts[i:]))
+    return out
+
+
+def _defs(ix, rel):
+    """(tree, defs) of a file, parsed ONCE, so subtree exclusion compares nodes of the same tree (B-R3-04)."""
+    if rel not in ix["defs"]:
+        try:
+            data = open(ix["files"][rel], "rb").read()
+            tree = ast.parse(data)
+            ix["defs"][rel] = (tree, _enum_tree(tree, data.splitlines(keepends=True)))
+        except (SyntaxError, ValueError, OSError):
+            ix["defs"][rel] = (None, {})
+    return ix["defs"][rel]
+
+
+def _own_use(ix, rel, qualname, leaf):
+    """A READ use of `leaf` in its own module outside the definition's own subtree (recursion does not count)."""
+    tree, defs = _defs(ix, rel)
+    if tree is None or qualname not in defs:
         return False
-    inside = {id(n) for n in ast.walk(node)} if node is not None else set()
+    inside = {id(n) for n in ast.walk(defs[qualname][2])}
     for n in ast.walk(tree):
         if id(n) in inside:
             continue
-        if (isinstance(n, ast.Name) and n.id == name) or (isinstance(n, ast.Attribute) and n.attr == name):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id == leaf:
+            return True
+        if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load) and n.attr == leaf:
             return True
     return False
 
@@ -256,35 +354,68 @@ UNITTEST_HOOKS = {"setUp", "tearDown", "setUpClass", "tearDownClass", "asyncSetU
 
 
 def connected(rel, qualname, node, index, zero_files):
-    """Static reference only. Code unit: another file references its name AND imports its module (by any dotted
-    component equal to the module name, or names the module file); or its own module uses it outside its own
-    definition. Scripts: their file named by another file. Tests: see test_connected()."""
-    files, name_refs, path_refs, imports, qualified, discover_dirs = index
-    others = lambda tab, tok: any(f != rel for f in tab.get(tok, ()))
+    """Static reference only (F7 never claims runtime connectivity).
+    Top-level function/class X of module M: another file has a resolved reference (M', X) where M' is a dotted name
+      M can be imported as; or loads M by file path and reads attribute X; or M itself reads X outside X's definition.
+    Method C.m: class C connected AND attribute m read somewhere (another file, or M outside m's own definition).
+    Nested function: read in its own module outside its own definition. Constructors / operators: via the class.
+    Scripts: named in a command (shell, Makefile, workflow run:, or an exact path in a file that runs processes).
+    Tests: test_connected()."""
+    ix = index
     base = rel.rsplit("/", 1)[-1]
     if qualname == "<script>":
-        return others(path_refs, base) or others(path_refs, rel) or others(name_refs, base)
-    quals = [re.sub(r"#\d+$", "", q) for q in qualname.split(".")]
+        ex = ix["exec"]
+        if base == "Makefile":
+            return any(f != rel for f in ex.get("make", ()))
+        return any(f != rel for t in (rel, base) for f in ex.get(t, ()))
+    raw = qualname.split(".")
+    quals = [re.sub(r"#\d+$", "", q) for q in raw]
     leaf, top = quals[-1], quals[0]
     if len(quals) > 1 and leaf.startswith("__") and leaf.endswith("__"):
-        # implicitly called (constructor, operators): connected when its class is
-        return connected(rel, ".".join(qualname.split(".")[:-1]), None, index, zero_files)
-    is_test_class = top.startswith("Test") or top.endswith(("Test", "Tests"))
-    if leaf.startswith("test") or (is_test_class and (len(quals) == 1 or leaf in UNITTEST_HOOKS)):
-        return test_connected(rel, quals, index)
-    mod = base[:-3] if base.endswith(".py") else base
-    if any(f != rel and mod in imports.get(f, ()) for f in name_refs.get(leaf, ())):
+        return connected(rel, ".".join(raw[:-1]), None, index, zero_files)
+    if leaf.startswith("test") or (_is_test_class(ix, rel, raw[0], top) and (len(quals) == 1 or leaf in UNITTEST_HOOKS)):
+        if test_connected(rel, quals, index):
+            return True
+        if len(quals) > 1:
+            return False
+        # an unlisted test class still counts when it is used, e.g. as the base class of tests that run
+    names = module_names(rel)
+    names = module_names(rel)
+    if len(quals) == 1:
+        if any(f != rel for m in names for f in ix["sym"].get((m, leaf), ())):
+            return True
+        if set(ix["loaded"].get(base, ())) & set(ix["attr"].get(leaf, ())) - {rel}:
+            return True
+        return _own_use(ix, rel, qualname, leaf)
+    tree, defs = _defs(ix, rel)
+    parent = ".".join(raw[:-1])
+    if isinstance(defs.get(parent, (None, None, None))[2], ast.ClassDef):
+        if not connected(rel, parent, None, index, zero_files):
+            return False
+        return any(f != rel for f in ix["attr"].get(leaf, ())) or _own_use(ix, rel, qualname, leaf)
+    return _own_use(ix, rel, qualname, leaf)
+
+
+def _is_test_class(ix, rel, raw_top, top):
+    """Named Test* / *Test(s), or subclasses a *TestCase base (unittest.TestCase, IsolatedAsyncioTestCase, …)."""
+    if top.startswith("Test") or top.endswith(("Test", "Tests")):
         return True
-    return _own_module_use(open(zero_files[rel], "rb").read(), leaf, node)
+    node = _defs(ix, rel)[1].get(raw_top, (None, None, None))[2]
+    if isinstance(node, ast.ClassDef):
+        for b in node.bases:
+            ch = _chain(b)
+            if ch and ch[-1].endswith("TestCase"):
+                return True
+    return False
 
 
 def test_connected(rel, quals, index):
     """A test runs when (a) Zero's regression runner lists it: kit/QUALIFIED_TESTS.json maps a start directory (in the
     assembled layer1/ + kit/layer1/ tree) to unittest ids module.Class.method — a method by its exact id, a class or
-    hook when any test of its class is listed; or (b) another file names the test file in a command; or (c) another
-    file runs a discovering runner (unittest discover / pytest) on the test's own directory. Ancestor directories and
-    workflow trigger filters do not count."""
-    files, name_refs, path_refs, imports, qualified, discover_dirs = index
+    hook when any test of its class is listed; or (b) a command names the test file (shell, Makefile, workflow run:,
+    or an exact path in a file that runs processes — a descriptive string does not count, B-R3-03); or (c) a
+    discovering runner (unittest discover / pytest) is pointed at the test's own directory."""
+    ix = index
     base = rel.rsplit("/", 1)[-1]
     mod = base[:-3]
     for root in ROOTS:
@@ -292,10 +423,10 @@ def test_connected(rel, quals, index):
             continue
         sub = rel[len(root):]
         d = sub.rsplit("/", 1)[0] if "/" in sub else ""
-        ids = qualified.get(d)
+        ids = ix["qualified"].get(d)
         if not ids:
             continue
-        if len(quals) == 1 and not quals[0][0].isupper():                       # module-level test function
+        if len(quals) == 1 and not quals[0][0].isupper():
             if f"{mod}.{quals[0]}" in ids:
                 return True
         elif len(quals) >= 2 and quals[-1].startswith("test"):
@@ -303,12 +434,11 @@ def test_connected(rel, quals, index):
                 return True
         elif any(i.startswith(f"{mod}.{quals[0]}.") for i in ids):
             return True
-    others = lambda tab, tok: any(f != rel for f in tab.get(tok, ()))
     dotted = rel[:-3].replace("/", ".")
-    if others(path_refs, rel) or others(path_refs, base) or others(path_refs, dotted):
+    if any(f != rel for t in (rel, base, dotted) for f in ix["exec"].get(t, ())):
         return True
     parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
-    return any(f != rel for f in discover_dirs.get(parent, ()))
+    return any(f != rel for f in ix["discover"].get(parent, ()))
 
 
 def validate_required(required):
@@ -332,7 +462,7 @@ def validate_required(required):
 def gate(required, exclusions, rulings, zero):
     required = validate_required(required)
     index = scan_zero(zero)
-    files = index[0]
+    files = index["files"]
     vrul = {}                                                   # identity -> (ruling id, authorized body) by ruling
     for rid, rl in (rulings or {}).items():
         for ident, body in (rl.get("versions") or {}).items():
@@ -420,6 +550,8 @@ def gate(required, exclusions, rulings, zero):
             else:
                 fail(3, r, "body differs from the authorized version in at least one copy", ev)
             continue
+        if r["qualname"] == "<module>":
+            continue                                            # module-level code: placement + version only
         if not any(connected(h, r["qualname"], u[2], index, files) for h, u in present):
             fail(7, r, "no static reference found (comments excluded); runtime connectivity not verified", ev)
     by = collections.Counter(f["class"] for f in fails)

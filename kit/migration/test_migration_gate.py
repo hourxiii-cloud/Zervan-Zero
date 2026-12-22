@@ -65,8 +65,24 @@ class CoreTests(unittest.TestCase):
     def setUp(self):
         self.a = 2
 
+    def helper(self):
+        return self.a
+
     def test_add_method(self):
-        self.assertEqual(add(self.a, 3), 5)
+        self.assertEqual(add(self.helper(), 3), 5)
+
+
+class SchemaTestCase(unittest.TestCase):
+    def assert_ok(self, v):
+        self.assertTrue(v)
+
+
+class CoreFixtures(SchemaTestCase):
+    def make(self):
+        return 3
+
+    def test_make(self):
+        self.assert_ok(self.make())
 '''
 MAIN = ("from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))\n"
         "from pkg.core import decorated, outer, cond_f\nprint(decorated(1), outer(1), cond_f())\n")
@@ -137,8 +153,7 @@ def seq(*fs):
 def move(src, dst):
     def f(root):
         d = os.path.join(root, dst); os.makedirs(os.path.dirname(d), exist_ok=True); shutil.move(os.path.join(root, src), d)
-        for r in ("main.py", "tests/test_core.py"):
-            p = os.path.join(root, r); s = open(p).read(); open(p, "w").write(s.replace("pkg.core", "other.misc"))
+        p = os.path.join(root, "main.py"); s = open(p).read(); open(p, "w").write(s.replace("pkg.core", "other.misc"))
     return f
 
 
@@ -175,7 +190,8 @@ cases = [
       "rulings": {"HG-1": {"sha256": "a" * 64, "covers": ["pkg/core.py::add"], "change_sha256": "c" * 64}},
       "mutate": edit("pkg/core.py", OLD_SCALE, "")}, 12),
     ("N1 nested function changed", {"mutate": edit("pkg/core.py", "return m + 1", "return m + 2")}, 3),
-    ("N2 conditional duplicate definition removed", {"mutate": edit("pkg/core.py", "else:\n    def cond_f():\n        return 2\n", "")}, 1),
+    ("N2 conditional duplicate definition removed (the else: line is module-level code too)",
+     {"mutate": edit("pkg/core.py", "else:\n    def cond_f():\n        return 2\n", "")}, (1, 3)),
     ("N3 decorator changed", {"mutate": edit("pkg/core.py", "@deco\ndef decorated", "@deco\n@deco\ndef decorated")}, 3),
     ("N4 module only outside Zero's placement roots", {"mutate": seq(write("candidates/c1/pkg/core.py", CORE), rm("pkg/core.py"))}, 6),
     ("valid ruling excludes cleanly",
@@ -226,6 +242,28 @@ cases = [
     ("C-12 discovering runner pointed at the test directory connects its tests",
      {"mutate": seq(write("Makefile", "check:\n\tsh tools/run.sh\n"),
                     write(".github/workflows/w.yml", "jobs:\n  a:\n    steps:\n      - run: |\n          python3 -m pytest tests\n"))}, None),
+    # ---- Seat B rev-3 executed attacks
+    ("B-R3-01 caller replaced by an unrelated module of the same name and a local variable",
+     {"mutate": seq(edit("main.py", SCALE_CALL, "import unrelated.core\nscale = 0\nfrom pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))"))}, 7),
+    ("B-R3-01b unrelated module attribute of the same name",
+     {"mutate": seq(edit("main.py", SCALE_CALL, "import unrelated.core\nprint(unrelated.core.scale)\nfrom pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))"))}, 7),
+    ("B-R3-02 module disabled by a module-level raise, function bytes unchanged",
+     {"mutate": edit("pkg/core.py", OLD_SCALE, 'raise RuntimeError("disabled")\n' + OLD_SCALE)}, 3),
+    ("B-R3-02b module-level rebinding of a required name", {"mutate": edit("pkg/core.py", "if True:", "scale = None\nif True:")}, 3),
+    ("B-R3-03 descriptive string naming the test file does not run it",
+     {"mutate": seq(write("Makefile", "check:\n\tsh tools/run.sh\n"),
+                    write("notes.py", 'DOC = "see tests/test_core.py for the checks"\nPATH = "tests/test_core.py"\n'))}, 7),
+    ("B-R3-03b exact path in a file that runs processes is a command reference",
+     {"mutate": seq(write("Makefile", "check:\n\tsh tools/run.sh\n"),
+                    write("runner.py", 'import subprocess\nsubprocess.run(["python3", "-m", "pytest", "tests/test_core.py"])\n'))}, None),
+    ("B-R3-04 function that only references itself",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE),
+                    edit("pkg/core.py", "    return x * k\n", "    return scale(x, k - 1) if k else 0\n")),
+      "req_edit": lambda req: [r.update(body_sha256=G.sha(b"def scale(x, k):\n    return scale(x, k - 1) if k else 0\n"))
+                               for r in req if r["qualname"] == "scale"]}, 7),
+    ("C-13 module loaded by file path and attribute read",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\n_s = importlib.util.spec_from_file_location('m', 'pkg/core.py')\n"
+                                                      "_m = importlib.util.module_from_spec(_s)\nprint(_m.scale(2, 3))")}, None),
     ("C-07 gate's own files do not count as references",
      {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE),
                     write("kit/migration/x.py", "from pkg.core import scale\nscale(1, 2)\n"))}, 7),
@@ -244,7 +282,8 @@ for name, kw, cls in cases:
     rep = run(**kw)
     got = {k: v for k, v in rep["by_class"].items() if v}
     want = "PASS" if cls is None else "FAIL"
-    hit = (cls is None and not got) or (cls is not None and set(got) == {G.CLASSES[cls - 1]})
+    want_set = set() if cls is None else {G.CLASSES[c - 1] for c in (cls if isinstance(cls, tuple) else (cls,))}
+    hit = set(got) == want_set
     check(name, rep["result"] == want and hit, f"gate={rep['result']} classes={got}")
 
 # ---------------------------------------------------------------- enumeration, schema, CLI
@@ -293,25 +332,28 @@ for name, rep_, h, want in ratchet_cases:
     reg, notes = R.compare(base, rep_, h)
     check(name, bool(reg) == want, f"regressions={len(reg)} notes={len(notes)}")
 
-# ---------------------------------------------------------------- ratchet modes (B-R2-04/07/08)
+# ---------------------------------------------------------------- ratchet modes (B-R2-04/07/08, B-R3-05)
 _t, _c = tempfile.mkdtemp(), tempfile.mkdtemp()
 for d in (_t, _c):
     build(d, {"kit/migration/RULINGS.json": "{}\n", "kit/migration/EXCLUSIONS.json": "[]\n", "layer1/x.py": "x = 1\n"})
 _saved = R.TRUSTED_ROOT; R.TRUSTED_ROOT = _t
 try:
-    check("mode SELF on the trusted tree", R.mode_of(_t, None)[0] == "SELF")
-    check("mode NORMAL: code-only change", R.mode_of(_c, ["layer1/x.py"])[0] == "NORMAL")
+    check("mode SELF on the trusted tree", R.mode_of(_t)[0] == "SELF")
+    check("mode NORMAL: identical governing files", R.mode_of(_c)[0] == "NORMAL")
+    build(_c, {"layer1/x.py": "x = 2\n"})
+    check("mode NORMAL: code-only change", R.mode_of(_c)[0] == "NORMAL")
     build(_c, {"kit/migration/RULINGS.json": '{"HG-FAKE": {"covers": ["a"]}}\n'})
-    check("B-R2-04 fabricated ruling + code in one PR is MIXED (fail)",
-          R.mode_of(_c, ["kit/migration/RULINGS.json", "layer1/x.py"])[0] == "MIXED")
-    check("ruling-only PR is RULING (listed, not evaluated)", R.mode_of(_c, ["kit/migration/RULINGS.json"])[0] == "RULING")
-    check("candidate with changed governing files and no changed list cannot run",
-          R.mode_of(_c, None)[0] == "NEEDS_CHANGED_LIST")
-    build(_c, {"kit/migration/RULINGS.json": "{}\n", ".github/workflows/migration-gate-trusted.yml": "x\n"})
-    check("B-R2-08 workflow edit + code is MIXED", R.mode_of(_c, [".github/workflows/migration-gate-trusted.yml", "layer1/x.py"])[0] == "MIXED")
+    check("B-R2-04 fabricated ruling + code in one PR is MIXED (fail)", R.mode_of(_c)[0] == "MIXED")
+    check("B-R3-05 changed list naming only the ruling cannot turn code+ruling into RULING",
+          R.mode_of(_c, ["kit/migration/RULINGS.json"])[0] == "MIXED")
+    build(_c, {"layer1/x.py": "x = 1\n"})
+    check("ruling-only PR is RULING (listed, not evaluated)", R.mode_of(_c)[0] == "RULING")
+    build(_c, {"kit/migration/RULINGS.json": "{}\n", ".github/workflows/migration-gate-trusted.yml": "x\n", "layer1/y.py": "y\n"})
+    check("B-R2-08 workflow edit + code is MIXED", R.mode_of(_c)[0] == "MIXED")
+    os.remove(os.path.join(_c, "layer1/y.py"))
     with contextlib.redirect_stdout(io.StringIO()):
-        rc = R.main(["--repo", _c, "--changed", os.devnull])
-    check("RULING/MIXED decision uses the changed list; empty list with governing diff is RULING", rc == 0)
+        rc = R.main(["--repo", _c])
+    check("workflow-only change is a RULING PR (exit 0, nothing evaluated)", rc == 0)
 finally:
     R.TRUSTED_ROOT = _saved
     shutil.rmtree(_t); shutil.rmtree(_c)
