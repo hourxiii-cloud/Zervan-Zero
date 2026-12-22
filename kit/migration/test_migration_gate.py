@@ -587,6 +587,13 @@ def _cand(t, mutate=None):
     return c
 
 
+def jedit(rel, fn):
+    """Read the JSON first, then write: never truncate before reading."""
+    def f(root):
+        p_ = os.path.join(root, rel); d_ = json.load(open(p_)); open(p_, "w").write(json.dumps(fn(d_)))
+    return f
+
+
 def _main(RT, argv):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -603,6 +610,14 @@ for label, mut, want, needle in (
         ("E4 ruling + code (MIXED)", seq(write("kit/migration/RULINGS.json", '{"HG": {}}\n'), write("layer1/z.py", "z = 1\n")), 1, "MIXED"),
         ("E5 ruling only (RULING)", write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), 0, "ruling HG-9: added"),
         ("E6 exclusion only (RULING)", write("kit/migration/EXCLUSIONS.json", '[{"identity": "q"}]\n'), 0, "exclusion added"),
+        ("E8 baseline-only change is a RULING PR (listed, no crash)",
+         jedit("kit/migration/GATE_BASELINE.json", lambda d: {**d, "total": 7}), 0, "baseline total 0 → 7"),
+        ("E9 baseline + code is MIXED (no crash)",
+         seq(jedit("kit/migration/GATE_BASELINE.json", lambda d: {**d, "total": 7}), write("layer1/z.py", "z = 1\n")), 1, "MIXED"),
+        ("E10 required-set-only change is listed",
+         jedit("kit/migration/REQUIRED_CENTRAL_488bbf9.json", lambda d: {"required": d["required"][1:]}), 0, "required set: +0 −1"),
+        ("E11 malformed rulings JSON is reported, not fatal", write("kit/migration/RULINGS.json", "{not json"), 0, "unreadable JSON"),
+        ("E12 rulings of the wrong type are reported, not fatal", write("kit/migration/RULINGS.json", "[1, 2]"), 0, "malformed RULINGS.json"),
         ("E7 benign new file", write("layer1/new_tool.py", "def zz():\n    return 1\n"), 0, "RATCHET: PASS")):
     c = _cand(_t, mut)
     rc, out = _main(_RT, ["--repo", c])
