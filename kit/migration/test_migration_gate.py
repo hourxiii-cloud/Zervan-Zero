@@ -884,6 +884,23 @@ rc, out = _main(_RT, ["--repo", c])
 check("R8-01 the same tree unchanged against that main passes (0 defects)", rc == 0 and "RATCHET: PASS" in out, f"exit {rc}")
 shutil.rmtree(c); shutil.rmtree(_t)
 
+# R8-11 (found by the rev 8 impact run): the human-readable verdict lines must be printed, not only the exit code
+_t, _RT, _rc = _trusted()
+for label, mut, want_rc, want_lines in (
+        ("E2 function deleted", edit("pkg/core.py", OLD_SCALE, ""), 1,
+         ["REGRESSION: 2 requirement(s) satisfied at baseline now fail", "REGRESSION: total defects rose from 0 to 2", "RATCHET: FAIL"]),
+        ("E4 ruling + code", seq(write("kit/migration/RULINGS.json", '{"HG": {}}\n'), write("layer1/z.py", "z = 1\n")), 1,
+         ["MODE: MIXED", "RATCHET: FAIL — governing inputs changed together with other files"]),
+        ("E5 ruling only", write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), 0,
+         ["MODE: RULING", "CHANGED kit/migration/RULINGS.json", "RATCHET: RULING PR — nothing evaluated"])):
+    c = _cand(_t, mut)
+    rc, out = _main(_RT, ["--repo", c])
+    lines_ = out.splitlines()
+    check(f"R8-11 {label}: exit {want_rc} and every verdict line printed",
+          rc == want_rc and all(any(l.startswith(w) for l in lines_) for w in want_lines), f"exit {rc}: {out[-300:]}")
+    shutil.rmtree(c)
+shutil.rmtree(_t)
+
 # R8-02 (Human Gate requirement): while defects remain, every PR must lower the count
 _t, _RT, _rc = _trusted(break_first=rm("data/table.bin"))
 c = _cand(_t)
