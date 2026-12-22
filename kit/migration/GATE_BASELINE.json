@@ -1,0 +1,18 @@
+{
+ "total": 426,
+ "by_class": {
+  "F1 required function missing": 12,
+  "F2 required module missing": 232,
+  "F3 unauthorized body change": 16,
+  "F4 required artifact missing": 0,
+  "F5 exclusion without valid Human Gate ruling": 0,
+  "F6 body only in an unrelated module": 0,
+  "F7 present but not connected to an execution path": 144,
+  "F8 required contract or schema missing": 0,
+  "F9 required shell script missing": 13,
+  "F10 test replaced with unconditional success": 0,
+  "F11 superseded historical version substituted": 9,
+  "F12 approval reference fabricated or mismatched": 0
+ },
+ "required": 3568
+}
