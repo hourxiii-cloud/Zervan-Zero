@@ -11,9 +11,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Gate self-test (each of the 12 mutations must fail in its own class; baseline and valid ruling pass)
+      - name: Gate self-test (26 cases: mutations, enumeration, placement, empty set, ratchet)
         run: python3 -I -B kit/migration/test_migration_gate.py
-      - name: Migration gate + ratchet (gate is red until migration ends; the job fails only if defects rise above the baseline)
+      - name: Migration gate + ratchet (gate is red until migration ends; the job fails on any regression against the baseline)
         run: GATE_REPORT=gate_report.json python3 -I -B kit/migration/gate_ratchet.py
       - uses: actions/upload-artifact@v4
         if: always()
