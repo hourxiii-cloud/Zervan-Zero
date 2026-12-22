@@ -1,0 +1,51 @@
+name: migration-gate-trusted
+# B-R2-07/08: the verifier and every governing input (required set, exclusions, rulings, baseline) come from the BASE
+# branch. The PR's files are checked out separately, only read and parsed (ast), never executed. This job runs the
+# base branch's copy of this workflow (pull_request_target), so a PR cannot edit the check that judges it.
+# No secrets are used; the token is read-only and is not persisted into the PR checkout.
+on:
+  pull_request_target:
+permissions:
+  contents: read
+jobs:
+  trusted-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Base (trusted) checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: PR (candidate) checkout — data only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: cand
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Changed files in this PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git -C cand diff --name-only "$BASE_SHA"...HEAD > changed.txt && cat changed.txt
+      - name: Trusted self-test (base copy)
+        run: |
+          if [ ! -f base/kit/migration/gate_ratchet.py ]; then
+            echo "BOOTSTRAP: the base branch has no migration gate yet (this is PR-01). Nothing trusted to run."; exit 0
+          fi
+          python3 -I -B base/kit/migration/test_migration_gate.py
+      - name: Trusted gate + ratchet on the PR (base inputs; MIXED rulings+code fails; RULING PR lists changes)
+        run: |
+          if [ ! -f base/kit/migration/gate_ratchet.py ]; then echo "BOOTSTRAP: skipped"; exit 0; fi
+          GATE_REPORT=gate_report.json python3 -I -B base/kit/migration/gate_ratchet.py --repo cand --changed changed.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-gate-trusted-report
+          path: |
+            gate_report.json
+            changed.txt
+          if-no-files-found: ignore

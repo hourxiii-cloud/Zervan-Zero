@@ -1,22 +1,20 @@
-"""Central -> Zero migration gate (Seat C, rev 2, 2026-12-21; Seat B amendments built in).
+"""Central -> Zero migration gate (Seat C, rev 3, 2026-12-21; Seat B rev-2 review B-R2-01..15 built in).
 
-A required unit passes only when its BOUND identity is satisfied in Zero:
-  identity      canonical module path + qualified name (not the body hash alone)
-  owner         the component the register assigns it to
-  version       the authorized version (its body SHA-256; an older Central version does not satisfy it)
-  execution     the unit is connected: its module is imported, or its name is referenced, by another Zero file,
-                or its file is an entrypoint invoked by CI, a Makefile or a shell script
-Deficiency classes are counted independently; a PR can resolve any class without moving the others.
+A required unit passes only when, in the Zero tree under test:
+  placement  every copy at the required path under Zero's placement roots (layer1/, kit/layer1/, repository root) is
+             present, and no copy elsewhere is accepted (a copy only elsewhere = F6)
+  version    EVERY present copy carries the authorized version (exact-byte SHA-256 of the definition from its first
+             decorator line to its last line; artifacts: SHA-256 of the file). One wrong copy fails the unit.
+  reference  (code only) static reference found: a Python AST reference (name, attribute, import) in another file, or
+             a use in its own module outside its own definition; scripts and tests: their file or directory named in
+             non-comment text of another file. Comments never count. Runtime connectivity is NOT verified (F7 label).
+Exclusions need a ruling entry consistent with the change. Consistency is not authentication: the ratchet only takes
+rulings from the trusted (base) revision, so a candidate PR cannot add its own (see gate_ratchet.py).
 
-Inputs (all JSON/CSV, hash-bound):
-  --required   required.json  [{identity, path, qualname, kind, owner, body_sha256, ast_sha256,
-                                 superseded_sha256:[...], artifact:false}]
-  --exclusions exclusions.json [{identity, ruling_id, ruling_sha256, change_sha256}]  (Human Gate rulings)
-  --rulings    rulings.json    {ruling_id: {sha256, covers:[identity...], change_sha256}}
-  --zero       path to a Zero tree
-Exit 0 = PASS, 1 = FAIL. Report: JSON on stdout with every failure and its class.
+Inputs: --required REQUIRED.json (the register object or its "required" list), --exclusions, --rulings, --zero DIR.
+Exit 0 = PASS, 1 = FAIL, 2 = invalid input. Report: JSON on stdout with every failure, its class and evidence.
 """
-import argparse, ast, hashlib, json, os, re, sys, collections
+import argparse, ast, collections, hashlib, json, os, re, sys
 
 CLASSES = [
     "F1 required function missing", "F2 required module missing", "F3 unauthorized body change",
@@ -26,21 +24,30 @@ CLASSES = [
     "F10 test replaced with unconditional success", "F11 superseded historical version substituted",
     "F12 approval reference fabricated or mismatched",
 ]
+ROOTS = ("layer1/", "kit/layer1/", "")          # where Zero places Central content
+CODE_EXT = (".py", ".sh")
+TEXT_SCAN_EXT = (".py", ".sh", ".yml", ".yaml")
+REQ_KEYS = ("identity", "path", "qualname", "kind", "owner", "body_sha256", "artifact")
 
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
-ROOTS = ("layer1/", "kit/layer1/", "")   # where Zero places Central code (runtime, verification kit, repository root)
+def is_code(name):
+    return name.endswith(CODE_EXT) or name.rsplit("/", 1)[-1] == "Makefile"
 
 
-def enumerate_defs(src):
-    """Every function, class and method anywhere in a module: top level, inside if/try/with/for blocks, nested in other
-    functions, methods of classes (Seat B R-PR01 finding). Qualified name = enclosing definitions joined by '.'.
-    A repeated qualified name in one module (e.g. alternative definitions under if/else) gets '#2', '#3'… in source order.
-    Definition hash covers decorators: from the first decorator line to the end of the definition."""
-    tree = ast.parse(src); lines = src.splitlines(); out = {}; seen = {}
+def enumerate_defs(data):
+    """Every function, class and method anywhere in a module (top level, nested, inside if/try/with/for, methods).
+    Qualified name = enclosing definitions joined by '.'; a repeated qualified name gets '#2', '#3'… in source order.
+    body hash = exact source BYTES from the first decorator line through the last line, line endings kept (B-R2-14).
+    Shared by register.py and the gate so the two can never hash differently."""
+    if isinstance(data, str):
+        data = data.encode()
+    tree = ast.parse(data)
+    lines = data.splitlines(keepends=True)
+    out, seen = {}, {}
 
     def visit(node, prefix):
         for ch in ast.iter_child_nodes(node):
@@ -50,8 +57,8 @@ def enumerate_defs(src):
                 if seen[q] > 1:
                     q = f"{q}#{seen[q]}"
                 first = min([ch.lineno] + [d.lineno for d in ch.decorator_list])
-                seg = "\n".join(lines[first - 1:ch.end_lineno])
-                out[q] = (sha(seg.encode()), sha(ast.dump(ch, include_attributes=False).encode()), ch)
+                out[q] = (sha(b"".join(lines[first - 1:ch.end_lineno])),
+                          sha(ast.dump(ch, include_attributes=False).encode()), ch, first, ch.end_lineno)
                 visit(ch, q + ".")
             else:
                 visit(ch, prefix)
@@ -62,141 +69,292 @@ def enumerate_defs(src):
 def units(path):
     data = open(path, "rb").read()
     if not path.endswith(".py"):
-        return {"<script>": (sha(data), None, None)}, data
+        return {"<script>": (sha(data), None, None, 1, 0)}, data
     try:
-        return enumerate_defs(data.decode()), data
-    except Exception:
+        return enumerate_defs(data), data
+    except (SyntaxError, ValueError):
         return {}, data
 
 
-def trivial_test(node):
-    """A test whose body cannot fail: only pass / docstring / `assert True` / `return` / constant expressions."""
-    if node is None or not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-        return False
-    if not node.name.startswith("test"):
-        return False
-    for st in node.body:
-        if isinstance(st, ast.Pass) or (isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant)):
-            continue
-        if isinstance(st, ast.Assert) and isinstance(st.test, ast.Constant) and st.test.value:
-            continue
-        if isinstance(st, ast.Return) and (st.value is None or isinstance(st.value, ast.Constant)):
+def _truthy_const(e):
+    return isinstance(e, ast.Constant) and bool(e.value)
+
+
+def _trivial_stmt(st):
+    if isinstance(st, ast.Pass) or (isinstance(st, ast.Expr) and isinstance(st.value, ast.Constant)):
+        return True
+    if isinstance(st, ast.Assert) and _truthy_const(st.test):
+        return True
+    if isinstance(st, ast.Expr) and isinstance(st.value, ast.Call):          # self.assertTrue(True), assertEqual(1, 1)
+        f, a = st.value.func, st.value.args
+        if isinstance(f, ast.Attribute) and f.attr.startswith("assert") and a and all(isinstance(x, ast.Constant) for x in a):
+            if f.attr in ("assertTrue",) and _truthy_const(a[0]):
+                return True
+            if f.attr in ("assertEqual", "assertIs") and len(a) >= 2 and a[0].value == a[1].value:
+                return True
+    return False
+
+
+def _cannot_fail(body):
+    """True when control flow reaches a return/exit before any statement that could fail (B-R2-05).
+    Statements after an unconditional return are unreachable and ignored."""
+    for st in body:
+        if isinstance(st, ast.Return):
+            return True
+        if isinstance(st, ast.If) and _truthy_const(st.test):
+            return _cannot_fail(st.body)
+        if _trivial_stmt(st):
             continue
         return False
     return True
 
 
-def scan_zero(root):
-    files, refs = {}, collections.Counter()
-    for d, _, fs in os.walk(root):
-        if "/.git" in d + "/":
+def trivial_test(node):
+    """A test whose body cannot fail. Static control-flow check only; mutation qualification is not done here."""
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or not node.name.startswith("test"):
+        return False
+    return _cannot_fail(node.body)
+
+
+_TOK = re.compile(r"[A-Za-z_][A-Za-z0-9_./-]*")
+
+
+def _strip_comments(text, kind):
+    """Remove comments from shell / Makefile / YAML text so a comment never counts as a reference (B-R2-01)."""
+    out = []
+    for line in text.splitlines():
+        s = line.lstrip()
+        if s.startswith("#"):
             continue
+        out.append(re.sub(r"(^|\s)#.*$", "", line))
+    return "\n".join(out)
+
+
+def _py_refs(src):
+    """From a Python file's AST (B-R2-01/02; comments never appear in an AST): identifiers it USES (Name and
+    Attribute nodes, e.g. pkg.core.scale; an unused import does not count), the modules it imports (every dotted component and alias), and string
+    constants as path tokens (file paths named for importlib / subprocess)."""
+    names, mods, paths = set(), set(), set()
+    for n in ast.walk(ast.parse(src)):
+        if isinstance(n, ast.Name):
+            names.add(n.id)
+        elif isinstance(n, ast.Attribute):
+            names.add(n.attr)
+        elif isinstance(n, ast.Import):
+            for a in n.names:
+                mods.update(a.name.split("."))
+        elif isinstance(n, ast.ImportFrom):
+            mods.update((n.module or "").split("."))
+            for a in n.names:
+                mods.add(a.name)                                # `from pkg import core` imports module core;
+                                                                # an imported name alone is NOT a use (only Name /
+                                                                # Attribute nodes below count)
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+            paths.update(_TOK.findall(n.value))
+    mods.discard("")
+    return names, mods, paths
+
+
+GOVERNING_PREFIX = "kit/migration/"                         # the gate's own files never count as references
+
+
+def scan_zero(root):
+    """Index of the tree: files; per other file the names it references, the modules it imports, its path tokens."""
+    files = {}
+    for d, dirs, fs in os.walk(root):
+        dirs[:] = [x for x in dirs if x != ".git"]
         for f in fs:
             p = os.path.join(d, f)
-            rel = os.path.relpath(p, root).replace(os.sep, "/")
-            files[rel] = p
-    text_refs = collections.defaultdict(set)   # name -> files that mention it
+            files[os.path.relpath(p, root).replace(os.sep, "/")] = p
+    name_refs, path_refs, imports = collections.defaultdict(set), collections.defaultdict(set), {}
     for rel, p in files.items():
-        if not (rel.endswith((".py", ".sh", ".yml", ".yaml")) or rel.rsplit("/", 1)[-1] == "Makefile"):
+        base = rel.rsplit("/", 1)[-1]
+        if rel.startswith(GOVERNING_PREFIX) or not (rel.endswith(TEXT_SCAN_EXT) or base == "Makefile"):
             continue
         try:
-            s = open(p, encoding="utf-8", errors="replace").read()
+            data = open(p, "rb").read()
         except OSError:
             continue
-        for tok in set(re.findall(r"[A-Za-z_][A-Za-z0-9_./-]*", s)):
-            text_refs[tok].add(rel)
-    return files, text_refs
+        if rel.endswith(".py"):
+            try:
+                names, mods, paths = _py_refs(data)
+            except (SyntaxError, ValueError):
+                names, mods, paths = set(), set(), set()
+        else:
+            toks = set(_TOK.findall(_strip_comments(data.decode("utf-8", "replace"), base)))
+            parts = {x for t in toks for x in re.split(r"[./]", t) if x}
+            names = mods = parts
+            paths = toks
+        imports[rel] = mods | {t.rsplit("/", 1)[-1][:-3] for t in paths if t.endswith(".py")}
+        for t in names:
+            name_refs[t].add(rel)
+        for t in paths:
+            path_refs[t].add(rel)
+            path_refs[t.rstrip("/")].add(rel)
+    return files, name_refs, path_refs, imports
 
 
 def locate(files, path):
-    """Exact placement only (Seat B R-PR01 finding): the required path under one of Zero's placement roots.
-    A copy anywhere else (a candidate package, an archive) does not satisfy the requirement."""
+    """Exact placement: the required path under one of Zero's placement roots. Copies elsewhere do not count."""
     return [root + path for root in ROOTS if root + path in files]
 
 
-def connected(rel, qualname, text_refs, zero_files):
-    """Scripts: the file is referenced by another file (CI, Makefile, script, code).
-    Functions/classes/methods: the name is referenced by another file, or used inside its own module outside its
-    own definition. Importing the module alone does not connect every function in it."""
+def _own_module_use(src_bytes, name, node):
+    """Uses of `name` in its own module's AST outside its own definition subtree."""
+    try:
+        tree = ast.parse(src_bytes)
+    except (SyntaxError, ValueError):
+        return False
+    inside = {id(n) for n in ast.walk(node)} if node is not None else set()
+    for n in ast.walk(tree):
+        if id(n) in inside:
+            continue
+        if (isinstance(n, ast.Name) and n.id == name) or (isinstance(n, ast.Attribute) and n.attr == name):
+            return True
+    return False
+
+
+UNITTEST_HOOKS = {"setUp", "tearDown", "setUpClass", "tearDownClass", "asyncSetUp", "asyncTearDown"}
+
+
+def connected(rel, qualname, node, index, zero_files):
+    """Static reference only. Code unit: another file references its name AND imports its module (by any dotted
+    component equal to the module name, or names the module file); or its own module uses it outside its own
+    definition. Scripts and tests: their file, dotted module or a containing directory named by another file."""
+    files, name_refs, path_refs, imports = index
+    others = lambda tab, tok: any(f != rel for f in tab.get(tok, ()))
     base = rel.rsplit("/", 1)[-1]
-    others = lambda tok: {f for f in text_refs.get(tok, ()) if f != rel}
+    dotted = rel[:-3].replace("/", ".") if rel.endswith(".py") else None
     if qualname == "<script>":
-        return bool(others(base) or others(rel))
-    leaf = re.sub(r"#\d+$", "", qualname.split(".")[-1])
-    if leaf.startswith("test") or qualname.split(".")[0].startswith("Test"):
-        # pytest-collected: connected when its test file, or a directory containing it, is invoked by another file
+        return others(path_refs, base) or others(path_refs, rel) or others(name_refs, base)
+    quals = [re.sub(r"#\d+$", "", q) for q in qualname.split(".")]
+    leaf, top = quals[-1], quals[0]
+    if len(quals) > 1 and leaf.startswith("__") and leaf.endswith("__"):
+        # implicitly called (constructor, operators): connected when its class is
+        return connected(rel, ".".join(qualname.split(".")[:-1]), None, index, zero_files)
+    is_test_class = top.startswith("Test") or top.endswith(("Test", "Tests"))
+    if leaf.startswith("test") or (is_test_class and (len(quals) == 1 or leaf in UNITTEST_HOOKS)):
         parts = rel.split("/")
         dirs = ["/".join(parts[:i]) for i in range(1, len(parts))]
-        return bool(others(base) or others(rel) or any(others(d) or others(d + "/") for d in dirs))
-    name = re.sub(r"#\d+$", "", qualname.split(".")[-1])   # a repeated definition is referenced by its plain name
-    if others(name):
+        return (others(path_refs, base) or others(path_refs, rel) or (dotted and others(path_refs, dotted))
+                or any(others(path_refs, d) for d in dirs))
+    mod = base[:-3] if base.endswith(".py") else base
+    if any(f != rel and mod in imports.get(f, ()) for f in name_refs.get(leaf, ())):
         return True
-    try:
-        src = open(zero_files[rel], encoding="utf-8", errors="replace").read()
-    except OSError:
-        return False
-    uses = len(re.findall(r"\b%s\b" % re.escape(name), src))
-    defs = len(re.findall(r"\b(?:def|class)\s+%s\b" % re.escape(name), src))
-    return uses > defs
+    return _own_module_use(open(zero_files[rel], "rb").read(), leaf, node)
+
+
+def validate_required(required):
+    """B-R2-06/13: schema of the required set. Accepts the register object or its list."""
+    if isinstance(required, dict):
+        required = required.get("required")
+    if not isinstance(required, list) or not required:
+        raise ValueError("empty or malformed required set: the gate refuses to pass vacuously")
+    seen = set()
+    for i, r in enumerate(required):
+        if not isinstance(r, dict) or any(k not in r for k in REQ_KEYS):
+            raise ValueError(f"required[{i}] lacks one of {REQ_KEYS}")
+        if not isinstance(r["owner"], str) or not r["owner"].strip():
+            raise ValueError(f"required[{i}] {r['identity']}: owner must be a non-empty string")
+        if r["identity"] in seen:
+            raise ValueError(f"duplicate identity {r['identity']}")
+        seen.add(r["identity"])
+    return required
 
 
 def gate(required, exclusions, rulings, zero):
-    if not required:
-        raise ValueError("empty required set: the gate refuses to pass vacuously")
-    files, text_refs = scan_zero(zero)
-    unit_cache, body_index = {}, collections.defaultdict(set)
+    required = validate_required(required)
+    index = scan_zero(zero)
+    files = index[0]
+    vrul = {}                                                   # identity -> (ruling id, authorized body) by ruling
+    for rid, rl in (rulings or {}).items():
+        for ident, body in (rl.get("versions") or {}).items():
+            vrul[ident] = (rid, body)
+    unit_cache, body_index, file_index = {}, collections.defaultdict(set), collections.defaultdict(set)
+
+    def get_units(rel):
+        if rel not in unit_cache:
+            unit_cache[rel] = units(files[rel])[0]
+        return unit_cache[rel]
+
     for rel, p in files.items():
-        if rel.endswith((".py", ".sh")) or rel.rsplit("/", 1)[-1] == "Makefile":
-            u, _ = units(p)
-            unit_cache[rel] = u
-            for q, (b, _, _) in u.items():
-                body_index[b].add(rel)
-    excl = {e["identity"]: e for e in exclusions}
+        if is_code(rel):
+            for q, u in get_units(rel).items():
+                body_index[u[0]].add(rel)
+    excl = {e["identity"]: e for e in (exclusions or [])}
     fails = []
 
-    def fail(cls, r, detail):
-        fails.append({"class": CLASSES[cls - 1], "identity": r.get("identity"), "owner": r.get("owner"), "detail": detail})
+    def fail(cls, r, detail, evidence):
+        fails.append({"class": CLASSES[cls - 1], "identity": r["identity"], "owner": r["owner"],
+                      "detail": detail, "evidence": sorted(evidence)})
+
+    file_sha = {}
+
+    def fsha(rel):
+        if rel not in file_sha:
+            file_sha[rel] = sha(open(files[rel], "rb").read())
+        return file_sha[rel]
 
     for r in required:
         ident = r["identity"]
         if ident in excl:
             e = excl[ident]
-            rl = rulings.get(e.get("ruling_id"))
+            rl = (rulings or {}).get(e.get("ruling_id"))
             if not rl or rl.get("sha256") != e.get("ruling_sha256"):
-                fail(5, r, f"ruling {e.get('ruling_id')} missing or hash mismatch")
+                fail(5, r, f"ruling {e.get('ruling_id')} missing or hash mismatch", [])
             elif ident not in rl.get("covers", []) or rl.get("change_sha256") != e.get("change_sha256"):
-                fail(12, r, f"ruling {e.get('ruling_id')} does not cover this identity/change")
+                fail(12, r, f"ruling {e.get('ruling_id')} does not cover this identity/change", [])
             continue
+        if ident in vrul:                                       # Human Gate version ruling (e.g. HG R2)
+            r = {**r, "body_sha256": vrul[ident][1], "ambiguous_candidates": None}
         hits = locate(files, r["path"])
-        kind = r.get("kind")
-        if r.get("artifact"):
-            if not any(sha(open(files[h], "rb").read()) == r["body_sha256"] for h in hits):
-                fail(8 if kind in ("contract", "schema") else 4, r, "artifact absent or hash differs")
+        kind = r["kind"]
+        amb = r.get("ambiguous_candidates")
+        if r["artifact"]:
+            ev = [f"{h}={fsha(h)}" for h in hits]
+            if not hits:
+                elsewhere = [rel for rel in files if rel.rsplit("/", 1)[-1] == r["path"].rsplit("/", 1)[-1]
+                             and fsha(rel) == r["body_sha256"]]
+                if elsewhere:
+                    fail(6, r, "artifact found only outside its placement: " + ";".join(sorted(elsewhere))[:300], elsewhere)
+                else:
+                    fail(8 if kind in ("contract", "schema") else 4, r, "artifact absent", [])
+            elif any(fsha(h) != r["body_sha256"] for h in hits):
+                old = set(r.get("superseded_sha256") or [])
+                if any(fsha(h) in old for h in hits):
+                    fail(11, r, "superseded Central version of the artifact present", ev)
+                else:
+                    fail(3, r, "artifact differs from the authorized version in at least one copy", ev)
             continue
         if not hits:
             if r["body_sha256"] in body_index:
-                fail(6, r, "body found only in " + ";".join(sorted(body_index[r["body_sha256"]]))[:300])
-            elif kind == "script":
-                fail(9, r, "shell script absent")
+                where = sorted(body_index[r["body_sha256"]])
+                fail(6, r, "body found only in " + ";".join(where)[:300], where)
             else:
-                fail(2, r, "module absent")
+                fail(9 if kind == "script" else 2, r, "shell script absent" if kind == "script" else "module absent", [])
             continue
-        found = [(h, unit_cache.get(h, {}).get(r["qualname"])) for h in hits]
-        found = [(h, u) for h, u in found if u]
-        if not found:
-            fail(9 if kind == "script" else 1, r, "module present, unit absent: " + ";".join(hits))
+        found = [(h, get_units(h).get(r["qualname"])) for h in hits]
+        ev = [f"{h}={u[0] if u else 'ABSENT'}" for h, u in found]
+        present = [(h, u) for h, u in found if u]
+        if not present:
+            fail(9 if kind == "script" else 1, r, "module present, unit absent: " + ";".join(hits), ev)
             continue
-        ok = [(h, u) for h, u in found if u[0] == r["body_sha256"]]
-        if not ok:
-            if any(u[0] in set(r.get("superseded_sha256", [])) for _, u in found):
-                fail(11, r, "superseded Central version present")
-            elif any(trivial_test(u[2]) for _, u in found):
-                fail(10, r, "test body cannot fail")
+        bad = [(h, u) for h, u in present if u[0] != r["body_sha256"]]
+        if bad or len(present) < len(found):                       # B-R2-03: every present copy must be right
+            if len(present) < len(found) and not bad:
+                fail(1, r, "unit absent from at least one placed copy of its module", ev)
+            elif any(u[0] in set(r.get("superseded_sha256") or []) for _, u in bad):
+                fail(11, r, "superseded Central version present in at least one copy", ev)
+            elif any(trivial_test(u[2]) for _, u in bad):
+                fail(10, r, "test body cannot fail", ev)
+            elif amb:
+                fail(3, r, "version ambiguous in Central (several versions at the history frontier): Human Gate "
+                           "version ruling required", ev)
             else:
-                fail(3, r, "body differs from the authorized version")
+                fail(3, r, "body differs from the authorized version in at least one copy", ev)
             continue
-        if not any(connected(h, r["qualname"], text_refs, files) for h, _ in ok):
-            fail(7, r, "no other file references it by name, file or directory (static check only)")
+        if not any(connected(h, r["qualname"], u[2], index, files) for h, u in present):
+            fail(7, r, "no static reference found (comments excluded); runtime connectivity not verified", ev)
     by = collections.Counter(f["class"] for f in fails)
     return {"result": "PASS" if not fails else "FAIL", "required": len(required),
             "by_class": {c: by.get(c, 0) for c in CLASSES}, "failures": fails}
@@ -210,7 +368,10 @@ if __name__ == "__main__":
     ap.add_argument("--zero", required=True)
     a = ap.parse_args()
     load = lambda p, d: json.load(open(p)) if p else d
-    rep = gate(load(a.required, []), load(a.exclusions, []), load(a.rulings, {}), a.zero)
+    try:
+        rep = gate(load(a.required, None), load(a.exclusions, []), load(a.rulings, {}), a.zero)
+    except ValueError as e:
+        print(f"INVALID INPUT: {e}", file=sys.stderr); sys.exit(2)
     json.dump(rep, sys.stdout, indent=1)
     print()
     sys.exit(0 if rep["result"] == "PASS" else 1)

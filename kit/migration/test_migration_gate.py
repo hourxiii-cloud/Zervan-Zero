@@ -1,10 +1,19 @@
-"""Mutation tests for migration_gate.py: the baseline passes, and each of Seat B's 12 mutations fails in its own
-class. Run: python3 -I -B test_migration_gate.py"""
-import hashlib, importlib.util, json, os, shutil, sys, tempfile
+"""Self-test for the migration gate, ratchet and register (PR-01 rev 3).
+Every Seat B mutation (M1-M12), every Seat B rev-2 executed attack (B-R2-01..06) and Seat C's own attacks are cases.
+Run: python3 -I -B kit/migration/test_migration_gate.py   (needs git for the register cases)"""
+import contextlib, hashlib, importlib.util, io, json, os, shutil, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-spec = importlib.util.spec_from_file_location("g", os.path.join(HERE, "migration_gate.py"))
-G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
+
+
+def load(name, file):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, file))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+
+
+G = load("migration_gate", "migration_gate.py")
+R = load("gate_ratchet", "gate_ratchet.py")
+REG = load("register", "register.py")
 
 CORE = '''def add(a, b):
     return a + b
@@ -15,6 +24,9 @@ def scale(x, k):
 
 
 class Meter:
+    def __init__(self):
+        self.n = 0
+
     def read(self, v):
         return add(v, 0)
 
@@ -41,22 +53,32 @@ else:
     def cond_f():
         return 2
 '''
-TEST = '''from pkg.core import add
+TEST = '''import unittest
+from pkg.core import add
 
 
 def test_add():
     assert add(2, 3) == 5
+
+
+class CoreTests(unittest.TestCase):
+    def setUp(self):
+        self.a = 2
+
+    def test_add_method(self):
+        self.assertEqual(add(self.a, 3), 5)
 '''
+MAIN = ("from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))\n"
+        "from pkg.core import decorated, outer, cond_f\nprint(decorated(1), outer(1), cond_f())\n")
 FILES = {
-    "pkg/core.py": CORE,
-    "pkg/__init__.py": "",
-    "main.py": "from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))\nfrom pkg.core import decorated, outer, cond_f\nprint(decorated(1), outer(1), cond_f())\n",
-    "tests/test_core.py": TEST,
+    "pkg/core.py": CORE, "pkg/__init__.py": "", "main.py": MAIN, "tests/test_core.py": TEST,
     "tools/run.sh": "#!/bin/sh\npython3 main.py\n",
     "Makefile": "check:\n\tsh tools/run.sh && python3 -m pytest tests/test_core.py\n",
-    "contracts/meter.schema.json": '{"type": "object"}\n',
-    "data/table.bin": "0123456789\n",
+    "contracts/meter.schema.json": '{"type": "object"}\n', "data/table.bin": "0123456789\n",
 }
+SCALE_CALL = "from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))"
+NO_SCALE = "from pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))"
+OLD_SCALE = "def scale(x, k):\n    return x * k\n"
 
 
 def sha(s):
@@ -66,18 +88,16 @@ def sha(s):
 def build(root, files):
     for rel, body in files.items():
         p = os.path.join(root, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, "w").write(body)
+        open(p, "wb").write(body.encode() if isinstance(body, str) else body)
 
 
 def required(root):
     req = []
     for rel in ("pkg/core.py", "tests/test_core.py", "tools/run.sh"):
-        u, _ = G.units(os.path.join(root, rel))
-        for q, (b, a, _) in u.items():
-            kind = "script" if q == "<script>" else "def"
-            req.append({"identity": f"{rel}::{q}", "path": rel, "qualname": q, "kind": kind, "owner": "fixture",
-                        "body_sha256": b, "ast_sha256": a, "superseded_sha256": [], "artifact": False})
-    for rel, kind in (("contracts/meter.schema.json", "schema"), ("data/table.bin", "data")):
+        for q, u in G.units(os.path.join(root, rel))[0].items():
+            req.append({"identity": f"{rel}::{q}", "path": rel, "qualname": q, "kind": "script" if q == "<script>" else "def",
+                        "owner": "fixture", "body_sha256": u[0], "superseded_sha256": [], "artifact": False})
+    for rel, kind in (("contracts/meter.schema.json", "schema"), ("data/table.bin", "artifact")):
         req.append({"identity": f"{rel}::<artifact>", "path": rel, "qualname": "<artifact>", "kind": kind,
                     "owner": "fixture", "body_sha256": sha(FILES[rel]), "artifact": True})
     return req
@@ -86,8 +106,7 @@ def required(root):
 def run(mutate=None, req_edit=None, excl=None, rulings=None):
     root = tempfile.mkdtemp()
     try:
-        build(root, FILES)
-        req = required(root)
+        build(root, FILES); req = required(root)
         if req_edit:
             req_edit(req)
         if mutate:
@@ -103,8 +122,16 @@ def edit(rel, old, new):
     return f
 
 
+def write(rel, body):
+    return lambda root: build(root, {rel: body})
+
+
 def rm(rel):
     return lambda root: os.remove(os.path.join(root, rel))
+
+
+def seq(*fs):
+    return lambda root: [f(root) for f in fs]
 
 
 def move(src, dst):
@@ -115,87 +142,214 @@ def move(src, dst):
     return f
 
 
-OLD_SCALE = "def scale(x, k):\n    return x * k"
+def placed_copies(runtime_scale, kit_scale="return x * k"):
+    """Module placed twice (layer1/ runtime and kit/layer1/ verification kit) with chosen scale bodies."""
+    def f(root):
+        for d, body in (("layer1", runtime_scale), ("kit/layer1", kit_scale)):
+            build(root, {f"{d}/pkg/core.py": CORE.replace("return x * k", body)})
+        os.remove(os.path.join(root, "pkg/core.py"))
+    return f
+
+
+V_RULING = lambda body: {"HG-V": {"versions": {"pkg/core.py::scale": body}}}
 cases = [
     ("baseline", {}, None),
-    ("M1 required function deleted", {"mutate": edit("pkg/core.py", OLD_SCALE + "\n", "")}, 1),
+    ("M1 required function deleted", {"mutate": edit("pkg/core.py", OLD_SCALE, "")}, 1),
     ("M2 required module deleted", {"mutate": rm("pkg/core.py")}, 2),
     ("M3 unauthorized body change", {"mutate": edit("pkg/core.py", "return x * k", "return x * k + 1")}, 3),
     ("M4 required artifact deleted", {"mutate": rm("data/table.bin")}, 4),
     ("M5 exclusion without valid ruling", {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-X",
                                                       "ruling_sha256": "0" * 64, "change_sha256": "1" * 64}],
-                                            "mutate": edit("pkg/core.py", OLD_SCALE + "\n", "")}, 5),
+                                            "mutate": edit("pkg/core.py", OLD_SCALE, "")}, 5),
     ("M6 identical body in unrelated module", {"mutate": move("pkg/core.py", "other/misc.py")}, 6),
-    ("M7 present but disconnected", {"mutate": edit("main.py", "from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))",
-                                                            "from pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))")}, 7),
+    ("M7 present but disconnected", {"mutate": edit("main.py", SCALE_CALL, NO_SCALE)}, 7),
     ("M8 required schema deleted", {"mutate": rm("contracts/meter.schema.json")}, 8),
     ("M9 required shell script deleted", {"mutate": rm("tools/run.sh")}, 9),
-    ("M10 test replaced with unconditional success", {"mutate": edit("tests/test_core.py",
-                                                                     "assert add(2, 3) == 5", "assert True")}, 10),
+    ("M10 test replaced with unconditional success", {"mutate": edit("tests/test_core.py", "assert add(2, 3) == 5", "assert True")}, 10),
     ("M11 superseded historical version substituted",
      {"mutate": edit("pkg/core.py", "return x * k", "return k * x"),
-      "req_edit": lambda req: [r.update(superseded_sha256=[G.sha(b"def scale(x, k):\n    return k * x")])
+      "req_edit": lambda req: [r.update(superseded_sha256=[G.sha(b"def scale(x, k):\n    return k * x\n")])
                                for r in req if r["qualname"] == "scale"]}, 11),
     ("M12 approval reference mismatched to the change",
-     {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-1", "ruling_sha256": "a" * 64,
-                "change_sha256": "b" * 64}],
+     {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-1", "ruling_sha256": "a" * 64, "change_sha256": "b" * 64}],
       "rulings": {"HG-1": {"sha256": "a" * 64, "covers": ["pkg/core.py::add"], "change_sha256": "c" * 64}},
-      "mutate": edit("pkg/core.py", OLD_SCALE + "\n", "")}, 12),
+      "mutate": edit("pkg/core.py", OLD_SCALE, "")}, 12),
     ("N1 nested function changed", {"mutate": edit("pkg/core.py", "return m + 1", "return m + 2")}, 3),
     ("N2 conditional duplicate definition removed", {"mutate": edit("pkg/core.py", "else:\n    def cond_f():\n        return 2\n", "")}, 1),
     ("N3 decorator changed", {"mutate": edit("pkg/core.py", "@deco\ndef decorated", "@deco\n@deco\ndef decorated")}, 3),
-    ("N4 module only outside Zero's placement roots", {"mutate": lambda root: (os.makedirs(os.path.join(root, "candidates/c1/pkg"), exist_ok=True),
-                                                                     shutil.move(os.path.join(root, "pkg/core.py"), os.path.join(root, "candidates/c1/pkg/core.py")))}, 6),
+    ("N4 module only outside Zero's placement roots", {"mutate": seq(write("candidates/c1/pkg/core.py", CORE), rm("pkg/core.py"))}, 6),
     ("valid ruling excludes cleanly",
-     {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-2", "ruling_sha256": "d" * 64,
-                "change_sha256": "e" * 64}],
+     {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-2", "ruling_sha256": "d" * 64, "change_sha256": "e" * 64}],
       "rulings": {"HG-2": {"sha256": "d" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "e" * 64}},
-      "mutate": lambda root: [edit("pkg/core.py", OLD_SCALE + "\n", "")(root),
-                              edit("main.py", "from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))",
-                                   "from pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))")(root)]}, None),
+      "mutate": seq(edit("pkg/core.py", OLD_SCALE, ""), edit("main.py", SCALE_CALL, NO_SCALE))}, None),
+    # ---- Seat B rev-2 executed attacks
+    ("B-R2-01 caller replaced by a comment naming the function",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "  # scale(2, 3) used to be called here")}, 7),
+    ("B-R2-01 as Seat B ran it: import kept, call replaced by a comment",
+     {"mutate": edit("main.py", "print(add(1, 2), scale(2, 3), Meter().read(1))",
+                     "print(add(1, 2), Meter().read(1))  # scale(2, 3) used to be called here")}, 7),
+    ("B-R2-01b shell comment naming the script",
+     {"mutate": seq(edit("Makefile", "sh tools/run.sh && ", "# sh tools/run.sh\n\t"))}, 7),
+    ("B-R2-02 qualified call is the only reference",
+     {"mutate": write("main.py", "import pkg.core\nprint(pkg.core.add(1, 2), pkg.core.scale(2, 3), pkg.core.Meter().read(1))\n"
+                                 "print(pkg.core.decorated(1), pkg.core.outer(1), pkg.core.cond_f())\n")}, None),
+    ("B-R2-03 corrupted runtime copy behind a correct kit copy", {"mutate": placed_copies("return 0")}, 3),
+    ("B-R2-03b both placed copies correct", {"mutate": placed_copies("return x * k")}, None),
+    ("B-R2-03c unit deleted from one placed copy", {"mutate": seq(placed_copies("return x * k"),
+                                                                  edit("layer1/pkg/core.py", OLD_SCALE, ""))}, 1),
+    ("B-R2-05 return before an unreachable assertion",
+     {"mutate": edit("tests/test_core.py", "    assert add(2, 3) == 5", "    return\n    assert add(2, 3) == 5")}, 10),
+    ("B-R2-05b if True: return before the assertion",
+     {"mutate": edit("tests/test_core.py", "    assert add(2, 3) == 5", "    if True:\n        return\n    assert add(2, 3) == 5")}, 10),
+    # ---- Seat C attacks
+    ("C-01 name mentioned by a file that does not import the module",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), write("unrelated.py", "def scale(): pass\nscale()\n"))}, 7),
+    ("C-02 line endings changed to CRLF (exact bytes)", {"mutate": edit("pkg/core.py", OLD_SCALE, OLD_SCALE.replace("\n", "\r\n"))}, 3),
+    ("C-03 artifact correct at root, wrong copy in layer1/",
+     {"mutate": write("layer1/data/table.bin", "tampered\n")}, 3),
+    ("C-04 artifact only outside its placement", {"mutate": seq(write("elsewhere/table.bin", FILES["data/table.bin"]), rm("data/table.bin"))}, 6),
+    ("C-05 ambiguous Central version, no ruling",
+     {"req_edit": lambda req: [r.update(body_sha256="", ambiguous_candidates=["x"]) for r in req if r["qualname"] == "scale"]}, 3),
+    ("C-06 ambiguous Central version resolved by a version ruling",
+     {"req_edit": lambda req: [r.update(body_sha256="", ambiguous_candidates=["x"]) for r in req if r["qualname"] == "scale"],
+      "rulings": V_RULING(G.sha(b"def scale(x, k):\n    return x * k\n"))}, None),
+    ("C-08 constructor and unittest setUp, never called by name, are connected",
+     {}, None),
+    ("C-09 constructor unconnected when its class is unreferenced",
+     {"mutate": edit("main.py", "Meter().read(1)", "1")}, 7),
+    ("C-07 gate's own files do not count as references",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE),
+                    write("kit/migration/x.py", "from pkg.core import scale\nscale(1, 2)\n"))}, 7),
 ]
 
-# enumeration covers nested, conditional and duplicate definitions
-_root = tempfile.mkdtemp(); build(_root, FILES)
-_ids = {r["qualname"] for r in required(_root)}; shutil.rmtree(_root)
-for want in ("outer", "outer.inner", "cond_f", "cond_f#2", "decorated", "Meter.read"):
-    assert want in _ids, f"enumeration missed {want}: {sorted(_ids)}"
-print("PASS  enumeration covers nested, conditional, duplicate and decorated definitions")
-# empty required set refuses to pass
-try:
-    G.gate([], [], {}, tempfile.gettempdir()); print("FAIL  empty required set passed"); _empty_ok = False
-except ValueError:
-    print("PASS  empty required set refused"); _empty_ok = True
-# ratchet comparison
-spec2 = importlib.util.spec_from_file_location("r", os.path.join(HERE, "gate_ratchet.py"))
-R = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(R)
-H = {n: "a" * 64 for n in R.FILES}
-base = {"total": 2, "sha256": dict(H), "failing": {"m::f": "F2 x", "m::g": "F7 y"}}
-rep = lambda failing, by: {"failures": [{"identity": i, "class": c} for i, c in failing.items()], "by_class": by}
-ratchet_cases = [
-    ("R1 unchanged", rep(base["failing"], {"a": 2}), H, False),
-    ("R2 required set edited", rep(base["failing"], {"a": 2}), {**H, R.FILES[0]: "b" * 64}, True),
-    ("R3 satisfied requirement regresses while total falls", rep({"m::h": "F3 z"}, {"a": 1}), H, True),
-    ("R4 total rises", rep({**base["failing"]}, {"a": 3}), H, True),
-    ("R5 class moves F2→F7 (still failing), total same", rep({"m::f": "F7 y", "m::g": "F7 y"}, {"a": 2}), H, False),
-    ("R6 rulings changed (note only)", rep(base["failing"], {"a": 2}), {**H, R.FILES[2]: "c" * 64}, False),
-]
-_r_ok = 0
-for name, rp, hs, want_reg in ratchet_cases:
-    reg, notes = R.compare(base, rp, hs)
-    ok = bool(reg) == want_reg; _r_ok += ok
-    print(f"{'PASS' if ok else 'FAIL'}  {name}: regressions={len(reg)} notes={len(notes)}")
+results = []
 
-bad = 0 if (_empty_ok and _r_ok == len(ratchet_cases)) else 1
+
+def check(name, ok, detail=""):
+    results.append(ok)
+    print(f"{'PASS' if ok else 'FAIL'}  {name}{': ' + detail if detail else ''}")
+
+
+# ---------------------------------------------------------------- gate cases
 for name, kw, cls in cases:
     rep = run(**kw)
-    want = "PASS" if cls is None else "FAIL"
-    got_cls = {k for k, v in rep["by_class"].items() if v}
-    hit = (cls is None and not got_cls) or (cls is not None and got_cls == {G.CLASSES[cls - 1]})
-    ok = rep["result"] == want and hit
-    bad += not ok
     got = {k: v for k, v in rep["by_class"].items() if v}
-    print(f"{'PASS' if ok else 'FAIL'}  {name}: gate={rep['result']} classes={got}")
-n_all = len(cases) + len(ratchet_cases) + 2
-print(f"{n_all - bad}/{n_all} gate self-tests passed ({len(cases)} gate cases, {len(ratchet_cases)} ratchet cases, enumeration, empty set)")
+    want = "PASS" if cls is None else "FAIL"
+    hit = (cls is None and not got) or (cls is not None and set(got) == {G.CLASSES[cls - 1]})
+    check(name, rep["result"] == want and hit, f"gate={rep['result']} classes={got}")
+
+# ---------------------------------------------------------------- enumeration, schema, CLI
+_r = tempfile.mkdtemp(); build(_r, FILES)
+_ids = {r["qualname"] for r in required(_r)}
+check("enumeration covers nested, conditional, duplicate, decorated definitions and methods",
+      all(w in _ids for w in ("outer", "outer.inner", "cond_f", "cond_f#2", "decorated", "Meter.read")))
+for label, bad in (("empty set", []), ("owner empty", [dict(required(_r)[0], owner="")]),
+                   ("duplicate identity", required(_r)[:1] * 2), ("missing key", [{"identity": "x"}])):
+    try:
+        G.gate(bad, [], {}, _r); check(f"schema refuses {label}", False)
+    except ValueError:
+        check(f"schema refuses {label}", True)
+_reqf = os.path.join(_r, "req.json"); json.dump({"required": required(_r)}, open(_reqf, "w"))
+cli = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "migration_gate.py"), "--required", _reqf, "--zero", _r],
+                     capture_output=True, text=True)
+check("B-R2-06 CLI accepts the register object and reports", cli.returncode == 0 and '"result": "PASS"' in cli.stdout,
+      f"exit {cli.returncode}")
+json.dump({"required": []}, open(_reqf, "w"))
+cli = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "migration_gate.py"), "--required", _reqf, "--zero", _r],
+                     capture_output=True, text=True)
+check("CLI exits 2 on an empty required set", cli.returncode == 2, f"exit {cli.returncode}")
+shutil.rmtree(_r)
+
+# ---------------------------------------------------------------- ratchet comparison (B-R2-15)
+st = lambda c, e=(): {"class": c, "evidence": list(e)}
+base = {"total": 3, "sha256": {R.INPUTS[0]: "a" * 64},
+        "failing": {"m::f": st("F2"), "m::g": st("F7", ["p=1"]), "m::h": st("F3", ["p=2"])}}
+rp = lambda failing: {"failures": [{"identity": i, "class": s["class"] + " x", "evidence": s["evidence"]} for i, s in failing.items()],
+                      "by_class": {"x": len(failing)}}
+ratchet_cases = [
+    ("R1 unchanged", rp(base["failing"]), "a" * 64, False),
+    ("R2 required set hash differs", rp(base["failing"]), "b" * 64, True),
+    ("R3 satisfied requirement regresses while total falls", rp({"m::z": st("F3")}), "a" * 64, True),
+    ("R4 total rises", {**rp(base["failing"]), "by_class": {"x": 4}}, "a" * 64, True),
+    ("R5 forward tier move F2→F7", rp({**base["failing"], "m::f": st("F7", ["p=9"])}), "a" * 64, False),
+    ("R6 backward tier move F7→F2", rp({**base["failing"], "m::g": st("F2")}), "a" * 64, True),
+    ("R7 same class, evidence changed (deterioration inside F3)", rp({**base["failing"], "m::h": st("F3", ["p=3"])}), "a" * 64, True),
+    ("R8 same tier, class changed F3→F11", rp({**base["failing"], "m::h": st("F11", ["p=2"])}), "a" * 64, True),
+    ("R9 requirement resolved", rp({k: v for k, v in base["failing"].items() if k != "m::f"}), "a" * 64, False),
+]
+for name, rep_, h, want in ratchet_cases:
+    reg, notes = R.compare(base, rep_, h)
+    check(name, bool(reg) == want, f"regressions={len(reg)} notes={len(notes)}")
+
+# ---------------------------------------------------------------- ratchet modes (B-R2-04/07/08)
+_t, _c = tempfile.mkdtemp(), tempfile.mkdtemp()
+for d in (_t, _c):
+    build(d, {"kit/migration/RULINGS.json": "{}\n", "kit/migration/EXCLUSIONS.json": "[]\n", "layer1/x.py": "x = 1\n"})
+_saved = R.TRUSTED_ROOT; R.TRUSTED_ROOT = _t
+try:
+    check("mode SELF on the trusted tree", R.mode_of(_t, None)[0] == "SELF")
+    check("mode NORMAL: code-only change", R.mode_of(_c, ["layer1/x.py"])[0] == "NORMAL")
+    build(_c, {"kit/migration/RULINGS.json": '{"HG-FAKE": {"covers": ["a"]}}\n'})
+    check("B-R2-04 fabricated ruling + code in one PR is MIXED (fail)",
+          R.mode_of(_c, ["kit/migration/RULINGS.json", "layer1/x.py"])[0] == "MIXED")
+    check("ruling-only PR is RULING (listed, not evaluated)", R.mode_of(_c, ["kit/migration/RULINGS.json"])[0] == "RULING")
+    check("candidate with changed governing files and no changed list cannot run",
+          R.mode_of(_c, None)[0] == "NEEDS_CHANGED_LIST")
+    build(_c, {"kit/migration/RULINGS.json": "{}\n", ".github/workflows/migration-gate-trusted.yml": "x\n"})
+    check("B-R2-08 workflow edit + code is MIXED", R.mode_of(_c, [".github/workflows/migration-gate-trusted.yml", "layer1/x.py"])[0] == "MIXED")
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = R.main(["--repo", _c, "--changed", os.devnull])
+    check("RULING/MIXED decision uses the changed list; empty list with governing diff is RULING", rc == 0)
+finally:
+    R.TRUSTED_ROOT = _saved
+    shutil.rmtree(_t); shutil.rmtree(_c)
+
+# ---------------------------------------------------------------- register (B-R2-09/11/12/14)
+def gitrun(repo, *a, date=None):
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+           "GIT_COMMITTER_EMAIL": "t@t"}
+    if date:
+        env.update(GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+    return subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True, env=env).stdout
+
+
+def nested_zip(depth, name, data):
+    for i in range(depth):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            z.writestr(name, data)
+        data, name = b.getvalue(), f"level{i}.zip"
+    return data
+
+
+_g = tempfile.mkdtemp(); _out = tempfile.mkdtemp()
+try:
+    gitrun(_g, "init", "-q", "-b", "main")
+    build(_g, {"m.py": "def f():\n    return 1\n", "doc.md": "v1\n", "c.cpython-312.pyc": b"\x00",
+               "deep.zip": nested_zip(10, "deepmod.py", "def deep():\n    return 10\n")})
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c1", date="2026-01-02T00:00:00")
+    build(_g, {"m.py": "def f():\n    return 2\n", "crlf.py": b"def g():\r\n    return 3\r\n"})
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c2 newer by ancestry, OLDER timestamp", date="2026-01-01T00:00:00")
+    gitrun(_g, "checkout", "-qb", "side", "HEAD~1")
+    build(_g, {"doc.md": "side\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "side", date="2026-01-03T00:00:00")
+    gitrun(_g, "checkout", "-q", "main")
+    build(_g, {"doc.md": "main\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c3", date="2026-01-04T00:00:00")
+    csvp = os.path.join(_out, "files.csv"); open(csvp, "w").write("path,stage\nm.py,03 Test stage\n")
+    with contextlib.redirect_stdout(io.StringIO()):
+        REG.main(_g, csvp, _out)
+    reg = {r["identity"]: r for r in json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))["required"]}
+    f = reg.get("m.py::f", {})
+    check("B-R2-09 version chosen by ancestry, not timestamp", f.get("body_sha256") == G.sha(b"def f():\n    return 2\n"))
+    check("B-R2-09 diverged branches with different versions are AMBIGUOUS (fail-closed)",
+          reg.get("doc.md::<artifact>", {}).get("body_sha256") == "" and len(reg["doc.md::<artifact>"]["ambiguous_candidates"]) == 2)
+    check("B-R2-11 ZIP nested 10 deep is opened", "deepmod.py::deep" in reg)
+    check("B-R2-12 artifacts are required units", reg.get("doc.md::<artifact>", {}).get("artifact") is True)
+    check("compiled bytecode excluded by rule", not any(k.startswith("c.cpython") for k in reg))
+    check("B-R2-14 exact bytes (CRLF kept)", reg.get("crlf.py::g", {}).get("body_sha256") == G.sha(b"def g():\r\n    return 3\r\n"))
+    check("B-R2-13 owner bound from the stage map", f.get("owner") == "03 Test stage")
+finally:
+    shutil.rmtree(_g); shutil.rmtree(_out)
+
+n, bad = len(results), results.count(False)
+print(f"{n - bad}/{n} self-tests passed")
 sys.exit(1 if bad else 0)

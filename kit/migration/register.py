@@ -1,134 +1,38 @@
-"""Central -> Zero function register (Seat C, 2026-12-21).
+"""Central -> Zero required-unit register (Seat C, rev 3, 2026-12-21; Seat B B-R2-09..14 built in).
 
-Unit: one Python function, class or method (qualified name), or one shell script / Makefile, found anywhere in
-Central's history (all commits on all refs, including PR refs) or inside any ZIP (nested ZIPs opened), and the
-same for Zero main. Two hashes per unit, both full SHA-256 and kept in separate columns (never compared to each
-other): body_sha256 = exact source text of the unit; ast_sha256 = normalized AST (ast.dump, no positions).
+Unit: every Python function/class/method (any depth), every shell script / Makefile, and every other file (artifact),
+found in any commit on any ref of Central (PR refs included) or inside any ZIP at ANY depth (B-R2-11: no depth limit;
+each archive is opened once per content hash, so cycles and repeats terminate; every archive is accounted for).
+Excluded by rule, listed in the output: compiled bytecode (*.pyc, __pycache__/) and the ZIP containers themselves
+(their members are units).
 
-Usage: python3 -I -B register.py CENTRAL_REPO ZERO_REPO PAIRS_TSV OUT_DIR
+Hash (B-R2-14): exact bytes, no normalization. Code: migration_gate.enumerate_defs (shared with the gate).
+Identity: canonical path (documented wrapper stripping, B-R2-10: every original->canonical mapping is written out and
+every canonical path reached from more than one original path is reported) + qualified name.
+Authoritative version (B-R2-09): by commit ANCESTRY, not timestamps. A version is superseded when every commit that
+introduced it has another version introduced after it (descendant). One undominated version = authoritative. More
+than one (diverged branches, or two packaged copies introduced by the same commit) = AMBIGUOUS: listed for a
+Human Gate ruling; the register then records every undominated version as candidates and the gate accepts none of them
+until ruled (kind 'ambiguous' -> body_sha256 = '' never matches).
+Owner (B-R2-13): pipeline stage from the fired Central wire map (CENTRAL_FILES.csv, path -> stage), majority over the
+identity's locations at Central HEAD; identities seen only in history get 'history-only'.
+
+Usage: python3 -I -B register.py CENTRAL_REPO CENTRAL_FILES_CSV OUT_DIR
 """
-import re, ast, csv, hashlib, io, json, os, subprocess, sys, zipfile, collections
+import warnings, collections, csv, hashlib, importlib.util, io, json, os, re, subprocess, sys, zipfile
 
-CENTRAL, ZERO, PAIRS, OUT = sys.argv[1:5]
-CODE_EXT = (".py", ".sh")
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("migration_gate", os.path.join(HERE, "migration_gate.py"))
+G = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(G)
+sha, is_code = G.sha, G.is_code
+warnings.filterwarnings("ignore", category=SyntaxWarning)   # Central sources with legacy escapes still parse
 
-
-def sha(b):
-    return hashlib.sha256(b).hexdigest()
-
-
-def is_code(name):
-    base = name.rsplit("/", 1)[-1]
-    return name.endswith(CODE_EXT) or base == "Makefile"
-
-
-def units_from_source(data, name):
-    """Yield (qualname, kind, start, end, body_sha256, ast_sha256, parse_ok); same enumeration as migration_gate.enumerate_defs."""
-    if not name.endswith(".py"):
-        yield ("<script>", "script", 1, data.count(b"\n") + 1, sha(data), None, True)
-        return
-    try:
-        src = data.decode("utf-8")
-        tree = ast.parse(src)
-    except Exception:
-        yield ("<unparsed module>", "module", 1, data.count(b"\n") + 1, sha(data), None, False)
-        return
-    lines = src.splitlines(); seen = {}; out = []
-
-    def visit(node, prefix):
-        for ch in ast.iter_child_nodes(node):
-            if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                q = prefix + ch.name
-                seen[q] = seen.get(q, 0) + 1
-                if seen[q] > 1:
-                    q = f"{q}#{seen[q]}"
-                first = min([ch.lineno] + [d.lineno for d in ch.decorator_list])
-                out.append((q, "class" if isinstance(ch, ast.ClassDef) else "def", first, ch.end_lineno,
-                            sha("\n".join(lines[first - 1:ch.end_lineno]).encode()),
-                            sha(ast.dump(ch, include_attributes=False).encode()), True))
-                visit(ch, q + ".")
-            else:
-                visit(ch, prefix)
-    visit(tree, "")
-    yield from out
-
-
-def from_zip(data, container, depth=0):
-    """Yield (location, member_name, bytes) for code members, recursing into nested ZIPs."""
-    try:
-        z = zipfile.ZipFile(io.BytesIO(data))
-    except Exception:
-        yield (container, None, None)  # unreadable archive, recorded
-        return
-    for info in z.infolist():
-        if info.is_dir():
-            continue
-        try:
-            b = z.read(info)
-        except Exception:
-            yield (container + "!" + info.filename, None, None)
-            continue
-        loc = container + "!" + info.filename
-        if info.filename.lower().endswith(".zip") and depth < 8:
-            yield from from_zip(b, loc, depth + 1)
-        elif is_code(info.filename):
-            yield (loc, info.filename, b)
-
-
-def blob(repo, oid):
-    return subprocess.run(["git", "cat-file", "blob", oid], cwd=repo, capture_output=True, check=True).stdout
-
-
-# ---------- Central: every (path, blob) across history, with the latest commit time it appears in
-seen = {}
-for line in open(PAIRS):
-    c, t, path, oid = line.rstrip("\n").split("\t")
-    t = int(t)
-    k = (path, oid)
-    if k not in seen or t > seen[k][0]:
-        seen[k] = (t, c)
-
-central = []      # rows
-unreadable = []
-for (path, oid), (t, commit) in sorted(seen.items()):
-    data = blob(CENTRAL, oid)
-    sources = [(path, path, data)] if is_code(path) else list(from_zip(data, path))
-    for loc, member, b in sources:
-        if b is None:
-            unreadable.append({"location": loc, "blob": oid, "commit": commit})
-            continue
-        for u in units_from_source(b, member):
-            central.append({"location": loc, "file": member, "qualname": u[0], "kind": u[1],
-                            "lines": f"{u[2]}-{u[3]}", "body_sha256": u[4], "ast_sha256": u[5] or "",
-                            "parses": u[6], "commit": commit, "commit_time": t, "blob": oid})
-
-# ---------- Zero main (tracked files + ZIP members)
-zero = []
-files = subprocess.run(["git", "ls-files", "-s"], cwd=ZERO, capture_output=True, text=True, check=True).stdout
-for line in files.splitlines():
-    meta, path = line.split("\t", 1)
-    oid = meta.split()[1]
-    if not (is_code(path) or path.endswith(".zip")):
-        continue
-    data = blob(ZERO, oid)
-    sources = [(path, path, data)] if is_code(path) else list(from_zip(data, path))
-    for loc, member, b in sources:
-        if b is None:
-            continue
-        for u in units_from_source(b, member):
-            zero.append({"location": loc, "file": member, "qualname": u[0], "body_sha256": u[4],
-                         "ast_sha256": u[5] or ""})
-
-# ---------- latest version of each Central identity (location-independent: file tail + qualname)
-# Package / snapshot wrappers that are not part of a module's identity (each one listed, nothing generic):
-#   GitHub archive roots (<repo>-main/), branch snapshots, uncommitted worktrees, source/payload/repo/worktree,
-#   one-push review candidates (Zervan_v47_*), "implementation/" install trees.
 SNAP = re.compile(r"^(?:.*/)?(?:branch_snapshots/[^/]+|uncommitted_[^/]+|source|payload|repo|worktree|"
                   r"[A-Za-z0-9_.-]+-main|Zervan_v\d+_\d+_One_Push[^/]*|implementation)/")
 
 
-def tail(f):
-    """Canonical module path: strip snapshot/package wrappers so copies of one module share an identity."""
+def canonical(f):
+    """Strip snapshot/package wrappers (each listed in SNAP, nothing generic) so copies of one module share a path."""
     f = f.replace("\\", "/").lstrip("./")
     prev = None
     while prev != f:
@@ -137,67 +41,205 @@ def tail(f):
     return f
 
 
-def zero_match(ident_path, zpath):
-    zpath = zpath.replace("\\", "/")
-    return zpath == ident_path or zpath.endswith("/" + ident_path) or tail(zpath) == ident_path
+def excluded_by_rule(name):
+    return name.endswith(".pyc") or "/__pycache__/" in "/" + name
 
-latest = {}
-for r in central:
-    ident = (tail(r["file"]), r["qualname"])
-    if ident not in latest or r["commit_time"] > latest[ident]["commit_time"]:
-        latest[ident] = r
-versions = collections.Counter((tail(r["file"]), r["qualname"]) for r in central)
-distinct_versions = collections.defaultdict(set)
-for r in central:
-    distinct_versions[(tail(r["file"]), r["qualname"])].add(r["body_sha256"])
 
-z_by_ident = collections.defaultdict(list)
-z_by_body = collections.defaultdict(list)
-z_by_name = collections.defaultdict(list)
-for r in zero:
-    z_by_ident[(tail(r["file"]), r["qualname"])].append(r)
-    z_by_name[r["qualname"]].append(r)
-    z_by_body[r["body_sha256"]].append(r)
+def git(repo, *a, text=True):
+    return subprocess.run(["git", *a], cwd=repo, capture_output=True, text=text, check=True).stdout
 
-rows = []
-for ident, r in sorted(latest.items()):
-    zs = z_by_ident.get(ident, []) or [z for z in z_by_name.get(ident[1], []) if zero_match(ident[0], tail(z["file"]))]
-    if any(z["body_sha256"] == r["body_sha256"] for z in zs):
-        st = "IN ZERO (identical)"
-    elif zs:
-        older = any(z["body_sha256"] in distinct_versions[ident] for z in zs)
-        st = "IN ZERO (older Central version)" if older else "IN ZERO (different version)"
-    elif z_by_body.get(r["body_sha256"]):
-        st = "BODY ONLY IN UNRELATED MODULE"   # Seat B mutation 6: does not satisfy presence
-    else:
-        st = "MISSING FROM ZERO"
-    f = r["file"].lower()
-    rows.append({
-        "identity": f"{ident[0]}::{ident[1]}", "kind": r["kind"],
-        "code_or_test": "test" if ("test" in f.rsplit("/", 1)[-1] or "/tests/" in "/" + f) else "code",
-        "central_location": r["location"], "lines": r["lines"],
-        "in_zip": "!" in r["location"], "parses": r["parses"],
-        "body_sha256": r["body_sha256"], "ast_sha256": r["ast_sha256"],
-        "latest_commit": r["commit"], "central_versions": len(distinct_versions[ident]),
-        "superseded_sha256": ";".join(sorted(distinct_versions[ident] - {r["body_sha256"]})),
-        "zero_status": st,
-        "zero_locations": ";".join(sorted({z["location"] for z in zs}))[:500],
-    })
 
-os.makedirs(OUT, exist_ok=True)
-with open(os.path.join(OUT, "ZERVAN_CENTRAL_FUNCTION_REGISTER_2026-12-21.csv"), "w", newline="") as fh:
-    w = csv.DictWriter(fh, fieldnames=list(rows[0]))
-    w.writeheader()
-    w.writerows(rows)
-summary = {
-    "central_head": subprocess.run(["git", "rev-parse", "HEAD"], cwd=CENTRAL, capture_output=True, text=True).stdout.strip(),
-    "zero_head": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ZERO, capture_output=True, text=True).stdout.strip(),
-    "central_path_blob_pairs": len(seen), "central_unit_occurrences": len(central),
-    "central_identities_latest": len(rows), "zero_units": len(zero),
-    "unreadable_archives_or_members": len(unreadable),
-    "by_status": dict(collections.Counter(r["zero_status"] for r in rows)),
-    "by_status_code_only": dict(collections.Counter(r["zero_status"] for r in rows if r["code_or_test"] == "code")),
-    "unparsed_latest": sum(1 for r in rows if not r["parses"]),
-}
-json.dump({"summary": summary, "unreadable": unreadable}, open(os.path.join(OUT, "register_summary.json"), "w"), indent=1)
-print(json.dumps(summary, indent=1))
+class Archives:
+    """Opens each distinct archive once (by SHA-256); yields (member_chain, name, bytes) for non-archive members."""
+    def __init__(self):
+        self.memo, self.report = {}, {}
+
+    def expand(self, data, label):
+        h = sha(data)
+        if h in self.memo:
+            self.report[h]["seen_as"].add(label)
+            return self.memo[h]
+        self.report[h] = {"seen_as": {label}, "status": "opening", "members": 0}
+        self.memo[h] = []                       # placeholder: a self-containing archive terminates here
+        out = []
+        try:
+            z = zipfile.ZipFile(io.BytesIO(data))
+            infos = [i for i in z.infolist() if not i.is_dir()]
+        except Exception as e:
+            self.report[h]["status"] = f"UNREADABLE: {type(e).__name__}"
+            return out
+        for info in infos:
+            try:
+                b = z.read(info)
+            except Exception as e:
+                out.append((info.filename, None, f"UNREADABLE MEMBER: {type(e).__name__}"))
+                continue
+            if info.filename.lower().endswith(".zip"):
+                for chain, name, mb in self.expand(b, label + "!" + info.filename):
+                    out.append((info.filename + "!" + chain, name, mb))
+            else:
+                out.append((info.filename, info.filename, b))
+        self.report[h].update(status="opened", members=len(out))
+        self.memo[h] = out
+        return out
+
+
+def main(central, files_csv, out_dir):
+    commits = git(central, "rev-list", "--all", "--topo-order").split()
+    pos = {c: i for i, c in enumerate(commits)}
+    parents = {}
+    for line in git(central, "rev-list", "--all", "--parents").splitlines():
+        c, *ps = line.split()
+        parents[c] = ps
+    # descendant bitmask per commit (bit i = commits[i]); topo-order lists children before parents
+    desc = {c: 0 for c in commits}
+    for c in commits:                            # children first: push own+desc bits to each parent
+        for p in parents.get(c, []):
+            desc[p] |= desc[c] | (1 << pos[c])
+
+    blob_commits = collections.defaultdict(set)  # (path, oid) -> commits
+    for c in commits:
+        for line in git(central, "ls-tree", "-r", c).splitlines():
+            meta, path = line.split("\t", 1)
+            m = meta.split()
+            if m[1] == "blob":
+                blob_commits[(path, m[2])].add(c)
+
+    stage_of = {}
+    for row in csv.DictReader(open(files_csv)):
+        stage_of[row["path"]] = row["stage"]
+
+    arch = Archives()
+    occ = collections.defaultdict(lambda: collections.defaultdict(set))   # identity -> body -> commits
+    meta = {}                                     # identity -> kind/path/qualname
+    vlocs = collections.defaultdict(lambda: collections.defaultdict(set))   # identity -> body -> locations
+    head_locs = collections.defaultdict(set)      # identity -> locations present at HEAD
+    head_vers = collections.defaultdict(set)      # identity -> versions present at HEAD
+    path_map = collections.defaultdict(set)       # canonical -> original paths
+    excluded, unreadable = collections.Counter(), []
+    head = git(central, "rev-parse", "HEAD").strip()
+    blob_cache = {}
+
+    def add(ident, kind, cpath, qual, body, cs, loc):
+        occ[ident][body] |= cs
+        meta.setdefault(ident, {"kind": kind, "path": cpath, "qualname": qual})
+        vlocs[ident][body].add(loc)
+        if head in cs:
+            head_locs[ident].add(loc)
+            head_vers[ident].add(body)
+
+    for (path, oid), cs in sorted(blob_commits.items()):
+        if oid not in blob_cache:
+            blob_cache[oid] = git(central, "cat-file", "blob", oid, text=False)
+        data = blob_cache[oid]
+        if path.lower().endswith(".zip"):
+            members = [(path + "!" + chain, name, b) for chain, name, b in arch.expand(data, path)]
+        else:
+            members = [(path, path, data)]
+        for loc, name, b in members:
+            if not isinstance(b, (bytes, bytearray)):
+                unreadable.append({"location": loc, "status": b}); continue
+            if name is None:
+                continue
+            if excluded_by_rule(name):
+                excluded["compiled bytecode (*.pyc, __pycache__/)"] += 1; continue
+            cpath = canonical(name)
+            path_map[cpath].add(name.replace("\\", "/"))
+            if is_code(name) and name.endswith(".py"):
+                try:
+                    defs = G.enumerate_defs(b)
+                except (SyntaxError, ValueError):
+                    add(f"{cpath}::<unparsed module>", "artifact", cpath, "<artifact>", sha(b), cs, loc)
+                    continue
+                for q, u in defs.items():
+                    add(f"{cpath}::{q}", "class" if isinstance(u[2], G.ast.ClassDef) else "def", cpath, q, u[0], cs, loc)
+            elif is_code(name):
+                add(f"{cpath}::<script>", "script", cpath, "<script>", sha(b), cs, loc)
+            else:
+                low = name.lower()
+                kind = "schema" if "schema" in low else "contract" if "contract" in low else "artifact"
+                add(f"{cpath}::<artifact>", kind, cpath, "<artifact>", sha(b), cs, loc)
+
+    required, ambiguous = [], []
+    for ident in sorted(occ):
+        vers = occ[ident]
+        # B-R2-09: a version's INTRODUCTIONS are the commits carrying it whose parents do not. A version is
+        # superseded when every one of its introductions has another version introduced among its descendants.
+        # Undominated versions are the authoritative candidates; more than one = AMBIGUOUS (fail-closed).
+        intro = {}
+        for b, cs in vers.items():
+            mask = 0
+            for c in cs:
+                if not any(p in cs for p in parents.get(c, [])):
+                    mask |= 1 << pos[c]
+            intro[b] = mask
+        at_front = []
+        for b in vers:
+            others = 0
+            for o, m_ in intro.items():
+                if o != b:
+                    others |= m_
+            bits = [i for i in range(len(commits)) if intro[b] >> i & 1]
+            if not all(desc[commits[i]] & others for i in bits):
+                at_front.append(b)
+        at_front.sort()
+        allc = set().union(*vers.values())
+        umask = 0
+        for c in allc:
+            umask |= 1 << pos[c]
+        frontier = {c for c in allc if not (desc[c] & umask)}
+        m = meta[ident]
+        stages = collections.Counter()
+        for loc in head_locs[ident]:
+            key = loc.replace(".zip!", ".zip.d/").replace("!", "/")
+            stages[stage_of.get(key, "99 Unplaced")] += 1
+        owner = stages.most_common(1)[0][0] if stages else "history-only"
+        rec = {"identity": ident, "path": m["path"], "qualname": m["qualname"], "kind": m["kind"], "owner": owner,
+               "artifact": m["qualname"] == "<artifact>", "versions": len(vers),
+               "central_location": sorted(vlocs[ident][at_front[0]] if len(at_front) == 1 else vlocs[ident][at_front[0]])[0]}
+        if len(at_front) == 1:
+            rec["body_sha256"] = at_front[0]
+            rec["superseded_sha256"] = sorted(set(vers) - {at_front[0]})
+        else:
+            rec.update(body_sha256="", superseded_sha256=[], ambiguous_candidates=at_front,
+                       detail="more than one undominated version in Central history: Human Gate version ruling required")
+            ambiguous.append({"identity": ident, "candidates": {b: {"frontier_commits": sorted(vers[b] & frontier, key=pos.get),
+                                                                    "at_central_head": b in head_vers[ident],
+                                                                    "locations": sorted(vlocs[ident][b])[:6]}
+                                                                for b in at_front},
+                              "versions_at_central_head": len(head_vers[ident])})
+        required.append(rec)
+
+    collisions = {c: sorted(o) for c, o in path_map.items() if len({canonical(x) for x in o}) == 1 and len(o) > 1}
+    os.makedirs(out_dir, exist_ok=True)
+    summary = {
+        "central_head": head, "commits": len(commits), "path_blob_pairs": len(blob_commits),
+        "archives_distinct": len(arch.report),
+        "archives_unreadable": sum(1 for v in arch.report.values() if v["status"].startswith("UNREADABLE")),
+        "members_unreadable": len(unreadable), "excluded_by_rule": dict(excluded),
+        "required": len(required),
+        "by_kind": dict(collections.Counter(r["kind"] for r in required)),
+        "ambiguous": len(ambiguous),
+        "canonical_paths_from_multiple_originals": len(collisions),
+        "by_owner": dict(collections.Counter(r["owner"] for r in required)),
+    }
+    reg = {"source": f"Zervan-Central {head}, all {len(commits)} commits on all refs (incl. PR refs), every ZIP at "
+                     "any depth; every function/class/method (any depth), script and artifact",
+           "hash": "body_sha256 = SHA-256 of exact bytes (definition from first decorator line; artifacts: whole file)",
+           "version_rule": "commit ancestry (introductions); ambiguous identities have body_sha256 '' until ruled",
+           "generator": "kit/migration/register.py rev 3", "count": len(required), "summary": summary,
+           "required": required}
+    with open(os.path.join(out_dir, "REQUIRED_CENTRAL_488bbf9.json"), "w") as fh:    # one record per line: reviewable diffs
+        head_part = json.dumps({k: v for k, v in reg.items() if k != "required"}, sort_keys=True)
+        fh.write(head_part[:-1] + ', "required": [\n')
+        fh.write(",\n".join(json.dumps(r, sort_keys=True, separators=(",", ":")) for r in required))
+        fh.write("\n]}\n")
+    json.dump({"summary": summary, "ambiguous": ambiguous, "unreadable": unreadable,
+               "archives": {h: {**v, "seen_as": sorted(v["seen_as"])} for h, v in arch.report.items()},
+               "path_map_multi_origin": collisions},
+              open(os.path.join(out_dir, "REGISTER_REPORT.json"), "w"), indent=1, sort_keys=True)
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
