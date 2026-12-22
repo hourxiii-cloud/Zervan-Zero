@@ -275,6 +275,9 @@ ratchet_cases = [
     ("R6 backward tier move F7→F2", rp({**base["failing"], "m::g": st("F2")}), "a" * 64, True),
     ("R7 same class, evidence changed (deterioration inside F3)", rp({**base["failing"], "m::h": st("F3", ["p=3"])}), "a" * 64, True),
     ("R8 same tier, class changed F3→F11", rp({**base["failing"], "m::h": st("F11", ["p=2"])}), "a" * 64, True),
+    ("R10 module placed without the unit F2→F1 is forward", rp({**base["failing"], "m::f": st("F1", ["p=ABSENT"])}), "a" * 64, False),
+    ("R11 F1→F2 (placed module removed) is backward",
+     rp({**base["failing"], "m::h": st("F2")}), "a" * 64, True),
     ("R9 requirement resolved", rp({k: v for k, v in base["failing"].items() if k != "m::f"}), "a" * 64, False),
 ]
 for name, rep_, h, want in ratchet_cases:

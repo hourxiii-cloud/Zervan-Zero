@@ -12,7 +12,8 @@ Modes
            required set, baseline, gate code). Exit 0. Authority is the Human Gate's merge of that PR, not this job.
   MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together.
 Ratchet (per requirement, B-R2-15): FAIL if a requirement satisfied at baseline now fails; if a failing requirement
-moves to a worse tier (missing < elsewhere < wrong version < unreferenced < satisfied); if it stays in its tier but its
+moves to a worse tier (absent < module placed without the unit < only elsewhere < wrong version < unreferenced <
+satisfied); if it stays in its tier but its
 class or evidence changes; if the total rises; or if the required set's hash differs from the baseline's.
 Exit 0 pass, 1 regression / MIXED, 2 could not run.
 Usage: python3 -I -B gate_ratchet.py [--repo DIR --changed CHANGED_FILES.txt] [--write-baseline]"""
@@ -24,10 +25,11 @@ INPUTS = ("REQUIRED_CENTRAL_488bbf9.json", "EXCLUSIONS.json", "RULINGS.json")
 GOVERNING = tuple("kit/migration/" + n for n in INPUTS + ("GATE_BASELINE.json", "REGISTER_REPORT_488bbf9.json", "migration_gate.py", "gate_ratchet.py",
                                                          "register.py", "test_migration_gate.py")) + \
             (".github/workflows/migration-gate.yml", ".github/workflows/migration-gate-trusted.yml")
-TIER = {"F1": 0, "F2": 0, "F4": 0, "F5": 0, "F8": 0, "F9": 0, "F12": 0,   # missing / ruling defect
-        "F6": 1,                                                         # only elsewhere
-        "F3": 2, "F10": 2, "F11": 2,                                     # placed, wrong version
-        "F7": 3}                                                         # placed, right, unreferenced
+TIER = {"F2": 0, "F4": 0, "F5": 0, "F8": 0, "F9": 0, "F12": 0,   # absent entirely / ruling defect
+        "F1": 1,                                                # module placed, unit absent
+        "F6": 2,                                                # body only elsewhere
+        "F3": 3, "F10": 3, "F11": 3,                            # placed, wrong version
+        "F7": 4}                                                # placed, right version, unreferenced
 
 
 def code(cls):
