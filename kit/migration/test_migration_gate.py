@@ -302,6 +302,28 @@ cases = [
                     edit("pkg/core.py", "def deco(f):", "def use_meter():\n    m = Meter()\n    return m.read(1)\n\n\ndef deco(f):")),
       "req_edit": lambda req: [r.update(body_sha256=G.enumerate_defs(CORE.replace("def deco(f):", "def use_meter():\n    m = Meter()\n    return m.read(1)\n\n\ndef deco(f):"))["<module>"][0])
                                for r in req if r["qualname"] == "<module>" and r["path"] == "pkg/core.py"]}, None),
+    # ---- Seat B rev-5 findings
+    ("B-R5-01 required script replaced by a symlink to an outside file with identical bytes",
+     {"mutate": lambda root: (lambda p, ext: (shutil.copy2(p, ext), os.remove(p), os.symlink(ext, p)))(
+         os.path.join(root, "tools/run.sh"), tempfile.mktemp())}, 3),
+    ("B-R5-01b required module replaced by an in-tree symlink", {"mutate": lambda root: (
+        shutil.move(os.path.join(root, "pkg/core.py"), os.path.join(root, "pkg/core_real.py")),
+        os.symlink("core_real.py", os.path.join(root, "pkg/core.py")))}, 3),
+    ("B-R5-02 imported name deleted before use",
+     {"mutate": edit("main.py", SCALE_CALL, "from pkg.core import add, scale, Meter\ndel scale\nprint(add(1, 2), Meter().read(1))")}, 7),
+    ("B-R5-03 imported name rebound by a match capture",
+     {"mutate": edit("main.py", SCALE_CALL, "from pkg.core import add, scale, Meter\nmatch 1:\n    case scale:\n        pass\nprint(add(1, 2), scale, Meter().read(1))")}, 7),
+    ("B-R5-04 script named only as cwd= of a process call",
+     {"mutate": seq(write("Makefile", "check:\n\tpython3 -m pytest tests/test_core.py\n"),
+                    write("runner.py", 'import subprocess\nsubprocess.run(["true"], cwd="tools/run.sh")\n'))}, 7),
+    ("B-R5-05 module object from one spec, path given to an unrelated spec",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\na = importlib.util.module_from_spec(spec)\nprint(a.scale)\n"
+                                                      "importlib.util.spec_from_file_location('x', 'pkg/core.py')")}, 7),
+    ("B-R5-05b loader path naming another directory's core.py does not connect pkg/core.py",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\n_s = importlib.util.spec_from_file_location('x', 'other/core.py')\n"
+                                                      "_m = importlib.util.module_from_spec(_s)\nprint(_m.scale(2, 3))")}, 7),
+    ("B-R5-06 relative import in a file with no package",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), write("caller.py", "from .core import scale\nscale(1, 2)\n"))}, 7),
     ("C-13 module loaded by file path and attribute read",
      {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\n_s = importlib.util.spec_from_file_location('m', 'pkg/core.py')\n"
                                                       "_m = importlib.util.module_from_spec(_s)\nprint(_m.scale(2, 3))")}, None),
@@ -375,6 +397,12 @@ ratchet_cases = [
 for name, rep_, h, want in ratchet_cases:
     reg, notes = R.compare(base, rep_, h)
     check(name, bool(reg) == want, f"regressions={len(reg)} notes={len(notes)}")
+
+# ---------------------------------------------------------------- ratchet object identity (B-R5-01)
+_d = tempfile.mkdtemp(); build(_d, {"a.sh": "x\n"}); _ext = tempfile.mktemp(); shutil.copy2(os.path.join(_d, "a.sh"), _ext)
+_before = R.ident(os.path.join(_d, "a.sh")); os.remove(os.path.join(_d, "a.sh")); os.symlink(_ext, os.path.join(_d, "a.sh"))
+check("B-R5-01 ratchet sees a file replaced by a symlink to identical bytes as changed", R.ident(os.path.join(_d, "a.sh")) != _before)
+shutil.rmtree(_d); os.remove(_ext)
 
 # ---------------------------------------------------------------- ratchet modes (B-R2-04/07/08, B-R3-05)
 _t, _c = tempfile.mkdtemp(), tempfile.mkdtemp()

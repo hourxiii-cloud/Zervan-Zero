@@ -241,8 +241,8 @@ def _py_refs(src, rel):
                 alias[key] = ("mod", a.name if a.asname else a.name.split(".")[0])
         elif isinstance(n, ast.ImportFrom):
             m = n.module or ""
-            if n.level:
-                up = pkg[:len(pkg) - (n.level - 1)] if n.level - 1 <= len(pkg) else None
+            if n.level:                             # B-R5-06: no package context = unresolved
+                up = pkg[:len(pkg) - (n.level - 1)] if (pkg and n.level - 1 < len(pkg)) else None
                 m = None if up is None else ".".join(up + ([m] if m else []))
             for a in n.names:
                 key = a.asname or a.name
@@ -262,8 +262,12 @@ def _py_refs(src, rel):
             rebound[n.arg] += 1
         elif isinstance(n, ast.ExceptHandler) and n.name:
             rebound[n.name] += 1
-        elif isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
-            rebound[n.id] += 0                      # counted above for assignments; for/with/comprehension targets:
+        elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Del):
+            rebound[n.id] += 1                      # B-R5-02: `del f` ends the imported binding
+        elif isinstance(n, (ast.MatchAs, ast.MatchStar)) and n.name:
+            rebound[n.name] += 1                    # B-R5-03: `case f:` / `case [*f]:` capture-bind
+        elif isinstance(n, ast.MatchMapping) and n.rest:
+            rebound[n.rest] += 1
     for n in ast.walk(tree):
         if isinstance(n, (ast.For, ast.AsyncFor, ast.comprehension)):
             for x in ast.walk(n.target):
@@ -277,14 +281,37 @@ def _py_refs(src, rel):
             rebound[n.target.id] += 1
     alias = {k: v for k, v in alias.items() if rebound[k] <= 1}
     refs, attrs, calls = set(), set(), set()
-    loader_strs, exec_strs, discover_args, modvars = set(), set(), set(), set()
+    exec_strs, discover_args = set(), set()
+    # B-R5-05: spec variable -> path strings; module variable -> path strings (only through its own spec)
+    specs, modules = {}, {}
+
+    def spec_paths(call):
+        if _call_name(call) == "spec_from_file_location":
+            arg = call.args[1] if len(call.args) > 1 else next((k.value for k in call.keywords if k.arg == "location"), None)
+            return _consts(arg, assigns) if arg is not None else set()
+        return set()
+
     for n in ast.walk(tree):
-        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and _call_name(n.value) in MODVAR_CALLS:
-            for t in n.targets:
-                ch = _chain(t)
-                if ch:
-                    modvars.add(".".join(ch))
-    loaded_attrs = set()
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call):
+            c, cn = n.value, _call_name(n.value)
+            targets = [".".join(ch) for ch in map(_chain, n.targets) if ch]
+            paths = None
+            if cn == "spec_from_file_location":
+                for t in targets:
+                    specs[t] = spec_paths(c)
+            elif cn == "module_from_spec" and c.args:
+                a0 = c.args[0]
+                paths = spec_paths(a0) if isinstance(a0, ast.Call) else specs.get(".".join(_chain(a0) or []), set())
+            elif cn == "load_module" and isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Call) \
+                    and _call_name(c.func.value) == "SourceFileLoader" and len(c.func.value.args) > 1:
+                paths = _consts(c.func.value.args[1], assigns)
+            elif cn == "import_module" and c.args:
+                for t in targets:
+                    modules[t] = {("module", v) for v in _consts(c.args[0], assigns)}
+            if paths is not None:
+                for t in targets:
+                    modules[t] = {("path", v) for v in paths}
+    loaded_pairs = set()
     for n in ast.walk(tree):
         if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
             b = alias.get(n.id)
@@ -293,8 +320,12 @@ def _py_refs(src, rel):
         elif isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load):
             attrs.add(n.attr)
             ch = _chain(n)
-            if ch and ".".join(ch[:-1]) in modvars:
-                loaded_attrs.add(ch[-1])
+            if ch and ".".join(ch[:-1]) in modules:
+                for kind, v in modules[".".join(ch[:-1])]:
+                    if kind == "module":
+                        refs.add((v, ch[-1]))
+                    elif _PATHLIKE.match(v) and v.endswith(".py"):
+                        loaded_pairs.add((v.lstrip("./"), ch[-1]))
             if ch and ch[0] in alias:
                 b = alias[ch[0]]
                 base = b[1] if b[0] == "mod" else ".".join(x for x in (b[1], b[2]) if x)
@@ -302,32 +333,30 @@ def _py_refs(src, rel):
         elif isinstance(n, ast.Call):
             cn = _call_name(n)
             calls.add(cn)
-            argv = list(n.args) + [k.value for k in n.keywords]
-            if cn in LOADER_CALLS:
-                for x in argv:
-                    loader_strs |= _consts(x, assigns)
+            # B-R5-04: only the command itself — first positional or args= / the executable path for exec*/run_path
             if cn in EXEC_CALLS:
-                for x in argv:
+                cmd = list(n.args[:2]) if cn in ("execv", "execvp", "spawnv") else n.args[:1]
+                cmd += [k.value for k in n.keywords if k.arg in ("args", "executable", "path_name")]
+                for x in cmd:
                     exec_strs |= _consts(x, assigns)
             if cn == "discover":
-                for x in argv:
+                for x in list(n.args[:1]) + [k.value for k in n.keywords if k.arg == "start_dir"]:
                     discover_args |= {v.rstrip("/") for v in _consts(x, assigns)}
     if rel.endswith("__init__.py"):
         for n in ast.walk(tree):
             if isinstance(n, ast.ImportFrom):
                 m = n.module or ""
                 if n.level:
-                    up = pkg[:len(pkg) - (n.level - 1)] if n.level - 1 <= len(pkg) else None
+                    up = pkg[:len(pkg) - (n.level - 1)] if (pkg and n.level - 1 < len(pkg)) else None
                     if up is None:
                         continue
                     m = ".".join(up + ([m] if m else []))
                 for a in n.names:
                     refs.add((m, a.name))
-    loaded = {x.rsplit("/", 1)[-1] for x in loader_strs if _PATHLIKE.match(x) and x.endswith(".py")}
     execs = {t for x in exec_strs for t in x.split() if _PATHLIKE.match(t)}
     if {"pytest", "discover"} & execs:
         discover_args |= {t.rstrip("/") for t in execs}
-    return refs, attrs, (loaded, loaded_attrs), execs, discover_args
+    return refs, attrs, loaded_pairs, execs, discover_args
 
 
 GOVERNING_PREFIX = "kit/migration/"                         # the gate's own files never count as references
@@ -356,23 +385,20 @@ def scan_zero(root):
             continue
         if rel.endswith(".py"):
             try:
-                refs, attrs, (loaded, lattrs), execs, disc = _py_refs(data, rel)
+                refs, attrs, pairs, execs, disc = _py_refs(data, rel)
             except (SyntaxError, ValueError):
                 continue
-            for k in loaded:
-                for at in lattrs:
-                    ix["loadattr"][(k, at)].add(rel)
+            for path_str, at in pairs:                  # keyed by file name; the full string is kept for matching
+                ix["loadattr"][(path_str.rsplit("/", 1)[-1], at)].add((path_str, rel))
         else:
             toks = set(_TOK.findall(_strip_comments(data.decode("utf-8", "replace"), base)))
             refs = {(t.rsplit(".", 1)[0], t.rsplit(".", 1)[1]) for t in toks if "." in t and "/" not in t}
-            attrs, loaded, execs = set(), set(), toks
+            attrs, execs = set(), toks
             disc = {t.rstrip("/") for t in toks} if {"discover", "pytest"} & toks else set()
         for k in refs:
             ix["sym"][k].add(rel)
         for k in attrs:
             ix["attr"][k].add(rel)
-        for k in loaded:
-            ix["loaded"][k].add(rel)
         for k in execs:
             ix["exec"][k].add(rel); ix["exec"][k.rstrip("/")].add(rel)
         for k in disc:
@@ -387,6 +413,12 @@ def scan_zero(root):
             qualified = {}
     ix["qualified"] = qualified
     return ix
+
+
+def _regular_inside(path, root):
+    """A regular file (not a symlink), whose real location is inside the tree under test."""
+    real, top = os.path.realpath(path), os.path.realpath(root)
+    return (not os.path.islink(path)) and os.path.isfile(path) and (real == top or real.startswith(top + os.sep))
 
 
 def locate(files, path):
@@ -448,13 +480,18 @@ def _module_users(ix, rel):
         ix["users"] = collections.defaultdict(set)
         for (m, _), fs in ix["sym"].items():
             ix["users"][("m", m)] |= fs
-        for (k, _), fs in ix["loadattr"].items():
-            ix["users"][("f", k)] |= fs
+        for (k, _), pairs in ix["loadattr"].items():
+            ix["users"][("f", k)] |= set(pairs)
     base = rel.rsplit("/", 1)[-1]
-    out = set(ix["users"].get(("f", base), ()))
+    out = {f for ps, f in ix["users"].get(("f", base), ()) if _names_file(ps, rel)}
     for m in module_names(rel):
         out |= ix["users"].get(("m", m), set())
     return out
+
+
+def _names_file(path_str, rel):
+    """A loader path names rel when it is rel's file name or a trailing part of rel's path (B-R5-05)."""
+    return rel == path_str or rel.endswith("/" + path_str)
 
 
 def _constructed(ix, rel, cls):
@@ -502,7 +539,7 @@ def connected(rel, qualname, node, index, zero_files):
     if len(quals) == 1:
         if any(f != rel for m in names for f in ix["sym"].get((m, leaf), ())):
             return True
-        if any(f != rel for f in ix["loadattr"].get((base, leaf), ())):
+        if any(f != rel and _names_file(ps, rel) for ps, f in ix["loadattr"].get((base, leaf), ())):
             return True
         return _own_use(ix, rel, qualname, leaf)
     tree, defs = _defs(ix, rel)
@@ -630,6 +667,11 @@ def gate(required, exclusions, rulings, zero):
         hits = locate(files, r["path"])
         kind = r["kind"]
         amb = r.get("ambiguous_candidates")
+        odd = [h for h in hits if not _regular_inside(files[h], zero)]
+        if odd:                                                 # B-R5-01: Central has no symlinks
+            fail(3, r, "placed copy is not a regular file inside the repository (symlink or outside object)",
+                 [f"{h}:regular_file=False" for h in odd])
+            continue
         if r["artifact"]:
             ev = [f"{h}={fsha(h)}" for h in hits]
             if not hits:
