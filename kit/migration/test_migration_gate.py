@@ -350,6 +350,14 @@ try:
     check("compiled bytecode excluded by rule", not any(k.startswith("c.cpython") for k in reg))
     check("B-R2-14 exact bytes (CRLF kept)", reg.get("crlf.py::g", {}).get("body_sha256") == G.sha(b"def g():\r\n    return 3\r\n"))
     check("B-R2-13 owner bound from the stage map", f.get("owner") == "03 Test stage")
+    outs = []
+    for seed in ("1", "2"):
+        o = tempfile.mkdtemp()
+        subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "register.py"), _g, csvp, o], check=True,
+                       capture_output=True, env={**os.environ, "PYTHONHASHSEED": seed})
+        outs.append(tuple(open(os.path.join(o, n), "rb").read() for n in ("REQUIRED_CENTRAL_488bbf9.json", "REGISTER_REPORT.json")))
+        shutil.rmtree(o)
+    check("register output is byte-identical across hash seeds", outs[0] == outs[1])
 finally:
     shutil.rmtree(_g); shutil.rmtree(_out)
 

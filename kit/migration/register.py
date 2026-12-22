@@ -15,7 +15,8 @@ than one (diverged branches, or two packaged copies introduced by the same commi
 Human Gate ruling; the register then records every undominated version as candidates and the gate accepts none of them
 until ruled (kind 'ambiguous' -> body_sha256 = '' never matches).
 Owner (B-R2-13): pipeline stage from the fired Central wire map (CENTRAL_FILES.csv, path -> stage), majority over the
-identity's locations at Central HEAD; identities seen only in history get 'history-only'.
+identity's locations at Central HEAD, ties to the lowest stage name; identities seen only in history get
+'history-only'. Output is deterministic (no set or hash order reaches it).
 
 Usage: python3 -I -B register.py CENTRAL_REPO CENTRAL_FILES_CSV OUT_DIR
 """
@@ -193,7 +194,8 @@ def main(central, files_csv, out_dir):
         for loc in head_locs[ident]:
             key = loc.replace(".zip!", ".zip.d/").replace("!", "/")
             stages[stage_of.get(key, "99 Unplaced")] += 1
-        owner = stages.most_common(1)[0][0] if stages else "history-only"
+        # deterministic: most locations wins; a tie goes to the lowest stage name (never set/hash order)
+        owner = sorted(stages.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if stages else "history-only"
         rec = {"identity": ident, "path": m["path"], "qualname": m["qualname"], "kind": m["kind"], "owner": owner,
                "artifact": m["qualname"] == "<artifact>", "versions": len(vers),
                "central_location": sorted(vlocs[ident][at_front[0]] if len(at_front) == 1 else vlocs[ident][at_front[0]])[0]}
