@@ -527,6 +527,9 @@ check("provenance: a local discover() is not discovery", RF("def discover(x):\n 
 check("single assignment through a variable still binds", "t.sh" in RF("import subprocess\nC = 't.sh'\nsubprocess.run(['sh', C])\n")[3])
 check("variable deleted before the call gives no evidence", RF("import subprocess\nC = 't.sh'\ndel C\nsubprocess.run(['sh', C])\n")[3] == {"sh"})
 
+check("subscripted receivers (items[0].run(...)) are not process calls and do not crash",
+      RF("import subprocess\nitems = [subprocess]\nitems[0].run('t.sh')\nobjs()[1].attr.discover('x')\n")[3:] == (set(), set()))
+
 # runner manifest forms
 def _manifest_case(listed, qual, path="tests/test_m.py", key="tests"):
     d = tempfile.mkdtemp()
@@ -699,10 +702,11 @@ def gitrun(repo, *a, date=None):
 
 
 def nested_zip(depth, name, data):
+    """Deterministic bytes: fixed member timestamp, so identical inputs give identical archives."""
     for i in range(depth):
         b = io.BytesIO()
         with zipfile.ZipFile(b, "w") as z:
-            z.writestr(name, data)
+            z.writestr(zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0)), data)
         data, name = b.getvalue(), f"level{i}.zip"
     return data
 
@@ -727,6 +731,15 @@ try:
     build(_g, {"rev.py": "def r():\n    return 'A'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rA", date="2026-01-04T01:00:00")
     build(_g, {"rev.py": "def r():\n    return 'B'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rB", date="2026-01-04T02:00:00")
     build(_g, {"rev.py": "def r():\n    return 'A'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rA again", date="2026-01-04T03:00:00")
+    gitrun(_g, "checkout", "-qb", "feature")
+    build(_g, {"merged.py": "def mg():\n    return 'feature'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "feat", date="2026-01-04T04:00:00")
+    gitrun(_g, "checkout", "-q", "main")
+    build(_g, {"other_main.txt": "o\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "main work", date="2026-01-04T05:00:00")
+    gitrun(_g, "merge", "-q", "--no-ff", "-m", "merge feature", "feature", date="2026-01-04T06:00:00")
+    build(_g, {"merged.py": "def mg():\n    return 'after merge'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "post", date="2026-01-04T07:00:00")
+    os.remove(os.path.join(_g, "dup1.zip")); build(_g, {"dup3.zip": nested_zip(1, "zipped.sh", "echo zipped\n")})
+    build(_g, {"source/amb.txt": "version x\n", "payload/amb.txt": "version y\n"})
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "memo + ambiguous", date="2026-01-04T08:00:00")
     build(_g, {"gone.md": "temporary\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c4", date="2026-01-05T00:00:00")
     os.remove(os.path.join(_g, "gone.md")); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c5", date="2026-01-06T00:00:00")
     csvp = os.path.join(_out, "files.csv")
@@ -751,8 +764,8 @@ try:
     check("register: schema / contract kinds by name", reg.get("x.schema.json::<artifact>", {}).get("kind") == "schema"
           and reg.get("api_contract.txt::<artifact>", {}).get("kind") == "contract")
     check("register: unreadable archive reported, run continues", rep_r["summary"]["archives_unreadable"] == 1 and "m.py::f" in reg)
-    check("register: identical archives opened once, both names recorded",
-          any(len(v["seen_as"]) == 2 for v in rep_r["archives"].values()))
+    check("register: identical archives opened once, every name recorded (dup1, dup2, dup3)",
+          any(sorted(v["seen_as"]) == ["dup1.zip", "dup2.zip", "dup3.zip"] for v in rep_r["archives"].values()))
     check("register: file seen only in history is owned 'history-only' and still required",
           reg.get("gone.md::<artifact>", {}).get("owner") == "history-only")
     check("register: compiled bytecode counted in the exclusion summary",
@@ -777,6 +790,18 @@ try:
     check("register: wrapper paths canonicalised", REG.canonical("branch_snapshots/x/source/tools/a.py") == "tools/a.py"
           and REG.canonical("uncommitted_q/repo/a.py") == "a.py" and REG.canonical(".\\tools\\a.py") == "tools/a.py"
           and REG.canonical("tools/a.py") == "tools/a.py")
+    check("register: across a merge commit the post-merge version is authoritative",
+          reg.get("merged.py::mg", {}).get("body_sha256") == G.sha(b"def mg():\n    return 'after merge'\n")
+          and reg["merged.py::mg"].get("superseded_sha256") == [G.sha(b"def mg():\n    return 'feature'\n")])
+    check("register: identical archive met again at HEAD under a new name still yields its units at HEAD",
+          reg.get("zipped.sh::<script>", {}).get("owner") == "99 Unplaced")
+    _amb = reg.get("amb.txt::<artifact>", {})
+    _first = "source/amb.txt" if sha("version x\n") < sha("version y\n") else "payload/amb.txt"
+    check("register: ambiguous unit at different paths -> its location is the first candidate's",
+          _amb.get("body_sha256") == "" and _amb.get("central_location") == _first
+          and _amb.get("ambiguous_candidates") == sorted([sha("version x\n"), sha("version y\n")]), str(_amb.get("central_location")))
+    _recs = json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))["required"]
+    check("register file: every record's keys are written in sorted order", _recs and all(list(r) == sorted(r) for r in _recs))
     check("register: canonical path reached from several originals is reported",
           sorted(rep_r["path_map_multi_origin"].get("tie.txt", [])) == ["payload/tie.txt", "source/tie.txt"])
     outs = []
