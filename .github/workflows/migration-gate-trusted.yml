@@ -20,6 +20,7 @@ jobs:
       - name: PR (candidate) checkout — data only
         uses: actions/checkout@v4
         with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.sha }}
           path: cand
           fetch-depth: 0
@@ -30,7 +31,14 @@ jobs:
       - name: Changed files in this PR
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: git -C cand diff --name-only "$BASE_SHA"...HEAD > changed.txt && cat changed.txt
+        # File names come from the PR: printed between stop-commands markers so a name cannot act as a workflow
+        # command. The list is only a cross-check; the ratchet derives the changed set from the two trees.
+        run: |
+          git -C cand diff --name-only "$BASE_SHA"...HEAD > changed.txt || : > changed.txt
+          token="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
+          echo "::stop-commands::${token}"
+          cat changed.txt
+          echo "::${token}::"
       - name: Trusted self-test (base copy)
         run: |
           if [ ! -f base/kit/migration/gate_ratchet.py ]; then

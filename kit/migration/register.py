@@ -36,7 +36,9 @@ SNAP = re.compile(r"^(?:.*/)?(?:branch_snapshots/[^/]+|uncommitted_[^/]+|source|
 
 def canonical(f):
     """Strip snapshot/package wrappers (each listed in SNAP, nothing generic) so copies of one module share a path."""
-    f = f.replace("\\", "/").lstrip("./")
+    f = f.replace("\\", "/")
+    while f.startswith("./"):                      # rev 8: only a literal "./" prefix; ".github/", ".gitignore" stay
+        f = f[2:]
     prev = None
     while prev != f:
         prev = f
@@ -100,15 +102,15 @@ def main(central, files_csv, out_dir):
         for p in parents.get(c, []):
             desc[p] |= desc[c] | (1 << pos[c])
 
-    blob_commits = collections.defaultdict(set)  # (path, oid) -> commits
-    modes = {}                                    # (path, oid) -> git mode
+    if git(central, "rev-parse", "--is-shallow-repository").strip() != "false":
+        raise SystemExit("refusing a shallow clone: the register needs every commit (clone with --mirror)")
+    blob_commits = collections.defaultdict(set)  # (path, oid, git mode) -> commits: mode kept per occurrence (rev 8)
     for c in commits:
         for line in git(central, "ls-tree", "-r", c).splitlines():
             meta, path = line.split("\t", 1)
             m = meta.split()
             if m[1] == "blob":
-                blob_commits[(path, m[2])].add(c)
-                modes[(path, m[2])] = m[0]
+                blob_commits[(path, m[2], m[0])].add(c)
 
     stage_of = {}
     for row in csv.DictReader(open(files_csv)):
@@ -137,7 +139,9 @@ def main(central, files_csv, out_dir):
             head_locs[ident].add(loc)
             head_vers[ident].add(body)
 
-    for (path, oid), cs in sorted(blob_commits.items()):
+    unparsed = []                                 # rev 8: decided after all versions are known
+    parsed_paths = set()
+    for (path, oid, gmode), cs in sorted(blob_commits.items()):
         if oid not in blob_cache:
             blob_cache[oid] = git(central, "cat-file", "blob", oid, text=False)
         data = blob_cache[oid]
@@ -145,7 +149,7 @@ def main(central, files_csv, out_dir):
             members = [(path + "!" + chain, name, b) for chain, name, b in arch.expand(data, path)]
         else:
             members = [(path, path, data)]
-        tree_mode = None if path.lower().endswith(".zip") else modes.get((path, oid))
+        tree_mode = None if path.lower().endswith(".zip") else gmode
         for loc, name, b in members:
             if not isinstance(b, (bytes, bytearray)):
                 unreadable.append({"location": loc, "status": b}); continue
@@ -159,8 +163,9 @@ def main(central, files_csv, out_dir):
                 try:
                     defs = G.enumerate_defs(b)
                 except (SyntaxError, ValueError):
-                    add(f"{cpath}::<unparsed module>", "artifact", cpath, "<artifact>", sha(b), cs, loc)
+                    unparsed.append((cpath, sha(b), cs, loc))
                     continue
+                parsed_paths.add(cpath)
                 for q, u in defs.items():
                     kind = "module" if q == "<module>" else "class" if isinstance(u[2], G.ast.ClassDef) else "def"
                     add(f"{cpath}::{q}", kind, cpath, q, u[0], cs, loc)
@@ -170,6 +175,14 @@ def main(central, files_csv, out_dir):
                 low = name.lower()
                 kind = "schema" if "schema" in low else "contract" if "contract" in low else "artifact"
                 add(f"{cpath}::<artifact>", kind, cpath, "<artifact>", sha(b), cs, loc, tree_mode)
+
+    superseded_unparsed = []
+    for cpath, body, cs, loc in unparsed:
+        if cpath in parsed_paths:   # a parseable version exists: its units are required; the broken one is reported
+            superseded_unparsed.append({"path": cpath, "body_sha256": body, "location": loc})
+        else:                       # no parseable version anywhere: the file itself is the requirement
+            add(f"{cpath}::<unparsed module>", "artifact", cpath, "<artifact>", body, cs, loc)
+    superseded_unparsed.sort(key=lambda r: (r["path"], r["body_sha256"], r["location"]))
 
     required, ambiguous = [], []
     for ident in sorted(occ):
@@ -234,6 +247,7 @@ def main(central, files_csv, out_dir):
         "required": len(required),
         "by_kind": dict(collections.Counter(r["kind"] for r in required)),
         "ambiguous": len(ambiguous),
+        "superseded_unparsed_versions": len(superseded_unparsed),
         "canonical_paths_from_multiple_originals": len(collisions),
         "by_owner": dict(collections.Counter(r["owner"] for r in required)),
     }
@@ -241,17 +255,21 @@ def main(central, files_csv, out_dir):
                      "any depth; every function/class/method (any depth), script and artifact",
            "hash": "body_sha256 = SHA-256 of exact bytes (definition from first decorator line; artifacts: whole file)",
            "version_rule": "commit ancestry (introductions); ambiguous identities have body_sha256 '' until ruled",
-           "generator": "kit/migration/register.py rev 3", "count": len(required), "summary": summary,
+           "generator": "kit/migration/register.py rev 8", "count": len(required), "summary": summary,
            "required": required}
-    with open(os.path.join(out_dir, "REQUIRED_CENTRAL_488bbf9.json"), "w") as fh:    # one record per line: reviewable diffs
+    tmp_req = os.path.join(out_dir, ".REQUIRED_CENTRAL_488bbf9.json.tmp")     # rev 8: both written, then renamed
+    tmp_report = os.path.join(out_dir, ".REGISTER_REPORT_488bbf9.json.tmp")
+    with open(tmp_req, "w") as fh:    # one record per line: reviewable diffs
         head_part = json.dumps({k: v for k, v in reg.items() if k != "required"}, sort_keys=True)
         fh.write(head_part[:-1] + ', "required": [\n')
         fh.write(",\n".join(json.dumps(r, sort_keys=True, separators=(",", ":")) for r in required))
         fh.write("\n]}\n")
     json.dump({"summary": summary, "ambiguous": ambiguous, "unreadable": unreadable,
                "archives": {h: {**v, "seen_as": sorted(v["seen_as"])} for h, v in arch.report.items()},
-               "path_map_multi_origin": collisions},
-              open(os.path.join(out_dir, "REGISTER_REPORT.json"), "w"), indent=1, sort_keys=True)
+               "path_map_multi_origin": collisions, "superseded_unparsed_versions": superseded_unparsed},
+              open(tmp_report, "w"), indent=1, sort_keys=True)
+    os.replace(tmp_report, os.path.join(out_dir, "REGISTER_REPORT_488bbf9.json"))
+    os.replace(tmp_req, os.path.join(out_dir, "REQUIRED_CENTRAL_488bbf9.json"))
     print(json.dumps(summary, indent=1))
 
 

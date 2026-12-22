@@ -677,7 +677,7 @@ def _main(RT, argv):
 _t, _RT, _rc = _trusted()
 check("E0 SELF --write-baseline succeeds on the trusted tree", _rc == 0)
 for label, mut, want, needle in (
-        ("E1 unchanged candidate", None, 0, "RATCHET: PASS"),
+        ("E1 unchanged candidate on a main with 0 defects (nothing left to lower)", None, 0, "RATCHET: PASS"),
         ("E2 function deleted", edit("pkg/core.py", OLD_SCALE, ""), 1, "RATCHET: FAIL"),
         ("E3 exec bit removed", lambda c: os.chmod(os.path.join(c, "tools/run.sh"), 0o644), 1, "RATCHET: FAIL"),
         ("E4 ruling + code (MIXED)", seq(write("kit/migration/RULINGS.json", '{"HG": {}}\n'), write("layer1/z.py", "z = 1\n")), 1, "MIXED"),
@@ -691,7 +691,7 @@ for label, mut, want, needle in (
          jedit("kit/migration/REQUIRED_CENTRAL_488bbf9.json", lambda d: {"required": d["required"][1:]}), 0, "required set: +0 −1"),
         ("E11 malformed rulings JSON is reported, not fatal", write("kit/migration/RULINGS.json", "{not json"), 0, "unreadable JSON"),
         ("E12 rulings of the wrong type are reported, not fatal", write("kit/migration/RULINGS.json", "[1, 2]"), 0, "malformed RULINGS.json"),
-        ("E7 benign new file", write("layer1/new_tool.py", "def zz():\n    return 1\n"), 0, "RATCHET: PASS")):
+        ("E7 benign new file on a main with 0 defects", write("layer1/new_tool.py", "def zz():\n    return 1\n"), 0, "RATCHET: PASS")):
     c = _cand(_t, mut)
     rc, out = _main(_RT, ["--repo", c])
     check(f"ratchet end-to-end: {label} -> exit {want}", rc == want and needle in out, f"exit {rc}")
@@ -779,7 +779,7 @@ try:
     check("compiled bytecode excluded by rule", not any(k.startswith("c.cpython") for k in reg))
     check("B-R2-14 exact bytes (CRLF kept)", reg.get("crlf.py::g", {}).get("body_sha256") == G.sha(b"def g():\r\n    return 3\r\n"))
     check("B-R2-13 owner bound from the stage map", f.get("owner") == "03 Test stage")
-    rep_r = json.load(open(os.path.join(_out, "REGISTER_REPORT.json")))
+    rep_r = json.load(open(os.path.join(_out, "REGISTER_REPORT_488bbf9.json")))
     check("register: git mode 100755 tree file is executable", reg.get("plain.sh::<script>", {}).get("executable") is True)
     check("register: non-executable tree file is not", reg.get("m.py::f", {}).get("executable") in (False, None)
           and reg.get("doc.md::<artifact>", {}).get("executable") is not True)
@@ -854,9 +854,226 @@ try:
         o = tempfile.mkdtemp()
         subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "register.py"), _g, csvp, o], check=True,
                        capture_output=True, env={**os.environ, "PYTHONHASHSEED": seed})
-        outs.append(tuple(open(os.path.join(o, n), "rb").read() for n in ("REQUIRED_CENTRAL_488bbf9.json", "REGISTER_REPORT.json")))
+        outs.append(tuple(open(os.path.join(o, n), "rb").read() for n in ("REQUIRED_CENTRAL_488bbf9.json", "REGISTER_REPORT_488bbf9.json")))
         shutil.rmtree(o)
     check("register output is byte-identical across hash seeds", outs[0] == outs[1])
+finally:
+    shutil.rmtree(_g); shutil.rmtree(_out)
+
+
+# ---- rev 8 -------------------------------------------------------------------------------------------------------
+import signal as _signal
+
+
+def _alarm(sec):
+    def h(*_):
+        raise TimeoutError("took too long")
+    _signal.signal(_signal.SIGALRM, h); _signal.alarm(sec)
+
+
+# R8-01 (Sourcery, CONFIRMED): judged against CURRENT main, not the PR-01 snapshot
+_t, _RT, _rc = _trusted(break_first=rm("data/table.bin"))          # recorded baseline: 1 defect
+build(_t, {"data/table.bin": FILES["data/table.bin"]})             # a later PR fixed it on main; baseline not rewritten
+c = _cand(_t, rm("data/table.bin"))                                 # this PR undoes that progress
+rc, out = _main(_RT, ["--repo", c])
+check("R8-01 PR that undoes progress already merged on main FAILS (live main, not the stored baseline)",
+      rc == 1 and "current main 0" in out and "RATCHET: FAIL" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t)
+rc, out = _main(_RT, ["--repo", c])
+check("R8-01 the same tree unchanged against that main passes (0 defects)", rc == 0 and "RATCHET: PASS" in out, f"exit {rc}")
+shutil.rmtree(c); shutil.rmtree(_t)
+
+# R8-02 (Human Gate requirement): while defects remain, every PR must lower the count
+_t, _RT, _rc = _trusted(break_first=rm("data/table.bin"))
+c = _cand(_t)
+rc, out = _main(_RT, ["--repo", c])
+check("R8-02 no change while defects remain FAILS (no migration progress)", rc == 1 and "no migration progress" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, write("layer1/new_tool.py", "def zz():\n    return 1\n"))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-02 a non-migration change while defects remain FAILS", rc == 1 and "no migration progress" in out, f"exit {rc}")
+shutil.rmtree(c)
+
+# R8-03 (Sourcery, CONFIRMED): a ruling PR carries its own SLIM checksum lines and is still a RULING PR
+SUMS_REL = "kit/SLIM_SHA256SUMS.txt"
+def _sums(lines):
+    return write(SUMS_REL, "".join(l + "\n" for l in lines))
+L_RUL = "0" * 64 + "  kit/migration/RULINGS.json"
+L_OTHER = "1" * 64 + "  layer1/other.py"
+_sums([L_RUL, L_OTHER])(_t)
+c = _cand(_t, seq(write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), _sums(["2" * 64 + "  kit/migration/RULINGS.json", L_OTHER])))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-03 ruling + its SLIM sums line -> RULING (exit 0)", rc == 0 and "MODE: RULING" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, seq(write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), _sums(["2" * 64 + "  kit/migration/RULINGS.json", "3" * 64 + "  layer1/other.py"])))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-03 ruling + a sums line for a NON-governing file -> MIXED", rc == 1 and "MIXED" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, _sums([L_RUL, "3" * 64 + "  layer1/other.py"]))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-03 sums change alone for a non-governing file is NORMAL (judged by the gate)", "MODE: NORMAL" in out, out[:80])
+shutil.rmtree(c)
+c = _cand(_t, _sums(["9" * 64 + "  kit/migration/RULINGS.json", L_OTHER]))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-03 a governing sums line changed alone is a RULING PR (listed for the Human Gate)", rc == 0 and "MODE: RULING" in out, f"exit {rc}")
+shutil.rmtree(c); shutil.rmtree(_t)
+
+# R8-04 (Sourcery, CONFIRMED): special files in the candidate cannot hang or kill the trusted job
+_t, _RT, _rc = _trusted()
+for label, mk in (("symlink to /dev/zero", lambda c: os.symlink("/dev/zero", os.path.join(c, "layer1/zero.py"))),
+                  ("symlink to /dev/zero as a scanned text file", lambda c: os.symlink("/dev/zero", os.path.join(c, "Makefile.txt"))),
+                  ("FIFO", lambda c: os.mkfifo(os.path.join(c, "layer1/pipe.py"))),
+                  ("symlink placed over a required file", lambda c: (os.remove(os.path.join(c, "pkg/core.py")),
+                                                                    os.symlink("/dev/zero", os.path.join(c, "pkg/core.py"))))):
+    c = _cand(_t); os.makedirs(os.path.join(c, "layer1"), exist_ok=True); mk(c)
+    try:
+        _alarm(60)
+        rc, out = _main(_RT, ["--repo", c])
+        _signal.alarm(0)
+        check(f"R8-04 {label}: ratchet completes with a verdict (exit 0/1, no hang)", rc in (0, 1) and "RATCHET:" in out, f"exit {rc}")
+    except TimeoutError:
+        check(f"R8-04 {label}: ratchet completes with a verdict (exit 0/1, no hang)", False, "hung > 60 s")
+    shutil.rmtree(c)
+c = _cand(_t, lambda c: (os.remove(os.path.join(c, "pkg/core.py")), os.symlink("/dev/zero", os.path.join(c, "pkg/core.py"))))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-04 a required file replaced by a symlink FAILS (not counted as placed)", rc == 1 and "RATCHET: FAIL" in out, f"exit {rc}")
+shutil.rmtree(c); shutil.rmtree(_t)
+big = tempfile.mkdtemp(); p_ = os.path.join(big, "x.bin")
+with open(p_, "wb") as fh:
+    fh.truncate(G.MAX_UNIT_BYTES + 1)
+check("R8-04 a file over the size bound is not read whole", G.read_bounded(p_, G.MAX_UNIT_BYTES) is None)
+check("R8-04 a file at the bound is read", G.read_bounded(p_, G.MAX_UNIT_BYTES + 1) is not None)
+shutil.rmtree(big)
+lk = tempfile.mkdtemp(); os.symlink("/dev/zero", os.path.join(lk, "z.py"))
+_probe = ("import resource, sys; resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30)); sys.path.insert(0, sys.argv[1]);"
+          "import migration_gate as G; print(G.units(sys.argv[2]) == ({}, b''))")
+try:
+    r_ = subprocess.run([sys.executable, "-I", "-B", "-c", _probe, HERE, os.path.join(lk, "z.py")], capture_output=True, text=True, timeout=30)
+    check("R8-04 units() of a symlink to /dev/zero returns nothing, at once (2 GB cap, 30 s)", r_.stdout.strip() == "True",
+          (r_.stdout + r_.stderr)[-160:])
+except subprocess.TimeoutExpired:
+    check("R8-04 units() of a symlink to /dev/zero returns nothing, at once (2 GB cap, 30 s)", False, "timed out")
+shutil.rmtree(lk)
+_t, _RT, _rc = _trusted()
+c = _cand(_t, lambda c: os.symlink("does/not/exist", os.path.join(c, "dangling.py")))
+_RT.TRUSTED_ROOT, _keep = _t, _RT.TRUSTED_ROOT
+try:
+    ok_ = "dangling.py" in _RT.changed_files(c)
+except OSError as e:
+    ok_ = False
+check("R8-04 a dangling symlink in the candidate is a change, not a crash", ok_)
+_RT.TRUSTED_ROOT = _keep
+rc, out = _main(_RT, ["--repo", c])
+check("R8-04 ...and the ratchet still gives a verdict", rc in (0, 1) and "RATCHET:" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, lambda c: (os.remove(os.path.join(c, "pkg/core.py")), os.symlink("does/not/exist", os.path.join(c, "pkg/core.py"))))
+_RT.TRUSTED_ROOT, _keep = _t, _RT.TRUSTED_ROOT
+try:
+    ok_ = "pkg/core.py" in _RT.changed_files(c)
+except OSError:
+    ok_ = False
+_RT.TRUSTED_ROOT = _keep
+check("R8-04 a tracked file replaced by a dangling symlink is a change, not a crash (identity never follows links)", ok_)
+rc, out = _main(_RT, ["--repo", c])
+check("R8-04 ...and that PR FAILS with a verdict", rc == 1 and "RATCHET: FAIL" in out, f"exit {rc}")
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _trusted()
+c = _cand(_t); os.makedirs(os.path.join(c, "kit/same")); shutil.copy(os.path.join(c, "pkg/core.py"), os.path.join(c, "kit/same/core.py"))
+os.remove(os.path.join(c, "pkg/core.py")); os.symlink(os.path.join(c, "kit/same/core.py"), os.path.join(c, "pkg/core.py"))
+_RT.TRUSTED_ROOT, _keep = _t, _RT.TRUSTED_ROOT
+check("R8-04 a file replaced by a symlink to identical bytes is a CHANGE (link identity, not target bytes)",
+      "pkg/core.py" in _RT.changed_files(c), str(_RT.changed_files(c)))
+_RT.TRUSTED_ROOT = _keep
+shutil.rmtree(c); shutil.rmtree(_t)
+
+# R8-05: conflicting version rulings and malformed inputs are refused, never decided by order
+_req = [{"identity": "pkg/core.py::scale", "path": "pkg/core.py", "qualname": "scale", "kind": "def", "owner": "o",
+         "artifact": False, "body_sha256": "", "versions": 2, "central_location": "x", "superseded_sha256": []}]
+_req = [{**r, **{k: r.get(k) for k in G.REQ_KEYS}} for r in _req]
+for label, rul, exc in (("conflicting version rulings", {"HG-1": {"versions": {"a::b": "1" * 64}}, "HG-2": {"versions": {"a::b": "2" * 64}}}, []),
+                        ("rulings not an object", [1], []), ("versions not an object", {"HG-1": {"versions": [1]}}, []),
+                        ("exclusions not a list", {}, {"a": 1}), ("exclusion without a string identity", {}, [{"identity": 3}])):
+    try:
+        _e = tempfile.mkdtemp(); G.gate(_req, exc, rul, _e); ok = False
+    except ValueError:
+        ok = True
+    except Exception as e:
+        ok = False
+    check(f"R8-05 {label} -> ValueError (INVALID INPUT, exit 2)", ok)
+try:
+    G.gate([{**_req[0]}], [], {"HG-1": {"versions": {"a::b": "1" * 64}}, "HG-2": {"versions": {"a::b": "1" * 64}}}, tempfile.mkdtemp())
+    check("R8-05 two rulings that agree are accepted", True)
+except Exception as e:
+    check("R8-05 two rulings that agree are accepted", False, repr(e))
+try:
+    G.validate_required([{**_req[0], "identity": 7}]); ok = False
+except ValueError:
+    ok = True
+check("R8-05 non-string identity in the required set -> ValueError", ok)
+
+# R8-06 (Sourcery, CONFIRMED): canonical() keeps dotfiles; only a literal ./ prefix is stripped
+for raw, want in ((".github/workflows/v.yml", ".github/workflows/v.yml"), (".gitignore", ".gitignore"),
+                  ("./a.py", "a.py"), ("././.gitignore", ".gitignore"), ("source/.github/x.yml", ".github/x.yml"),
+                  ("..hidden", "..hidden"), (".\\win\\p.py", "win/p.py")):
+    check(f"R8-06 canonical({raw!r}) == {want!r}", REG.canonical(raw) == want, REG.canonical(raw))
+
+# R8-07: ./ command paths name the same file
+_t = tempfile.mkdtemp(); build(_t, {"tools/run.sh": "echo hi\n", "Makefile": "check:\n\t./tools/run.sh\n"})
+os.chmod(os.path.join(_t, "tools/run.sh"), 0o755)
+ix_ = G.scan_zero(_t)
+check("R8-07 './tools/run.sh' in a command connects tools/run.sh", "Makefile" in ix_["exec"].get("tools/run.sh", set()))
+build(_t, {"call.py": "import subprocess\nsubprocess.run(['./tools/run.sh'])\n"})
+ix_ = G.scan_zero(_t)
+check("R8-07 Python subprocess.run(['./tools/run.sh']) connects tools/run.sh", "call.py" in ix_["exec"].get("tools/run.sh", set()),
+      str({k: v for k, v in ix_["exec"].items() if "run.sh" in k}))
+shutil.rmtree(_t)
+
+# R8-08..10: register — per-occurrence mode, superseded unparsed versions, shallow clone refused
+_g = tempfile.mkdtemp(); _out = tempfile.mkdtemp()
+try:
+    gitrun(_g, "init", "-q", "-b", "main")
+    build(_g, {"fix.py": "def (:\n", "onlybroken.py": "def (:\n", "flip.sh": "echo flip\n", "keep.sh": "echo keep\n",
+               "flop.sh": "echo flop\n"})
+    os.chmod(os.path.join(_g, "flip.sh"), 0o755); os.chmod(os.path.join(_g, "keep.sh"), 0o755)
+    os.chmod(os.path.join(_g, "flop.sh"), 0o644)                    # build() makes .sh files 755; flop starts 644
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "broken first", date="2026-02-01T00:00:00")
+    build(_g, {"fix.py": "def fixed():\n    return 1\n"}); os.chmod(os.path.join(_g, "flip.sh"), 0o644)
+    os.chmod(os.path.join(_g, "flop.sh"), 0o755)
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "fixed; flip loses its bit", date="2026-02-02T00:00:00")
+    csvp = os.path.join(_out, "files.csv"); open(csvp, "w").write("path,stage\n")
+    with contextlib.redirect_stdout(io.StringIO()):
+        REG.main(_g, csvp, _out)
+    reg = {r["identity"]: r for r in json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))["required"]}
+    rep_r = json.load(open(os.path.join(_out, "REGISTER_REPORT_488bbf9.json")))
+    _modes = sorted({l.split()[0] + " " + l.split("\t")[1] for c_ in gitrun(_g, "rev-list", "--all").split()
+                     for l in gitrun(_g, "ls-tree", "-r", c_).splitlines() if l.endswith(("flip.sh", "flop.sh"))})
+    check("R8-08 fixture really holds both modes for flip.sh and flop.sh", _modes ==
+          ["100644 flip.sh", "100644 flop.sh", "100755 flip.sh", "100755 flop.sh"], str(_modes))
+    check("R8-08 same blob 100755 then 100644: mode per occurrence -> not required executable",
+          reg.get("flip.sh::<script>", {}).get("executable") is False, str(reg.get("flip.sh::<script>")))
+    check("R8-08 same blob 100644 then 100755: not required executable either (order does not decide)",
+          reg.get("flop.sh::<script>", {}).get("executable") is False, str(reg.get("flop.sh::<script>")))
+    check("R8-08 a blob 100755 in every commit stays executable", reg.get("keep.sh::<script>", {}).get("executable") is True)
+    check("R8-09 a broken historical version of a file that later parses is NOT a required unit",
+          "fix.py::<unparsed module>" not in reg and "fix.py::fixed" in reg)
+    check("R8-09 ...it is listed in the report", [r["path"] for r in rep_r["superseded_unparsed_versions"]] == ["fix.py"]
+          and rep_r["summary"]["superseded_unparsed_versions"] == 1)
+    check("R8-09 a file that never parses is still required as a file", reg.get("onlybroken.py::<unparsed module>", {}).get("artifact") is True)
+    check("R8-10 no temporary output files are left behind", sorted(os.listdir(_out)) ==
+          ["REGISTER_REPORT_488bbf9.json", "REQUIRED_CENTRAL_488bbf9.json", "files.csv"], str(sorted(os.listdir(_out))))
+    sh = tempfile.mkdtemp(); shutil.rmtree(sh)
+    subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + _g, sh], check=True, capture_output=True)
+    o2 = tempfile.mkdtemp()
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            REG.main(sh, csvp, o2)
+        ok = False
+    except SystemExit as e:
+        ok = "shallow" in str(e)
+    check("R8-10 a shallow clone is refused", ok)
+    check("R8-10 ...and writes nothing", os.listdir(o2) == [])
+    shutil.rmtree(sh); shutil.rmtree(o2)
 finally:
     shutil.rmtree(_g); shutil.rmtree(_out)
 

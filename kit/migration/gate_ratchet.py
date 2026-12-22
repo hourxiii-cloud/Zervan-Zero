@@ -7,8 +7,10 @@ executed, and its own copies of those files are never used to judge it.
 
 Modes
   SELF     --repo is the trusted repository itself (push to main, local run): run and compare.
-  NORMAL   candidate changes no governing file: trusted gate on the candidate, compared with the trusted baseline.
-  RULING   candidate changes governing files ONLY: nothing is evaluated; every change is listed (rulings, exclusions,
+  NORMAL   candidate changes no governing file: trusted gate on the candidate, compared with CURRENT main (the trusted
+           tree evaluated now, rev 8); while main has defects, FAIL unless the count goes down (every migration PR must
+           lower it); once main has 0 defects nothing can go lower, so the rule is then "no regression".
+  RULING   candidate changes governing files ONLY (plus the kit/SLIM_SHA256SUMS.txt lines for those files): nothing is evaluated; every change is listed (rulings, exclusions,
            required set, baseline, gate code). Exit 0. Authority is the Human Gate's merge of that PR, not this job.
   MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together.
   The changed set is derived by comparing the candidate tree with the trusted tree (B-R3-05); --changed is only
@@ -19,7 +21,7 @@ satisfied); if it stays in its tier but its
 class or evidence changes; if the total rises; or if the required set's hash differs from the baseline's.
 Exit 0 pass, 1 regression / MIXED, 2 could not run.
 Usage: python3 -I -B gate_ratchet.py [--repo DIR [--changed CHANGED_FILES.txt]] [--write-baseline]"""
-import argparse, hashlib, importlib.util, json, os, sys
+import argparse, hashlib, importlib.util, json, os, stat, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRUSTED_ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -39,7 +41,19 @@ def code(cls):
 
 
 def fsha(path):
-    return hashlib.sha256(open(path, "rb").read()).hexdigest() if os.path.isfile(path) else None
+    """SHA-256 of a regular file that is not a symlink; None for anything else (never follows links, never reads
+    devices or FIFOs)."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return None
+    if not stat.S_ISREG(st.st_mode):
+        return None
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def tree_files(root):
@@ -62,10 +76,33 @@ def changed_files(repo):
 
 
 def ident(q):
-    """Object identity: a symlink is its target string (B-R5-01), a file is its bytes and executable bit (B-R4-01)."""
-    if os.path.islink(q):
+    """Object identity: a symlink is its target string (B-R5-01, never followed); a regular file is its bytes and
+    executable bit (B-R4-01); anything else (device, FIFO, socket) is its type and is never read (rev 8: a symlink or
+    device could otherwise make the trusted job read forever)."""
+    st = os.lstat(q)
+    if stat.S_ISLNK(st.st_mode):
         return ("link", os.readlink(q))
-    return ("file", fsha(q), os.access(q, os.X_OK))
+    if not stat.S_ISREG(st.st_mode):
+        return ("special", stat.S_IFMT(st.st_mode))
+    return ("file", fsha(q), bool(st.st_mode & 0o111))
+
+
+SUMS = "kit/SLIM_SHA256SUMS.txt"
+
+
+def sums_only_for_governing(repo):
+    """True when every line that differs in kit/SLIM_SHA256SUMS.txt names a governing file (the checksum update every
+    governing change requires); such a sums change travels with a RULING PR instead of making it MIXED (rev 8)."""
+    def lines(root):
+        p = os.path.join(root, SUMS)
+        if fsha(p) is None:
+            return None
+        return set(open(p, encoding="utf-8", errors="replace").read().splitlines())
+    a, b = lines(TRUSTED_ROOT), lines(repo)
+    if a is None or b is None:
+        return False
+    paths = {l.split("  ", 1)[1] if "  " in l else l for l in a ^ b}
+    return bool(paths) and paths <= set(GOVERNING)
 
 
 def mode_of(repo, changed=None):
@@ -75,6 +112,9 @@ def mode_of(repo, changed=None):
     derived = changed_files(repo)
     gov = [g for g in GOVERNING if g in derived]
     other = [p for p in derived if p not in GOVERNING]
+    if SUMS in other and sums_only_for_governing(repo):
+        other = [p for p in other if p != SUMS]
+        gov = gov + [SUMS]
     missing = sorted(set(derived) - set(changed)) if changed is not None else []
     if gov and other:
         return "MIXED", gov, missing
@@ -122,6 +162,18 @@ def compare(base, rep, req_hash):
     return reg, notes
 
 
+MAX_GOVERNING_BYTES = 64 * 2**20
+
+
+def _read_small(q):
+    """Bytes of a regular file of at most MAX_GOVERNING_BYTES; ValueError otherwise (reported, never fatal)."""
+    with open(q, "rb") as fh:
+        data = fh.read(MAX_GOVERNING_BYTES + 1)
+    if len(data) > MAX_GOVERNING_BYTES:
+        raise ValueError(f"larger than {MAX_GOVERNING_BYTES} bytes")
+    return data
+
+
 def describe_ruling_pr(repo, gov):
     """List every governing change without executing candidate code. Each JSON file is recognised by its NAME, never
     by its content (a baseline also holds a 'required' count); anything malformed is reported, never fatal."""
@@ -130,11 +182,19 @@ def describe_ruling_pr(repo, gov):
         a, b = os.path.join(TRUSTED_ROOT, g), os.path.join(repo, g)
         lines.append(f"CHANGED {g}: {(fsha(a) or 'absent')[:12]} → {(fsha(b) or 'absent')[:12]}")
         name = g.rsplit("/", 1)[-1]
-        if not name.endswith(".json") or not os.path.isfile(b):
+        if g == SUMS and fsha(b) is not None:
+            rd = lambda q: set(_read_small(q).decode("utf-8", "replace").splitlines()) if fsha(q) else set()
+            o, n = rd(a), rd(b)
+            for l in sorted(n - o):
+                lines.append(f"  sums line added: {l[:200]}")
+            for l in sorted(o - n):
+                lines.append(f"  sums line removed: {l[:200]}")
+            continue
+        if not name.endswith(".json") or fsha(b) is None:      # candidate copy must be a regular file (no links)
             continue
         try:
-            old = json.load(open(a)) if os.path.isfile(a) else None
-            new = json.load(open(b))
+            old = json.loads(_read_small(a)) if fsha(a) else None
+            new = json.loads(_read_small(b))
         except (ValueError, OSError) as e:
             lines.append(f"  unreadable JSON: {e}"); continue
         try:
@@ -201,11 +261,27 @@ def main(argv=None):
     if a.write_baseline:
         if mode != "SELF":
             print("refusing to write a baseline from a candidate tree"); return 2
-        json.dump({"total": total, "by_class": rep["by_class"], "required": rep["required"], "sha256": hashes,
-                   "failing": state_map(rep)}, open(bpath, "w"), indent=0, sort_keys=True)
+        fd, tmp = tempfile.mkstemp(dir=HERE, prefix=".baseline.")       # rev 8: never leave a half-written baseline
+        with os.fdopen(fd, "w") as fh:
+            json.dump({"total": total, "by_class": rep["by_class"], "required": rep["required"], "sha256": hashes,
+                       "failing": state_map(rep)}, fh, indent=0, sort_keys=True)
+        os.replace(tmp, bpath)
         print(f"baseline written: {total} defects over {rep['required']} required units"); return 0
-    base = json.load(open(bpath))
-    print(f"MIGRATION GATE: {rep['result']} — {total} defects over {rep['required']} required units (baseline {base['total']})")
+    if mode == "NORMAL":
+        # rev 8: a PR is judged against CURRENT main (the trusted tree, evaluated now with the same gate and inputs),
+        # not against the PR-01 snapshot — otherwise a later PR could undo progress an earlier merged PR made.
+        try:
+            brep = G.gate(load(INPUTS[0]), load(INPUTS[1]), load(INPUTS[2]), TRUSTED_ROOT)
+        except Exception as e:
+            print(f"GATE COULD NOT RUN ON THE TRUSTED TREE: {type(e).__name__}: {e}"); return 2
+        base = {"total": sum(brep["by_class"].values()), "by_class": brep["by_class"], "sha256": hashes,
+                "failing": state_map(brep)}
+        label = "current main"
+    else:
+        base = json.load(open(bpath))
+        label = "recorded baseline"
+    print(f"MIGRATION GATE: {rep['result']} — {total} defects over {rep['required']} required units "
+          f"({label} {base['total']})")
     for c in G.CLASSES:
         b, n = base["by_class"].get(c, 0), rep["by_class"].get(c, 0)
         if b or n:
@@ -219,6 +295,11 @@ def main(argv=None):
         for r in reg:
             print("REGRESSION:", r)
         print("RATCHET: FAIL"); return 1
+    if mode == "NORMAL" and base["total"] > 0 and total >= base["total"]:
+        # Human Gate requirement (PR-01): every later PR has to lower the count.
+        print(f"RATCHET: FAIL — no migration progress: {total} defects, current main {base['total']}. "
+              "Every migration PR must lower the count.")
+        return 1
     print(f"RATCHET: PASS — {'lowered by ' + str(base['total'] - total) if total < base['total'] else 'no change'}; "
           "no requirement regressed or churned")
     return 0

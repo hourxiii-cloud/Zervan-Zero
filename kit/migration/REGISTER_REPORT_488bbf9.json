@@ -2966,6 +2966,7 @@
  },
  "path_map_multi_origin": {
   ".gitignore": [
+   ".gitignore",
    "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/.gitignore",
    "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/development_submask_124/.gitignore",
    "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/main/.gitignore",
@@ -9876,7 +9877,7 @@
   "archives_distinct": 86,
   "archives_unreadable": 0,
   "by_kind": {
-   "artifact": 835,
+   "artifact": 831,
    "class": 220,
    "contract": 131,
    "def": 3415,
@@ -9898,8 +9899,8 @@
    "11 Runtime / control plane": 325,
    "12 Install / apply / packaging scripts": 15,
    "13 Doctrine / docs / receipts / CRs": 63,
-   "99 Unplaced": 161,
-   "history-only": 12
+   "99 Unplaced": 160,
+   "history-only": 9
   },
   "canonical_paths_from_multiple_originals": 975,
   "central_head": "488bbf9468f41d248378730de90d125064471c5b",
@@ -9909,7 +9910,25 @@
   },
   "members_unreadable": 0,
   "path_blob_pairs": 1444,
-  "required": 5105
+  "required": 5101,
+  "superseded_unparsed_versions": 3
  },
+ "superseded_unparsed_versions": [
+  {
+   "body_sha256": "c9f49830899d29a479cccd4f2129befde7f4b93d5571c7261b3b9a3c3a364687",
+   "location": "call/verify_local_call.py",
+   "path": "call/verify_local_call.py"
+  },
+  {
+   "body_sha256": "851394a778979db1c9f5988287ceb6154b1960a2e88667f753bbbcf5d5aad848",
+   "location": "scripts/local_provenance_simulator.py",
+   "path": "scripts/local_provenance_simulator.py"
+  },
+  {
+   "body_sha256": "a7051e76d0fad1fa56043c3d20a26427e50a5469f3d51f04e7b5e7f5ce796a94",
+   "location": "tools/validate_activation.py",
+   "path": "tools/validate_activation.py"
+  }
+ ],
  "unreadable": []
 }

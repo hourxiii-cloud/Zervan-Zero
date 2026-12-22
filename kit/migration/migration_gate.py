@@ -15,7 +15,7 @@ rulings from the trusted (base) revision, so a candidate PR cannot add its own (
 Inputs: --required REQUIRED.json (the register object or its "required" list), --exclusions, --rulings, --zero DIR.
 Exit 0 = PASS, 1 = FAIL, 2 = invalid input. Report: JSON on stdout with every failure, its class and evidence.
 """
-import argparse, ast, collections, hashlib, json, os, re, sys
+import argparse, ast, collections, hashlib, json, os, re, stat, sys
 
 CLASSES = [
     "F1 required function missing", "F2 required module missing", "F3 unauthorized body change",
@@ -88,8 +88,33 @@ def enumerate_defs(data):
     return out
 
 
+MAX_UNIT_BYTES = 256 * 2**20        # largest Central blob is 53.8 MB; anything bigger is refused, never read whole
+MAX_SCAN_BYTES = 32 * 2**20         # reference scanning reads at most this much of a text file
+
+
+def regular(path):
+    """A regular file that is not a symlink (devices, FIFOs and links are never opened)."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    return stat.S_ISREG(st.st_mode)
+
+
+def read_bounded(path, limit):
+    """Bytes of a regular file, or None when it is not a regular file or is larger than `limit` (rev 8: a symlink to
+    /dev/zero or a huge file can no longer exhaust the job)."""
+    if not regular(path):
+        return None
+    with open(path, "rb") as fh:
+        data = fh.read(limit + 1)
+    return None if len(data) > limit else data
+
+
 def units(path):
-    data = open(path, "rb").read()
+    data = read_bounded(path, MAX_UNIT_BYTES)
+    if data is None:
+        return {}, b""
     if not path.endswith(".py"):
         return {"<script>": (sha(data), None, None, 1, 0)}, data
     try:
@@ -382,7 +407,7 @@ def _py_refs(src, rel):
                     if kind == "module":
                         refs.add((v, ch[-1]))
                     elif _PATHLIKE.match(v) and v.endswith(".py"):
-                        loaded_pairs.add((v.lstrip("./"), ch[-1]))
+                        loaded_pairs.add((re.sub(r"^(\./)+", "", v), ch[-1]))
             if ch and ch[0] in alias:
                 b = alias[ch[0]]
                 base = b[1] if b[0] == "mod" else ".".join(x for x in (b[1], b[2]) if x)
@@ -436,8 +461,10 @@ def scan_zero(root):
         if rel.startswith(GOVERNING_PREFIX) or not (rel.endswith(TEXT_SCAN_EXT) or base == "Makefile"):
             continue
         try:
-            data = open(p, "rb").read()
+            data = read_bounded(p, MAX_SCAN_BYTES)
         except OSError:
+            continue
+        if data is None:
             continue
         if rel.endswith(".py"):
             try:
@@ -456,16 +483,17 @@ def scan_zero(root):
         for k in attrs:
             ix["attr"][k].add(rel)
         for k in execs:
+            k = re.sub(r"^(\./)+", "", k)              # ./tools/run.sh names tools/run.sh
             ix["exec"][k].add(rel); ix["exec"][k.rstrip("/")].add(rel)
         for k in disc:
             ix["discover"][k].add(rel)
     qualified = {}
     qpath = files.get(QUALIFIED_MANIFEST)
-    if qpath:
+    if qpath and regular(qpath):
         try:
-            for d, ids in json.load(open(qpath)).items():
+            for d, ids in json.loads(read_bounded(qpath, MAX_SCAN_BYTES) or b"{}").items():
                 qualified[d.strip("/")] = set(ids)
-        except (ValueError, AttributeError, OSError):
+        except (ValueError, AttributeError, OSError, TypeError):
             qualified = {}
     ix["qualified"] = qualified
     return ix
@@ -500,7 +528,9 @@ def _defs(ix, rel):
     """(tree, defs) of a file, parsed ONCE, so subtree exclusion compares nodes of the same tree (B-R3-04)."""
     if rel not in ix["defs"]:
         try:
-            data = open(ix["files"][rel], "rb").read()
+            data = read_bounded(ix["files"][rel], MAX_UNIT_BYTES)
+            if data is None:
+                raise ValueError("not a bounded regular file")
             tree = ast.parse(data)
             ix["defs"][rel] = (tree, _enum_tree(tree, data.splitlines(keepends=True)))
         except (SyntaxError, ValueError, OSError):
@@ -677,6 +707,8 @@ def validate_required(required):
             raise ValueError(f"required[{i}] lacks one of {REQ_KEYS}")
         if not isinstance(r["owner"], str) or not r["owner"].strip():
             raise ValueError(f"required[{i}] {r['identity']}: owner must be a non-empty string")
+        if not isinstance(r["identity"], str) or not isinstance(r["path"], str) or not isinstance(r["qualname"], str):
+            raise ValueError(f"required[{i}]: identity, path and qualname must be strings")
         if r["identity"] in seen:
             raise ValueError(f"duplicate identity {r['identity']}")
         seen.add(r["identity"])
@@ -685,12 +717,25 @@ def validate_required(required):
 
 def gate(required, exclusions, rulings, zero):
     required = validate_required(required)
-    index = scan_zero(zero)
-    files = index["files"]
+    if rulings is None:
+        rulings = {}
+    if exclusions is None:
+        exclusions = []
+    if not isinstance(rulings, dict) or not all(isinstance(v, dict) for v in rulings.values()):
+        raise ValueError("rulings must be an object of ruling objects")
+    if not isinstance(exclusions, list) or not all(isinstance(e, dict) and isinstance(e.get("identity"), str) for e in exclusions):
+        raise ValueError("exclusions must be a list of objects with a string identity")
     vrul = {}                                                   # identity -> (ruling id, authorized body) by ruling
-    for rid, rl in (rulings or {}).items():
-        for ident, body in (rl.get("versions") or {}).items():
+    for rid in sorted(rulings):
+        versions = rulings[rid].get("versions") or {}
+        if not isinstance(versions, dict):
+            raise ValueError(f"ruling {rid}: versions must be an object")
+        for ident, body in versions.items():
+            if ident in vrul and vrul[ident][1] != body:      # rev 8: never decided by JSON order
+                raise ValueError(f"conflicting version rulings for {ident}: {vrul[ident][0]} and {rid}")
             vrul[ident] = (rid, body)
+    index = scan_zero(zero)                                     # inputs are validated before the tree is read
+    files = index["files"]
     unit_cache, body_index, file_index = {}, collections.defaultdict(set), collections.defaultdict(set)
 
     def get_units(rel):
@@ -699,7 +744,7 @@ def gate(required, exclusions, rulings, zero):
         return unit_cache[rel]
 
     for rel, p in files.items():
-        if is_code(rel):
+        if is_code(rel) and regular(p):
             for q, u in get_units(rel).items():
                 body_index[u[0]].add(rel)
     excl = {e["identity"]: e for e in (exclusions or [])}
@@ -713,7 +758,8 @@ def gate(required, exclusions, rulings, zero):
 
     def fsha(rel):
         if rel not in file_sha:
-            file_sha[rel] = sha(open(files[rel], "rb").read())
+            data = read_bounded(files[rel], MAX_UNIT_BYTES)
+            file_sha[rel] = sha(data) if data is not None else "UNREADABLE:not-a-bounded-regular-file"
         return file_sha[rel]
 
     for r in required:
