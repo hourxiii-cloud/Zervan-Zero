@@ -17,6 +17,29 @@ def scale(x, k):
 class Meter:
     def read(self, v):
         return add(v, 0)
+
+
+def deco(f):
+    return f
+
+
+@deco
+def decorated(x):
+    return x
+
+
+def outer(n):
+    def inner(m):
+        return m + 1
+    return inner(n)
+
+
+if True:
+    def cond_f():
+        return 1
+else:
+    def cond_f():
+        return 2
 '''
 TEST = '''from pkg.core import add
 
@@ -27,7 +50,7 @@ def test_add():
 FILES = {
     "pkg/core.py": CORE,
     "pkg/__init__.py": "",
-    "main.py": "from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))\n",
+    "main.py": "from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))\nfrom pkg.core import decorated, outer, cond_f\nprint(decorated(1), outer(1), cond_f())\n",
     "tests/test_core.py": TEST,
     "tools/run.sh": "#!/bin/sh\npython3 main.py\n",
     "Makefile": "check:\n\tsh tools/run.sh && python3 -m pytest tests/test_core.py\n",
@@ -118,6 +141,11 @@ cases = [
                 "change_sha256": "b" * 64}],
       "rulings": {"HG-1": {"sha256": "a" * 64, "covers": ["pkg/core.py::add"], "change_sha256": "c" * 64}},
       "mutate": edit("pkg/core.py", OLD_SCALE + "\n", "")}, 12),
+    ("N1 nested function changed", {"mutate": edit("pkg/core.py", "return m + 1", "return m + 2")}, 3),
+    ("N2 conditional duplicate definition removed", {"mutate": edit("pkg/core.py", "else:\n    def cond_f():\n        return 2\n", "")}, 1),
+    ("N3 decorator changed", {"mutate": edit("pkg/core.py", "@deco\ndef decorated", "@deco\n@deco\ndef decorated")}, 3),
+    ("N4 module only outside Zero's placement roots", {"mutate": lambda root: (os.makedirs(os.path.join(root, "candidates/c1/pkg"), exist_ok=True),
+                                                                     shutil.move(os.path.join(root, "pkg/core.py"), os.path.join(root, "candidates/c1/pkg/core.py")))}, 6),
     ("valid ruling excludes cleanly",
      {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-2", "ruling_sha256": "d" * 64,
                 "change_sha256": "e" * 64}],
@@ -127,7 +155,38 @@ cases = [
                                    "from pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))")(root)]}, None),
 ]
 
-bad = 0
+# enumeration covers nested, conditional and duplicate definitions
+_root = tempfile.mkdtemp(); build(_root, FILES)
+_ids = {r["qualname"] for r in required(_root)}; shutil.rmtree(_root)
+for want in ("outer", "outer.inner", "cond_f", "cond_f#2", "decorated", "Meter.read"):
+    assert want in _ids, f"enumeration missed {want}: {sorted(_ids)}"
+print("PASS  enumeration covers nested, conditional, duplicate and decorated definitions")
+# empty required set refuses to pass
+try:
+    G.gate([], [], {}, tempfile.gettempdir()); print("FAIL  empty required set passed"); _empty_ok = False
+except ValueError:
+    print("PASS  empty required set refused"); _empty_ok = True
+# ratchet comparison
+spec2 = importlib.util.spec_from_file_location("r", os.path.join(HERE, "gate_ratchet.py"))
+R = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(R)
+H = {n: "a" * 64 for n in R.FILES}
+base = {"total": 2, "sha256": dict(H), "failing": {"m::f": "F2 x", "m::g": "F7 y"}}
+rep = lambda failing, by: {"failures": [{"identity": i, "class": c} for i, c in failing.items()], "by_class": by}
+ratchet_cases = [
+    ("R1 unchanged", rep(base["failing"], {"a": 2}), H, False),
+    ("R2 required set edited", rep(base["failing"], {"a": 2}), {**H, R.FILES[0]: "b" * 64}, True),
+    ("R3 satisfied requirement regresses while total falls", rep({"m::h": "F3 z"}, {"a": 1}), H, True),
+    ("R4 total rises", rep({**base["failing"]}, {"a": 3}), H, True),
+    ("R5 class moves F2→F7 (still failing), total same", rep({"m::f": "F7 y", "m::g": "F7 y"}, {"a": 2}), H, False),
+    ("R6 rulings changed (note only)", rep(base["failing"], {"a": 2}), {**H, R.FILES[2]: "c" * 64}, False),
+]
+_r_ok = 0
+for name, rp, hs, want_reg in ratchet_cases:
+    reg, notes = R.compare(base, rp, hs)
+    ok = bool(reg) == want_reg; _r_ok += ok
+    print(f"{'PASS' if ok else 'FAIL'}  {name}: regressions={len(reg)} notes={len(notes)}")
+
+bad = 0 if (_empty_ok and _r_ok == len(ratchet_cases)) else 1
 for name, kw, cls in cases:
     rep = run(**kw)
     want = "PASS" if cls is None else "FAIL"
@@ -137,5 +196,6 @@ for name, kw, cls in cases:
     bad += not ok
     got = {k: v for k, v in rep["by_class"].items() if v}
     print(f"{'PASS' if ok else 'FAIL'}  {name}: gate={rep['result']} classes={got}")
-print(f"{len(cases) - bad}/{len(cases)} gate mutation tests passed")
+n_all = len(cases) + len(ratchet_cases) + 2
+print(f"{n_all - bad}/{n_all} gate self-tests passed ({len(cases)} gate cases, {len(ratchet_cases)} ratchet cases, enumeration, empty set)")
 sys.exit(1 if bad else 0)

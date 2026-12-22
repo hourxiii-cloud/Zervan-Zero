@@ -23,7 +23,7 @@ def is_code(name):
 
 
 def units_from_source(data, name):
-    """Yield (qualname, kind, start, end, body_sha256, ast_sha256, parse_ok)."""
+    """Yield (qualname, kind, start, end, body_sha256, ast_sha256, parse_ok); same enumeration as migration_gate.enumerate_defs."""
     if not name.endswith(".py"):
         yield ("<script>", "script", 1, data.count(b"\n") + 1, sha(data), None, True)
         return
@@ -33,23 +33,24 @@ def units_from_source(data, name):
     except Exception:
         yield ("<unparsed module>", "module", 1, data.count(b"\n") + 1, sha(data), None, False)
         return
-    lines = src.splitlines()
+    lines = src.splitlines(); seen = {}; out = []
 
-    def emit(node, qual):
-        seg = "\n".join(lines[node.lineno - 1: node.end_lineno])
-        kind = "class" if isinstance(node, ast.ClassDef) else "def"
-        return (qual, kind, node.lineno, node.end_lineno, sha(seg.encode()),
-                sha(ast.dump(node, include_attributes=False).encode()), True)
-
-    def walk(body, prefix):
-        for n in body:
-            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                q = prefix + n.name
-                yield emit(n, q)
-                if isinstance(n, ast.ClassDef):
-                    yield from walk(n.body, q + ".")
-
-    yield from walk(tree.body, "")
+    def visit(node, prefix):
+        for ch in ast.iter_child_nodes(node):
+            if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                q = prefix + ch.name
+                seen[q] = seen.get(q, 0) + 1
+                if seen[q] > 1:
+                    q = f"{q}#{seen[q]}"
+                first = min([ch.lineno] + [d.lineno for d in ch.decorator_list])
+                out.append((q, "class" if isinstance(ch, ast.ClassDef) else "def", first, ch.end_lineno,
+                            sha("\n".join(lines[first - 1:ch.end_lineno]).encode()),
+                            sha(ast.dump(ch, include_attributes=False).encode()), True))
+                visit(ch, q + ".")
+            else:
+                visit(ch, prefix)
+    visit(tree, "")
+    yield from out
 
 
 def from_zip(data, container, depth=0):

@@ -21,7 +21,7 @@ import argparse, ast, hashlib, json, os, re, sys, collections
 CLASSES = [
     "F1 required function missing", "F2 required module missing", "F3 unauthorized body change",
     "F4 required artifact missing", "F5 exclusion without valid Human Gate ruling",
-    "F6 body only in an unrelated module", "F7 present but not connected to an execution path",
+    "F6 body only in an unrelated module", "F7 present but no static reference found (runtime connectivity not verified)",
     "F8 required contract or schema missing", "F9 required shell script missing",
     "F10 test replaced with unconditional success", "F11 superseded historical version substituted",
     "F12 approval reference fabricated or mismatched",
@@ -32,27 +32,41 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
+ROOTS = ("layer1/", "kit/layer1/", "")   # where Zero places Central code (runtime, verification kit, repository root)
+
+
+def enumerate_defs(src):
+    """Every function, class and method anywhere in a module: top level, inside if/try/with/for blocks, nested in other
+    functions, methods of classes (Seat B R-PR01 finding). Qualified name = enclosing definitions joined by '.'.
+    A repeated qualified name in one module (e.g. alternative definitions under if/else) gets '#2', '#3'… in source order.
+    Definition hash covers decorators: from the first decorator line to the end of the definition."""
+    tree = ast.parse(src); lines = src.splitlines(); out = {}; seen = {}
+
+    def visit(node, prefix):
+        for ch in ast.iter_child_nodes(node):
+            if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                q = prefix + ch.name
+                seen[q] = seen.get(q, 0) + 1
+                if seen[q] > 1:
+                    q = f"{q}#{seen[q]}"
+                first = min([ch.lineno] + [d.lineno for d in ch.decorator_list])
+                seg = "\n".join(lines[first - 1:ch.end_lineno])
+                out[q] = (sha(seg.encode()), sha(ast.dump(ch, include_attributes=False).encode()), ch)
+                visit(ch, q + ".")
+            else:
+                visit(ch, prefix)
+    visit(tree, "")
+    return out
+
+
 def units(path):
     data = open(path, "rb").read()
     if not path.endswith(".py"):
         return {"<script>": (sha(data), None, None)}, data
     try:
-        src = data.decode()
-        tree = ast.parse(src)
+        return enumerate_defs(data.decode()), data
     except Exception:
         return {}, data
-    lines, out = src.splitlines(), {}
-
-    def walk(body, prefix):
-        for n in body:
-            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                q = prefix + n.name
-                seg = "\n".join(lines[n.lineno - 1:n.end_lineno])
-                out[q] = (sha(seg.encode()), sha(ast.dump(n, include_attributes=False).encode()), n)
-                if isinstance(n, ast.ClassDef):
-                    walk(n.body, q + ".")
-    walk(tree.body, "")
-    return out, data
 
 
 def trivial_test(node):
@@ -95,8 +109,9 @@ def scan_zero(root):
 
 
 def locate(files, path):
-    """Zero files whose path is the required canonical path or ends with it."""
-    return [r for r in files if r == path or r.endswith("/" + path)]
+    """Exact placement only (Seat B R-PR01 finding): the required path under one of Zero's placement roots.
+    A copy anywhere else (a candidate package, an archive) does not satisfy the requirement."""
+    return [root + path for root in ROOTS if root + path in files]
 
 
 def connected(rel, qualname, text_refs, zero_files):
@@ -107,13 +122,13 @@ def connected(rel, qualname, text_refs, zero_files):
     others = lambda tok: {f for f in text_refs.get(tok, ()) if f != rel}
     if qualname == "<script>":
         return bool(others(base) or others(rel))
-    leaf = qualname.split(".")[-1]
+    leaf = re.sub(r"#\d+$", "", qualname.split(".")[-1])
     if leaf.startswith("test") or qualname.split(".")[0].startswith("Test"):
         # pytest-collected: connected when its test file, or a directory containing it, is invoked by another file
         parts = rel.split("/")
         dirs = ["/".join(parts[:i]) for i in range(1, len(parts))]
         return bool(others(base) or others(rel) or any(others(d) or others(d + "/") for d in dirs))
-    name = qualname.split(".")[-1]
+    name = re.sub(r"#\d+$", "", qualname.split(".")[-1])   # a repeated definition is referenced by its plain name
     if others(name):
         return True
     try:
@@ -126,6 +141,8 @@ def connected(rel, qualname, text_refs, zero_files):
 
 
 def gate(required, exclusions, rulings, zero):
+    if not required:
+        raise ValueError("empty required set: the gate refuses to pass vacuously")
     files, text_refs = scan_zero(zero)
     unit_cache, body_index = {}, collections.defaultdict(set)
     for rel, p in files.items():
@@ -179,7 +196,7 @@ def gate(required, exclusions, rulings, zero):
                 fail(3, r, "body differs from the authorized version")
             continue
         if not any(connected(h, r["qualname"], text_refs, files) for h, _ in ok):
-            fail(7, r, "no import, reference or entrypoint invokes it")
+            fail(7, r, "no other file references it by name, file or directory (static check only)")
     by = collections.Counter(f["class"] for f in fails)
     return {"result": "PASS" if not fails else "FAIL", "required": len(required),
             "by_class": {c: by.get(c, 0) for c in CLASSES}, "failures": fails}
