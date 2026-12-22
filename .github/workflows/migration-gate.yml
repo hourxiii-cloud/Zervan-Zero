@@ -1,0 +1,28 @@
+name: migration-gate
+# Runs the PR's OWN copy of the gate on the PR (informational for the author; it can be edited by the PR).
+# The check that judges a PR is migration-gate-trusted.yml. On push to main this is the trusted run (SELF mode).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Gate self-test (gate, ratchet tiers and modes, register on git fixtures, Seat B attacks)
+        run: python3 -I -B kit/migration/test_migration_gate.py
+      - name: Migration gate + ratchet, SELF mode (gate is red until migration ends; job fails on any regression)
+        run: GATE_REPORT=gate_report.json python3 -I -B kit/migration/gate_ratchet.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-gate-report
+          path: gate_report.json

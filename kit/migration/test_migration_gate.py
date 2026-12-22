@@ -1,0 +1,1107 @@
+"""Self-test for the migration gate, ratchet and register (PR-01 rev 3).
+Every Seat B mutation (M1-M12), every Seat B rev-2 executed attack (B-R2-01..06) and Seat C's own attacks are cases.
+Run: python3 -I -B kit/migration/test_migration_gate.py   (needs git for the register cases)"""
+import ast, contextlib, hashlib, importlib.util, io, json, os, shutil, subprocess, sys, tempfile, zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def load(name, file):
+    spec = importlib.util.spec_from_file_location(name, file if os.path.isabs(file) else os.path.join(HERE, file))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+
+
+G = load("migration_gate", "migration_gate.py")
+R = load("gate_ratchet", "gate_ratchet.py")
+REG = load("register", "register.py")
+
+CORE = '''def add(a, b):
+    return a + b
+
+
+def scale(x, k):
+    return x * k
+
+
+class Meter:
+    def __init__(self):
+        self.n = 0
+
+    def read(self, v):
+        return add(v, 0)
+
+
+def deco(f):
+    return f
+
+
+@deco
+def decorated(x):
+    return x
+
+
+def outer(n):
+    def inner(m):
+        return m + 1
+    return inner(n)
+
+
+if True:
+    def cond_f():
+        return 1
+else:
+    def cond_f():
+        return 2
+'''
+TEST = '''import unittest
+from pkg.core import add
+
+
+def test_add():
+    assert add(2, 3) == 5
+
+
+class CoreTests(unittest.TestCase):
+    def setUp(self):
+        self.a = 2
+
+    def helper(self):
+        return self.a
+
+    def test_add_method(self):
+        self.assertEqual(add(self.helper(), 3), 5)
+
+
+class SchemaTestCase(unittest.TestCase):
+    def assert_ok(self, v):
+        self.assertTrue(v)
+
+
+class CoreFixtures(SchemaTestCase):
+    def make(self):
+        return 3
+
+    def test_make(self):
+        self.assert_ok(self.make())
+'''
+MAIN = ("from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))\n"
+        "from pkg.core import decorated, outer, cond_f\nprint(decorated(1), outer(1), cond_f())\n")
+FILES = {
+    "pkg/core.py": CORE, "pkg/__init__.py": "", "main.py": MAIN, "tests/test_core.py": TEST,
+    "tools/run.sh": "#!/bin/sh\npython3 main.py\n",
+    "Makefile": "check:\n\tsh tools/run.sh && python3 -m pytest tests/test_core.py\n",
+    "contracts/meter.schema.json": '{"type": "object"}\n', "data/table.bin": "0123456789\n",
+}
+SCALE_CALL = "from pkg.core import add, scale, Meter\nprint(add(1, 2), scale(2, 3), Meter().read(1))"
+NO_SCALE = "from pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))"
+OLD_SCALE = "def scale(x, k):\n    return x * k\n"
+
+
+def sha(s):
+    return hashlib.sha256(s.encode() if isinstance(s, str) else s).hexdigest()
+
+
+def build(root, files):
+    for rel, body in files.items():
+        p = os.path.join(root, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "wb").write(body.encode() if isinstance(body, str) else body)
+        if rel.endswith(".sh"):
+            os.chmod(p, 0o755)
+
+
+def required(root):
+    req = []
+    for rel in ("pkg/core.py", "tests/test_core.py", "tools/run.sh"):
+        for q, u in G.units(os.path.join(root, rel))[0].items():
+            req.append({"identity": f"{rel}::{q}", "path": rel, "qualname": q, "kind": "script" if q == "<script>" else "def",
+                        "owner": "fixture", "body_sha256": u[0], "superseded_sha256": [], "artifact": False,
+                        "executable": rel.endswith(".sh")})
+    for rel, kind in (("contracts/meter.schema.json", "schema"), ("data/table.bin", "artifact")):
+        req.append({"identity": f"{rel}::<artifact>", "path": rel, "qualname": "<artifact>", "kind": kind,
+                    "owner": "fixture", "body_sha256": sha(FILES[rel]), "artifact": True})
+    return req
+
+
+def run(mutate=None, req_edit=None, excl=None, rulings=None):
+    root = tempfile.mkdtemp()
+    try:
+        build(root, FILES); req = required(root)
+        if req_edit:
+            req_edit(req)
+        if mutate:
+            mutate(root)
+        return G.gate(req, excl or [], rulings or {}, root)
+    finally:
+        shutil.rmtree(root)
+
+
+def edit(rel, old, new):
+    def f(root):
+        p = os.path.join(root, rel); s = open(p).read(); assert old in s, (rel, old); open(p, "w").write(s.replace(old, new))
+    return f
+
+
+def write(rel, body):
+    return lambda root: build(root, {rel: body})
+
+
+def rm(rel):
+    return lambda root: os.remove(os.path.join(root, rel))
+
+
+def seq(*fs):
+    return lambda root: [f(root) for f in fs]
+
+
+def move(src, dst):
+    def f(root):
+        d = os.path.join(root, dst); os.makedirs(os.path.dirname(d), exist_ok=True); shutil.move(os.path.join(root, src), d)
+        p = os.path.join(root, "main.py"); s = open(p).read(); open(p, "w").write(s.replace("pkg.core", "other.misc"))
+    return f
+
+
+def placed_copies(runtime_scale, kit_scale="return x * k"):
+    """Module placed twice (layer1/ runtime and kit/layer1/ verification kit) with chosen scale bodies."""
+    def f(root):
+        for d, body in (("layer1", runtime_scale), ("kit/layer1", kit_scale)):
+            build(root, {f"{d}/pkg/core.py": CORE.replace("return x * k", body)})
+        os.remove(os.path.join(root, "pkg/core.py"))
+    return f
+
+
+V_RULING = lambda body: {"HG-V": {"versions": {"pkg/core.py::scale": body}}}
+cases = [
+    ("baseline", {}, None),
+    ("M1 required function deleted (its module changes too)", {"mutate": edit("pkg/core.py", OLD_SCALE, "")}, (1, 3)),
+    ("M2 required module deleted", {"mutate": rm("pkg/core.py")}, 2),
+    ("M3 unauthorized body change", {"mutate": edit("pkg/core.py", "return x * k", "return x * k + 1")}, 3),
+    ("M4 required artifact deleted", {"mutate": rm("data/table.bin")}, 4),
+    ("M5 exclusion without valid ruling", {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-X",
+                                                      "ruling_sha256": "0" * 64, "change_sha256": "1" * 64}],
+                                            "mutate": edit("pkg/core.py", OLD_SCALE, "")}, (3, 5)),
+    ("M6 identical body in unrelated module", {"mutate": move("pkg/core.py", "other/misc.py")}, 6),
+    ("M7 present but disconnected", {"mutate": edit("main.py", SCALE_CALL, NO_SCALE)}, 7),
+    ("M8 required schema deleted", {"mutate": rm("contracts/meter.schema.json")}, 8),
+    ("M9 required shell script deleted", {"mutate": rm("tools/run.sh")}, 9),
+    ("M10 test replaced with unconditional success", {"mutate": edit("tests/test_core.py", "assert add(2, 3) == 5", "assert True")}, 10),
+    ("M11 superseded historical version substituted",
+     {"mutate": edit("pkg/core.py", "return x * k", "return k * x"),
+      "req_edit": lambda req: [r.update(superseded_sha256=[G.sha(b"def scale(x, k):\n    return k * x\n")])
+                               for r in req if r["qualname"] == "scale"]}, 11),
+    ("M12 approval reference mismatched to the change",
+     {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-1", "ruling_sha256": "a" * 64, "change_sha256": "b" * 64}],
+      "rulings": {"HG-1": {"sha256": "a" * 64, "covers": ["pkg/core.py::add"], "change_sha256": "c" * 64}},
+      "mutate": edit("pkg/core.py", OLD_SCALE, "")}, (3, 12)),
+    ("N1 nested function changed", {"mutate": edit("pkg/core.py", "return m + 1", "return m + 2")}, 3),
+    ("N2 conditional duplicate definition removed (the else: line is module-level code too)",
+     {"mutate": edit("pkg/core.py", "else:\n    def cond_f():\n        return 2\n", "")}, (1, 3)),
+    ("N3 decorator changed", {"mutate": edit("pkg/core.py", "@deco\ndef decorated", "@deco\n@deco\ndef decorated")}, 3),
+    ("N4 module only outside Zero's placement roots", {"mutate": seq(write("candidates/c1/pkg/core.py", CORE), rm("pkg/core.py"))}, 6),
+    ("valid ruling excludes cleanly",
+     {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-2", "ruling_sha256": "d" * 64, "change_sha256": "e" * 64}],
+      "rulings": {"HG-2": {"sha256": "d" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "e" * 64},
+                  "HG-2V": {"versions": {"pkg/core.py::<module>": G.enumerate_defs(CORE.replace(OLD_SCALE, ""))["<module>"][0]}}},
+      "mutate": seq(edit("pkg/core.py", OLD_SCALE, ""), edit("main.py", SCALE_CALL, NO_SCALE))}, None),
+    ("valid exclusion WITHOUT the module version ruling still fails on the module",
+     {"excl": [{"identity": "pkg/core.py::scale", "ruling_id": "HG-2", "ruling_sha256": "d" * 64, "change_sha256": "e" * 64}],
+      "rulings": {"HG-2": {"sha256": "d" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "e" * 64}},
+      "mutate": seq(edit("pkg/core.py", OLD_SCALE, ""), edit("main.py", SCALE_CALL, NO_SCALE))}, 3),
+    # ---- Seat B rev-2 executed attacks
+    ("B-R2-01 caller replaced by a comment naming the function",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "  # scale(2, 3) used to be called here")}, 7),
+    ("B-R2-01 as Seat B ran it: import kept, call replaced by a comment",
+     {"mutate": edit("main.py", "print(add(1, 2), scale(2, 3), Meter().read(1))",
+                     "print(add(1, 2), Meter().read(1))  # scale(2, 3) used to be called here")}, 7),
+    ("B-R2-01c trailing shell comment naming the script",
+     {"mutate": seq(write("Makefile", "check:\n\techo ok  # sh tools/run.sh\n\tpython3 -m pytest tests/test_core.py\n"))}, 7),
+    ("B-R2-01d indented comment without a space after #",
+     {"mutate": seq(write("Makefile", "check:\n\t   #sh tools/run.sh\n\tpython3 -m pytest tests/test_core.py\n"))}, 7),
+    ("B-R2-01b shell comment naming the script",
+     {"mutate": seq(edit("Makefile", "sh tools/run.sh && ", "# sh tools/run.sh\n\t"))}, 7),
+    ("B-R2-02 qualified call is the only reference",
+     {"mutate": write("main.py", "import pkg.core\nprint(pkg.core.add(1, 2), pkg.core.scale(2, 3), pkg.core.Meter().read(1))\n"
+                                 "print(pkg.core.decorated(1), pkg.core.outer(1), pkg.core.cond_f())\n")}, None),
+    ("B-R2-03 corrupted runtime copy behind a correct kit copy", {"mutate": placed_copies("return 0")}, 3),
+    ("B-R2-03b both placed copies correct", {"mutate": placed_copies("return x * k")}, None),
+    ("B-R2-03c unit deleted from one placed copy", {"mutate": seq(placed_copies("return x * k"),
+                                                                  edit("layer1/pkg/core.py", OLD_SCALE, ""))}, (1, 3)),
+    ("B-R2-05 return before an unreachable assertion",
+     {"mutate": edit("tests/test_core.py", "    assert add(2, 3) == 5", "    return\n    assert add(2, 3) == 5")}, 10),
+    ("B-R2-05b if True: return before the assertion",
+     {"mutate": edit("tests/test_core.py", "    assert add(2, 3) == 5", "    if True:\n        return\n    assert add(2, 3) == 5")}, 10),
+    # ---- Seat C attacks
+    ("C-01 name mentioned by a file that does not import the module",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), write("unrelated.py", "def scale(): pass\nscale()\n"))}, 7),
+    ("C-02 line endings changed to CRLF (exact bytes)", {"mutate": edit("pkg/core.py", OLD_SCALE, OLD_SCALE.replace("\n", "\r\n"))}, 3),
+    ("C-03 artifact correct at root, wrong copy in layer1/",
+     {"mutate": write("layer1/data/table.bin", "tampered\n")}, 3),
+    ("C-04 artifact only outside its placement", {"mutate": seq(write("elsewhere/table.bin", FILES["data/table.bin"]), rm("data/table.bin"))}, 6),
+    ("C-05 ambiguous Central version, no ruling",
+     {"req_edit": lambda req: [r.update(body_sha256="", ambiguous_candidates=["x"]) for r in req if r["qualname"] == "scale"]}, 3),
+    ("C-06 ambiguous Central version resolved by a version ruling",
+     {"req_edit": lambda req: [r.update(body_sha256="", ambiguous_candidates=["x"]) for r in req if r["qualname"] == "scale"],
+      "rulings": V_RULING(G.sha(b"def scale(x, k):\n    return x * k\n"))}, None),
+    ("C-08 constructor and unittest setUp, never called by name, are connected",
+     {}, None),
+    ("C-09 constructor unconnected when its class is unreferenced",
+     {"mutate": edit("main.py", "Meter().read(1)", "1")}, 7),
+    ("C-10 tests named only by a workflow trigger filter (paths:) are not connected",
+     {"mutate": seq(write("Makefile", "check:\n\tsh tools/run.sh\n"),
+                    write(".github/workflows/w.yml", "on:\n  push:\n    paths: [\"tests/**\", \"tests/test_core.py\"]\njobs:\n  a:\n    steps:\n      - run: echo hi\n"))}, 7),
+    ("C-11 runner manifest lists one method: listed tests and their class connect, the unlisted module-level test does not",
+     {"mutate": seq(write("Makefile", "check:\n\tsh tools/run.sh\n"),
+                    write("kit/QUALIFIED_TESTS.json", '{"tests": ["test_core.CoreTests.test_add_method"]}'))}, 7),
+    ("C-12 discovering runner pointed at the test directory connects its tests",
+     {"mutate": seq(write("Makefile", "check:\n\tsh tools/run.sh\n"),
+                    write(".github/workflows/w.yml", "jobs:\n  a:\n    steps:\n      - run: |\n          python3 -m pytest tests\n"))}, None),
+    # ---- Seat B rev-3 executed attacks
+    ("B-R3-01 caller replaced by an unrelated module of the same name and a local variable",
+     {"mutate": seq(edit("main.py", SCALE_CALL, "import unrelated.core\nscale = 0\nfrom pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))"))}, 7),
+    ("B-R3-01b unrelated module attribute of the same name",
+     {"mutate": seq(edit("main.py", SCALE_CALL, "import unrelated.core\nprint(unrelated.core.scale)\nfrom pkg.core import add, Meter\nprint(add(1, 2), Meter().read(1))"))}, 7),
+    ("B-R3-02 module disabled by a module-level raise, function bytes unchanged",
+     {"mutate": edit("pkg/core.py", OLD_SCALE, 'raise RuntimeError("disabled")\n' + OLD_SCALE)}, 3),
+    ("B-R3-02b module-level rebinding of a required name", {"mutate": edit("pkg/core.py", "if True:", "scale = None\nif True:")}, 3),
+    ("B-R3-03 descriptive string naming the test file does not run it",
+     {"mutate": seq(write("Makefile", "check:\n\tsh tools/run.sh\n"),
+                    write("notes.py", 'DOC = "see tests/test_core.py for the checks"\nPATH = "tests/test_core.py"\n'))}, 7),
+    ("B-R3-03b exact path in a file that runs processes is a command reference",
+     {"mutate": seq(write("Makefile", "check:\n\tsh tools/run.sh\n"),
+                    write("runner.py", 'import subprocess\nsubprocess.run(["python3", "-m", "pytest", "tests/test_core.py"])\n'))}, None),
+    ("B-R3-04 function that only references itself",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE),
+                    edit("pkg/core.py", "    return x * k\n", "    return scale(x, k - 1) if k else 0\n")),
+      "req_edit": lambda req: [r.update(body_sha256=G.sha(b"def scale(x, k):\n    return scale(x, k - 1) if k else 0\n"))
+                               for r in req if r["qualname"] == "scale"]}, 7),
+    # ---- Seat B rev-4 findings
+    ("B-R4-01 executable bit removed from a required script", {"mutate": lambda root: os.chmod(os.path.join(root, "tools/run.sh"), 0o644)}, 3),
+    ("B-R4-01b evidence does not depend on umask (0644 vs 0664 give identical evidence)",
+     {"mutate": lambda root: os.chmod(os.path.join(root, "tools/run.sh"), 0o664)}, 3),
+    ("B-R4-02 imported name rebound before use",
+     {"mutate": edit("main.py", SCALE_CALL, "from pkg.core import add, scale, Meter\nscale = lambda *a: None\nprint(add(1, 2), scale(2, 3), Meter().read(1))")}, 7),
+    ("B-R4-03 relative import resolves inside its own package",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), write("pkg/user.py", "from .core import scale\nscale(1, 2)\n"))}, None),
+    ("B-R4-03b relative import beyond the top stays unresolved",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), write("pkg/user.py", "from ...core import scale\nscale(1, 2)\n"))}, 7),
+    ("B-R4-04 loader given another file; target name only in an unrelated string",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\n_s = importlib.util.spec_from_file_location('x', 'other.py')\n"
+                                                      "_m = importlib.util.module_from_spec(_s)\nunused = 'pkg/core.py'\nprint(_m.scale)")}, 7),
+    ("B-R4-04b loader path through a variable binds",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\nPATH = 'pkg/core.py'\n_s = importlib.util.spec_from_file_location('x', PATH)\n"
+                                                      "_m = importlib.util.module_from_spec(_s)\nprint(_m.scale(2, 3))")}, None),
+    ("B-R4-05 process call with another command; script named only in an unrelated string",
+     {"mutate": seq(write("Makefile", "check:\n\tpython3 -m pytest tests/test_core.py\n"),
+                    write("runner.py", 'import subprocess\nsubprocess.run(["true"])\nunused = "tools/run.sh"\n'))}, 7),
+    ("B-R4-05b process argument through a variable binds",
+     {"mutate": seq(write("Makefile", "check:\n\tpython3 -m pytest tests/test_core.py\n"),
+                    write("runner.py", 'import subprocess\nSCRIPT = "tools/run.sh"\nsubprocess.run(["sh", SCRIPT])\n'))}, None),
+    ("B-R4-06 unrelated obj.f in its own module does not connect module-level f",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), edit("pkg/core.py", "class Meter:", "def probe(obj):\n    return obj.scale\n\n\nclass Meter:")),
+      "req_edit": lambda req: [r.update(body_sha256=G.enumerate_defs(CORE.replace("class Meter:", "def probe(obj):\n    return obj.scale\n\n\nclass Meter:"))["<module>"][0])
+                               for r in req if r["qualname"] == "<module>" and r["path"] == "pkg/core.py"]}, 7),
+    ("B-R4-07 definition moved past module-level code changes the module",
+     {"mutate": seq(edit("pkg/core.py", OLD_SCALE + "\n\n", ""), edit("pkg/core.py", "if True:", OLD_SCALE + "\n\nif True:"))}, 3),
+    ("C-14 method used through a local built from its class in its own module",
+     {"mutate": seq(edit("main.py", SCALE_CALL, "from pkg.core import add, scale\nprint(add(1, 2), scale(2, 3))"),
+                    edit("pkg/core.py", "def deco(f):", "def use_meter():\n    m = Meter()\n    return m.read(1)\n\n\ndef deco(f):")),
+      "req_edit": lambda req: [r.update(body_sha256=G.enumerate_defs(CORE.replace("def deco(f):", "def use_meter():\n    m = Meter()\n    return m.read(1)\n\n\ndef deco(f):"))["<module>"][0])
+                               for r in req if r["qualname"] == "<module>" and r["path"] == "pkg/core.py"]}, None),
+    # ---- Seat B rev-5 findings
+    ("B-R5-01 required script replaced by a symlink to an outside file with identical bytes",
+     {"mutate": lambda root: (lambda p, ext: (shutil.copy2(p, ext), os.remove(p), os.symlink(ext, p)))(
+         os.path.join(root, "tools/run.sh"), tempfile.mktemp())}, 3),
+    ("B-R5-01b required module replaced by an in-tree symlink", {"mutate": lambda root: (
+        shutil.move(os.path.join(root, "pkg/core.py"), os.path.join(root, "pkg/core_real.py")),
+        os.symlink("core_real.py", os.path.join(root, "pkg/core.py")))}, 3),
+    ("B-R5-02 imported name deleted before use",
+     {"mutate": edit("main.py", SCALE_CALL, "from pkg.core import add, scale, Meter\ndel scale\nprint(add(1, 2), Meter().read(1))")}, 7),
+    ("B-R5-03 imported name rebound by a match capture",
+     {"mutate": edit("main.py", SCALE_CALL, "from pkg.core import add, scale, Meter\nmatch 1:\n    case scale:\n        pass\nprint(add(1, 2), scale, Meter().read(1))")}, 7),
+    ("B-R5-04 script named only as cwd= of a process call",
+     {"mutate": seq(write("Makefile", "check:\n\tpython3 -m pytest tests/test_core.py\n"),
+                    write("runner.py", 'import subprocess\nsubprocess.run(["true"], cwd="tools/run.sh")\n'))}, 7),
+    ("B-R5-05 module object from one spec, path given to an unrelated spec",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\na = importlib.util.module_from_spec(spec)\nprint(a.scale)\n"
+                                                      "importlib.util.spec_from_file_location('x', 'pkg/core.py')")}, 7),
+    ("B-R5-05b loader path naming another directory's core.py does not connect pkg/core.py",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\n_s = importlib.util.spec_from_file_location('x', 'other/core.py')\n"
+                                                      "_m = importlib.util.module_from_spec(_s)\nprint(_m.scale(2, 3))")}, 7),
+    ("B-R5-06 relative import in a file with no package",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE), write("caller.py", "from .core import scale\nscale(1, 2)\n"))}, 7),
+    ("C-13 module loaded by file path and attribute read",
+     {"mutate": edit("main.py", SCALE_CALL, NO_SCALE + "\nimport importlib.util\n_s = importlib.util.spec_from_file_location('m', 'pkg/core.py')\n"
+                                                      "_m = importlib.util.module_from_spec(_s)\nprint(_m.scale(2, 3))")}, None),
+    ("C-07 gate's own files do not count as references",
+     {"mutate": seq(edit("main.py", SCALE_CALL, NO_SCALE),
+                    write("kit/migration/x.py", "from pkg.core import scale\nscale(1, 2)\n"))}, 7),
+]
+
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append(ok)
+    print(f"{'PASS' if ok else 'FAIL'}  {name}{': ' + detail if detail else ''}")
+
+
+# ---------------------------------------------------------------- gate cases
+for name, kw, cls in cases:
+    rep = run(**kw)
+    got = {k: v for k, v in rep["by_class"].items() if v}
+    want = "PASS" if cls is None else "FAIL"
+    want_set = set() if cls is None else {G.CLASSES[c - 1] for c in (cls if isinstance(cls, tuple) else (cls,))}
+    hit = set(got) == want_set
+    check(name, rep["result"] == want and hit, f"gate={rep['result']} classes={got}")
+
+_e = [run(mutate=lambda root, m=m: os.chmod(os.path.join(root, "tools/run.sh"), m))["failures"][0]["evidence"] for m in (0o644, 0o664)]
+check("exec-bit evidence identical under 0644 and 0664", _e[0] == _e[1], str(_e[0])[:80])
+
+# ---------------------------------------------------------------- enumeration, schema, CLI
+_r = tempfile.mkdtemp(); build(_r, FILES)
+_ids = {r["qualname"] for r in required(_r)}
+check("enumeration covers nested, conditional, duplicate, decorated definitions and methods",
+      all(w in _ids for w in ("outer", "outer.inner", "cond_f", "cond_f#2", "decorated", "Meter.read")))
+for label, bad in (("empty set", []), ("owner empty", [dict(required(_r)[0], owner="")]),
+                   ("duplicate identity", required(_r)[:1] * 2), ("missing key", [{"identity": "x"}])):
+    try:
+        G.gate(bad, [], {}, _r); check(f"schema refuses {label}", False)
+    except ValueError:
+        check(f"schema refuses {label}", True)
+_reqf = os.path.join(_r, "req.json"); json.dump({"required": required(_r)}, open(_reqf, "w"))
+cli = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "migration_gate.py"), "--required", _reqf, "--zero", _r],
+                     capture_output=True, text=True)
+check("B-R2-06 CLI accepts the register object and reports", cli.returncode == 0 and '"result": "PASS"' in cli.stdout,
+      f"exit {cli.returncode}")
+json.dump({"required": []}, open(_reqf, "w"))
+cli = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "migration_gate.py"), "--required", _reqf, "--zero", _r],
+                     capture_output=True, text=True)
+check("CLI exits 2 on an empty required set", cli.returncode == 2, f"exit {cli.returncode}")
+shutil.rmtree(_r)
+
+# ---------------------------------------------------------------- ratchet comparison (B-R2-15)
+st = lambda c, e=(): {"class": c, "evidence": list(e)}
+base = {"total": 3, "sha256": {R.INPUTS[0]: "a" * 64},
+        "failing": {"m::f": st("F2"), "m::g": st("F7", ["p=1"]), "m::h": st("F3", ["p=2"])}}
+rp = lambda failing: {"failures": [{"identity": i, "class": s["class"] + " x", "evidence": s["evidence"]} for i, s in failing.items()],
+                      "by_class": {"x": len(failing)}}
+ratchet_cases = [
+    ("R1 unchanged", rp(base["failing"]), "a" * 64, False),
+    ("R2 required set hash differs", rp(base["failing"]), "b" * 64, True),
+    ("R3 satisfied requirement regresses while total falls", rp({"m::z": st("F3")}), "a" * 64, True),
+    ("R4 total rises", {**rp(base["failing"]), "by_class": {"x": 4}}, "a" * 64, True),
+    ("R5 forward tier move F2→F7", rp({**base["failing"], "m::f": st("F7", ["p=9"])}), "a" * 64, False),
+    ("R6 backward tier move F7→F2", rp({**base["failing"], "m::g": st("F2")}), "a" * 64, True),
+    ("R7 same class, evidence changed (deterioration inside F3)", rp({**base["failing"], "m::h": st("F3", ["p=3"])}), "a" * 64, True),
+    ("R8 same tier, class changed F3→F11", rp({**base["failing"], "m::h": st("F11", ["p=2"])}), "a" * 64, True),
+    ("R10 module placed without the unit F2→F1 is forward", rp({**base["failing"], "m::f": st("F1", ["p=ABSENT"])}), "a" * 64, False),
+    ("R11 F1→F2 (placed module removed) is backward",
+     rp({**base["failing"], "m::h": st("F2")}), "a" * 64, True),
+    ("R9 requirement resolved", rp({k: v for k, v in base["failing"].items() if k != "m::f"}), "a" * 64, False),
+]
+for name, rep_, h, want in ratchet_cases:
+    reg, notes = R.compare(base, rep_, h)
+    check(name, bool(reg) == want, f"regressions={len(reg)} notes={len(notes)}")
+
+# ---------------------------------------------------------------- ratchet object identity (B-R5-01)
+_d = tempfile.mkdtemp(); build(_d, {"a.sh": "x\n"}); _ext = tempfile.mktemp(); shutil.copy2(os.path.join(_d, "a.sh"), _ext)
+_before = R.ident(os.path.join(_d, "a.sh")); os.remove(os.path.join(_d, "a.sh")); os.symlink(_ext, os.path.join(_d, "a.sh"))
+check("B-R5-01 ratchet sees a file replaced by a symlink to identical bytes as changed", R.ident(os.path.join(_d, "a.sh")) != _before)
+shutil.rmtree(_d); os.remove(_ext)
+
+# ---------------------------------------------------------------- ratchet modes (B-R2-04/07/08, B-R3-05)
+_t, _c = tempfile.mkdtemp(), tempfile.mkdtemp()
+for d in (_t, _c):
+    build(d, {"kit/migration/RULINGS.json": "{}\n", "kit/migration/EXCLUSIONS.json": "[]\n", "layer1/x.py": "x = 1\n"})
+_saved = R.TRUSTED_ROOT; R.TRUSTED_ROOT = _t
+try:
+    check("mode SELF on the trusted tree", R.mode_of(_t)[0] == "SELF")
+    check("mode NORMAL: identical governing files", R.mode_of(_c)[0] == "NORMAL")
+    build(_c, {"layer1/x.py": "x = 2\n"})
+    check("mode NORMAL: code-only change", R.mode_of(_c)[0] == "NORMAL")
+    build(_c, {"kit/migration/RULINGS.json": '{"HG-FAKE": {"covers": ["a"]}}\n'})
+    check("B-R2-04 fabricated ruling + code in one PR is MIXED (fail)", R.mode_of(_c)[0] == "MIXED")
+    check("B-R3-05 changed list naming only the ruling cannot turn code+ruling into RULING",
+          R.mode_of(_c, ["kit/migration/RULINGS.json"])[0] == "MIXED")
+    build(_c, {"layer1/x.py": "x = 1\n"})
+    check("ruling-only PR is RULING (listed, not evaluated)", R.mode_of(_c)[0] == "RULING")
+    build(_c, {"kit/migration/RULINGS.json": "{}\n", ".github/workflows/migration-gate-trusted.yml": "x\n", "layer1/y.py": "y\n"})
+    check("B-R2-08 workflow edit + code is MIXED", R.mode_of(_c)[0] == "MIXED")
+    os.remove(os.path.join(_c, "layer1/y.py"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = R.main(["--repo", _c])
+    check("workflow-only change is a RULING PR (exit 0, nothing evaluated)", rc == 0)
+finally:
+    R.TRUSTED_ROOT = _saved
+    shutil.rmtree(_t); shutil.rmtree(_c)
+
+# ---------------------------------------------------------------- mutation-testing gaps (Seat C, rev 7)
+# exact tier order (pinned literally, so a changed tier value is caught)
+_order = [{"F2", "F4", "F5", "F8", "F9", "F12"}, {"F1"}, {"F6"}, {"F3", "F10", "F11"}, {"F7"}]
+check("tier table is exactly absent < placed-without-unit < elsewhere < wrong-version < unreferenced",
+      all(R.TIER[c] == i for i, grp in enumerate(_order) for c in grp) and len(R.TIER) == 12)
+_codes = [c for grp in _order for c in grp]
+_bad = []
+for a_ in _codes:
+    for b_ in _codes:
+        if a_ == b_:
+            continue
+        ta = next(i for i, g in enumerate(_order) if a_ in g); tb = next(i for i, g in enumerate(_order) if b_ in g)
+        reg_, _ = R.compare({"total": 1, "sha256": {R.INPUTS[0]: "h"}, "failing": {"u": {"class": a_, "evidence": []}}},
+                            {"failures": [{"identity": "u", "class": b_ + " x", "evidence": []}], "by_class": {"x": 1}}, "h")
+        if bool(reg_) != (tb <= ta):
+            _bad.append(f"{a_}->{b_}")
+check("every class transition: backward or same-tier = regression, forward = allowed (132 pairs)", not _bad, ",".join(_bad[:5]))
+
+# trivial-test classification (F10) at unit level
+def _fn(src):
+    return ast.parse(src).body[0]
+for src_, want in (("def test_a(self):\n    self.assertTrue(True)\n", True), ("def test_a(self):\n    self.assertEqual(1, 1)\n", True),
+                   ("def test_a(self):\n    self.assertIs(None, None)\n", True), ("def test_a():\n    pass\n", True),
+                   ("def test_a():\n    'doc only'\n", True), ("def test_a():\n    assert 1\n", True),
+                   ("def test_a():\n    if True:\n        return\n    assert f()\n", True),
+                   ("def test_a(self):\n    self.assertEqual(f(1), 2)\n", False), ("def test_a(self):\n    self.assertTrue(f())\n", False),
+                   ("def test_a(self):\n    self.assertEqual(1, 2)\n", False), ("def test_a():\n    assert 0\n", False),
+                   ("def test_a():\n    if x:\n        return\n    assert f()\n", False), ("def helper():\n    pass\n", False),
+                   ("def test_a(self):\n    self.assertFalse(True)\n", False), ("def test_a(self):\n    self.assertTrue(0)\n", False)):
+    check(f"trivial_test {'True ' if want else 'False'} for {src_.splitlines()[1].strip()[:40]!r}", G.trivial_test(_fn(src_)) == want)
+
+# binding invalidation and loader / command / discover forms (_py_refs unit level)
+RF = lambda src, rel="x.py": G._py_refs(src.encode(), rel)
+for label, src_ in (("with-as", "from m import f\nwith open('x') as f:\n    pass\nf()\n"),
+                    ("for target", "from m import f\nfor f in []:\n    pass\nf()\n"),
+                    ("walrus", "from m import f\nif (f := 1):\n    pass\nf()\n"),
+                    ("except-as", "from m import f\ntry:\n    pass\nexcept E as f:\n    pass\nf()\n"),
+                    ("parameter", "from m import f\ndef g(f):\n    return f\nf()\n"),
+                    ("second import", "from m import f\nfrom n import f\nf()\n"),
+                    ("comprehension target", "from m import f\n[f for f in []]\nf()\n"),
+                    ("def of same name", "from m import f\ndef f():\n    pass\nf()\n"),
+                    ("augmented assignment", "from m import f\nf += 1\nf()\n")):
+    check(f"binding invalidated by {label}", RF(src_)[0] == set(), str(RF(src_)[0]))
+check("plain from-import use is a reference", RF("from m import f\nf()\n")[0] == {("m", "f")})
+check("import M as A; A.f is (M, f)", RF("import pkg.core as A\nA.f()\n")[0] == {("pkg.core", "f")})
+check("from P import m; m.f is (P.m, f)", ("pkg.core", "f") in RF("from pkg import core\ncore.f()\n")[0])
+check("import_module result attribute is (name, attr)",
+      ("pkg.core", "f") in RF("import importlib\nm = importlib.import_module('pkg.core')\nm.f()\n")[0])
+check("SourceFileLoader(...).load_module() attribute binds the path",
+      RF("from importlib.machinery import SourceFileLoader\nm = SourceFileLoader('x', 'tools/a.py').load_module()\nm.g()\n")[2] == {("tools/a.py", "g")})
+check("spec_from_file_location(location=...) keyword binds",
+      RF("import importlib.util as u\ns = u.spec_from_file_location('x', location='a.py')\nm = u.module_from_spec(s)\nm.g\n")[2] == {("a.py", "g")})
+check("discover start_dir= keyword", "tests" in RF("import unittest\nunittest.TestLoader().discover(start_dir='tests')\n")[4])
+check("discover positional", "tests" in RF("import unittest\nunittest.TestLoader().discover('tests')\n")[4])
+check("pytest command in a process call points discovery", "tests" in RF("import subprocess\nsubprocess.run(['python3', '-m', 'pytest', 'tests'])\n")[4])
+check("discover with unrelated keyword does not point discovery", RF("import unittest\nunittest.TestLoader().discover(pattern='tests')\n")[4] == set())
+check("execv: path and argv both count", {"a.sh", "b.sh"} <= RF("import os\nos.execv('a.sh', ['b.sh'])\n")[3])
+check("executable= keyword counts", "c.sh" in RF("import subprocess\nsubprocess.run(['x'], executable='c.sh')\n")[3])
+check("env= keyword does not count", "d.sh" not in RF("import subprocess\nsubprocess.run(['x'], env={'A': 'd.sh'})\n")[3])
+check("__init__ relative re-export resolves in its package",
+      ("pkg.core", "f") in RF("from .core import f\n", "layer1/pkg/__init__.py")[0])
+check("__init__ relative beyond the top is dropped", RF("from ...core import f\n", "layer1/pkg/__init__.py")[0] == set())
+check("module_names of a package __init__ (root is a placement root too)",
+      G.module_names("layer1/pkg/sub/__init__.py") == {"pkg.sub", "sub", "layer1.pkg.sub"})
+check("module_names of a root module", G.module_names("core.py") == {"core"})
+check("shell 'python3 -c' dotted token is a reference",
+      ("pkg.core", "f") in {k for k in G.scan_zero(
+          (lambda d: (build(d, {"run.sh": "python3 -c 'import pkg; pkg.core.f()'\n", "pkg/core.py": "def f():\n    pass\n"}), d)[1])(tempfile.mkdtemp()))["sym"]})
+
+# Seat B rev-6 findings and provenance positives
+check("B-R6-01 loader module object reassigned before the attribute read gives no evidence",
+      RF("from importlib.util import spec_from_file_location, module_from_spec\ns = spec_from_file_location('x', 'pkg/core.py')\n"
+         "m = module_from_spec(s)\nm = object()\nm.f\n")[2] == set())
+check("B-R6-02 local functions named like importlib loaders give no evidence",
+      RF("def spec_from_file_location(a, b):\n    return None\ndef module_from_spec(s):\n    return object()\n"
+         "s = spec_from_file_location('x', 'pkg/core.py')\nm = module_from_spec(s)\nm.f\n")[2] == set())
+check("B-R6-03 local function named run is not a process call",
+      RF("def run(x):\n    pass\nrun('target.sh')\n")[3] == set())
+check("B-R6-03b object with a run method is not a process call",
+      RF("class P:\n    def run(self, x):\n        pass\nP().run('target.sh')\n")[3] == set())
+check("B-R6-04 overwritten command value gives no evidence",
+      RF("import subprocess\np = 'target.sh'\np = 'true'\nsubprocess.run(p)\n")[3] == set())
+check("provenance: from importlib.util import ... binds",
+      RF("from importlib.util import spec_from_file_location, module_from_spec\ns = spec_from_file_location('x', 'pkg/core.py')\n"
+         "m = module_from_spec(s)\nm.f\n")[2] == {("pkg/core.py", "f")})
+check("provenance: from importlib import util binds",
+      RF("from importlib import util\ns = util.spec_from_file_location('x', 'a.py')\nm = util.module_from_spec(s)\nm.g\n")[2] == {("a.py", "g")})
+check("provenance: from subprocess import run is a process call", "t.sh" in RF("from subprocess import run\nrun(['sh', 't.sh'])\n")[3])
+check("provenance: os.system is a process call", "t.sh" in RF("import os\nos.system('sh t.sh')\n")[3])
+check("provenance: runpy.run_path is a process call", "t.py" in RF("import runpy\nrunpy.run_path('t.py')\n")[3])
+check("provenance: loader = unittest.TestLoader(); loader.discover(...)",
+      "tests" in RF("import unittest\nloader = unittest.TestLoader()\nloader.discover('tests')\n")[4])
+check("provenance: unittest.defaultTestLoader.discover", "tests" in RF("import unittest\nunittest.defaultTestLoader.discover('tests')\n")[4])
+check("provenance: a local discover() is not discovery", RF("def discover(x):\n    pass\ndiscover('tests')\n")[4] == set())
+check("single assignment through a variable still binds", "t.sh" in RF("import subprocess\nC = 't.sh'\nsubprocess.run(['sh', C])\n")[3])
+check("variable deleted before the call gives no evidence", RF("import subprocess\nC = 't.sh'\ndel C\nsubprocess.run(['sh', C])\n")[3] == {"sh"})
+
+check("subscripted receivers (items[0].run(...)) are not process calls and do not crash",
+      RF("import subprocess\nitems = [subprocess]\nitems[0].run('t.sh')\nobjs()[1].attr.discover('x')\n")[3:] == (set(), set()))
+
+# runner manifest forms
+def _manifest_case(listed, qual, path="tests/test_m.py", key="tests"):
+    d = tempfile.mkdtemp()
+    build(d, {path: "import unittest\n\n\ndef test_fn():\n    pass\n\n\nclass Base(unittest.TestCase):\n    def helper(self):\n        pass\n\n"
+                    "    def spare(self):\n        pass\n\n\n"
+                    "class CaseT(Base):\n    def setUp(self):\n        pass\n\n    def test_x(self):\n        self.helper()\n\n"
+                    "    def test_y(self):\n        pass\n",
+              "kit/QUALIFIED_TESTS.json": json.dumps({key: listed})})
+    ix = G.scan_zero(d)
+    try:
+        return G.connected(path, qual, None, ix, ix["files"])
+    finally:
+        shutil.rmtree(d)
+check("manifest: listed module-level test function", _manifest_case(["test_m.test_fn"], "test_fn"))
+check("manifest: unlisted module-level test function", not _manifest_case(["test_m.CaseT.test_x"], "test_fn"))
+check("manifest: listed method", _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_x"))
+check("manifest: hook of a class with a listed test", _manifest_case(["test_m.CaseT.test_x"], "CaseT.setUp"))
+check("manifest: class with a listed test", _manifest_case(["test_m.CaseT.test_x"], "CaseT"))
+check("manifest: method of another class not connected", not _manifest_case(["test_m.Other.test_x"], "CaseT.test_x"))
+check("manifest: base TestCase used as base of a listed class", _manifest_case(["test_m.CaseT.test_x"], "Base"))
+check("manifest: nothing listed, nothing runs", not _manifest_case([], "CaseT.test_x"))
+check("manifest: hook of a class whose tests are not listed is not connected", not _manifest_case(["test_m.Other.test_x"], "CaseT.setUp"))
+
+check("manifest: only the listed method of a class runs (test_y unlisted)", not _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_y"))
+check("manifest: base TestCase helper used by a listed subclass test", _manifest_case(["test_m.CaseT.test_x"], "Base.helper"))
+check("manifest: base TestCase helper nobody calls", not _manifest_case(["test_m.CaseT.test_x"], "Base.spare"))
+check("manifest: file under kit/layer1/ maps to its assembled start directory",
+      _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_x", path="kit/layer1/tests/test_m.py"))
+check("manifest: nested start directory (candidate/v42/tests)",
+      _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_x", path="layer1/candidate/v42/tests/test_m.py", key="candidate/v42/tests"))
+check("manifest: a different start directory does not match",
+      not _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_x", path="layer1/candidate/v42/tests/test_m.py", key="tests"))
+
+# module unit walk (first line, line right after a definition)
+_mu = lambda src_: G.enumerate_defs(src_.encode())["<module>"][0]
+check("module unit: first line of the module is covered", _mu("import os\ndef g():\n    return 1\n") != _mu("import sys\ndef g():\n    return 1\n"))
+check("module unit: line right after a definition is covered", _mu("def g():\n    return 1\nX = 2\n") != _mu("def g():\n    return 1\nX = 3\n"))
+check("module unit: a definition's own body is not part of it", _mu("def g():\n    return 1\nX = 2\n") == _mu("def g():\n    return 5\nX = 2\n"))
+
+# golden values computed by hand, not by the code under test
+_src = b"import os\n\n@deco\ndef f():\n    return 1\nX = 2\nif True:\n    def g():\n        pass\nclass C:\n    def m(self):\n        pass\n"
+_skel = b"import os\n\n\x00DEF f\nX = 2\nif True:\n\x00DEF g\n\x00DEF C\n"
+_d = G.enumerate_defs(_src)
+check("golden: module unit = exact bytes outside outermost definitions, with ordered markers",
+      _d["<module>"][0] == hashlib.sha256(_skel).hexdigest())
+check("golden: definition body = exact bytes from the decorator line to the last line",
+      _d["f"][0] == hashlib.sha256(b"@deco\ndef f():\n    return 1\n").hexdigest()
+      and _d["C.m"][0] == hashlib.sha256(b"    def m(self):\n        pass\n").hexdigest()
+      and _d["g"][0] == hashlib.sha256(b"    def g():\n        pass\n").hexdigest())
+check("golden: exactly these units", sorted(_d) == ["<module>", "C", "C.m", "f", "g"])
+check("deleting a subscript or attribute does not crash reference analysis",
+      G._py_refs(b"d = {}\ndel d['k']\nclass A:\n    pass\na = A()\ndel a.x\n", "x.py")[0] == set())
+
+# connectivity edges seen on the real tree
+def _conn(files_, rel_, qual_):
+    d = tempfile.mkdtemp(); build(d, files_); ix = G.scan_zero(d)
+    try:
+        return G.connected(rel_, qual_, None, ix, ix["files"])
+    finally:
+        shutil.rmtree(d)
+_mk = {"Makefile": "check:\n\techo ok\n"}
+check("Makefile connected when a workflow runs make", _conn({**_mk, ".github/workflows/w.yml": "jobs:\n  a:\n    steps:\n      - run: make check\n"}, "Makefile", "<script>"))
+check("Makefile alone is not connected", not _conn(_mk, "Makefile", "<script>"))
+check("Makefile naming make itself does not connect it", not _conn({"Makefile": "check:\n\tmake other\n"}, "Makefile", "<script>"))
+_cls = {"pkg/k.py": "class K:\n    def __init__(self):\n        pass\n\n    def used(self):\n        return 1\n\n    def spare(self):\n        return 2\n\n"
+                    "    def __hidden(self):\n        return 3\n\n\nclass Orphan:\n    def a(self):\n        return self.b()\n\n    def b(self):\n        return 1\n",
+        "main.py": "from pkg.k import K\nprint(K().used())\n"}
+check("constructor of a used class is connected", _conn(_cls, "pkg/k.py", "K.__init__"))
+check("used method of a used class is connected", _conn(_cls, "pkg/k.py", "K.used"))
+check("method nobody calls in a used class is NOT connected", not _conn(_cls, "pkg/k.py", "K.spare"))
+check("private __name method (not a dunder) nobody calls is NOT connected", not _conn(_cls, "pkg/k.py", "K.__hidden"))
+check("method of a class nobody uses is NOT connected, even if its sibling calls it", not _conn(_cls, "pkg/k.py", "Orphan.b"))
+
+# gate classification edges
+rep_ = run(excl=[{"identity": "pkg/core.py::scale", "ruling_id": "HG-3", "ruling_sha256": "a" * 64, "change_sha256": "b" * 64}],
+           rulings={"HG-3": {"sha256": "a" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "c" * 64}})
+check("M12b ruling covers the identity but not the change -> F12",
+      {f["class"][:3].strip() for f in rep_["failures"]} == {"F12"})
+rep_ = run(req_edit=lambda req: [r.update(kind="contract") for r in req if r["path"] == "contracts/meter.schema.json"],
+           mutate=rm("contracts/meter.schema.json"))
+check("contract kind missing -> F8", {f["class"][:3].strip() for f in rep_["failures"]} == {"F8"})
+rep_ = run(mutate=seq(write("x/y/table.bin", "different\n"), rm("data/table.bin")))
+check("artifact absent with a same-name file of other content elsewhere -> F4 (not F6)",
+      {f["class"][:3].strip() for f in rep_["failures"]} == {"F4"})
+rep_ = run(req_edit=lambda req: [r.update(body_sha256="", ambiguous_candidates=["x"]) for r in req if r["qualname"] == "scale"])
+check("ambiguous version detail names the ruling", "version ruling required" in rep_["failures"][0]["detail"])
+rep_ = run(mutate=write("data/table.bin", "older central version\n"),
+           req_edit=lambda req: [r.update(superseded_sha256=[sha("older central version\n")]) for r in req if r["path"] == "data/table.bin"])
+check("artifact carrying a superseded Central version -> F11",
+      [f["class"][:3].strip() for f in rep_["failures"]] == ["F11"])
+rep_ = run(mutate=write("data/table.bin", "tampered at its placement\n"))
+check("artifact wrong at its own placement -> F3 with the file's hash as evidence",
+      [(f["class"][:3].strip(), f["evidence"]) for f in rep_["failures"]]
+      == [("F3", [f"data/table.bin={sha('tampered at its placement' + chr(10))}"])])
+rep_ = run(mutate=edit("main.py", SCALE_CALL, NO_SCALE))
+check("F7 evidence is placed path = authorized body hash",
+      rep_["failures"][0]["evidence"] == [f"pkg/core.py={G.sha(b'def scale(x, k):' + chr(10).encode() + b'    return x * k' + chr(10).encode())}"])
+rep_ = run(mutate=seq(lambda root: os.chmod(os.path.join(root, "tools/run.sh"), 0o644), write("Makefile", "check:\n\tpython3 -m pytest tests/test_core.py\n")))
+check("unreferenced script that also lost its exec bit -> exactly F3 (no second class)",
+      sorted(f["class"][:3].strip() for f in rep_["failures"]) == ["F3"], str([f["class"][:3] for f in rep_["failures"]]))
+
+# ratchet end to end on fixture trees (exit codes; governing inputs from the trusted copy)
+def _trusted(break_first=None):
+    t = tempfile.mkdtemp(); build(t, FILES)
+    os.makedirs(os.path.join(t, "kit/migration"))
+    for f in ("migration_gate.py", "gate_ratchet.py", "register.py", "test_migration_gate.py"):
+        shutil.copy(os.path.join(HERE, f), os.path.join(t, "kit/migration", f))
+    json.dump({"required": required(t)}, open(os.path.join(t, "kit/migration/REQUIRED_CENTRAL_488bbf9.json"), "w"))
+    open(os.path.join(t, "kit/migration/EXCLUSIONS.json"), "w").write("[]\n")
+    open(os.path.join(t, "kit/migration/RULINGS.json"), "w").write("{}\n")
+    open(os.path.join(t, "kit/migration/REGISTER_REPORT_488bbf9.json"), "w").write("{}\n")
+    if break_first:
+        break_first(t)
+    RT = load(f"rt_{os.path.basename(t)}", os.path.join(t, "kit/migration/gate_ratchet.py"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = RT.main(["--write-baseline"])
+    return t, RT, rc
+
+
+def _cand(t, mutate=None):
+    c = tempfile.mkdtemp(); shutil.rmtree(c); shutil.copytree(t, c, symlinks=True)
+    if mutate:
+        mutate(c)
+    return c
+
+
+def jedit(rel, fn):
+    """Read the JSON first, then write: never truncate before reading."""
+    def f(root):
+        p_ = os.path.join(root, rel); d_ = json.load(open(p_)); open(p_, "w").write(json.dumps(fn(d_)))
+    return f
+
+
+def _main(RT, argv):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = RT.main(argv)
+    return rc, buf.getvalue()
+
+
+_t, _RT, _rc = _trusted()
+check("E0 SELF --write-baseline succeeds on the trusted tree", _rc == 0)
+for label, mut, want, needle in (
+        ("E1 unchanged candidate on a main with 0 defects (nothing left to lower)", None, 0, "RATCHET: PASS"),
+        ("E2 function deleted", edit("pkg/core.py", OLD_SCALE, ""), 1, "RATCHET: FAIL"),
+        ("E3 exec bit removed", lambda c: os.chmod(os.path.join(c, "tools/run.sh"), 0o644), 1, "RATCHET: FAIL"),
+        ("E4 ruling + code (MIXED)", seq(write("kit/migration/RULINGS.json", '{"HG": {}}\n'), write("layer1/z.py", "z = 1\n")), 1, "MIXED"),
+        ("E5 ruling only (RULING)", write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), 0, "ruling HG-9: added"),
+        ("E6 exclusion only (RULING)", write("kit/migration/EXCLUSIONS.json", '[{"identity": "q"}]\n'), 0, "exclusion added"),
+        ("E8 baseline-only change is a RULING PR (listed, no crash)",
+         jedit("kit/migration/GATE_BASELINE.json", lambda d: {**d, "total": 7}), 0, "baseline total 0 → 7"),
+        ("E9 baseline + code is MIXED (no crash)",
+         seq(jedit("kit/migration/GATE_BASELINE.json", lambda d: {**d, "total": 7}), write("layer1/z.py", "z = 1\n")), 1, "MIXED"),
+        ("E10 required-set-only change is listed",
+         jedit("kit/migration/REQUIRED_CENTRAL_488bbf9.json", lambda d: {"required": d["required"][1:]}), 0, "required set: +0 −1"),
+        ("E11 malformed rulings JSON is reported, not fatal", write("kit/migration/RULINGS.json", "{not json"), 0, "unreadable JSON"),
+        ("E12 rulings of the wrong type are reported, not fatal", write("kit/migration/RULINGS.json", "[1, 2]"), 0, "malformed RULINGS.json"),
+        ("E7 benign new file on a main with 0 defects", write("layer1/new_tool.py", "def zz():\n    return 1\n"), 0, "RATCHET: PASS")):
+    c = _cand(_t, mut)
+    rc, out = _main(_RT, ["--repo", c])
+    check(f"ratchet end-to-end: {label} -> exit {want}", rc == want and needle in out, f"exit {rc}")
+    shutil.rmtree(c)
+c = _cand(_t)
+rc, out = _main(_RT, ["--repo", c, "--write-baseline"])
+check("ratchet refuses to write a baseline from a candidate (exit 2)", rc == 2 and "refusing" in out)
+rc, out = _main(_RT, ["--repo", c, "--changed", os.devnull])
+check("supplied changed list that omits nothing is not reported", rc == 0 and "omits" not in out)
+build(c, {"layer1/q.py": "q = 1\n"})
+rc, out = _main(_RT, ["--repo", c, "--changed", os.devnull])
+check("supplied changed list that omits a change is reported and ignored", rc == 0 and "omits 1 changed file" in out)
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _trusted(break_first=rm("data/table.bin"))
+c = _cand(_t, write("data/table.bin", FILES["data/table.bin"]))
+rc, out = _main(_RT, ["--repo", c])
+check("ratchet end-to-end: improvement lowers the count (exit 0, 'lowered by 1')", rc == 0 and "lowered by 1" in out)
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _trusted(break_first=write("kit/migration/REQUIRED_CENTRAL_488bbf9.json", '{"required": []}'))
+check("ratchet: gate that cannot run -> exit 2", _rc == 2)
+shutil.rmtree(_t)
+
+# ---------------------------------------------------------------- register (B-R2-09/11/12/14)
+def gitrun(repo, *a, date=None):
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+           "GIT_COMMITTER_EMAIL": "t@t"}
+    if date:
+        env.update(GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+    return subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True, env=env).stdout
+
+
+def nested_zip(depth, name, data):
+    """Deterministic bytes: fixed member timestamp, so identical inputs give identical archives."""
+    for i in range(depth):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            z.writestr(zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0)), data)
+        data, name = b.getvalue(), f"level{i}.zip"
+    return data
+
+
+_g = tempfile.mkdtemp(); _out = tempfile.mkdtemp()
+try:
+    gitrun(_g, "init", "-q", "-b", "main")
+    build(_g, {"m.py": "def f():\n    return 1\n", "doc.md": "v1\n", "c.cpython-312.pyc": b"\x00",
+               "deep.zip": nested_zip(10, "deepmod.py", "def deep():\n    return 10\n"),
+               "x.schema.json": "{}\n", "api_contract.txt": "c\n", "bad.zip": b"PK\x03\x04 not really a zip",
+               "dup1.zip": nested_zip(1, "zipped.sh", "echo zipped\n"), "dup2.zip": nested_zip(1, "zipped.sh", "echo zipped\n"),
+               "tie.md": "t\n", "plain.sh": "echo plain\n", "broken.py": "def (:\n", "kinds.py": "class C:\n    pass\n"})
+    os.chmod(os.path.join(_g, "plain.sh"), 0o755)
+    build(_g, {"source/tie.txt": "s\n", "payload/tie.txt": "s\n"})
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c1", date="2026-01-02T00:00:00")
+    build(_g, {"m.py": "def f():\n    return 2\n", "crlf.py": b"def g():\r\n    return 3\r\n"})
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c2 newer by ancestry, OLDER timestamp", date="2026-01-01T00:00:00")
+    gitrun(_g, "checkout", "-qb", "side", "HEAD~1")
+    build(_g, {"doc.md": "side\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "side", date="2026-01-03T00:00:00")
+    gitrun(_g, "checkout", "-q", "main")
+    build(_g, {"doc.md": "main\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c3", date="2026-01-04T00:00:00")
+    build(_g, {"rev.py": "def r():\n    return 'A'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rA", date="2026-01-04T01:00:00")
+    build(_g, {"rev.py": "def r():\n    return 'B'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rB", date="2026-01-04T02:00:00")
+    build(_g, {"rev.py": "def r():\n    return 'A'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rA again", date="2026-01-04T03:00:00")
+    gitrun(_g, "checkout", "-qb", "feature")
+    build(_g, {"merged.py": "def mg():\n    return 'feature'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "feat", date="2026-01-04T04:00:00")
+    gitrun(_g, "checkout", "-q", "main")
+    build(_g, {"other_main.txt": "o\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "main work", date="2026-01-04T05:00:00")
+    gitrun(_g, "merge", "-q", "--no-ff", "-m", "merge feature", "feature", date="2026-01-04T06:00:00")
+    build(_g, {"merged.py": "def mg():\n    return 'after merge'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "post", date="2026-01-04T07:00:00")
+    os.remove(os.path.join(_g, "dup1.zip")); build(_g, {"dup3.zip": nested_zip(1, "zipped.sh", "echo zipped\n")})
+    # git blob order and SHA-256 order disagree for these two contents, so an unsorted candidate list is visible
+    build(_g, {"source/amb.txt": "version x12\n", "payload/amb.txt": "version y12\n"})
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "memo + ambiguous", date="2026-01-04T08:00:00")
+    build(_g, {"gone.md": "temporary\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c4", date="2026-01-05T00:00:00")
+    os.remove(os.path.join(_g, "gone.md")); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c5", date="2026-01-06T00:00:00")
+    csvp = os.path.join(_out, "files.csv")
+    open(csvp, "w").write("path,stage\nm.py,03 Test stage\nsource/tie.txt,07 Zed\npayload/tie.txt,05 Alpha\n")
+    with contextlib.redirect_stdout(io.StringIO()):
+        REG.main(_g, csvp, _out)
+    reg = {r["identity"]: r for r in json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))["required"]}
+    f = reg.get("m.py::f", {})
+    check("B-R2-09 version chosen by ancestry, not timestamp", f.get("body_sha256") == G.sha(b"def f():\n    return 2\n"))
+    check("B-R2-09 diverged branches with different versions are AMBIGUOUS (fail-closed)",
+          reg.get("doc.md::<artifact>", {}).get("body_sha256") == "" and len(reg["doc.md::<artifact>"]["ambiguous_candidates"]) == 2)
+    check("B-R2-11 ZIP nested 10 deep is opened", "deepmod.py::deep" in reg)
+    check("B-R2-12 artifacts are required units", reg.get("doc.md::<artifact>", {}).get("artifact") is True)
+    check("compiled bytecode excluded by rule", not any(k.startswith("c.cpython") for k in reg))
+    check("B-R2-14 exact bytes (CRLF kept)", reg.get("crlf.py::g", {}).get("body_sha256") == G.sha(b"def g():\r\n    return 3\r\n"))
+    check("B-R2-13 owner bound from the stage map", f.get("owner") == "03 Test stage")
+    rep_r = json.load(open(os.path.join(_out, "REGISTER_REPORT_488bbf9.json")))
+    check("register: git mode 100755 tree file is executable", reg.get("plain.sh::<script>", {}).get("executable") is True)
+    check("register: non-executable tree file is not", reg.get("m.py::f", {}).get("executable") in (False, None)
+          and reg.get("doc.md::<artifact>", {}).get("executable") is not True)
+    check("register: ZIP member (no git mode) is never marked executable", reg.get("zipped.sh::<script>", {}).get("executable") is False)
+    check("register: schema / contract kinds by name", reg.get("x.schema.json::<artifact>", {}).get("kind") == "schema"
+          and reg.get("api_contract.txt::<artifact>", {}).get("kind") == "contract")
+    check("register: unreadable archive reported, run continues", rep_r["summary"]["archives_unreadable"] == 1 and "m.py::f" in reg)
+    check("register: identical archives opened once, every name recorded (dup1, dup2, dup3)",
+          any(sorted(v["seen_as"]) == ["dup1.zip", "dup2.zip", "dup3.zip"] for v in rep_r["archives"].values()))
+    check("register: file seen only in history is owned 'history-only' and still required",
+          reg.get("gone.md::<artifact>", {}).get("owner") == "history-only")
+    check("register: compiled bytecode counted in the exclusion summary",
+          rep_r["summary"]["excluded_by_rule"].get("compiled bytecode (*.pyc, __pycache__/)") == 1)
+    check("register: one identity from two wrapper copies, stages tied 1-1 -> lowest stage name",
+          reg.get("tie.txt::<artifact>", {}).get("owner") == "05 Alpha", str(reg.get("tie.txt::<artifact>", {}).get("owner")))
+    check("register: reverted version A -> B -> A: A is authoritative, B superseded",
+          reg.get("rev.py::r", {}).get("body_sha256") == G.sha(b"def r():\n    return 'A'\n")
+          and reg["rev.py::r"].get("superseded_sha256") == [G.sha(b"def r():\n    return 'B'\n")])
+    check("register: superseded list holds the older version", reg["m.py::f"].get("superseded_sha256") == [G.sha(b"def f():\n    return 1\n")])
+    check("register: version count", reg["m.py::f"].get("versions") == 2)
+    check("register: unparsable module is an artifact unit", reg.get("broken.py::<unparsed module>", {}).get("artifact") is True)
+    check("register: kinds def / class / module", reg["m.py::f"]["kind"] == "def" and reg["kinds.py::C"]["kind"] == "class"
+          and reg["kinds.py::<module>"]["kind"] == "module")
+    check("register: central_location of a tree file is its path", reg["m.py::f"].get("central_location") == "m.py")
+    check("register: archives counted once each (10 nested + 1 unreadable + 1 duplicated pair)",
+          rep_r["summary"]["archives_distinct"] == 12, str(rep_r["summary"]["archives_distinct"]))
+    check("register: single-origin paths are not reported as multi-origin", "m.py" not in rep_r["path_map_multi_origin"])
+    _raw = json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))
+    check("register file: header + required list, count matches",
+          _raw["count"] == len(_raw["required"]) == _raw["summary"]["required"] and set(_raw) >= {"source", "hash", "version_rule", "generator"})
+    check("register: wrapper paths canonicalised", REG.canonical("branch_snapshots/x/source/tools/a.py") == "tools/a.py"
+          and REG.canonical("uncommitted_q/repo/a.py") == "a.py" and REG.canonical(".\\tools\\a.py") == "tools/a.py"
+          and REG.canonical("tools/a.py") == "tools/a.py")
+    check("register: across a merge commit the post-merge version is authoritative",
+          reg.get("merged.py::mg", {}).get("body_sha256") == G.sha(b"def mg():\n    return 'after merge'\n")
+          and reg["merged.py::mg"].get("superseded_sha256") == [G.sha(b"def mg():\n    return 'feature'\n")])
+    check("register: identical archive met again at HEAD under a new name still yields its units at HEAD",
+          reg.get("zipped.sh::<script>", {}).get("owner") == "99 Unplaced")
+    _amb = reg.get("amb.txt::<artifact>", {})
+    _first = "source/amb.txt" if sha("version x12\n") < sha("version y12\n") else "payload/amb.txt"
+    check("register: ambiguous unit at different paths -> its location is the first candidate's",
+          _amb.get("body_sha256") == "" and _amb.get("central_location") == _first
+          and _amb.get("ambiguous_candidates") == sorted([sha("version x12\n"), sha("version y12\n")]), str(_amb.get("central_location")))
+    _raw2 = json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))
+    _amb_ids = sorted(i for i, r_ in reg.items() if r_.get("body_sha256") == "")
+    check("register: summary and report list exactly the ambiguous records",
+          _raw2["summary"]["ambiguous"] == len(_amb_ids) == len(rep_r["ambiguous"]) > 0
+          and sorted(a_["identity"] for a_ in rep_r["ambiguous"]) == _amb_ids)
+    check("register report: each ambiguous candidate carries its locations",
+          all(set(c_) == {"frontier_commits", "at_central_head", "locations"} and c_["locations"]
+              for a_ in rep_r["ambiguous"] for c_ in a_["candidates"].values()))
+    _raw2 = json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))
+    _recs = _raw2["required"]
+    check("register file: header keys written in sorted order, required list last",
+          [k for k in _raw2 if k != "required"] == sorted(k for k in _raw2 if k != "required") and list(_raw2)[-1] == "required")
+    _v1, _v2 = G.sha(b"def f():\n    return 1\n"), G.sha(b"def f():\n    return 2\n")
+    check("golden: complete record of a normal unit (every field)", {k: v for k, v in reg["m.py::f"].items()} == {
+        "identity": "m.py::f", "path": "m.py", "qualname": "f", "kind": "def", "owner": "03 Test stage", "artifact": False,
+        "versions": 2, "central_location": "m.py", "body_sha256": _v2, "superseded_sha256": [_v1], "executable": False},
+        json.dumps(reg["m.py::f"])[:200])
+    _a = reg["doc.md::<artifact>"]
+    check("golden: complete record of an ambiguous unit (every field)", set(_a) == {
+        "identity", "path", "qualname", "kind", "owner", "artifact", "versions", "central_location", "body_sha256",
+        "superseded_sha256", "ambiguous_candidates", "detail"} and _a["body_sha256"] == "" and _a["superseded_sha256"] == []
+        and _a["ambiguous_candidates"] == sorted([sha("side\n"), sha("main\n")]) and _a["versions"] == 3
+        and "Human Gate version ruling required" in _a["detail"], json.dumps(_a)[:200])
+    check("register file: every record's keys are written in sorted order", _recs and all(list(r) == sorted(r) for r in _recs))
+    check("register: canonical path reached from several originals is reported",
+          sorted(rep_r["path_map_multi_origin"].get("tie.txt", [])) == ["payload/tie.txt", "source/tie.txt"])
+    outs = []
+    for seed in ("1", "2"):
+        o = tempfile.mkdtemp()
+        subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "register.py"), _g, csvp, o], check=True,
+                       capture_output=True, env={**os.environ, "PYTHONHASHSEED": seed})
+        outs.append(tuple(open(os.path.join(o, n), "rb").read() for n in ("REQUIRED_CENTRAL_488bbf9.json", "REGISTER_REPORT_488bbf9.json")))
+        shutil.rmtree(o)
+    check("register output is byte-identical across hash seeds", outs[0] == outs[1])
+finally:
+    shutil.rmtree(_g); shutil.rmtree(_out)
+
+
+# ---- rev 8 -------------------------------------------------------------------------------------------------------
+import signal as _signal
+
+
+def _alarm(sec):
+    def h(*_):
+        raise TimeoutError("took too long")
+    _signal.signal(_signal.SIGALRM, h); _signal.alarm(sec)
+
+
+# R8-01 (Sourcery, CONFIRMED): judged against CURRENT main, not the PR-01 snapshot
+_t, _RT, _rc = _trusted(break_first=rm("data/table.bin"))          # recorded baseline: 1 defect
+build(_t, {"data/table.bin": FILES["data/table.bin"]})             # a later PR fixed it on main; baseline not rewritten
+c = _cand(_t, rm("data/table.bin"))                                 # this PR undoes that progress
+rc, out = _main(_RT, ["--repo", c])
+check("R8-01 PR that undoes progress already merged on main FAILS (live main, not the stored baseline)",
+      rc == 1 and "current main 0" in out and "RATCHET: FAIL" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t)
+rc, out = _main(_RT, ["--repo", c])
+check("R8-01 the same tree unchanged against that main passes (0 defects)", rc == 0 and "RATCHET: PASS" in out, f"exit {rc}")
+shutil.rmtree(c); shutil.rmtree(_t)
+
+# R8-11 (found by the rev 8 impact run): the human-readable verdict lines must be printed, not only the exit code
+_t, _RT, _rc = _trusted()
+for label, mut, want_rc, want_lines in (
+        ("E2 function deleted", edit("pkg/core.py", OLD_SCALE, ""), 1,
+         ["REGRESSION: 2 requirement(s) satisfied at baseline now fail", "REGRESSION: total defects rose from 0 to 2", "RATCHET: FAIL"]),
+        ("E4 ruling + code", seq(write("kit/migration/RULINGS.json", '{"HG": {}}\n'), write("layer1/z.py", "z = 1\n")), 1,
+         ["MODE: MIXED", "RATCHET: FAIL — governing inputs changed together with other files"]),
+        ("E5 ruling only", write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), 0,
+         ["MODE: RULING", "CHANGED kit/migration/RULINGS.json", "RATCHET: RULING PR — nothing evaluated"])):
+    c = _cand(_t, mut)
+    rc, out = _main(_RT, ["--repo", c])
+    lines_ = out.splitlines()
+    check(f"R8-11 {label}: exit {want_rc} and every verdict line printed",
+          rc == want_rc and all(any(l.startswith(w) for l in lines_) for w in want_lines), f"exit {rc}: {out[-300:]}")
+    shutil.rmtree(c)
+shutil.rmtree(_t)
+
+# R8-02 (Human Gate requirement): while defects remain, every PR must lower the count
+_t, _RT, _rc = _trusted(break_first=rm("data/table.bin"))
+c = _cand(_t)
+rc, out = _main(_RT, ["--repo", c])
+check("R8-02 no change while defects remain FAILS (no migration progress)", rc == 1 and "no migration progress" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, write("layer1/new_tool.py", "def zz():\n    return 1\n"))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-02 a non-migration change while defects remain FAILS", rc == 1 and "no migration progress" in out, f"exit {rc}")
+shutil.rmtree(c)
+
+# R8-03 (Sourcery, CONFIRMED): a ruling PR carries its own SLIM checksum lines and is still a RULING PR
+SUMS_REL = "kit/SLIM_SHA256SUMS.txt"
+def _sums(lines):
+    return write(SUMS_REL, "".join(l + "\n" for l in lines))
+L_RUL = "0" * 64 + "  kit/migration/RULINGS.json"
+L_OTHER = "1" * 64 + "  layer1/other.py"
+_sums([L_RUL, L_OTHER])(_t)
+c = _cand(_t, seq(write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), _sums(["2" * 64 + "  kit/migration/RULINGS.json", L_OTHER])))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-03 ruling + its SLIM sums line -> RULING (exit 0)", rc == 0 and "MODE: RULING" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, seq(write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), _sums(["2" * 64 + "  kit/migration/RULINGS.json", "3" * 64 + "  layer1/other.py"])))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-03 ruling + a sums line for a NON-governing file -> MIXED", rc == 1 and "MIXED" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, _sums([L_RUL, "3" * 64 + "  layer1/other.py"]))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-03 sums change alone for a non-governing file is NORMAL (judged by the gate)", "MODE: NORMAL" in out, out[:80])
+shutil.rmtree(c)
+c = _cand(_t, _sums(["9" * 64 + "  kit/migration/RULINGS.json", L_OTHER]))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-03 a governing sums line changed alone is a RULING PR (listed for the Human Gate)", rc == 0 and "MODE: RULING" in out, f"exit {rc}")
+shutil.rmtree(c); shutil.rmtree(_t)
+
+# R8-04 (Sourcery, CONFIRMED): special files in the candidate cannot hang or kill the trusted job
+_t, _RT, _rc = _trusted()
+for label, mk in (("symlink to /dev/zero", lambda c: os.symlink("/dev/zero", os.path.join(c, "layer1/zero.py"))),
+                  ("symlink to /dev/zero as a scanned text file", lambda c: os.symlink("/dev/zero", os.path.join(c, "Makefile.txt"))),
+                  ("FIFO", lambda c: os.mkfifo(os.path.join(c, "layer1/pipe.py"))),
+                  ("symlink placed over a required file", lambda c: (os.remove(os.path.join(c, "pkg/core.py")),
+                                                                    os.symlink("/dev/zero", os.path.join(c, "pkg/core.py"))))):
+    c = _cand(_t); os.makedirs(os.path.join(c, "layer1"), exist_ok=True); mk(c)
+    try:
+        _alarm(60)
+        rc, out = _main(_RT, ["--repo", c])
+        _signal.alarm(0)
+        check(f"R8-04 {label}: ratchet completes with a verdict (exit 0/1, no hang)", rc in (0, 1) and "RATCHET:" in out, f"exit {rc}")
+    except TimeoutError:
+        check(f"R8-04 {label}: ratchet completes with a verdict (exit 0/1, no hang)", False, "hung > 60 s")
+    shutil.rmtree(c)
+c = _cand(_t, lambda c: (os.remove(os.path.join(c, "pkg/core.py")), os.symlink("/dev/zero", os.path.join(c, "pkg/core.py"))))
+rc, out = _main(_RT, ["--repo", c])
+check("R8-04 a required file replaced by a symlink FAILS (not counted as placed)", rc == 1 and "RATCHET: FAIL" in out, f"exit {rc}")
+shutil.rmtree(c); shutil.rmtree(_t)
+big = tempfile.mkdtemp(); p_ = os.path.join(big, "x.bin")
+with open(p_, "wb") as fh:
+    fh.truncate(G.MAX_UNIT_BYTES + 1)
+check("R8-04 a file over the size bound is not read whole", G.read_bounded(p_, G.MAX_UNIT_BYTES) is None)
+check("R8-04 a file at the bound is read", G.read_bounded(p_, G.MAX_UNIT_BYTES + 1) is not None)
+shutil.rmtree(big)
+_probe2 = ("import resource, sys; resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30)); sys.path.insert(0, sys.argv[1]);"
+           "import migration_gate as G; G.MAX_UNIT_BYTES = 4 << 30; open(sys.argv[2], 'w').write('x = 1\\n');"
+           "print(G.read_bounded(sys.argv[2], G.MAX_UNIT_BYTES) == b'x = 1\\n')")
+_tf = tempfile.mktemp(suffix=".py")
+r_ = subprocess.run([sys.executable, "-I", "-B", "-c", _probe2, HERE, _tf], capture_output=True, text=True, timeout=60)
+check("R8-04 a bound far above available memory does not reserve memory for a small file (1 GB cap, 4 GB bound)",
+      r_.stdout.strip() == "True", (r_.stdout + r_.stderr)[-160:])
+os.path.exists(_tf) and os.remove(_tf)
+lk = tempfile.mkdtemp(); os.symlink("/dev/zero", os.path.join(lk, "z.py"))
+_probe = ("import resource, sys; resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30)); sys.path.insert(0, sys.argv[1]);"
+          "import migration_gate as G; print(G.units(sys.argv[2]) == ({}, b''))")
+try:
+    r_ = subprocess.run([sys.executable, "-I", "-B", "-c", _probe, HERE, os.path.join(lk, "z.py")], capture_output=True, text=True, timeout=30)
+    check("R8-04 units() of a symlink to /dev/zero returns nothing, at once (2 GB cap, 30 s)", r_.stdout.strip() == "True",
+          (r_.stdout + r_.stderr)[-160:])
+except subprocess.TimeoutExpired:
+    check("R8-04 units() of a symlink to /dev/zero returns nothing, at once (2 GB cap, 30 s)", False, "timed out")
+shutil.rmtree(lk)
+_t, _RT, _rc = _trusted()
+c = _cand(_t, lambda c: os.symlink("does/not/exist", os.path.join(c, "dangling.py")))
+_RT.TRUSTED_ROOT, _keep = _t, _RT.TRUSTED_ROOT
+try:
+    ok_ = "dangling.py" in _RT.changed_files(c)
+except OSError as e:
+    ok_ = False
+check("R8-04 a dangling symlink in the candidate is a change, not a crash", ok_)
+_RT.TRUSTED_ROOT = _keep
+rc, out = _main(_RT, ["--repo", c])
+check("R8-04 ...and the ratchet still gives a verdict", rc in (0, 1) and "RATCHET:" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, lambda c: (os.remove(os.path.join(c, "pkg/core.py")), os.symlink("does/not/exist", os.path.join(c, "pkg/core.py"))))
+_RT.TRUSTED_ROOT, _keep = _t, _RT.TRUSTED_ROOT
+try:
+    ok_ = "pkg/core.py" in _RT.changed_files(c)
+except OSError:
+    ok_ = False
+_RT.TRUSTED_ROOT = _keep
+check("R8-04 a tracked file replaced by a dangling symlink is a change, not a crash (identity never follows links)", ok_)
+rc, out = _main(_RT, ["--repo", c])
+check("R8-04 ...and that PR FAILS with a verdict", rc == 1 and "RATCHET: FAIL" in out, f"exit {rc}")
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _trusted()
+c = _cand(_t); os.makedirs(os.path.join(c, "kit/same")); shutil.copy(os.path.join(c, "pkg/core.py"), os.path.join(c, "kit/same/core.py"))
+os.remove(os.path.join(c, "pkg/core.py")); os.symlink(os.path.join(c, "kit/same/core.py"), os.path.join(c, "pkg/core.py"))
+_RT.TRUSTED_ROOT, _keep = _t, _RT.TRUSTED_ROOT
+check("R8-04 a file replaced by a symlink to identical bytes is a CHANGE (link identity, not target bytes)",
+      "pkg/core.py" in _RT.changed_files(c), str(_RT.changed_files(c)))
+_RT.TRUSTED_ROOT = _keep
+shutil.rmtree(c); shutil.rmtree(_t)
+
+# R8-05: conflicting version rulings and malformed inputs are refused, never decided by order
+_req = [{"identity": "pkg/core.py::scale", "path": "pkg/core.py", "qualname": "scale", "kind": "def", "owner": "o",
+         "artifact": False, "body_sha256": "", "versions": 2, "central_location": "x", "superseded_sha256": []}]
+_req = [{**r, **{k: r.get(k) for k in G.REQ_KEYS}} for r in _req]
+for label, rul, exc in (("conflicting version rulings", {"HG-1": {"versions": {"a::b": "1" * 64}}, "HG-2": {"versions": {"a::b": "2" * 64}}}, []),
+                        ("rulings not an object", [1], []), ("versions not an object", {"HG-1": {"versions": [1]}}, []),
+                        ("exclusions not a list", {}, {"a": 1}), ("exclusion without a string identity", {}, [{"identity": 3}])):
+    try:
+        _e = tempfile.mkdtemp(); G.gate(_req, exc, rul, _e); ok = False
+    except ValueError:
+        ok = True
+    except Exception as e:
+        ok = False
+    check(f"R8-05 {label} -> ValueError (INVALID INPUT, exit 2)", ok)
+try:
+    G.gate([{**_req[0]}], [], {"HG-1": {"versions": {"a::b": "1" * 64}}, "HG-2": {"versions": {"a::b": "1" * 64}}}, tempfile.mkdtemp())
+    check("R8-05 two rulings that agree are accepted", True)
+except Exception as e:
+    check("R8-05 two rulings that agree are accepted", False, repr(e))
+try:
+    G.validate_required([{**_req[0], "identity": 7}]); ok = False
+except ValueError:
+    ok = True
+check("R8-05 non-string identity in the required set -> ValueError", ok)
+
+# R8-06 (Sourcery, CONFIRMED): canonical() keeps dotfiles; only a literal ./ prefix is stripped
+for raw, want in ((".github/workflows/v.yml", ".github/workflows/v.yml"), (".gitignore", ".gitignore"),
+                  ("./a.py", "a.py"), ("././.gitignore", ".gitignore"), ("source/.github/x.yml", ".github/x.yml"),
+                  ("..hidden", "..hidden"), (".\\win\\p.py", "win/p.py")):
+    check(f"R8-06 canonical({raw!r}) == {want!r}", REG.canonical(raw) == want, REG.canonical(raw))
+
+# R8-07: ./ command paths name the same file
+_t = tempfile.mkdtemp(); build(_t, {"tools/run.sh": "echo hi\n", "Makefile": "check:\n\t./tools/run.sh\n"})
+os.chmod(os.path.join(_t, "tools/run.sh"), 0o755)
+ix_ = G.scan_zero(_t)
+check("R8-07 './tools/run.sh' in a command connects tools/run.sh", "Makefile" in ix_["exec"].get("tools/run.sh", set()))
+build(_t, {"call.py": "import subprocess\nsubprocess.run(['./tools/run.sh'])\n"})
+ix_ = G.scan_zero(_t)
+check("R8-07 Python subprocess.run(['./tools/run.sh']) connects tools/run.sh", "call.py" in ix_["exec"].get("tools/run.sh", set()),
+      str({k: v for k, v in ix_["exec"].items() if "run.sh" in k}))
+shutil.rmtree(_t)
+
+# R8-08..10: register — per-occurrence mode, superseded unparsed versions, shallow clone refused
+_g = tempfile.mkdtemp(); _out = tempfile.mkdtemp()
+try:
+    gitrun(_g, "init", "-q", "-b", "main")
+    build(_g, {"fix.py": "def (:\n", "onlybroken.py": "def (:\n", "flip.sh": "echo flip\n", "keep.sh": "echo keep\n",
+               "flop.sh": "echo flop\n"})
+    os.chmod(os.path.join(_g, "flip.sh"), 0o755); os.chmod(os.path.join(_g, "keep.sh"), 0o755)
+    os.chmod(os.path.join(_g, "flop.sh"), 0o644)                    # build() makes .sh files 755; flop starts 644
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "broken first", date="2026-02-01T00:00:00")
+    build(_g, {"fix.py": "def fixed():\n    return 1\n"}); os.chmod(os.path.join(_g, "flip.sh"), 0o644)
+    os.chmod(os.path.join(_g, "flop.sh"), 0o755)
+    gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "fixed; flip loses its bit", date="2026-02-02T00:00:00")
+    csvp = os.path.join(_out, "files.csv"); open(csvp, "w").write("path,stage\n")
+    with contextlib.redirect_stdout(io.StringIO()):
+        REG.main(_g, csvp, _out)
+    reg = {r["identity"]: r for r in json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))["required"]}
+    rep_r = json.load(open(os.path.join(_out, "REGISTER_REPORT_488bbf9.json")))
+    _modes = sorted({l.split()[0] + " " + l.split("\t")[1] for c_ in gitrun(_g, "rev-list", "--all").split()
+                     for l in gitrun(_g, "ls-tree", "-r", c_).splitlines() if l.endswith(("flip.sh", "flop.sh"))})
+    check("R8-08 fixture really holds both modes for flip.sh and flop.sh", _modes ==
+          ["100644 flip.sh", "100644 flop.sh", "100755 flip.sh", "100755 flop.sh"], str(_modes))
+    check("R8-08 same blob 100755 then 100644: mode per occurrence -> not required executable",
+          reg.get("flip.sh::<script>", {}).get("executable") is False, str(reg.get("flip.sh::<script>")))
+    check("R8-08 same blob 100644 then 100755: not required executable either (order does not decide)",
+          reg.get("flop.sh::<script>", {}).get("executable") is False, str(reg.get("flop.sh::<script>")))
+    check("R8-08 a blob 100755 in every commit stays executable", reg.get("keep.sh::<script>", {}).get("executable") is True)
+    check("R8-09 a broken historical version of a file that later parses is NOT a required unit",
+          "fix.py::<unparsed module>" not in reg and "fix.py::fixed" in reg)
+    check("R8-09 ...it is listed in the report", [r["path"] for r in rep_r["superseded_unparsed_versions"]] == ["fix.py"]
+          and rep_r["summary"]["superseded_unparsed_versions"] == 1)
+    check("R8-09 a file that never parses is still required as a file", reg.get("onlybroken.py::<unparsed module>", {}).get("artifact") is True)
+    check("R8-10 no temporary output files are left behind", sorted(os.listdir(_out)) ==
+          ["REGISTER_REPORT_488bbf9.json", "REQUIRED_CENTRAL_488bbf9.json", "files.csv"], str(sorted(os.listdir(_out))))
+    sh = tempfile.mkdtemp(); shutil.rmtree(sh)
+    subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + _g, sh], check=True, capture_output=True)
+    o2 = tempfile.mkdtemp()
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            REG.main(sh, csvp, o2)
+        ok = False
+    except SystemExit as e:
+        ok = "shallow" in str(e)
+    check("R8-10 a shallow clone is refused", ok)
+    check("R8-10 ...and writes nothing", os.listdir(o2) == [])
+    shutil.rmtree(sh); shutil.rmtree(o2)
+finally:
+    shutil.rmtree(_g); shutil.rmtree(_out)
+
+n, bad = len(results), results.count(False)
+print(f"{n - bad}/{n} self-tests passed")
+sys.exit(1 if bad else 0)

@@ -1,0 +1,315 @@
+"""Migration gate ratchet (PR-01 rev 3; Seat B B-R2-04/07/08/15 built in).
+
+The governing inputs are taken ONLY from the directory this script runs from (the TRUSTED revision; in CI the base
+branch checkout, see .github/workflows/migration-gate-trusted.yml): the gate code, REQUIRED_CENTRAL_488bbf9.json,
+EXCLUSIONS.json, RULINGS.json and GATE_BASELINE.json. The candidate tree (--repo) is only read and parsed, never
+executed, and its own copies of those files are never used to judge it.
+
+Modes
+  SELF     --repo is the trusted repository itself (push to main, local run): run and compare.
+  NORMAL   candidate changes no governing file: trusted gate on the candidate, compared with CURRENT main (the trusted
+           tree evaluated now, rev 8); while main has defects, FAIL unless the count goes down (every migration PR must
+           lower it); once main has 0 defects nothing can go lower, so the rule is then "no regression".
+  RULING   candidate changes governing files ONLY (plus the kit/SLIM_SHA256SUMS.txt lines for those files): nothing is evaluated; every change is listed (rulings, exclusions,
+           required set, baseline, gate code). Exit 0. Authority is the Human Gate's merge of that PR, not this job.
+  MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together.
+  The changed set is derived by comparing the candidate tree with the trusted tree (B-R3-05); --changed is only
+  cross-checked and reported when it omits files.
+Ratchet (per requirement, B-R2-15): FAIL if a requirement satisfied at baseline now fails; if a failing requirement
+moves to a worse tier (absent < module placed without the unit < only elsewhere < wrong version < unreferenced <
+satisfied); if it stays in its tier but its
+class or evidence changes; if the total rises; or if the required set's hash differs from the baseline's.
+Exit 0 pass, 1 regression / MIXED, 2 could not run.
+Usage: python3 -I -B gate_ratchet.py [--repo DIR [--changed CHANGED_FILES.txt]] [--write-baseline]"""
+import argparse, hashlib, importlib.util, json, os, stat, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TRUSTED_ROOT = os.path.dirname(os.path.dirname(HERE))
+INPUTS = ("REQUIRED_CENTRAL_488bbf9.json", "EXCLUSIONS.json", "RULINGS.json")
+GOVERNING = tuple("kit/migration/" + n for n in INPUTS + ("GATE_BASELINE.json", "REGISTER_REPORT_488bbf9.json", "migration_gate.py", "gate_ratchet.py",
+                                                         "register.py", "test_migration_gate.py")) + \
+            (".github/workflows/migration-gate.yml", ".github/workflows/migration-gate-trusted.yml")
+TIER = {"F2": 0, "F4": 0, "F5": 0, "F8": 0, "F9": 0, "F12": 0,   # absent entirely / ruling defect
+        "F1": 1,                                                # module placed, unit absent
+        "F6": 2,                                                # body only elsewhere
+        "F3": 3, "F10": 3, "F11": 3,                            # placed, wrong version
+        "F7": 4}                                                # placed, right version, unreferenced
+
+
+def code(cls):
+    return cls.split(" ", 1)[0]
+
+
+def fsha(path):
+    """SHA-256 of a regular file that is not a symlink; None for anything else (never follows links, never reads
+    devices or FIFOs)."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return None
+    if not stat.S_ISREG(st.st_mode):
+        return None
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def tree_files(root):
+    out = {}
+    for d, dirs, fs in os.walk(root):
+        dirs[:] = [x for x in dirs if x != ".git"]
+        for f in fs:
+            p = os.path.join(d, f)
+            out[os.path.relpath(p, root).replace(os.sep, "/")] = p
+    return out
+
+
+def changed_files(repo):
+    """B-R3-05: the changed set is DERIVED by comparing every file of the candidate with the trusted tree, never taken
+    from a supplied list. A PR must be up to date with main: files changed on main since it branched show as changed,
+    which can only make the verdict stricter (MIXED), never looser."""
+    t, c = tree_files(TRUSTED_ROOT), tree_files(repo)
+    both = set(t) & set(c)
+    return sorted({p for p in both if ident(t[p]) != ident(c[p])} | (set(t) ^ set(c)))
+
+
+def ident(q):
+    """Object identity: a symlink is its target string (B-R5-01, never followed); a regular file is its bytes and
+    executable bit (B-R4-01); anything else (device, FIFO, socket) is its type and is never read (rev 8: a symlink or
+    device could otherwise make the trusted job read forever)."""
+    st = os.lstat(q)
+    if stat.S_ISLNK(st.st_mode):
+        return ("link", os.readlink(q))
+    if not stat.S_ISREG(st.st_mode):
+        return ("special", stat.S_IFMT(st.st_mode))
+    return ("file", fsha(q), bool(st.st_mode & 0o111))
+
+
+SUMS = "kit/SLIM_SHA256SUMS.txt"
+
+
+def sums_only_for_governing(repo):
+    """True when every line that differs in kit/SLIM_SHA256SUMS.txt names a governing file (the checksum update every
+    governing change requires); such a sums change travels with a RULING PR instead of making it MIXED (rev 8)."""
+    def lines(root):
+        p = os.path.join(root, SUMS)
+        if fsha(p) is None:
+            return None
+        return set(open(p, encoding="utf-8", errors="replace").read().splitlines())
+    a, b = lines(TRUSTED_ROOT), lines(repo)
+    if a is None or b is None:
+        return False
+    paths = {l.split("  ", 1)[1] if "  " in l else l for l in a ^ b}
+    return bool(paths) and paths <= set(GOVERNING)
+
+
+def mode_of(repo, changed=None):
+    """Pure: decide the mode from the candidate tree. `changed` (the PR's own list) is only cross-checked."""
+    if os.path.realpath(repo) == os.path.realpath(TRUSTED_ROOT):
+        return "SELF", [], []
+    derived = changed_files(repo)
+    gov = [g for g in GOVERNING if g in derived]
+    other = [p for p in derived if p not in GOVERNING]
+    if SUMS in other and sums_only_for_governing(repo):
+        other = [p for p in other if p != SUMS]
+        gov = gov + [SUMS]
+    missing = sorted(set(derived) - set(changed)) if changed is not None else []
+    if gov and other:
+        return "MIXED", gov, missing
+    return ("RULING" if gov else "NORMAL"), gov, missing
+
+
+def state_map(rep):
+    return {f["identity"]: {"class": code(f["class"]), "evidence": f.get("evidence", [])} for f in rep["failures"]}
+
+
+def compare(base, rep, req_hash):
+    """Return (regressions, notes). Pure, exercised by the self-test."""
+    reg, notes = [], []
+    if req_hash != base["sha256"][INPUTS[0]]:
+        reg.append(f"required set hash {req_hash[:12]}… differs from the baseline's {base['sha256'][INPUTS[0]][:12]}…")
+    before, now = base["failing"], state_map(rep)
+    newly = sorted(i for i in now if i not in before)
+    if newly:
+        reg.append(f"{len(newly)} requirement(s) satisfied at baseline now fail, e.g. " +
+                   "; ".join(f"{i} [{now[i]['class']}]" for i in newly[:5]))
+    worse, churn, better = [], [], []
+    for i, s in now.items():
+        b = before.get(i)
+        if not b:
+            continue
+        tb, tn = TIER[b["class"]], TIER[s["class"]]
+        if tn < tb:
+            worse.append(f"{i} {b['class']}→{s['class']}")
+        elif tn == tb and (s["class"] != b["class"] or s["evidence"] != b["evidence"]):
+            churn.append(f"{i} {b['class']}→{s['class']} evidence {'changed' if s['evidence'] != b['evidence'] else 'same'}")
+        elif tn > tb:
+            better.append(f"{i} {b['class']}→{s['class']}")
+    if worse:
+        reg.append(f"{len(worse)} failing requirement(s) moved to a worse tier, e.g. " + "; ".join(worse[:5]))
+    if churn:
+        reg.append(f"{len(churn)} failing requirement(s) changed within their tier, e.g. " + "; ".join(churn[:5]))
+    if better:
+        notes.append(f"{len(better)} failing requirement(s) moved forward (still failing), e.g. " + "; ".join(better[:5]))
+    resolved = [i for i in before if i not in now]
+    if resolved:
+        notes.append(f"{len(resolved)} requirement(s) now satisfied")
+    total = sum(rep["by_class"].values())
+    if total > base["total"]:
+        reg.append(f"total defects rose from {base['total']} to {total}")
+    return reg, notes
+
+
+MAX_GOVERNING_BYTES = 64 * 2**20
+
+
+def _read_small(q):
+    """Bytes of a regular file of at most MAX_GOVERNING_BYTES; ValueError otherwise (reported, never fatal)."""
+    parts, n = [], 0
+    with open(q, "rb") as fh:                   # chunked: never reserves the whole bound up front
+        while True:
+            chunk = fh.read(1 << 20)
+            if not chunk:
+                break
+            n += len(chunk)
+            if n > MAX_GOVERNING_BYTES:
+                raise ValueError(f"larger than {MAX_GOVERNING_BYTES} bytes")
+            parts.append(chunk)
+    return b"".join(parts)
+
+
+def describe_ruling_pr(repo, gov):
+    """List every governing change without executing candidate code. Each JSON file is recognised by its NAME, never
+    by its content (a baseline also holds a 'required' count); anything malformed is reported, never fatal."""
+    lines = []
+    for g in gov:
+        a, b = os.path.join(TRUSTED_ROOT, g), os.path.join(repo, g)
+        lines.append(f"CHANGED {g}: {(fsha(a) or 'absent')[:12]} → {(fsha(b) or 'absent')[:12]}")
+        name = g.rsplit("/", 1)[-1]
+        if g == SUMS and fsha(b) is not None:
+            rd = lambda q: set(_read_small(q).decode("utf-8", "replace").splitlines()) if fsha(q) else set()
+            o, n = rd(a), rd(b)
+            for l in sorted(n - o):
+                lines.append(f"  sums line added: {l[:200]}")
+            for l in sorted(o - n):
+                lines.append(f"  sums line removed: {l[:200]}")
+            continue
+        if not name.endswith(".json") or fsha(b) is None:      # candidate copy must be a regular file (no links)
+            continue
+        try:
+            old = json.loads(_read_small(a)) if fsha(a) else None
+            new = json.loads(_read_small(b))
+        except (ValueError, OSError) as e:
+            lines.append(f"  unreadable JSON: {e}"); continue
+        try:
+            if name == INPUTS[0]:
+                ids = lambda d: {r["identity"] for r in (d.get("required") if isinstance(d, dict) else d) or []}
+                o, n = ids(old or {}), ids(new)
+                lines.append(f"  required set: +{len(n - o)} −{len(o - n)} (e.g. +{sorted(n - o)[:3]} −{sorted(o - n)[:3]})")
+            elif name == "GATE_BASELINE.json":
+                lines.append(f"  baseline total {(old or {}).get('total')} → {new.get('total')}")
+            elif name == "RULINGS.json":
+                old = old or {}
+                for k in sorted(set(old) | set(new)):
+                    if old.get(k) != new.get(k):
+                        lines.append(f"  ruling {k}: {'added' if k not in old else 'removed' if k not in new else 'changed'}"
+                                     f" → {json.dumps(new.get(k))[:400]}")
+            elif name == "EXCLUSIONS.json":
+                o = {json.dumps(x, sort_keys=True) for x in (old or [])}
+                nn = {json.dumps(x, sort_keys=True) for x in new}
+                for x in sorted(nn - o):
+                    lines.append(f"  exclusion added: {x[:400]}")
+                for x in sorted(o - nn):
+                    lines.append(f"  exclusion removed: {x[:400]}")
+            else:
+                lines.append("  (content not itemised)")
+        except (AttributeError, KeyError, TypeError) as e:
+            lines.append(f"  malformed {name}: {type(e).__name__}: {e}")
+    return lines
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", default=TRUSTED_ROOT)
+    ap.add_argument("--changed")
+    ap.add_argument("--write-baseline", action="store_true")
+    a = ap.parse_args(argv)
+    changed = [l.strip() for l in open(a.changed) if l.strip()] if a.changed else None
+    mode, gov, missing = mode_of(a.repo, changed)
+    print(f"MODE: {mode} (governing inputs and gate code from {TRUSTED_ROOT}; changed set derived from the trees)")
+    if missing:
+        print(f"NOTE: the supplied changed-file list omits {len(missing)} changed file(s), e.g. {missing[:3]} — ignored; "
+              "the derived set decides")
+    if mode == "MIXED":
+        for l in describe_ruling_pr(a.repo, gov):
+            print(l)
+        print("RATCHET: FAIL — governing inputs changed together with other files. Put rulings / exclusions / "
+              "required-set / gate changes in their own PR for the Human Gate.")
+        return 1
+    if mode == "RULING":
+        for l in describe_ruling_pr(a.repo, gov):
+            print(l)
+        print("RATCHET: RULING PR — nothing evaluated. Every governing change is listed above. Authority: the Human "
+              "Gate's merge. Not cryptographically authenticated.")
+        return 0
+    spec = importlib.util.spec_from_file_location("migration_gate", os.path.join(HERE, "migration_gate.py"))
+    G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
+    try:
+        load = lambda n: json.load(open(os.path.join(HERE, n)))
+        rep = G.gate(load(INPUTS[0]), load(INPUTS[1]), load(INPUTS[2]), a.repo)
+    except Exception as e:
+        print(f"GATE COULD NOT RUN: {type(e).__name__}: {e}"); return 2
+    hashes = {n: fsha(os.path.join(HERE, n)) for n in INPUTS}
+    total = sum(rep["by_class"].values())
+    bpath = os.path.join(HERE, "GATE_BASELINE.json")
+    if a.write_baseline:
+        if mode != "SELF":
+            print("refusing to write a baseline from a candidate tree"); return 2
+        fd, tmp = tempfile.mkstemp(dir=HERE, prefix=".baseline.")       # rev 8: never leave a half-written baseline
+        with os.fdopen(fd, "w") as fh:
+            json.dump({"total": total, "by_class": rep["by_class"], "required": rep["required"], "sha256": hashes,
+                       "failing": state_map(rep)}, fh, indent=0, sort_keys=True)
+        os.replace(tmp, bpath)
+        print(f"baseline written: {total} defects over {rep['required']} required units"); return 0
+    if mode == "NORMAL":
+        # rev 8: a PR is judged against CURRENT main (the trusted tree, evaluated now with the same gate and inputs),
+        # not against the PR-01 snapshot — otherwise a later PR could undo progress an earlier merged PR made.
+        try:
+            brep = G.gate(load(INPUTS[0]), load(INPUTS[1]), load(INPUTS[2]), TRUSTED_ROOT)
+        except Exception as e:
+            print(f"GATE COULD NOT RUN ON THE TRUSTED TREE: {type(e).__name__}: {e}"); return 2
+        base = {"total": sum(brep["by_class"].values()), "by_class": brep["by_class"], "sha256": hashes,
+                "failing": state_map(brep)}
+        label = "current main"
+    else:
+        base = json.load(open(bpath))
+        label = "recorded baseline"
+    print(f"MIGRATION GATE: {rep['result']} — {total} defects over {rep['required']} required units "
+          f"({label} {base['total']})")
+    for c in G.CLASSES:
+        b, n = base["by_class"].get(c, 0), rep["by_class"].get(c, 0)
+        if b or n:
+            print(f"  {c:80} {b:5} -> {n:5}")
+    if os.environ.get("GATE_REPORT"):
+        json.dump(rep, open(os.environ["GATE_REPORT"], "w"), indent=1)
+    reg, notes = compare(base, rep, hashes[INPUTS[0]])
+    for n in notes:
+        print("NOTE:", n)
+    if reg:
+        for r in reg:
+            print("REGRESSION:", r)
+        print("RATCHET: FAIL"); return 1
+    if mode == "NORMAL" and base["total"] > 0 and total >= base["total"]:
+        # Human Gate requirement (PR-01): every later PR has to lower the count.
+        print(f"RATCHET: FAIL — no migration progress: {total} defects, current main {base['total']}. "
+              "Every migration PR must lower the count.")
+        return 1
+    print(f"RATCHET: PASS — {'lowered by ' + str(base['total'] - total) if total < base['total'] else 'no change'}; "
+          "no requirement regressed or churned")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

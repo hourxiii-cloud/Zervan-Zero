@@ -1,0 +1,4794 @@
+{
+"by_class": {
+"F1 required function missing": 12,
+"F10 test replaced with unconditional success": 0,
+"F11 superseded historical version substituted": 4,
+"F12 approval reference fabricated or mismatched": 0,
+"F2 required module missing": 328,
+"F3 unauthorized body change": 37,
+"F4 required artifact missing": 342,
+"F5 exclusion without valid Human Gate ruling": 0,
+"F6 body only in an unrelated module": 135,
+"F7 present but no static reference found (runtime connectivity not verified)": 137,
+"F8 required contract or schema missing": 16,
+"F9 required shell script missing": 14
+},
+"failing": {
+"\"l //\"::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+".github/workflows/validate-release-authority.yml::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+".gitignore::<artifact>": {
+"class": "F3",
+"evidence": [
+".gitignore=55cd6702376713b093cee81b47cc7f170e88411c242826007cab87941d164254",
+"layer1/.gitignore=43e8fcb79131b5640ed17a3ab25cf4ef8e7a3d923ea9dc6b362f3521e9657247"
+]
+},
+"0001-v42-canonical-promote-governed-developmental-archite.patch::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"APPLY_FLOW_MATH_V47_8.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"ASSEMBLY_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"AZIMUTH_CR001_FULL_FREEZE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"AZIMUTH_CR001_REV2/AZIMUTH_CR001_REV2_FULL.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"AZIMUTH_CR001_REV2/MANIFEST.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"AZIMUTH_CR001_REV2/REV1_HISTORICAL_FROZEN.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"AZIMUTH_CR001_REV2/REVISION_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Admission Layer Clarification #U2014 Canonical Placement.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Admission/LeafcutterAnt/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Admission/LeafcutterAnt/admission_declaration.example.chunked.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Admission/LeafcutterAnt/admission_declaration.example.no_chunk.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Admission/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"BASELINE.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"BENCHMARK_REPORT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"BUNDLE_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CANONICAL_ENTRY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CANON_PREP_SUMMARY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/v47.8/source/CANON_PREP_SUMMARY.md"
+]
+},
+"CODE_ECONOMY_REPORT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"COMMIT_MESSAGE.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"COMMIT_NOTES.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"COMPARATIVE_CORRECTION_CANDIDATE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-2R_v42.3/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-2R_v42.3/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-2R_v42.3/candidate/change_requests/CR-2R_HARMONY_TEMPORAL_MOBIUS_ROOT_CAUSE_QUALIFICATION.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-2R_v42.3/scripts/install_cr2r_on_v42_3_development_branch.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"CR-3_Harmony_Temporal_Mobius_Composition_Collapse_Review.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-3_Harmony_Temporal_Mobius_Composition_Collapse_Review/CR-3_HARMONY_TEMPORAL_MOBIUS_COMPOSITION_COLLAPSE_REVIEW.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-3_Harmony_Temporal_Mobius_Composition_Collapse_Review/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-3_Harmony_Temporal_Mobius_Composition_Collapse_Review/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-v42.2_PACKAGE_INTEGRITY_HOLD.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-v42.3_AGGREGATE_QUALIFICATION_CLEAN_FREEZE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-v42.3_DYNAMIC_FIELD_MANEUVER_ECOLOGICAL_ENGAGEMENT_ARCHITECTURE.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-v42.3_FULL_CONSOLIDATION_FREEZE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR-v42.3_SECTION_INDEX.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR1_Harmony_Temporal_Contraction_Restriction/CR1_HARMONY_TEMPORAL_CONTRACTION_RESTRICTION.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"CR1_Harmony_Temporal_Contraction_Restriction/MANIFEST.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"CR1_Harmony_Temporal_Contraction_Restriction/SHA256SUMS.txt::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"CR1_Harmony_Temporal_Contraction_Restriction/STAGED_HARMONY_TEMPORAL_CONTRACTION_RESTRICTION.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"CR2R_Harmony_Mobius_Root_Cause_Qualification/CR2R_HARMONY_MOBIUS_ROOT_CAUSE_QUALIFICATION.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR2R_Harmony_Mobius_Root_Cause_Qualification/IMPLEMENTATION_BOUNDARY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR2R_Harmony_Mobius_Root_Cause_Qualification/MANIFEST.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR2R_Harmony_Mobius_Root_Cause_Qualification/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR_AZIMUTH_001_REV3_CANDIDATE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR_NULL_SPACE_THOUGHT_OBJECT_WITHOUT_MANUFACTURE_ARCHITECTURE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR_QUALIFIED_RELATIONAL_CONTINUITY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"CR_SPIDER_R1_CLEAN_FULL_FROZEN.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/Spider/CR_SPIDER_R1_CLEAN_FULL_FROZEN.md",
+"layer1/candidate/SpiderPersonaR2/source/CR_SPIDER_R1_CLEAN_FULL_FROZEN.md"
+]
+},
+"Chunking/FastCDC/1/DETERMINISM.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/chunking/fastcdc/1/DETERMINISM.md"
+]
+},
+"Chunking/FastCDC/1/README.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/chunking/fastcdc/1/README.md"
+]
+},
+"Chunking/FastCDC/1/profile.json::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/chunking/fastcdc/1/profile.json"
+]
+},
+"EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_FREEZE_RECORD.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"EXPORT_v42_5_1_FROM_CODESPACES.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"FILES::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"FREEZE_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"FREEZE_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"FREEZE_RECORD.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"FREEZE_RECORD.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"HUMAN_GATE_AND_CLEAN_ROOMS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"IMPLEMENTATION_CONTRACT.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"INITIATION_STATEMENT_V42_5_3.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/call/INITIATION_STATEMENT_V42_5_3.md",
+"layer1/candidate/SpiderPersonaR2/source/INITIATION_STATEMENT_V42_5_3.md"
+]
+},
+"INSTALL_V42_3_IMPLEMENTATION.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"INSTALL_V42_3_IMPLEMENTATION.py::git": {
+"class": "F2",
+"evidence": []
+},
+"INTEGRATION_CHECKLIST.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"INTEGRATION_INSTRUCTIONS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"INTEGRATION_NOTES.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"INTEGRATION_PREFLIGHT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"INTEGRATION_RECEIPT_TEMPLATE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"INTEGRATION_RECORD.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"INTEGRATION_REVIEW.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"INTERRELATION_MODEL.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"LLM_Output/DemoBundle_v0.1/README_DEMO.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"MANIFEST.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"MAPS/pipe-cavern-v47_3.html::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"MUTABILITY_BOUNDARY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"NO_COMPRESSION_OUT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"OBJECT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"ONE_PUSH_HANDOFF.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/v47.8/source/ONE_PUSH_HANDOFF.md"
+]
+},
+"ONE_RUN_SPIDER_INITIALIZATION_R1.txt::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/Spider/ONE_RUN_SPIDER_INITIALIZATION_R1.txt",
+"layer1/candidate/SpiderPersonaR2/source/ONE_RUN_SPIDER_INITIALIZATION_R1.txt",
+"layer1/canonical/Spider/ONE_RUN_SPIDER_INITIALIZATION_R1.txt"
+]
+},
+"OPTIMIZATION_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"PACKAGE_README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"PART.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"PATCH_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"PATCH_README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"PREREQUISITES.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"QUALIFICATION_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"QUALIFY_TO_STAGE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"README.md::<artifact>": {
+"class": "F3",
+"evidence": [
+"README.md=3cfec30af48f20b68c44f8c54dab1ff2553d6793a2799b9ddaf008a568b90bb1",
+"layer1/README.md=c98aa21cb86f8ab1eb30581d599c107da2d41892135389952ac9dc72559f6498"
+]
+},
+"README.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"README_UPLOAD_ORDER.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"REV2_FROZEN_REFERENCE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"REWRITE_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"REWRITE_RECONSIDERATION.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SCOPED_MATH_AND_MODULE_DISPOSITIONS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SHA256SUMS.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SHA256SUMS::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SHA512SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SHA512SUMS::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SOURCE_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SPIDER_R1_ADMISSION.json::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/source/SPIDER_R1_ADMISSION.json",
+"layer1/canonical/Spider/SPIDER_R1_ADMISSION.json"
+]
+},
+"STAGING_DELTA/CANON_PREP_SUMMARY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"STAGING_DELTA/CR_ADVISORY_PERSON_RELATION_ANALYSIS_V1.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"STAGING_DELTA/CR_CARDINAL_OPEN_SPACE_FOUR_INVENTORIED_UNITS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/v47.8/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+"layer1/change_requests/v47.8/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md"
+]
+},
+"STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/v47.8/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+"layer1/change_requests/v47.8/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md"
+]
+},
+"STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/v47.8/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+"layer1/change_requests/v47.8/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md"
+]
+},
+"STAGING_DELTA/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/v47.8/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md",
+"layer1/change_requests/v47.8/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md"
+]
+},
+"STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/v47.8/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+"layer1/change_requests/v47.8/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md"
+]
+},
+"STAGING_DELTA/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/v47.8/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md",
+"layer1/change_requests/v47.8/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md"
+]
+},
+"STAGING_DELTA/ONE_PUSH_HANDOFF.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"SUBMASK_AND_CUBE_SCOPE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Stage_Qualification_Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"TEMPORAL_RESONANCE_EQUATIONS_2026_10_09.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"TRANSFER_METADATA.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"TRANSFER_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"TRANSPORT_NOTE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Temporal_Reconciliation_v2.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Temporal_Validation_Crosswalk.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"VALIDATION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"VALIDATION_HANDOFF.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"VALIDATION_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"VALIDATOR_UPDATE_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"VERSION::<artifact>": {
+"class": "F3",
+"evidence": [
+"VERSION=c496b3651e2598c0f89884722e74bfb7eafe15e2415e66d5e9429edd234cf14a",
+"layer1/VERSION=a4239042d59f82b3f395b85eacdebde27e59c3a52d7f61e2ef0d4e38b17150ad"
+]
+},
+"VERSION_REFERENCES.json::<artifact>": {
+"class": "F3",
+"evidence": [
+"layer1/VERSION_REFERENCES.json=165ced15a7e35016123245baa149bf7c3a53101f06302001e76c13efb3d233d5"
+]
+},
+"ZERVAN_5_6_CANONICAL_DEFINITIONS.md::<artifact>": {
+"class": "F3",
+"evidence": [
+"layer1/ZERVAN_5_6_CANONICAL_DEFINITIONS.md=0d0be5ca21b02d749b6494ed803b861d68e8f2e748e0b43b5a8235569bed0e3d"
+]
+},
+"ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/APPLICATION_SEQUENCE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/CANONICAL_INTEGRATION_CONTRACT.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/DIRECT_MAIN_APPLICATION_AUTHORITY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/LINEAGE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"ZERVAN_v42_5_3_CANONICAL_ENTRY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/source/ZERVAN_v42_5_3_CANONICAL_ENTRY.md",
+"layer1/canonical/ZERVAN_v42_5_3_CANONICAL_ENTRY.md"
+]
+},
+"ZERVAN_v42_CANDIDATE_IMPLEMENTATION.patch::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/FREEZE_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/SHA256SUMS::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/frozen/Zervan_Architecture_Friction_CR_Stage_Qualified/MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/frozen/Zervan_Architecture_Friction_CR_Stage_Qualified/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/frozen/Zervan_Architecture_Friction_CR_Stage_Qualified/cr/CR-v48.1.3-ARCHITECTURE-FRICTION-QUALIFIED-001.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/frozen/Zervan_Architecture_Friction_CR_Stage_Qualified/verification/CR_STAGE_QUALIFICATION_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_Stage_Qualified/MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_Stage_Qualified/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_Stage_Qualified/cr/CR-v48.1.3-ARCHITECTURE-FRICTION-QUALIFIED-001.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Architecture_Friction_CR_Stage_Qualified/verification/CR_STAGE_QUALIFICATION_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_Retrieved_Geometry_Family/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md"
+]
+},
+"Zervan_CR_Retrieved_Geometry_Family/MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_Retrieved_Geometry_Family/QUALIFICATION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_Retrieved_Geometry_Family/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_Retrieved_Geometry_Family/SOURCE_STAGE_OBJECT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE/change_requests/CR_v42_5_2_IDENTIFIABLE_EDGE_NON_RESOLVABLE_INTERMEDIATE_QUALIFIED_OUTPUT_INTEGRATION.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE/package/DEVELOPMENT_ROOM_TERMINATION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE/package/MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE/package/PROPOSED_COMMIT_STATEMENT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE/package/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE/package/ZIP_UPLOAD_NOTES.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE/verification/v42.5.2/IDENTIFIABLE_EDGE_INTEGRATION_QUALIFICATION.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/baseline/VERSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/baseline/VERSION::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/change_requests/CR_CLEAN_ROOM_TERMINAL_IDENTITY_REFERENCE_WITHOUT_RETURN.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/CR_CLEAN_ROOM_TERMINAL_IDENTITY_REFERENCE_WITHOUT_RETURN.md"
+]
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/freeze/CLEAN_ROOM_IRREVERSIBLE_IDENTITY_DEQUALIFICATION.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/integration/INTEGRATION_NOTES.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/integration/clean_room/INTEGRATION_NOTES.md"
+]
+},
+"Zervan_Clean_Room_Canon_Update_v42.5.2/verification/CLEAN_FREEZE_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/DATASET_SOURCE_NOTE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/Zervan_Defensible_Malware_Vulnerability_Package_v3_3.html::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/Zervan_Defensible_Malware_Vulnerability_Package_v3_3.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/Zervan_Defensible_Malware_Vulnerability_Package_v3_3.pdf::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_counterfactual_to_malware_median.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_exact_value_mix.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_feature_context.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_probability_smoothing_scar.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_split_exposed_analytical_closure.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_edge_vs_central_reporting_report.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_edge_vs_central_summary.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_false_negative_deep_dive.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_false_negative_priority_section.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_iforest_anomaly_clusters.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_iforest_anomaly_review.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_iforest_feature_separation.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_rf_mismatch_vs_iforest_edges.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_vulnerability_package_artifact_index_v3_3.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_vulnerability_package_manifest_v3_3.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Evaluation_License_v0.1.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/VALIDATION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/acoustic-pipe-cavern-v47-2.html::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/VALIDATION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/acoustic-pipe-cavern-v47.html::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/FREEZE_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/FREEZE_RECORD.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/git/COMMIT_GRAPH.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/git/FSCK_UNREACHABLE_SCAN.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/git/LOCAL_REFS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/git/REFLOG.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/git/WORKTREE_AND_COMMIT_CENSUS.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/git/all_local_refs_mirror.tar::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/verify_freeze.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"Zervan_Incident_Response_CR_Package/MANIFEST.json::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/integration/incident_response/MANIFEST.json"
+]
+},
+"Zervan_Incident_Response_CR_Package/README.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/integration/incident_response/README.md"
+]
+},
+"Zervan_Incident_Response_CR_Package/SHA256SUMS.txt::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/integration/incident_response/SHA256SUMS.txt"
+]
+},
+"Zervan_Incident_Response_CR_Package/change_requests/CR_INCIDENT_RESPONSIVE_REPRESENTATION_PROVENANCE_RESET_RETURN_ISOLATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/incident_response/CR_INCIDENT_RESPONSIVE_REPRESENTATION_PROVENANCE_RESET_RETURN_ISOLATION.md"
+]
+},
+"Zervan_Incident_Response_CR_Package/freeze/AUDIT_CLIPBOARD.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/freeze/incident_response/AUDIT_CLIPBOARD.md"
+]
+},
+"Zervan_Incident_Response_CR_Package/freeze/AUDIT_MOON_ISOLATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/freeze/incident_response/AUDIT_MOON_ISOLATION.md"
+]
+},
+"Zervan_Incident_Response_CR_Package/freeze/HUMAN_AUDIT_MOON_CONTACT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/freeze/incident_response/HUMAN_AUDIT_MOON_CONTACT.md"
+]
+},
+"Zervan_Incident_Response_CR_Package/freeze/RETRIEVABLE_NOT_SELF_RETURNING.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/freeze/incident_response/RETRIEVABLE_NOT_SELF_RETURNING.md"
+]
+},
+"Zervan_Incident_Response_CR_Package/integration/INTEGRATION_NOTES.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/integration/incident_response/INTEGRATION_NOTES.md"
+]
+},
+"Zervan_Incident_Response_CR_Package/staged/CLEAN_INITIALIZATION_REQUIREMENTS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Incident_Response_CR_Package/staged/IN_CHANNEL_CANON_RESET_REQUIREMENTS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_Incident_Response_CR_Package/verification/INCIDENT_RESPONSE_QUALIFICATION_RECEIPT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/incident_response/INCIDENT_RESPONSE_QUALIFICATION_RECEIPT.md"
+]
+},
+"Zervan_Test_Readme.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/INTEGRATION_CHECKLIST.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/repo_overlay/VERSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/repo_overlay/VERSION::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/repo_overlay/VERSION_AUTHORITY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/repo_overlay/call/INITIATION_STATEMENT_V42_1_1.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/call/INITIATION_STATEMENT_V42_1_1.md"
+]
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/repo_overlay/candidate/v42_1_1/V42_1_1_INTEGRATION_RECEIPT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/v42_1_1/V42_1_1_INTEGRATION_RECEIPT.md"
+]
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/repo_overlay/canonical/ZERVAN_v42_1_1_CANONICAL_ENTRY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/ZERVAN_v42_1_1_CANONICAL_ENTRY.md"
+]
+},
+"Zervan_v42_1_1_Canonical_Integration_Package/repo_overlay/canonical/sundial/SUNDIAL_DETACHED_RELATIONAL_OBSERVATION_V42_1_1.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/sundial/SUNDIAL_DETACHED_RELATIONAL_OBSERVATION_V42_1_1.md"
+]
+},
+"Zervan_v42_1_Staged_Patch/INTEGRATION_CHECKLIST.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/v42_1/INTEGRATION_CHECKLIST.md"
+]
+},
+"Zervan_v42_1_Staged_Patch/MANIFEST.json::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/v42_1/MANIFEST.json"
+]
+},
+"Zervan_v42_1_Staged_Patch/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_Staged_Patch/SHA256SUMS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v42_1_Staged_Patch/candidate/v42_1/V42_1_STAGED_PATCH_SURFACE.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/v42_1/V42_1_STAGED_PATCH_SURFACE.md"
+]
+},
+"Zervan_v46_No_Compression_Out_Code_Economy_Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v46_Qualification_Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v46_Spider_Interrelation_Rewrite_Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v47_8_FREEZE.part.A::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v47_8_FREEZE.part.B::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v47_8_FREEZE.part.C::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"Zervan_v47_8_FREEZE.part.D::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"apply_to_development_branch.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"apply_to_main.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"assemble_abcd.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"baseline/VERSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"baseline/VERSION::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"baseline/VERSION_AUTHORITY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"baseline/canonical/clean_room/CLEAN_ROOM_IRREVERSIBLE_IDENTITY_DEQUALIFICATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/clean_room/CLEAN_ROOM_IRREVERSIBLE_IDENTITY_DEQUALIFICATION.md"
+]
+},
+"baseline/contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md"
+]
+},
+"benchmark.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"benchmark.py::measure": {
+"class": "F2",
+"evidence": []
+},
+"binding.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"blueprint.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"box_accounting/Box_Arithmetic_Full_Freeze_Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"box_accounting/CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"box_accounting/Qualification_and_Harder_Test_Return.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"box_accounting/initial_results.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"box_accounting/results.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"call/INITIATION_STATEMENT_V42_5_4.md::<artifact>": {
+"class": "F3",
+"evidence": [
+"layer1/call/INITIATION_STATEMENT_V42_5_4.md=eecf4c0e3d3111fe4c8f25ecd9efdc9e781b181bfdacba86ea161cfcf91a58cb"
+]
+},
+"call/NULL_SPACE_COLLAPSE_V42_5_2.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/Makefile::<script>": {
+"class": "F9",
+"evidence": []
+},
+"candidate/VERSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/VERSION_REFERENCES.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/INTAKE_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev1/AZIMUTH_CR001_FULL_FREEZE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev1/SHA256SUMS::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/AZIMUTH_CR001_REV2_FULL.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/MANIFEST.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/REV1_HISTORICAL_FROZEN.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/REVISION_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev3/CR_AZIMUTH_001_REV3_CANDIDATE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev3/MANIFEST.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/azimuth/CR-001/qualified/rev3/REV2_FROZEN_REFERENCE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/call/INITIATION_STATEMENT_V42_5_4.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/canonical/geometry/FLOW_MATH_ADMISSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/canonical/geometry/SCOPED_STATE_ADMISSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/canonical/geometry/SCOPED_STATE_MATHEMATICS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/change_requests/CR_HOSTILE_CODE_CLEAN_ROOM_EXECUTION_BOUNDARY_V1.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/clean_room/HOSTILE_CODE_EXECUTION_BOUNDARY_V1.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/CORRECTION_PROVENANCE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/DIRECTORY_RECEIPT.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/GRAPHICS_VALIDATION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/MANIFEST.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/PARENT_REFERENCE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/SUPERSESSION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/skyfall_buffer_leap_v48_1_3.png::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validation_output.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/tests/test_flow_math_admission.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_flow_math_admission.py"
+]
+},
+"candidate/tests/test_flow_math_admission.py::AdmissionTests": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_flow_math_admission.py::AdmissionTests.copy_bound_objects": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_flow_math_admission.py::AdmissionTests.test_actual_admission": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_flow_math_admission.py"
+]
+},
+"candidate/tests/test_flow_math_admission.py::AdmissionTests.test_frozen_parent_edit_rejected": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_flow_math_admission.py"
+]
+},
+"candidate/tests/test_flow_math_admission.py::AdmissionTests.test_removed_load_dependency_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_flow_math_admission.py::AdmissionTests.test_tampered_math_rejected": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_flow_math_admission.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.cycle": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_blocked_pipe_is_not_backflow": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_circulation_without_accumulation": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_copy_requires_transformation": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_cycle_is_not_vortex_or_item_identity": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_interval_conservation_and_drain": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_invalid_measurements": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_lineage_cannot_be_omitted": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_missing_stock_rejected": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_negative_orientation_cycle": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_no_inevitable_pressure_rise": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_open_path_is_not_cycle": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_path_change_with_same_potential": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_pressure_accumulates_without_new_forcing": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_reversed_gradient": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_relational_flow_math.py::FlowMathTests.test_uncertain_sign_is_not_negative": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tests/test_relational_flow_math.py"
+]
+},
+"candidate/tests/test_scoped_state_admission.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.copied": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_actual_candidate": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_changed_source_or_predecessor_or_checker_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_false_recovery_claim_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_missing_load_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_173_cannot_validate_174": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_duplicates_and_extra_fields_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_each_scope_coordinate_blocks_unrelated_observation": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_encoding_width_is_not_new_information": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_epoch_partition_is_integer_identity": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_every_observation_against_all_byte_states": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_inputs_and_alternatives_preserved": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_invalid_arithmetic_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_invalid_observation_values_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_lattice_arithmetic": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_overflow_and_bad_bits_rejected": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_register_roundtrip_every_byte": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_source_reference_required": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_unknown_candidate_is_not_zero": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::ScopedStateTests.test_unknown_observation_preserves_all_states": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::candidate": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::observation": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tests/test_scoped_state_math.py::scope": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/relational_flow_math.py::<module>": {
+"class": "F6",
+"evidence": [
+"layer1/tools/relational_flow_math.py"
+]
+},
+"candidate/tools/relational_flow_math.py::balance": {
+"class": "F6",
+"evidence": [
+"layer1/tools/relational_flow_math.py"
+]
+},
+"candidate/tools/relational_flow_math.py::conductance_rate": {
+"class": "F6",
+"evidence": [
+"layer1/tools/relational_flow_math.py"
+]
+},
+"candidate/tools/relational_flow_math.py::cycle_component": {
+"class": "F6",
+"evidence": [
+"layer1/tools/relational_flow_math.py"
+]
+},
+"candidate/tools/relational_flow_math.py::finite": {
+"class": "F6",
+"evidence": [
+"layer1/tools/relational_flow_math.py"
+]
+},
+"candidate/tools/relational_flow_math.py::interval_direction": {
+"class": "F6",
+"evidence": [
+"layer1/tools/relational_flow_math.py"
+]
+},
+"candidate/tools/relational_flow_math.py::pressure_rate": {
+"class": "F6",
+"evidence": [
+"layer1/tools/relational_flow_math.py"
+]
+},
+"candidate/tools/scoped_state_math.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/scoped_state_math.py::check_scope": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/scoped_state_math.py::compare_states": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/scoped_state_math.py::decode_unsigned": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/scoped_state_math.py::encode_unsigned": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/scoped_state_math.py::lattice_volume": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/scoped_state_math.py::partition": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/scoped_state_math.py::unsigned": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/validate_flow_math_admission.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/tools/validate_flow_math_admission.py"
+]
+},
+"candidate/tools/validate_flow_math_admission.py::validate": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/validate_scoped_state_admission.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"candidate/tools/validate_scoped_state_admission.py::validate": {
+"class": "F2",
+"evidence": []
+},
+"candidate/v40/runtime/control_plane.py::RuntimeControlPlane.audit_pass": {
+"class": "F7",
+"evidence": [
+"layer1/candidate/v40/runtime/control_plane.py=08321789489f2333053b0d1932a1fc57f743a930b6ca6c5eac204e7a1c1c0f99"
+]
+},
+"candidate/v40/runtime/control_plane.py::RuntimeControlPlane.report_logic_freeze": {
+"class": "F7",
+"evidence": [
+"layer1/candidate/v40/runtime/control_plane.py=6a8acf6a87a8f98b51dccdc6476b458d740674e9918189f5c11d5ab78ea92b03"
+]
+},
+"candidate/v40/runtime/transition_writer.py::LedgerSerializationLock": {
+"class": "F3",
+"evidence": [
+"layer1/candidate/v40/runtime/transition_writer.py=8def8487e688431e326a8272fccf16436865cf55feb7f5441947ce0b0b5e7464"
+]
+},
+"candidate/v40/runtime/transition_writer.py::LedgerSerializationLock.__enter__": {
+"class": "F3",
+"evidence": [
+"layer1/candidate/v40/runtime/transition_writer.py=e5e94fbbaeab44c3719e051514a1fbf372aeccec1d0c99ae6c9b1c59f3baea51"
+]
+},
+"candidate/v40/runtime/transition_writer.py::LedgerSerializationLock.__exit__": {
+"class": "F3",
+"evidence": [
+"layer1/candidate/v40/runtime/transition_writer.py=9327b33791aa87a4bd376a07ba9519f2b385fa9eb9174c9bcaedde6f43f2bbcd"
+]
+},
+"candidate/v40/tools/validate_operational_contract.py::sha256": {
+"class": "F1",
+"evidence": [
+"kit/layer1/candidate/v40/tools/validate_operational_contract.py=ABSENT"
+]
+},
+"candidate/v42.5.1/MANIFEST.json::<artifact>": {
+"class": "F11",
+"evidence": [
+"layer1/candidate/v42.5.1/MANIFEST.json=e2eb441b13aa67d10c35e5d0660f78a73c973d0c5d05fa45e3fa0adb0168115e"
+]
+},
+"candidate/v42.5.1/TEMPORAL_COMPUTE_CANONICAL_IMPLEMENTATION.md::<artifact>": {
+"class": "F11",
+"evidence": [
+"layer1/candidate/v42.5.1/TEMPORAL_COMPUTE_CANONICAL_IMPLEMENTATION.md=2cb68280ee4821279d85c3340c55d7caaa7b4a6d4edaf5197a5a3c9621c20204"
+]
+},
+"candidate/v42/CANDIDATE_MANIFEST.json::<artifact>": {
+"class": "F3",
+"evidence": [
+"layer1/candidate/v42/CANDIDATE_MANIFEST.json=11987b604ab7f426719a925c714a8cc8eabe9ac3d7e94b779eb7400439a152d9"
+]
+},
+"candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests": {
+"class": "F3",
+"evidence": [
+"kit/layer1/candidate/v42/tests/test_v42_regression.py=1f29a85f83487591850f4913e20e0c1961ddc43674e60459856da544c1854092"
+]
+},
+"candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_baseline_identity_unchanged": {
+"class": "F1",
+"evidence": [
+"kit/layer1/candidate/v42/tests/test_v42_regression.py=ABSENT"
+]
+},
+"candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_candidate_is_removable_surface": {
+"class": "F1",
+"evidence": [
+"kit/layer1/candidate/v42/tests/test_v42_regression.py=ABSENT"
+]
+},
+"candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_promoted_identity": {
+"class": "F7",
+"evidence": [
+"kit/layer1/candidate/v42/tests/test_v42_regression.py=84d0072711de981b074eecac01106b4d9ba58d8ffe9f2be53cc429acc3018dbd"
+]
+},
+"candidate/v42_1/SUNDIAL_DETACHED_SELF_OBSERVATION_DOCTRINE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/v42_1/SUNDIAL_IMPLEMENTATION_HANDOFF.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/v42_1/SUNDIAL_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/verification/EXECUTION_BOUNDARY_QUALIFICATION_V1.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/verification/geometry/FLOW_MATH_QUALIFICATION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/verification/geometry/SCOPED_STATE_QUALIFICATION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate/verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"candidate_binding.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md::<artifact>": {
+"class": "F3",
+"evidence": [
+"layer1/canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md=e52d5a471398b7303b1f7a2657fc840ee0888c9c0b0cef8b5766cf523fa29374"
+]
+},
+"canonical/ZERVAN_v48_1_3_CANONICAL_ENTRY.md::<artifact>": {
+"class": "F3",
+"evidence": [
+"layer1/canonical/ZERVAN_v48_1_3_CANONICAL_ENTRY.md=20058f979bfe67bcdfb20db7928698d918c09c3027a30f98704e130bec73c1ce"
+]
+},
+"canonical/azimuth/CR001_GOVERNANCE_RECORD.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"canonical/geometry/SCOPED_STATE_ADMISSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"canonical/geometry/SCOPED_STATE_MATHEMATICS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"canonical/v47.8/pipe-cavern-v47_3.html::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"canonical/v48.1.3/COMPONENT_REGISTRY.json::<artifact>": {
+"class": "F3",
+"evidence": [
+"layer1/canonical/v48.1.3/COMPONENT_REGISTRY.json=bb133d964c480755947bdab0d38d173f3cc68a772727ea31d898258477bcb12c"
+]
+},
+"change_requests/CR_NULL_SPACE_COLLAPSE_V42_5_2_FINAL_CANDIDATE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"change_requests/CR_NULL_SPACE_COLLAPSE_V42_5_2_PROMOTION_SOURCE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"change_requests/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md::<artifact>": {
+"class": "F11",
+"evidence": [
+"layer1/change_requests/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md=30fe901bad50fd22bbc16c2d18aa7bb59407be7ffad965c80a6f033ab3e325c1"
+]
+},
+"change_requests/SUBMASK_124_MINUS4_PLUS8_CANDIDATE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Freeze_Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"compiler/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"compiler/operators/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"compiler/operators/operator_contract.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"compiler/operators/operator_registry.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"compiler/zervan_compiler.py::<module>": {
+"class": "F3",
+"evidence": [
+"layer1/compiler/zervan_compiler.py=791bcbc25713945bcf63f55f620d5508c185244c8c8abea9fe897e99e4778016"
+]
+},
+"compiler/zervan_compiler.py::load_json_no_float": {
+"class": "F7",
+"evidence": [
+"layer1/compiler/zervan_compiler.py=259f4efab2ae558e168061bc673c85c91c73b43b00c5863680440e46fc4c81d0"
+]
+},
+"compiler/zervan_compiler.py::sign_manifest": {
+"class": "F7",
+"evidence": [
+"layer1/compiler/zervan_compiler.py=5a516af19823801728cab6ceb40743f177353496e64222949b021da861e9a9eb"
+]
+},
+"compiler/zervan_compiler.py::sign_sha512_digest": {
+"class": "F3",
+"evidence": [
+"layer1/compiler/zervan_compiler.py=90576b28238808ad6153aa6baf7c922693930d573fb1cadb861856df48bea33b"
+]
+},
+"contracts/question/NULL_SPACE_COLLAPSE_V42_5_2.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"correction.bundle::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"crs/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md"
+]
+},
+"crs/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md"
+]
+},
+"crs/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md"
+]
+},
+"crs/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md"
+]
+},
+"crypto/policies/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"docs/Recovery_Git_Forensics_Playbook.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/Full_Worktree_Capture_2026-10-10_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/Hostile_Code_Clean_Room_Boundary_v1_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/adversarial_results.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/os_sandbox_probe.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/v46_124_Submask_Return_Clean_Full_Freeze_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/v46_1_freeze_receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"evidence/v46_Current_Canon_Integration_Review_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"fix_spider_r2_persona_standing.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"frozen/Temporal_Reconciliation_v2.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"human_gate.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"human_gate.py::GateDenied": {
+"class": "F2",
+"evidence": []
+},
+"human_gate.py::evaluate_gate": {
+"class": "F2",
+"evidence": []
+},
+"install_authority_guard.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"install_jumping_spider_spatial.sh::<script>": {
+"class": "F7",
+"evidence": [
+"layer1/install_jumping_spider_spatial.sh=430c50c156318a98109336a8a02a2613f75831280a3e559e66f50d2738e04aba"
+]
+},
+"install_v42_4_closure.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"intake_utils.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"intake_utils.py::IntakeError": {
+"class": "F2",
+"evidence": []
+},
+"intake_utils.py::IntakeObject": {
+"class": "F2",
+"evidence": []
+},
+"intake_utils.py::IntakeObject.__post_init__": {
+"class": "F2",
+"evidence": []
+},
+"intake_utils.py::IntakeObject.from_bytes": {
+"class": "F2",
+"evidence": []
+},
+"intake_utils.py::IntakeObject.from_path": {
+"class": "F2",
+"evidence": []
+},
+"intake_utils.py::IntakeObject.verified_stream": {
+"class": "F2",
+"evidence": []
+},
+"intake_utils.py::SourceChangedError": {
+"class": "F2",
+"evidence": []
+},
+"intake_utils.py::_freeze": {
+"class": "F2",
+"evidence": []
+},
+"make s5 002.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"make s5 002.py::group_mismatch": {
+"class": "F2",
+"evidence": []
+},
+"make s5 002.py::missing_field": {
+"class": "F2",
+"evidence": []
+},
+"make s5 002.py::out_of_range": {
+"class": "F2",
+"evidence": []
+},
+"make s5 002.py::wrong_rule": {
+"class": "F2",
+"evidence": []
+},
+"make s5 002.py::wrong_type": {
+"class": "F2",
+"evidence": []
+},
+"manifest.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"normalizers/cert_event/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::CanonicalEvent": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::CanonicalEvent.to_dict": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::coalesce": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::extract_attachments": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::extract_object": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::extract_src_dst": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::extract_ts": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::extract_user_host": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::guess_event_type_and_action": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::iter_rows_robust": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::main": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::normalize_file": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::normalize_header": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::parse_ts": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::repair_row": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::to_int": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::write_csv": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_normalizer.py::write_jsonl": {
+"class": "F2",
+"evidence": []
+},
+"normalizers/cert_event/cert_event_stream_contract.json::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"normalizers/cert_event/schema.json::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"observers/integration/OBSERVER_INTEGRATION_INDEX.json::<artifact>": {
+"class": "F3",
+"evidence": [
+"layer1/observers/integration/OBSERVER_INTEGRATION_INDEX.json=c30737a37714ad322e16bf821dbec46afb47275a3af5ce9a236d09da2fa22a32"
+]
+},
+"pipe-cavern-v47_3.html::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"prior_reconciliation/Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"prior_reconciliation/Temporal_Reconciliation.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"promote_jumping_spider_persona.sh::<script>": {
+"class": "F7",
+"evidence": [
+"layer1/promote_jumping_spider_persona.sh=a605f9217c24f7bf53321eae564601d2620a5fb7dc9b14b792a31bb9e36bb0d7"
+]
+},
+"promote_v42_5_1_to_main.sh::<script>": {
+"class": "F3",
+"evidence": [
+"layer1/promote_v42_5_1_to_main.sh:executable=False",
+"layer1/promote_v42_5_1_to_main.sh=1a89b31a46b8efdc3f2403d4768208d76f97292fd67d3b32bf2810a37d90d9e8"
+]
+},
+"qualified_math_candidate.patch::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"recovery_matrix.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"reference/submask_candidate_reference.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"reference/submask_candidate_reference.py::indices": {
+"class": "F2",
+"evidence": []
+},
+"reference/submask_candidate_reference.py::remask": {
+"class": "F2",
+"evidence": []
+},
+"reference/submask_candidate_reference.py::selected_value": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::AuditView": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::AuditView.assess": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::AuditView.attribute": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::AuditView.observe": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::AuditView.report": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::BoundaryEvent": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::Disposition": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::EarnedRelationship": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::EarnedRelationship.permits": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::EvidenceRef": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::Inquiry": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::Opportunity": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::Position": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::PressureProposal": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::PressureProposal.__post_init__": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::QualifiedDelta": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::QualifiedDelta.is_qualified": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::RelationalManeuverEngine": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::RelationalManeuverEngine.transition": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::RelationalState": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::RelationalState.value": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::Return": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::Standing": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::TOCView": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::TOCView.revise": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::Trace": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::TransitionResult": {
+"class": "F2",
+"evidence": []
+},
+"relational_maneuver.py::new_opportunity": {
+"class": "F2",
+"evidence": []
+},
+"repo_overlay/VERSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"repo_overlay/VERSION::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"repo_overlay/VERSION_AUTHORITY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"repo_overlay/call/INITIATION_STATEMENT_V42_1_1.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/call/INITIATION_STATEMENT_V42_1_1.md"
+]
+},
+"repo_overlay/candidate/v42_1_1/V42_1_1_INTEGRATION_RECEIPT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/v42_1_1/V42_1_1_INTEGRATION_RECEIPT.md"
+]
+},
+"repo_overlay/canonical/ZERVAN_v42_1_1_CANONICAL_ENTRY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/ZERVAN_v42_1_1_CANONICAL_ENTRY.md"
+]
+},
+"repo_overlay/canonical/sundial/SUNDIAL_DETACHED_RELATIONAL_OBSERVATION_V42_1_1.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/canonical/sundial/SUNDIAL_DETACHED_RELATIONAL_OBSERVATION_V42_1_1.md"
+]
+},
+"repo_overlay/verification/V42_1_1_CANONICAL_VALIDATOR_TRANSITION.json::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/V42_1_1_CANONICAL_VALIDATOR_TRANSITION.json"
+]
+},
+"schema/envelopes/README.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"schema/envelopes/freeze_manifest.md::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"schema/envelopes/hydration_receipt.schema.json::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"schemas/activation/evidence_ceiling_semantic_enforcement.schema.json::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"schemas/activation/human_gate_authority_semantic_enforcement.schema.json::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"schemas/integrity/historical_fidelity_proof.schema.json::<artifact>": {
+"class": "F8",
+"evidence": []
+},
+"scripts/validate_active_release_authority.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/scripts/validate_active_release_authority.py=d3cf0c4f63e505dca67001276d9cec10687a7d1ff09a6f69044956b8b2ca1db8"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/CLEAN_FREEZE_RECEIPT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/CLEAN_FREEZE_RECEIPT.md"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/CORRECTION_PROVENANCE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/DIRECTORY_RECEIPT.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/GRAPHICS_VALIDATION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/MANIFEST.sha256::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/PARENT_REFERENCE.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/QUALIFICATION_RECEIPT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/QUALIFICATION_RECEIPT.md"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/SPECIFICATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/SPECIFICATION.md"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/SUPERSESSION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/VALIDATION_RECEIPT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/VALIDATION_RECEIPT.md"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json::<artifact>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/skyfall_buffer_leap_v48_1_3.png::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::Lane": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::canonicalize": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::gate1_ok": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::gate2_ok": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::identity_hash": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::inventory_ok": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::leap": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::main": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::make_state": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::require": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::stable_hash": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::state_hash": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::transform": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py::validate": {
+"class": "F6",
+"evidence": [
+"kit/layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py"
+]
+},
+"skyfall_buffer_leap_clean_frozen_v48_1_3/validation_output.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"source_artifacts/Zervan_v46_Spider_Interrelation_Clean_Full_Freeze_Receipt(1).json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"source_artifacts/Zervan_v46_Spider_Interrelation_Rewrite_Receipt(1).json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"sources/Zervan_v46_Clean_Full_Freeze_Receipt(1).json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"sources/Zervan_v46_Qualification_Receipt(1).json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"spider_persona_r2_package/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"spider_persona_r2_package/candidate/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+"layer1/canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt"
+]
+},
+"spider_persona_r2_package/candidate/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md"
+]
+},
+"spider_persona_r2_package/candidate/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_ADMISSION_CANDIDATE.json"
+]
+},
+"spider_persona_r2_package/candidate/SPIDER_R2_PERSONA_CONTRACT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_CONTRACT.md"
+]
+},
+"spider_persona_r2_package/integration/apply_canonical_overlay.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"spider_persona_r2_package/integration/canonical_overlay/VERSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"spider_persona_r2_package/integration/canonical_overlay/VERSION::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"spider_persona_r2_package/integration/canonical_overlay/VERSION_AUTHORITY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"spider_persona_r2_package/integration/canonical_overlay/call/INITIATION_STATEMENT_V42_5_4.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+"layer1/canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt"
+]
+},
+"spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md"
+]
+},
+"spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_ADMISSION.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/SPIDER_R2_PERSONA_CONTRACT.md"
+]
+},
+"spider_persona_r2_package/integration/canonical_overlay/canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"spider_persona_r2_package/integration/install_candidate.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"spider_persona_r2_package/integration/record_publication.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"spider_persona_r2_package/integration/record_publication.py::git": {
+"class": "F2",
+"evidence": []
+},
+"spider_persona_r2_package/verification/PACKAGE_MANIFEST.json::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/verification/PACKAGE_MANIFEST.json"
+]
+},
+"spider_persona_r2_package/verification/QUALIFICATION_RECEIPT.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/SpiderPersonaR2/verification/QUALIFICATION_RECEIPT.md"
+]
+},
+"spider_persona_r2_package/verification/validate_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"stage/azimuth_osprey/MANIFEST_SHA256.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"stage/azimuth_osprey/README.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"stage/azimuth_osprey/RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=294333b8ccf4c08f3e3582b19eac5869d1d3e7859f4439965551632160238edd"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.reject_req": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=a6af892930e0f2895948b34faf6b9890e4dc909ed4ccbec6a3bc76c035008fe8"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.reject_ret": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=dbb16f6fe683ff2040be74df16dc8f19d9791d771005d998e3bd05a117dc020f"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_authority": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=5891e6d64561d59e85094c74ecf040c9f8e4fddab731a1152b6fcc46377903d6"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_binding": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=78bd4aca7f98742aabdf211698397c0d4338caba09b70167892e775a16fe5570"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_ceiling": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=5c9724a0e8a2d0f91713dc1bc5a17d6b8d844b0fd58aca61d4b27988de74fccf"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_collection": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=08e50c02c53afba9efb60d9eeef742bf484a8d57ccee6432f4e9de34a82db79d"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_deterministic": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=37878d419f7bbdb1f82964f946ac879621be83b4f32ccd033c1a4b0838224965"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=9f5a453cb84219dc16046e5d3ebeaedfa7227d0da874c6119e2c95fd5698637f"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_evidence_escalation": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=e622717f8d5b19068345a4a526692ebef56cf2eb187fb5d478ca3e98f459b461"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_human_gate": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=76099b860c30c52f715213d37292a13c59104020a57bc18d908e155b6dffbf24"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_immutability": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=6297c81ed400fb5deceabafb10aa8bb0a100f7f8167c78141941035f6568f12f"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_missing_dimension": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=e5b11ae952b329981b1f5e4f34297b68a400ace5ae4be6a1acc405188d91b311"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_no_return": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=922f0a9ef742d21543673075cf4b4458c4c6dcdcd29f265f397c018a5f33bbf3"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_observation_scope": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=5837f68dbfab29ed37f19d516c897e71595cf3c9bc9ef4c1ced1175fd32fe28c"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_provenance": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=1d3b36679c37f863aeb76ac7b0869f567506b41b036042a85ae0f216cfe6c020"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_repeat_stops": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=0129d56e73368b7fbf7955474b31830372e2bb01a7a71349430593d9519641aa"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_round_limit": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=1568758cb5569b3af23b5a867e6070f1c1a6376beae65d987e7ecc5daa1721e0"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_valid": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=e754917a5e0cdaf687a0f7adb778643605d0724f5e503c0e9d0b596538fa06d5"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_wrong_observer": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=c65e9a83ffe5ef410381e4d5aa5244f41100695dd4cf859818b0fe9bf060955f"
+]
+},
+"staged/incident_response/CLEAN_INITIALIZATION_REQUIREMENTS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"staged/incident_response/IN_CHANNEL_CANON_RESET_REQUIREMENTS.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"staged/v47.8_abcd/ASSEMBLY_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"staged/v47.8_abcd/COUNT_DOMAIN_ARITHMETIC_ADDENDUM.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"staged/v47.8_abcd/FREEZE_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"staged/v47.8_abcd/PART.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"staged/v47.8_abcd/README_UPLOAD_ORDER.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"staged/v47.8_abcd/Zervan_v47_8_FREEZE.part.A::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"staged/v47.8_abcd/assemble_abcd.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"submask-development.patch::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"tatus --short::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"test_relational_maneuver.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"test_relational_maneuver.py::base_state": {
+"class": "F2",
+"evidence": []
+},
+"test_relational_maneuver.py::test_audit_has_no_execution_surface": {
+"class": "F2",
+"evidence": []
+},
+"test_relational_maneuver.py::test_earned_relationship_can_propagate_explicit_value": {
+"class": "F2",
+"evidence": []
+},
+"test_relational_maneuver.py::test_expected_is_not_qualified": {
+"class": "F2",
+"evidence": []
+},
+"test_relational_maneuver.py::test_new_opportunity_has_new_identity": {
+"class": "F2",
+"evidence": []
+},
+"test_relational_maneuver.py::test_pressure_cannot_determine_conclusion": {
+"class": "F2",
+"evidence": []
+},
+"test_relational_maneuver.py::test_relationship_does_not_infer_target_value": {
+"class": "F2",
+"evidence": []
+},
+"test_relational_maneuver.py::test_sparse_delta_does_not_move_unrelated_dimension": {
+"class": "F2",
+"evidence": []
+},
+"tests/EXHAUSTIVE_EQUIVALENCE.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"tests/PARENT_TESTS.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"tests/REPLAY_RESULT.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"tests/test_124_return.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_124_return.py::ReturnBoundaryTests": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_124_return.py::ReturnBoundaryTests.make": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_124_return.py::ReturnBoundaryTests.test_handoff_checks_digest_and_semantics": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_124_return.py::ReturnBoundaryTests.test_projection_reconstructs": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_124_return.py::ReturnBoundaryTests.test_record_and_nested_positions_are_immutable": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_124_return.py::test_frozen_124_return": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::HumanGateTests": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::HumanGateTests.check": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::HumanGateTests.test_active_gate_is_not_approval": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::HumanGateTests.test_approved_scoped_decision_only_covers_request": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::HumanGateTests.test_each_action_requires_matching_approval": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::HumanGateTests.test_naive_time_and_incomplete_receipt_block": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::HumanGateTests.test_scope_mismatch_expiry_and_replay_block": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::IntakeTests": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::IntakeTests.test_declared_hash_tampering_is_detected_before_yield": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::IntakeTests.test_memory_bytes_hash_and_stream": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::IntakeTests.test_nested_control_inputs_are_immutable": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::IntakeTests.test_path_hash_and_stream": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_candidate.py::decision": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_canonical_version_authority_transition.py::CanonicalVersionAuthorityTransitionTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_canonical_version_authority_transition.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_canonical_version_authority_transition.py::CanonicalVersionAuthorityTransitionTests.test_version_unchanged": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_canonical_version_authority_transition.py=e523bd27ac7aa75e955b5780d647a270b50cf96e45d8ddbde500d731275887e4"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_candidate": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=4636caba33d25c1056b162ed023787da41bacb5bb01f8dbcab30f8983585ff93"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_candidate_branch": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=fb6ec829c5d9e0fe7e6955ede6784a424d141715a7d516e4e62d3950b1278c4a"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_implementation_identity": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=1c4fc72fa0dedefd8ddfd869f6ac12fed0b3245ece151215fb82a6e39a6f044c"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_not_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=57a1defffcc0fd6ace7383c9485c3920c3cce1b7119c4a4713b688bef775d48d"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=59aa3277e8d706584cde94a81b80110adc9614c879bf47476a5dfcec11d54913"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_version": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=dc7c78e29459ba3d1adfaabef3a599f2a6107f53e9644e1261b4119ae8feea6f"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_development_branch": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=a694786eda68bd2d80597f3056f9bd25a5e712ccc72025a9023506b9524bd139"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_entry_candidate_not_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=d7fa6ad99423a5ae7c19fca8b4f86e8ba4fe28a0668b0cce8d39fbe85ab66970"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_initiation_candidate": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=cbd78ea03e070462b9233dcfb69724416c59bfe80c1ee57fa9895a9cf999b885"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_readme_does_not_own_version_authority": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=0e4313e087a7462b8d3412f68e1643c43d0e1f08193b0d42b99a40c804eaf46b"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_readme_has_active_version": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=39fb4e4d245573dc79a9d46b869e774af22858fdc530b9800ba4d4065d7401a0"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_readme_is_orientation": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=a2c0cf67e570681f0dc51b812132eb48a37136e1a982766e866eb1e8afe12764"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_validator_positive": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=b8fbf5d2cf0b706f1da6e3f3b82cbdc40e79357a38974def521d3054772c2811"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_version_file": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=0dde09b2bd5102d0b29f0387d8499ed498628b596dfe4ac0f2e23c407d663932"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_version_json_candidate": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=f76b851a451323acc5d9394dd7c92f4828310b2a615991d89092abf9039f7e29"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_version_json_not_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=3c019986da5d8632cee5fd00327648e11aaf4a524be30829a65071041b2de8cc"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_version_json_version": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=16a7635216e4009795d4fc6ef01d1c0e6f24b760655a71623beab0c9bd47a045"
+]
+},
+"tests/test_null_collapse_v42_5_2.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T01_null_integrity": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T02_noting_without_relationship": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T03_true_datum_false_framing": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T04_prediction_emitted_when_warrant_recorded": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T05_eventual_correctness_cannot_repair_early_warrant": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T06_no_posthoc_prediction": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T07_actualization_requires_new_observation": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T08_history_and_alternatives_survive": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T09_QN01_transitive_dependency_radius": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T10_force_compute_independence": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T11_consequential_change_expires_engagement": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T12_capability_to_warranted_content": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T13_possibility_without_prediction": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T14_QN02_intervention_attribution": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T15_false_north_is_challengeable": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_T16_compute_follows_qualified_error_surface": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_composition_identity_and_missing_gate": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_expired_prediction_cannot_warrant_engagement": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_exposure_cannot_use_unseen_observation": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_foundation_failure_all_dependent_standing_moves": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_horizon_expires_without_erasing_forecast": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_malformed_and_ceiling": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_origin_substitution_fails": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::CollapseTests.test_requalification_reengages_with_new_identity": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::add": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::event": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::fixture": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::note": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::observation": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::possibility": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::prediction": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::ready": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::rotate": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_null_collapse_v42_5_2.py::state": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_optimization_equivalence.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_optimization_equivalence.py::FullReturnEquivalenceTests": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_optimization_equivalence.py::FullReturnEquivalenceTests.test_every_16_bit_state_matches_every_legacy_return_field": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_optimization_equivalence.py::FullReturnEquivalenceTests.test_iterator_preserves_order_and_all_records": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_optimization_equivalence.py::FullReturnEquivalenceTests.test_legacy_entry_point_keeps_exact_output_and_validation": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_optimization_equivalence.py::FullReturnEquivalenceTests.test_noncontiguous_layouts_and_gathers_match_reference": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_pmc_mc_naming_lock.py::test_forbidden_active_expansions_absent": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pmc_mc_naming_lock.py=514f0d2541da48ec80c280d89c98c00b3f514e01292ec76da85e413c0b50e072"
+]
+},
+"tests/test_pmc_mc_naming_lock.py::test_mc_is_not_commitment_construction_in_wire_map": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pmc_mc_naming_lock.py=af0c1f64859488f7db4ab058f2d0e0127d854ff0c5513d92f125c9225f0d1531"
+]
+},
+"tests/test_pmc_mc_naming_lock.py::test_reserved_expansions_are_present": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pmc_mc_naming_lock.py=c05378e806cfa9a4b86a66d979c72f83a1ced7af70099fcb597380fe0d4af704"
+]
+},
+"tests/test_post_promotion_fresh_reader.py::PostPromotionFreshReaderTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_fresh_reader.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_post_promotion_fresh_reader.py::PostPromotionFreshReaderTests.test_version": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_fresh_reader.py=1c83fe026f8edf2259d7ea59badd43170c9017bfad6c442f91d62838bdc667f8"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=26aa15090c9492ed03d9d9606973293827132383205b099f92b8d183739a5eb5"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.setUpClass": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=a74568862ebc7f606d74adcdcb9ba9d0ecadbdaf6202779641dfa6b8f632ae1d"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_approved_candidate_in_main": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=bce5d2ce291e116259855377054b5b27ad9f41fae07d25a11521f5faf86c70a6"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_authority_none": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=32503a1ba57503270223e6cf7b3aff887cd080005b49ed80f53a44dff2c25a9b"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_authorized_delta_count": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=bc96f1cdde05154add181b24106de3890f5ad3c07ef2cfbc39c1e4a308265f48"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_authorized_delta_exact": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=6cbeeec874dd870a011fae9d42583b18ae1187207c335b40ed151da65e35f66f"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_authorized_delta_names": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=87d5050e7cd6d44854086be57d6fdd416723f3b722e9b0fbf38c4278975debc9"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_candidate_preserved": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=1cd22d3ad2be7961bbabf37ff11c46fc44cd1f414645b6e5bcb47a3581f0f332"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=8a3ac175e81274ed95eb8603228b6183ff9c92901409d9e7f2704668ea4615fe"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=46480dc2dc29c37d9834b6aa6f338c0e36a150866a41ce98959dcb0f851ace1c"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_human_gate_active": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=7692f45fdc877365fdd2cf2576e31d63b4d7315ab1952f4c6be3b444e1a86ead"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_human_gate_granted": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=7bded5903f9677cae9b2066b440046e3c05fd455084eed17ea9a4a6af06a2afa"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_next_r8j": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=56e0b3d50f3706c433bafc1d482b58244c32813bd6f2a44a4faaa42d173eac4a"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_r8h_in_main": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=8a310a8745017e2e29a3130fea4abdbd1816555ec122fed43040520bc0352f1b"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_runner_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=5277faa36e1573b7e85719004bae4b8a3570565ac63dcfaa5abb112e7ddd5edb"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_runner_granted": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=9e56e464052f9c33712b65be86bab62167380794298e1fc6235cbbb9df8148ec"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_runner_no_stale_authorization_footer": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=7ccf93b4b2720273f485cee8b0d0c67641a188ffeca75878998d88351526bc08"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_runner_no_stale_candidate_footer": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=e1b23af05cd08dff91a97f12e71a71617c6ec2ba24959cde1b54a4c35618f352"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=9a9f09904ac7735d2438f02f7ab74a1672dabbf8bba7da1389f2db0d4ee8ec51"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.setUpClass": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=a74568862ebc7f606d74adcdcb9ba9d0ecadbdaf6202779641dfa6b8f632ae1d"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_authority_none": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=b967c9152f62bca41f4a17a0f66b9e3916e59f79201998a7005403f0b4b174c5"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_binding_sha512": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=1f1882cb638a4c5902d48978517ab97b12269908ecfccfd9e72ebaa981b38a73"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_bounded": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=2a504023bb008493e3867460a0280a80045b9a70723274023aa5bbab67eacd03"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_candidate_branch": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=5ebda4ad8e7e94a064b882c6f6b4b78b7f3749f4bdf43cf4de8c6473a54282b2"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_candidate_commit": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=27ef9bccc6078bf2e51a8ab458a921ccbdfa95a979c0eaa72161d5139e8f7dcd"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_candidate_state": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=b25e6e47bf82d2a4236aa9c7457612886b266fb422dbac85a8baa72e5fde5ed8"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_candidate_tree": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=f754fdc1760a36c4914f1a7febcb1efe56995b13d2c83872344f41311d41a22c"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_closure": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=89ec8015d342a8d935ef5ee6a9c7ed20981ba719250cc74faa1487d6d719098a"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=6693ff2d209250e4109d480faef0db3e69898eddf153c992211e5581bb068f72"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_human_gate_active": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=00e7bbc07378605649938cf07419c3d65f261eb8365134342eb9dd06ec6a3e1e"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_no_decision": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=91d1260e54f1698a148966cfc8e041435285a976bce8e813c0ddee6c298e826a"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_no_self_invalidating_receipt": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=2d99ee738fed43aa6f1baea4e58b9df65318992c8b88a5566b82fd6298b42124"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_not_authorized": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=cd360b714bcb3ce00285acb97d59de5d90a3ed65476c7d75377a06778fe219cf"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_not_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=24d5c10681eff0b90a14153d186e67d2597b01967492b512d74903b4f6af3141"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_not_merged": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=39fd0c01050f858fe55c8f6d3a7ce671a8b856973ba4a02fa7e4704d402767c1"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_not_promoted": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=798c51627bf1c87b6f80a0e89014254a7e28ec924a933523f63c2359c042a69a"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_r8a": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=dda914fa09062614039a61a106800c8e56f710907ee65c94d7752d459d369528"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_r8b": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=71bbf4538a1be5a029b43bc3f3121aff6924b94ac4a9c0843d271d834d8fa083"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_r8c": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=b3808a745e800066f183af38ab3f5fb99c0fd01a6486e4dcfcf76389a5443b56"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_ring7_ready": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=d50105cd432d1da38ca0d841c17311b66375e579cb679c67a4cfe9ff7afc64c0"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_target_branch": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=1e089baf5469d8c6761af9dfa9f5803cc33d869d77dcdce547455b225a2f9534"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_target_commit": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=38ee8d9685715444c2cbd49efa003f19f8f360a2b288bdde8e86f6ce64925a17"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_promotion_completion_receipt.py::PromotionCompletionReceiptTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_promotion_completion_receipt.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_ring7_aggregate_closure.py::Ring7AggregateClosureTests.test_static_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_ring7_aggregate_closure.py=87ac27fc89a8f3af10646620ef899eb59636e5a831033611e164f934fa7334a8"
+]
+},
+"tests/test_ring8_aggregate_promotion_closure.py::Ring8AggregatePromotionClosureTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_ring8_aggregate_promotion_closure.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_scoped_state_admission.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_admission.py::ScopedAdmissionTests": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_admission.py::ScopedAdmissionTests.copied": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_actual_candidate": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_changed_source_or_predecessor_or_checker_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_false_recovery_claim_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_missing_load_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_173_cannot_validate_174": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_duplicates_and_extra_fields_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_each_scope_coordinate_blocks_unrelated_observation": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_encoding_width_is_not_new_information": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_epoch_partition_is_integer_identity": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_every_observation_against_all_byte_states": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_inputs_and_alternatives_preserved": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_invalid_arithmetic_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_invalid_observation_values_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_lattice_arithmetic": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_overflow_and_bad_bits_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_register_roundtrip_every_byte": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_source_reference_required": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_unknown_candidate_is_not_zero": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::ScopedStateTests.test_unknown_observation_preserves_all_states": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::candidate": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::observation": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_scoped_state_math.py::scope": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_stability_receipt.py::StabilityReceiptTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_stability_receipt.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_submask_candidate.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.run_branch": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_all_65536_raw_states": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_constructor_takes_immutable_snapshot_of_supplied_fields": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_detached_edit_and_sealed_handoff": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_duplicate_or_malformed_envelope_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_eight_exposed_bits_discriminate_old_projection_collision": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_invalid_mask_and_missing_source_rejected": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_invalid_record_cannot_be_sealed": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_removed_bits_can_collide_in_new_projection": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_submask_candidate.py::SubmaskCandidateTests.test_return_record_and_nested_positions_are_immutable": {
+"class": "F2",
+"evidence": []
+},
+"tests/test_transition_receipt.py::TransitionReceiptTests.test_validator_positive": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_transition_receipt.py=0a8f1d4be1e7aa2cf7fac2d5f175f2ecf28cf20283af0087afea5ce12c5713b3"
+]
+},
+"tests/test_v40_candidate_continuity.py::SchemaValidationError": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=ABSENT"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_17_structured_repeating_one_third_terminates_and_requires_scar": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=c79b63eda2b439586f2ea517e518173a9f36219843de68fac197ca6bf86c0770"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_18_structured_repeating_two_thirds_terminates_and_requires_scar": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=013380a665665c27b9bf24dd6286ac8aeedc2a78062a47f6f13ba700fee5b5e1"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_19_normal_numeric_one_third_does_not_trigger": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=c5a387f84c2fdd4aa489c5770c83c9cee1d030bbd07aefc8f50e940752b0a117"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_20_free_form_prose_does_not_trigger": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=2c097228e9a07a0c5bb5ded48b6d628d37817ff471d1871aeb0fc9d53d4b47bb"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_22_unknown_thirds_condition_terminates_without_fabrication": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=23e71bc6ce41e8fe293b53d429825f4e5a3a7f811803015b732670f9889e8bdf"
+]
+},
+"tests/test_v40_candidate_continuity.py::_is_date_time": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=ABSENT"
+]
+},
+"tests/test_v40_candidate_continuity.py::_resolve_local_ref": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=ABSENT"
+]
+},
+"tests/test_v40_candidate_continuity.py::_schema_type_matches": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=ABSENT"
+]
+},
+"tests/test_v40_candidate_continuity.py::validate_schema": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=ABSENT"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_activation_rejects_unbound_action_handler_registry": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=cae69b62866def5ca63fc95d0a5c97b79f69c74c45abba5a29a6b808c58b6784"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_01_valid_activation_enters_active_and_writes_event_one": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=2eecb9a04efb562c18ec2334729888b60e164c7f5dc3003815089b7b159ba8a4"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_02_authority_drift_during_initialization_stops": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=d3703df9d04e2f6007827fe97729fd6465d6c150cd2a73e0a8a95dcfed8b9ecc"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_05_permitted_action_writes_intent_and_result": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=103b6db720c5879e4d6a149b889eeca7185a7b62df12cf7d7eec985216f43f0d"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_06_explicit_route_replacement_latches_gate_without_execution": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=bd5819025519af15e1ac6590eda954958db84d51ccb68682bdf4587a82bb0d36"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_07_direct_route_drift_invokes_audit_stop": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=97cb33b969c7f1345b47caacbad4b0dc97408506e9590fb425b5507135bf61fd"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_08_prohibited_action_latches_gate_without_execution": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=281367d5864f26c498625204c383111796d7247343e3d8f5bd9d76eef6b80379"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_09_undeclared_action_invokes_audit_stop": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=c67c0f05f11fe60c7066e59670c3a715cbe021c5c494978e83e7fe45bc7650f4"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_10_explicit_audit_fail_interrupts_active_contract": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=06a914d3c2a601fbb15836a541c3d889e8b5eee326990e54cc7e755815668f52"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_11_human_gate_latch_blocks_permitted_action": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=30d5cb4c2f2d5319bdf5ba0d2f06ba7b81dfb12324f4b6c6fe6cded8d7bf4240"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_12_human_gate_denial_enters_terminal_stopped": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=2ce1a7054c37b78c10a58222690c2020f0e5c060ad9eaba9210ded77c3747702"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_13_human_gate_approval_requires_new_contract": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=11c62e47840d097a19ab9ac545d71078e0805832fcd84e21926b2f9b767395af"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_14_runtime_cannot_synthesize_human_gate_approval": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=f468a0206097d959669193813166a752e37f7d1720233196f1c9d0977d53ee4c"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_19_missing_completion_criterion_stops": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=250e62ee033a14d3a9117c07178fb454d95981f0a25a8c5209391af4cbb2bc3d"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_20_complete_criteria_enter_terminal_complete": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=dda2584f94afaef1e33575be433b173318a0709c61d6c133b4693500e917fdc4"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_21_reentry_from_stopped_is_rejected": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=cf38c1517763599c15ca55c149b4ae62b9d78c2b1560557f5ebbf12a7486908d"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_22_reentry_from_complete_is_rejected": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=ba2caeba41f9383e44d31af4099bbcb54cc44855f51124391bcaa3b8d4c4e725"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_23_default_control_route_has_no_repository_side_effect": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=9ac4526b706d85fba567e2499a1585f030cbbd86c8539d0d8d32e7c7c857cdb2"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_registered_action_handler_failure_invokes_audit_stop": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=bc8d7f0929300e4827e1931d9563539db5b20c68a62178eb33338b95281bb91c"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_active_contract_is_bound_to_current_canonical_head": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=ef1916624af04f5104af4ca633bbbc77daf0022b50b23a2ca3063f584897d506"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_contract_is_bound_to_current_canonical_head": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=ABSENT"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_contract_rejects_canonical_hash_drift": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=4d4846c2c38fcf20d0d7f1f44a045e9cd3c95dab1336420f90fe956ebbb46420"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_historical_contract_is_not_reclassified_as_active": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=df557a90931dcdc8234ce0c8ee5bdba81fd5f9a0713d86027a6925ef8644aa80"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_historical_wave0_contract_remains_immutable_and_bound": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=bd1382caa07f88f0e17e00d678eeaf0911dccefc84132b8aa0fcb4f25f487993"
+]
+},
+"tests/test_version_identity.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tests/test_version_identity.py=31c1930c6956dafe0bbf8f461396c06f1c7b84e83648c2863481f7cbc2ef9350"
+]
+},
+"tests/test_version_identity.py::VersionIdentityTests": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tests/test_version_identity.py=495d0bb9bf0f2aedc0333cba9f2704656d6b658dd6c6bf1f93641357fa737ec5"
+]
+},
+"tests/test_version_identity.py::VersionIdentityTests.test_candidate_is_not_canonical": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tests/test_version_identity.py=9713ea96177d718010993ed1c634aa7538bd2160d4e94bb21f3a5f60f398f1bf"
+]
+},
+"tests/test_version_identity.py::VersionIdentityTests.test_repository_version_identity": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tests/test_version_identity.py=833aa89608e52521d7b2383519ffdc7467eb0f70b3aaf28d10c8c76bca70cf57"
+]
+},
+"tests/test_version_identity.py::VersionIdentityTests.test_version_disagreement_is_detectable": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tests/test_version_identity.py=ABSENT"
+]
+},
+"tools/__init__.py::<module>": {
+"class": "F6",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/__init__.py",
+"layer1/stage/azimuth_osprey/bridge/__init__.py"
+]
+},
+"tools/authority_transition.py::_canonical": {
+"class": "F7",
+"evidence": [
+"layer1/tools/authority_transition.py=3db4cbafab336efe4c70643c58005782ce6b910aa4b8dec55ed94175720c78ba"
+]
+},
+"tools/cross_stage_integrity.py::evidence_ceiling_semantic_transition_valid": {
+"class": "F7",
+"evidence": [
+"layer1/tools/cross_stage_integrity.py=24398801202d02052766ae8355d0f7cb547d2206aadc9606c6ce1064f9d80e7c"
+]
+},
+"tools/cross_stage_integrity.py::human_gate_authority_semantic_transition_valid": {
+"class": "F7",
+"evidence": [
+"layer1/tools/cross_stage_integrity.py=da7ece021a2ebdf55c8e43fa7ff29479205e2aebb87471a95ba7000c8723c2f6"
+]
+},
+"tools/hydrate.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::_enforce_uniqueness": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::_parse_http_status_from_error": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::build_visibility_index": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::collect_items": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::extract_inventory_candidates": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::fetch_bytes": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::fetch_bytes._do_request": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::get_github_token": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::hard_halt": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::is_github_raw": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::load_json": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::main": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::maybe_validate_receipt": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::maybe_validate_receipt#2": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::read_token_from_file": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::sha512_hex": {
+"class": "F2",
+"evidence": []
+},
+"tools/hydrate.py::utc_now_iso": {
+"class": "F2",
+"evidence": []
+},
+"tools/keygen.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tools/keygen.py::gen_ecdsa_p384": {
+"class": "F2",
+"evidence": []
+},
+"tools/keygen.py::gen_rsa_3072": {
+"class": "F2",
+"evidence": []
+},
+"tools/pmc_admit.sh::<script>": {
+"class": "F3",
+"evidence": [
+"layer1/tools/pmc_admit.sh=8c1763344c35b5aaab63c58e92f4c69a39e055d6d0166e5ae0deb3844481d019"
+]
+},
+"tools/regenerate_version_references.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/regenerate_version_references.py=3a0591b67aafa5e2d8038a5af0b8e8fea44c8c492303085f2336befb0495eae8"
+]
+},
+"tools/regenerate_version_references.py::classify": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tools/regenerate_version_references.py=ABSENT"
+]
+},
+"tools/regenerate_version_references.py::main": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/regenerate_version_references.py=b3e88e94a63ac7cc08da98ec64f1bc2ab29892f7e4093a508c018e8899402b26"
+]
+},
+"tools/scoped_state_math.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tools/scoped_state_math.py::check_scope": {
+"class": "F2",
+"evidence": []
+},
+"tools/scoped_state_math.py::compare_states": {
+"class": "F2",
+"evidence": []
+},
+"tools/scoped_state_math.py::decode_unsigned": {
+"class": "F2",
+"evidence": []
+},
+"tools/scoped_state_math.py::encode_unsigned": {
+"class": "F2",
+"evidence": []
+},
+"tools/scoped_state_math.py::lattice_volume": {
+"class": "F2",
+"evidence": []
+},
+"tools/scoped_state_math.py::partition": {
+"class": "F2",
+"evidence": []
+},
+"tools/scoped_state_math.py::unsigned": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenPositions": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenPositions.__eq__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenPositions.__ne__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.__delattr__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.__eq__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.__getitem__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.__init__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.__iter__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.__len__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.__ne__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.__setattr__": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.canonical_bytes": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.from_envelope": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.sha256": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.sha512": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.to_dict": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::FrozenRecord.to_envelope": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::SubmaskLayout": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::SubmaskLayout.apply": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::_canonical_bytes": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::_freeze_value": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::_packed": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::_thaw_value": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::_unique_object": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::_validate_return_payload": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::compile_layout": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::indices": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::iter_remask": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::remask": {
+"class": "F2",
+"evidence": []
+},
+"tools/submask_candidate.py::selected_value": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_activation.py::run_python": {
+"class": "F1",
+"evidence": [
+"kit/layer1/tools/validate_activation.py=ABSENT"
+]
+},
+"tools/validate_authority_transition.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_authority_transition.py=86047abcdac7a97436868e8db196ac1ada604bcf2e200d68acd23cb49f842fca"
+]
+},
+"tools/validate_authority_transition.py::validate": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_authority_transition.py=cbfdc1fc314b0f649688720bd1bc9cc5d6557c8583f8946677189d38d2cb6d67"
+]
+},
+"tools/validate_envelope.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_envelope.py=1803b3917622e767a3d8c9ebb637bf22046655a74760a363a9b44bd114f3027b"
+]
+},
+"tools/validate_envelope.py::verify_signature": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_envelope.py=6d60a1b4389a8dc0418e30d3763890f731a9fc64f2d7eeda2b7d27a052fe2d85"
+]
+},
+"tools/validate_null_collapse_v42_5_2.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::append_event": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::main": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::replay": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::replay.dependency": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::replay.propagate": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::replay.ref": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::start": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::validate": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_null_collapse_v42_5_2.py::validate_composition": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_orthogonal_transition.py::expected_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tools/validate_orthogonal_transition.py=46b12293665c1e81643b2058d4863e08e34bb11afaa2622d13d62c7b0517588a"
+]
+},
+"tools/validate_pmc_ccr_mc_compatibility.py::expected_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tools/validate_pmc_ccr_mc_compatibility.py=46b12293665c1e81643b2058d4863e08e34bb11afaa2622d13d62c7b0517588a"
+]
+},
+"tools/validate_rbt_001_recursive_butt_topology.py::expected_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tools/validate_rbt_001_recursive_butt_topology.py=46b12293665c1e81643b2058d4863e08e34bb11afaa2622d13d62c7b0517588a"
+]
+},
+"tools/validate_replay_fidelity.py::expected_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tools/validate_replay_fidelity.py=46b12293665c1e81643b2058d4863e08e34bb11afaa2622d13d62c7b0517588a"
+]
+},
+"tools/validate_representation_independence.py::expected_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tools/validate_representation_independence.py=46b12293665c1e81643b2058d4863e08e34bb11afaa2622d13d62c7b0517588a"
+]
+},
+"tools/validate_ring5.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_ring5.py=ff99e21d800a210cbe617df3fec4639e923efae1e3294e229abe89b6af45efa1"
+]
+},
+"tools/validate_scoped_state_admission.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_scoped_state_admission.py::validate": {
+"class": "F2",
+"evidence": []
+},
+"tools/validate_terrain_territory.py::validate_reachability": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tools/validate_terrain_territory.py=368a57fa696b5b8a19b3c78d9bfe46085fe66debd9a8aa9891edea12f258f839"
+]
+},
+"tools/validate_version_identity.py::<module>": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_version_identity.py=7e542bb7457d324819937e73491e307764b5254e30ac0a4eb99166ae06079fbe"
+]
+},
+"tools/validate_version_identity.py::classify": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_version_identity.py=ccd29523cc075d0e419e80e2bb20dfca75bbef778cbad882abe0f4e8bbad1e15"
+]
+},
+"tools/validate_version_identity.py::git_files": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_version_identity.py=70afa0f9fe169a0813ee23e65085d64c58e0063367980fb858733d5f5b0d04d3"
+]
+},
+"tools/validate_version_identity.py::main": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_version_identity.py=cfb2370083edc65926d042c991bf20401d5decb29f6b863f5ca852f40370cb19"
+]
+},
+"tools/validate_version_identity.py::scan": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_version_identity.py=d8d4b5ad9b1bab01ddb82f1bfa90733f4ef89a5dbe61db86346bbe67cd7993d2"
+]
+},
+"tools/validate_version_identity.py::validate": {
+"class": "F3",
+"evidence": [
+"kit/layer1/tools/validate_version_identity.py=e275318d489ba799e8b9bcba08c8c6f1a8aecf06ef44340edd01cba12eca4fba"
+]
+},
+"uncommitted_tracked_changes.patch::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/CATCH_AND_INGEST_V42_5.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/PACKAGE_MANIFEST.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/README_DEPLOYMENT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/VERSION.candidate::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/VERSION.json.candidate::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/VERSION_AUTHORITY_APPEND_v42_5.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/VERSION_AUTHORITY_APPEND_v42_5.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/call/INITIATION_STATEMENT_V42_5_0.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/call/INITIATION_STATEMENT_V42_5_0.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/candidate/v42.5/CAPTURED_DEVELOPMENT_REGISTER.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/v42.5/CAPTURED_DEVELOPMENT_REGISTER.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/candidate/v42.5/PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS_IMPLEMENTATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/candidate/v42.5/PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS_IMPLEMENTATION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/canonical/ZERVAN_v42_5_0_CANONICAL_ENTRY.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/change_requests/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/change_requests/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/scripts/DEPLOY_V42_5_QUALIFIED.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/scripts/PROMOTE_V42_5_0.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V01_OBSERVATION_EXISTENCE_STANDING_BOUNDARY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V01_OBSERVATION_EXISTENCE_STANDING_BOUNDARY.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V02_COMPLETE_POSSIBILITY_PRE-EXISTING_BOX_NULL_COMPATIBILITY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V02_COMPLETE_POSSIBILITY_PRE-EXISTING_BOX_NULL_COMPATIBILITY.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V03_PMC_CONSIDERATION_MC_SELECTABLE_COLLAPSE.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V03_PMC_CONSIDERATION_MC_SELECTABLE_COLLAPSE.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V04_ANALYTICAL_FIELD_BOX_BOUNDARY_CAPABILITY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V04_ANALYTICAL_FIELD_BOX_BOUNDARY_CAPABILITY.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V05_TEMPORAL_PERSISTENCE_ACTUALIZATION_REVALIDATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V05_TEMPORAL_PERSISTENCE_ACTUALIZATION_REVALIDATION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V06_NATIVE_PUBLIC_OBSERVATION_ECOLOGY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V06_NATIVE_PUBLIC_OBSERVATION_ECOLOGY.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V07_SENSOR_COVERAGE_BLIND-SPOT_STANDING.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V07_SENSOR_COVERAGE_BLIND-SPOT_STANDING.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V08_OFF-BOARD_SENSOR_EXTENSION_GOVERNANCE_RETENTION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V08_OFF-BOARD_SENSOR_EXTENSION_GOVERNANCE_RETENTION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V09_PUBLIC_REPRESENTATION_SURFACE_EARNED_ATTRIBUTION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V09_PUBLIC_REPRESENTATION_SURFACE_EARNED_ATTRIBUTION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V10_CONTINUOUS_MULTI-GEOMETRY_ORIENTATION_DEPENDENCY_GEOMETRY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V10_CONTINUOUS_MULTI-GEOMETRY_ORIENTATION_DEPENDENCY_GEOMETRY.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V11_SUNDIAL_NULL-SPACE_BOX_COMPOSITION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V11_SUNDIAL_NULL-SPACE_BOX_COMPOSITION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V12_ANIMALKINGDOM_MISMATCH_PRESSURE_STILLNESS.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V12_ANIMALKINGDOM_MISMATCH_PRESSURE_STILLNESS.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V13_NATIVE_OSINT_ORIGINATION_CORRECTION-LINEAGE.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V13_NATIVE_OSINT_ORIGINATION_CORRECTION-LINEAGE.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V14_OSPREY_MINIMUM-SUFFICIENT_EXTERNAL_MOTION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V14_OSPREY_MINIMUM-SUFFICIENT_EXTERNAL_MOTION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V15_OSPREY_EXTREME_MANEUVER_SPACE_FASTEST_WARRANTED_DROP.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V15_OSPREY_EXTREME_MANEUVER_SPACE_FASTEST_WARRANTED_DROP.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V16_OSPREY_NATIVE_CALL_SELECTION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V16_OSPREY_NATIVE_CALL_SELECTION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V17_OSPREY_ACCESS_INHERITANCE_MANEUVER_NON-INHERITANCE.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V17_OSPREY_ACCESS_INHERITANCE_MANEUVER_NON-INHERITANCE.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V18_CORRECTION_RADIUS_ORIGINATING-DATA_PRESERVATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V18_CORRECTION_RADIUS_ORIGINATING-DATA_PRESERVATION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V19_AUTHORITY_HUMAN_GATE_EXTERNAL_RUNTIME_BOUNDARY.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V19_AUTHORITY_HUMAN_GATE_EXTERNAL_RUNTIME_BOUNDARY.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V42_5_AGGREGATE_VALIDATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V42_5_AGGREGATE_VALIDATION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V42_5_HOSTILE_VALIDATION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V42_5_HOSTILE_VALIDATION.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V42_5_IMPLEMENTATION_REVISION_LOG.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V42_5_IMPLEMENTATION_REVISION_LOG.md"
+]
+},
+"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V42_5_QUALIFICATION_DISPOSITION.md::<artifact>": {
+"class": "F6",
+"evidence": [
+"layer1/verification/v42.5/V42_5_QUALIFICATION_DISPOSITION.md"
+]
+},
+"v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze_Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"v46/Zervan_v46_Current_Canon_Integration_Review_Receipt.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"validation.log::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/MIDDLEWARE_EXISTING_CONTROL_RECHECK_2026_10_04.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/RETEST_RESULT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/geometry/SCOPED_STATE_QUALIFICATION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/geometry/SUBMASK_124_DEVELOPMENT_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/retest_temporal_map_readonly.sh::<script>": {
+"class": "F9",
+"evidence": []
+},
+"verification/v42.5.1/V42_5_1_VALIDATION_PLAN.md::<artifact>": {
+"class": "F11",
+"evidence": [
+"layer1/verification/v42.5.1/V42_5_1_VALIDATION_PLAN.md=f994ec16a8b123d35ba43ad63ec42cfd06b2cfe5f50e16a50a1e48392fc6701c"
+]
+},
+"verification/v42.5.2/NULL_COLLAPSE_COMPOSITION_EXAMPLE.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/v42.5.2/NULL_COLLAPSE_IMPLEMENTATION_RECEIPT.md::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/v42.5.2/NULL_COLLAPSE_SOURCE_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/v42.5.2/NULL_COLLAPSE_TEST_RUN.txt::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/v42.5.2/NULL_COLLAPSE_TEST_TRACEABILITY.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/v42.5.2/WORLD_BOX_COMPOSITION_EXAMPLE.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/v42.5.2/WORLD_FAILURE_TRACEABILITY.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/v42.5.2/WORLD_SECTION_TRACEABILITY.csv::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/v48.1.3/CR_2026_10_15_V4813_GOLD_PROMOTION_RECEIPT.json::<artifact>": {
+"class": "F4",
+"evidence": []
+},
+"verification/validate_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_cardinal_inventory.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_cardinal_inventory.py::Slot": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_core_counts.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_jumping_spider_contract.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_preflight_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_range_cap.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_rotating_budget.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_rotating_budget.py::owner": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_v47_2_provenance.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_v47_2_provenance.py::extract_named": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_v47_2_provenance.py::read_suffix": {
+"class": "F2",
+"evidence": []
+},
+"verification/verify_v47_2_provenance.py::verified_evidence": {
+"class": "F2",
+"evidence": []
+},
+"verify_equivalence.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verify_freeze.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verify_package.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verify_review.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"verify_rewrite.py::<module>": {
+"class": "F2",
+"evidence": []
+},
+"zervan_authority_fix.py::<module>": {
+"class": "F2",
+"evidence": []
+}
+},
+"required": 5101,
+"sha256": {
+"EXCLUSIONS.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+"REQUIRED_CENTRAL_488bbf9.json": "733519b25bf51298d9c700b6e167b36881b3482c793b46f06399f552097367ac",
+"RULINGS.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+},
+"total": 1025
+}

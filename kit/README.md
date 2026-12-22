@@ -10,6 +10,7 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 | `EXCLUDED_TESTS.json` | Tests excluded, with the reason: they need Git history or historical release identity that a slim tree does not carry |
 | `CORE_R8_PIN.txt` | SHA-256 of each member of the R8-pinned Zero R1 archive and the path it occupies under `core/` |
 | `SLIM_SHA256SUMS.txt` | SHA-256 of every file under `layer1/` and `kit/` (except itself) |
+| `migration/` | Central → Zero migration gate, self-test, ratchet, required set and baseline (PR-01); see `migration/README.md` |
 | `LEFT_ON_MAIN.txt` | The 59 Layer 1 files that nothing opened or cited; they stay on `main` |
 | `tools/verify_zero.py` | Frozen-package verifier against the R8 manifest (one line changed: repository root is two folders up) |
 | `tools/ci_gate.py` | PQC qualification gate used by CI (unchanged) |
