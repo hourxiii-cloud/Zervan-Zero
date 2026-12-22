@@ -1,13 +1,13 @@
 """Self-test for the migration gate, ratchet and register (PR-01 rev 3).
 Every Seat B mutation (M1-M12), every Seat B rev-2 executed attack (B-R2-01..06) and Seat C's own attacks are cases.
 Run: python3 -I -B kit/migration/test_migration_gate.py   (needs git for the register cases)"""
-import contextlib, hashlib, importlib.util, io, json, os, shutil, subprocess, sys, tempfile, zipfile
+import ast, contextlib, hashlib, importlib.util, io, json, os, shutil, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def load(name, file):
-    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, file))
+    spec = importlib.util.spec_from_file_location(name, file if os.path.isabs(file) else os.path.join(HERE, file))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 
@@ -430,6 +430,202 @@ finally:
     R.TRUSTED_ROOT = _saved
     shutil.rmtree(_t); shutil.rmtree(_c)
 
+# ---------------------------------------------------------------- mutation-testing gaps (Seat C, rev 7)
+# exact tier order (pinned literally, so a changed tier value is caught)
+_order = [{"F2", "F4", "F5", "F8", "F9", "F12"}, {"F1"}, {"F6"}, {"F3", "F10", "F11"}, {"F7"}]
+check("tier table is exactly absent < placed-without-unit < elsewhere < wrong-version < unreferenced",
+      all(R.TIER[c] == i for i, grp in enumerate(_order) for c in grp) and len(R.TIER) == 12)
+_codes = [c for grp in _order for c in grp]
+_bad = []
+for a_ in _codes:
+    for b_ in _codes:
+        if a_ == b_:
+            continue
+        ta = next(i for i, g in enumerate(_order) if a_ in g); tb = next(i for i, g in enumerate(_order) if b_ in g)
+        reg_, _ = R.compare({"total": 1, "sha256": {R.INPUTS[0]: "h"}, "failing": {"u": {"class": a_, "evidence": []}}},
+                            {"failures": [{"identity": "u", "class": b_ + " x", "evidence": []}], "by_class": {"x": 1}}, "h")
+        if bool(reg_) != (tb <= ta):
+            _bad.append(f"{a_}->{b_}")
+check("every class transition: backward or same-tier = regression, forward = allowed (132 pairs)", not _bad, ",".join(_bad[:5]))
+
+# trivial-test classification (F10) at unit level
+def _fn(src):
+    return ast.parse(src).body[0]
+for src_, want in (("def test_a(self):\n    self.assertTrue(True)\n", True), ("def test_a(self):\n    self.assertEqual(1, 1)\n", True),
+                   ("def test_a(self):\n    self.assertIs(None, None)\n", True), ("def test_a():\n    pass\n", True),
+                   ("def test_a():\n    'doc only'\n", True), ("def test_a():\n    assert 1\n", True),
+                   ("def test_a():\n    if True:\n        return\n    assert f()\n", True),
+                   ("def test_a(self):\n    self.assertEqual(f(1), 2)\n", False), ("def test_a(self):\n    self.assertTrue(f())\n", False),
+                   ("def test_a(self):\n    self.assertEqual(1, 2)\n", False), ("def test_a():\n    assert 0\n", False),
+                   ("def test_a():\n    if x:\n        return\n    assert f()\n", False), ("def helper():\n    pass\n", False),
+                   ("def test_a(self):\n    self.assertFalse(True)\n", False), ("def test_a(self):\n    self.assertTrue(0)\n", False)):
+    check(f"trivial_test {'True ' if want else 'False'} for {src_.splitlines()[1].strip()[:40]!r}", G.trivial_test(_fn(src_)) == want)
+
+# binding invalidation and loader / command / discover forms (_py_refs unit level)
+RF = lambda src, rel="x.py": G._py_refs(src.encode(), rel)
+for label, src_ in (("with-as", "from m import f\nwith open('x') as f:\n    pass\nf()\n"),
+                    ("for target", "from m import f\nfor f in []:\n    pass\nf()\n"),
+                    ("walrus", "from m import f\nif (f := 1):\n    pass\nf()\n"),
+                    ("except-as", "from m import f\ntry:\n    pass\nexcept E as f:\n    pass\nf()\n"),
+                    ("parameter", "from m import f\ndef g(f):\n    return f\nf()\n"),
+                    ("second import", "from m import f\nfrom n import f\nf()\n"),
+                    ("comprehension target", "from m import f\n[f for f in []]\nf()\n"),
+                    ("def of same name", "from m import f\ndef f():\n    pass\nf()\n"),
+                    ("augmented assignment", "from m import f\nf += 1\nf()\n")):
+    check(f"binding invalidated by {label}", RF(src_)[0] == set(), str(RF(src_)[0]))
+check("plain from-import use is a reference", RF("from m import f\nf()\n")[0] == {("m", "f")})
+check("import M as A; A.f is (M, f)", RF("import pkg.core as A\nA.f()\n")[0] == {("pkg.core", "f")})
+check("from P import m; m.f is (P.m, f)", ("pkg.core", "f") in RF("from pkg import core\ncore.f()\n")[0])
+check("import_module result attribute is (name, attr)",
+      ("pkg.core", "f") in RF("import importlib\nm = importlib.import_module('pkg.core')\nm.f()\n")[0])
+check("SourceFileLoader(...).load_module() attribute binds the path",
+      RF("from importlib.machinery import SourceFileLoader\nm = SourceFileLoader('x', 'tools/a.py').load_module()\nm.g()\n")[2] == {("tools/a.py", "g")})
+check("spec_from_file_location(location=...) keyword binds",
+      RF("import importlib.util as u\ns = u.spec_from_file_location('x', location='a.py')\nm = u.module_from_spec(s)\nm.g\n")[2] == {("a.py", "g")})
+check("discover start_dir= keyword", "tests" in RF("import unittest\nunittest.TestLoader().discover(start_dir='tests')\n")[4])
+check("discover positional", "tests" in RF("import unittest\nunittest.TestLoader().discover('tests')\n")[4])
+check("pytest command in a process call points discovery", "tests" in RF("import subprocess\nsubprocess.run(['python3', '-m', 'pytest', 'tests'])\n")[4])
+check("discover with unrelated keyword does not point discovery", RF("import unittest\nunittest.TestLoader().discover(pattern='tests')\n")[4] == set())
+check("execv: path and argv both count", {"a.sh", "b.sh"} <= RF("import os\nos.execv('a.sh', ['b.sh'])\n")[3])
+check("executable= keyword counts", "c.sh" in RF("import subprocess\nsubprocess.run(['x'], executable='c.sh')\n")[3])
+check("env= keyword does not count", "d.sh" not in RF("import subprocess\nsubprocess.run(['x'], env={'A': 'd.sh'})\n")[3])
+check("__init__ relative re-export resolves in its package",
+      ("pkg.core", "f") in RF("from .core import f\n", "layer1/pkg/__init__.py")[0])
+check("__init__ relative beyond the top is dropped", RF("from ...core import f\n", "layer1/pkg/__init__.py")[0] == set())
+check("module_names of a package __init__ (root is a placement root too)",
+      G.module_names("layer1/pkg/sub/__init__.py") == {"pkg.sub", "sub", "layer1.pkg.sub"})
+check("module_names of a root module", G.module_names("core.py") == {"core"})
+check("shell 'python3 -c' dotted token is a reference",
+      ("pkg.core", "f") in {k for k in G.scan_zero(
+          (lambda d: (build(d, {"run.sh": "python3 -c 'import pkg; pkg.core.f()'\n", "pkg/core.py": "def f():\n    pass\n"}), d)[1])(tempfile.mkdtemp()))["sym"]})
+
+# Seat B rev-6 findings and provenance positives
+check("B-R6-01 loader module object reassigned before the attribute read gives no evidence",
+      RF("from importlib.util import spec_from_file_location, module_from_spec\ns = spec_from_file_location('x', 'pkg/core.py')\n"
+         "m = module_from_spec(s)\nm = object()\nm.f\n")[2] == set())
+check("B-R6-02 local functions named like importlib loaders give no evidence",
+      RF("def spec_from_file_location(a, b):\n    return None\ndef module_from_spec(s):\n    return object()\n"
+         "s = spec_from_file_location('x', 'pkg/core.py')\nm = module_from_spec(s)\nm.f\n")[2] == set())
+check("B-R6-03 local function named run is not a process call",
+      RF("def run(x):\n    pass\nrun('target.sh')\n")[3] == set())
+check("B-R6-03b object with a run method is not a process call",
+      RF("class P:\n    def run(self, x):\n        pass\nP().run('target.sh')\n")[3] == set())
+check("B-R6-04 overwritten command value gives no evidence",
+      RF("import subprocess\np = 'target.sh'\np = 'true'\nsubprocess.run(p)\n")[3] == set())
+check("provenance: from importlib.util import ... binds",
+      RF("from importlib.util import spec_from_file_location, module_from_spec\ns = spec_from_file_location('x', 'pkg/core.py')\n"
+         "m = module_from_spec(s)\nm.f\n")[2] == {("pkg/core.py", "f")})
+check("provenance: from importlib import util binds",
+      RF("from importlib import util\ns = util.spec_from_file_location('x', 'a.py')\nm = util.module_from_spec(s)\nm.g\n")[2] == {("a.py", "g")})
+check("provenance: from subprocess import run is a process call", "t.sh" in RF("from subprocess import run\nrun(['sh', 't.sh'])\n")[3])
+check("provenance: os.system is a process call", "t.sh" in RF("import os\nos.system('sh t.sh')\n")[3])
+check("provenance: runpy.run_path is a process call", "t.py" in RF("import runpy\nrunpy.run_path('t.py')\n")[3])
+check("provenance: loader = unittest.TestLoader(); loader.discover(...)",
+      "tests" in RF("import unittest\nloader = unittest.TestLoader()\nloader.discover('tests')\n")[4])
+check("provenance: unittest.defaultTestLoader.discover", "tests" in RF("import unittest\nunittest.defaultTestLoader.discover('tests')\n")[4])
+check("provenance: a local discover() is not discovery", RF("def discover(x):\n    pass\ndiscover('tests')\n")[4] == set())
+check("single assignment through a variable still binds", "t.sh" in RF("import subprocess\nC = 't.sh'\nsubprocess.run(['sh', C])\n")[3])
+check("variable deleted before the call gives no evidence", RF("import subprocess\nC = 't.sh'\ndel C\nsubprocess.run(['sh', C])\n")[3] == {"sh"})
+
+# runner manifest forms
+def _manifest_case(listed, qual, kind="method"):
+    d = tempfile.mkdtemp()
+    build(d, {"tests/test_m.py": "import unittest\n\n\ndef test_fn():\n    pass\n\n\nclass Base(unittest.TestCase):\n    def helper(self):\n        pass\n\n\n"
+                                 "class CaseT(Base):\n    def setUp(self):\n        pass\n\n    def test_x(self):\n        pass\n",
+              "kit/QUALIFIED_TESTS.json": json.dumps({"tests": listed})})
+    ix = G.scan_zero(d)
+    try:
+        return G.connected("tests/test_m.py", qual, None, ix, ix["files"])
+    finally:
+        shutil.rmtree(d)
+check("manifest: listed module-level test function", _manifest_case(["test_m.test_fn"], "test_fn"))
+check("manifest: unlisted module-level test function", not _manifest_case(["test_m.CaseT.test_x"], "test_fn"))
+check("manifest: listed method", _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_x"))
+check("manifest: hook of a class with a listed test", _manifest_case(["test_m.CaseT.test_x"], "CaseT.setUp"))
+check("manifest: class with a listed test", _manifest_case(["test_m.CaseT.test_x"], "CaseT"))
+check("manifest: method of another class not connected", not _manifest_case(["test_m.Other.test_x"], "CaseT.test_x"))
+check("manifest: base TestCase used as base of a listed class", _manifest_case(["test_m.CaseT.test_x"], "Base"))
+check("manifest: nothing listed, nothing runs", not _manifest_case([], "CaseT.test_x"))
+check("manifest: hook of a class whose tests are not listed is not connected", not _manifest_case(["test_m.Other.test_x"], "CaseT.setUp"))
+
+# gate classification edges
+rep_ = run(excl=[{"identity": "pkg/core.py::scale", "ruling_id": "HG-3", "ruling_sha256": "a" * 64, "change_sha256": "b" * 64}],
+           rulings={"HG-3": {"sha256": "a" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "c" * 64}})
+check("M12b ruling covers the identity but not the change -> F12",
+      {f["class"][:3].strip() for f in rep_["failures"]} == {"F12"})
+rep_ = run(req_edit=lambda req: [r.update(kind="contract") for r in req if r["path"] == "contracts/meter.schema.json"],
+           mutate=rm("contracts/meter.schema.json"))
+check("contract kind missing -> F8", {f["class"][:3].strip() for f in rep_["failures"]} == {"F8"})
+rep_ = run(mutate=seq(write("x/y/table.bin", "different\n"), rm("data/table.bin")))
+check("artifact absent with a same-name file of other content elsewhere -> F4 (not F6)",
+      {f["class"][:3].strip() for f in rep_["failures"]} == {"F4"})
+rep_ = run(req_edit=lambda req: [r.update(body_sha256="", ambiguous_candidates=["x"]) for r in req if r["qualname"] == "scale"])
+check("ambiguous version detail names the ruling", "version ruling required" in rep_["failures"][0]["detail"])
+
+# ratchet end to end on fixture trees (exit codes; governing inputs from the trusted copy)
+def _trusted(break_first=None):
+    t = tempfile.mkdtemp(); build(t, FILES)
+    os.makedirs(os.path.join(t, "kit/migration"))
+    for f in ("migration_gate.py", "gate_ratchet.py", "register.py", "test_migration_gate.py"):
+        shutil.copy(os.path.join(HERE, f), os.path.join(t, "kit/migration", f))
+    json.dump({"required": required(t)}, open(os.path.join(t, "kit/migration/REQUIRED_CENTRAL_488bbf9.json"), "w"))
+    open(os.path.join(t, "kit/migration/EXCLUSIONS.json"), "w").write("[]\n")
+    open(os.path.join(t, "kit/migration/RULINGS.json"), "w").write("{}\n")
+    open(os.path.join(t, "kit/migration/REGISTER_REPORT_488bbf9.json"), "w").write("{}\n")
+    if break_first:
+        break_first(t)
+    RT = load(f"rt_{os.path.basename(t)}", os.path.join(t, "kit/migration/gate_ratchet.py"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = RT.main(["--write-baseline"])
+    return t, RT, rc
+
+
+def _cand(t, mutate=None):
+    c = tempfile.mkdtemp(); shutil.rmtree(c); shutil.copytree(t, c, symlinks=True)
+    if mutate:
+        mutate(c)
+    return c
+
+
+def _main(RT, argv):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = RT.main(argv)
+    return rc, buf.getvalue()
+
+
+_t, _RT, _rc = _trusted()
+check("E0 SELF --write-baseline succeeds on the trusted tree", _rc == 0)
+for label, mut, want, needle in (
+        ("E1 unchanged candidate", None, 0, "RATCHET: PASS"),
+        ("E2 function deleted", edit("pkg/core.py", OLD_SCALE, ""), 1, "RATCHET: FAIL"),
+        ("E3 exec bit removed", lambda c: os.chmod(os.path.join(c, "tools/run.sh"), 0o644), 1, "RATCHET: FAIL"),
+        ("E4 ruling + code (MIXED)", seq(write("kit/migration/RULINGS.json", '{"HG": {}}\n'), write("layer1/z.py", "z = 1\n")), 1, "MIXED"),
+        ("E5 ruling only (RULING)", write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), 0, "ruling HG-9: added"),
+        ("E6 exclusion only (RULING)", write("kit/migration/EXCLUSIONS.json", '[{"identity": "q"}]\n'), 0, "exclusion added"),
+        ("E7 benign new file", write("layer1/new_tool.py", "def zz():\n    return 1\n"), 0, "RATCHET: PASS")):
+    c = _cand(_t, mut)
+    rc, out = _main(_RT, ["--repo", c])
+    check(f"ratchet end-to-end: {label} -> exit {want}", rc == want and needle in out, f"exit {rc}")
+    shutil.rmtree(c)
+c = _cand(_t)
+rc, out = _main(_RT, ["--repo", c, "--write-baseline"])
+check("ratchet refuses to write a baseline from a candidate (exit 2)", rc == 2 and "refusing" in out)
+rc, out = _main(_RT, ["--repo", c, "--changed", os.devnull])
+check("supplied changed list that omits nothing is not reported", rc == 0 and "omits" not in out)
+build(c, {"layer1/q.py": "q = 1\n"})
+rc, out = _main(_RT, ["--repo", c, "--changed", os.devnull])
+check("supplied changed list that omits a change is reported and ignored", rc == 0 and "omits 1 changed file" in out)
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _trusted(break_first=rm("data/table.bin"))
+c = _cand(_t, write("data/table.bin", FILES["data/table.bin"]))
+rc, out = _main(_RT, ["--repo", c])
+check("ratchet end-to-end: improvement lowers the count (exit 0, 'lowered by 1')", rc == 0 and "lowered by 1" in out)
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _trusted(break_first=write("kit/migration/REQUIRED_CENTRAL_488bbf9.json", '{"required": []}'))
+check("ratchet: gate that cannot run -> exit 2", _rc == 2)
+shutil.rmtree(_t)
+
 # ---------------------------------------------------------------- register (B-R2-09/11/12/14)
 def gitrun(repo, *a, date=None):
     env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
@@ -452,7 +648,12 @@ _g = tempfile.mkdtemp(); _out = tempfile.mkdtemp()
 try:
     gitrun(_g, "init", "-q", "-b", "main")
     build(_g, {"m.py": "def f():\n    return 1\n", "doc.md": "v1\n", "c.cpython-312.pyc": b"\x00",
-               "deep.zip": nested_zip(10, "deepmod.py", "def deep():\n    return 10\n")})
+               "deep.zip": nested_zip(10, "deepmod.py", "def deep():\n    return 10\n"),
+               "x.schema.json": "{}\n", "api_contract.txt": "c\n", "bad.zip": b"PK\x03\x04 not really a zip",
+               "dup1.zip": nested_zip(1, "zipped.sh", "echo zipped\n"), "dup2.zip": nested_zip(1, "zipped.sh", "echo zipped\n"),
+               "tie.md": "t\n", "plain.sh": "echo plain\n"})
+    os.chmod(os.path.join(_g, "plain.sh"), 0o755)
+    build(_g, {"source/tie.txt": "s\n", "payload/tie.txt": "s\n"})
     gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c1", date="2026-01-02T00:00:00")
     build(_g, {"m.py": "def f():\n    return 2\n", "crlf.py": b"def g():\r\n    return 3\r\n"})
     gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c2 newer by ancestry, OLDER timestamp", date="2026-01-01T00:00:00")
@@ -460,7 +661,10 @@ try:
     build(_g, {"doc.md": "side\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "side", date="2026-01-03T00:00:00")
     gitrun(_g, "checkout", "-q", "main")
     build(_g, {"doc.md": "main\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c3", date="2026-01-04T00:00:00")
-    csvp = os.path.join(_out, "files.csv"); open(csvp, "w").write("path,stage\nm.py,03 Test stage\n")
+    build(_g, {"gone.md": "temporary\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c4", date="2026-01-05T00:00:00")
+    os.remove(os.path.join(_g, "gone.md")); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c5", date="2026-01-06T00:00:00")
+    csvp = os.path.join(_out, "files.csv")
+    open(csvp, "w").write("path,stage\nm.py,03 Test stage\nsource/tie.txt,07 Zed\npayload/tie.txt,05 Alpha\n")
     with contextlib.redirect_stdout(io.StringIO()):
         REG.main(_g, csvp, _out)
     reg = {r["identity"]: r for r in json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))["required"]}
@@ -473,6 +677,24 @@ try:
     check("compiled bytecode excluded by rule", not any(k.startswith("c.cpython") for k in reg))
     check("B-R2-14 exact bytes (CRLF kept)", reg.get("crlf.py::g", {}).get("body_sha256") == G.sha(b"def g():\r\n    return 3\r\n"))
     check("B-R2-13 owner bound from the stage map", f.get("owner") == "03 Test stage")
+    rep_r = json.load(open(os.path.join(_out, "REGISTER_REPORT.json")))
+    check("register: git mode 100755 tree file is executable", reg.get("plain.sh::<script>", {}).get("executable") is True)
+    check("register: non-executable tree file is not", reg.get("m.py::f", {}).get("executable") in (False, None)
+          and reg.get("doc.md::<artifact>", {}).get("executable") is not True)
+    check("register: ZIP member (no git mode) is never marked executable", reg.get("zipped.sh::<script>", {}).get("executable") is False)
+    check("register: schema / contract kinds by name", reg.get("x.schema.json::<artifact>", {}).get("kind") == "schema"
+          and reg.get("api_contract.txt::<artifact>", {}).get("kind") == "contract")
+    check("register: unreadable archive reported, run continues", rep_r["summary"]["archives_unreadable"] == 1 and "m.py::f" in reg)
+    check("register: identical archives opened once, both names recorded",
+          any(len(v["seen_as"]) == 2 for v in rep_r["archives"].values()))
+    check("register: file seen only in history is owned 'history-only' and still required",
+          reg.get("gone.md::<artifact>", {}).get("owner") == "history-only")
+    check("register: compiled bytecode counted in the exclusion summary",
+          rep_r["summary"]["excluded_by_rule"].get("compiled bytecode (*.pyc, __pycache__/)") == 1)
+    check("register: one identity from two wrapper copies, stages tied 1-1 -> lowest stage name",
+          reg.get("tie.txt::<artifact>", {}).get("owner") == "05 Alpha", str(reg.get("tie.txt::<artifact>", {}).get("owner")))
+    check("register: canonical path reached from several originals is reported",
+          sorted(rep_r["path_map_multi_origin"].get("tie.txt", [])) == ["payload/tie.txt", "source/tie.txt"])
     outs = []
     for seed in ("1", "2"):
         o = tempfile.mkdtemp()

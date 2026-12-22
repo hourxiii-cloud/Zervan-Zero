@@ -175,9 +175,6 @@ def _strip_comments(text, kind):
     return "\n".join(out)
 
 
-LOADER_CALLS = {"spec_from_file_location", "SourceFileLoader", "run_path", "import_module", "load_source"}
-EXEC_CALLS = {"run", "call", "check_call", "check_output", "Popen", "system", "execv", "execvp", "run_path",
-              "spawnv", "getoutput", "getstatusoutput"}
 _PATHLIKE = re.compile(r"^[A-Za-z0-9_./-]+$")
 
 
@@ -196,19 +193,32 @@ def _chain(node):
     return None
 
 
-MODVAR_CALLS = {"module_from_spec", "import_module", "run_path", "load_module", "load_source", "exec_module"}
-
-
-def _consts(expr, assigns, depth=0):
-    """String constants an expression is built from, following plain names one assignment deep (B-R4-04/05)."""
+def _consts(expr, assigns, depth=0, rebound=None):
+    """String constants an expression is built from. A plain name is followed only when it is assigned exactly once in
+    the file and never otherwise rebound (B-R6-04: a reassigned command or path gives no evidence), two levels deep."""
     out = set()
     for x in ast.walk(expr):
         if isinstance(x, ast.Constant) and isinstance(x.value, str):
             out.add(x.value)
         elif isinstance(x, ast.Name) and depth < 2:
-            for v in assigns.get(x.id, ()):
-                out |= _consts(v, assigns, depth + 1)
+            vals = assigns.get(x.id, ())
+            if len(vals) == 1 and (rebound is None or rebound[x.id] == 1):
+                out |= _consts(vals[0], assigns, depth + 1, rebound)
     return out
+
+
+# B-R6-02/03: a loader / process / discovery call counts only when the callable resolves, through the file's imports,
+# to the real library function; a local function or object with the same name gets no credit.
+SPEC_FNS = {"importlib.util.spec_from_file_location"}
+MODSPEC_FNS = {"importlib.util.module_from_spec"}
+LOADMOD_FNS = {"importlib.machinery.SourceFileLoader().load_module"}
+IMPORTMOD_FNS = {"importlib.import_module"}
+PROCESS_FNS = {"subprocess.run", "subprocess.call", "subprocess.check_call", "subprocess.check_output", "subprocess.Popen",
+               "subprocess.getoutput", "subprocess.getstatusoutput", "os.system", "os.execv", "os.execvp", "os.spawnv",
+               "runpy.run_path"}
+PATH_ARGV_FNS = {"os.execv", "os.execvp", "os.spawnv"}
+DISCOVER_FNS = {"unittest.TestLoader().discover", "unittest.defaultTestLoader.discover",
+                "unittest.loader.TestLoader().discover", "unittest.loader.defaultTestLoader.discover"}
 
 
 def _package_of(rel):
@@ -280,37 +290,84 @@ def _py_refs(src, rel):
         elif isinstance(n, (ast.NamedExpr,)):
             rebound[n.target.id] += 1
     alias = {k: v for k, v in alias.items() if rebound[k] <= 1}
-    refs, attrs, calls = set(), set(), set()
+    refs, attrs = set(), set()
     exec_strs, discover_args = set(), set()
-    # B-R5-05: spec variable -> path strings; module variable -> path strings (only through its own spec)
-    specs, modules = {}, {}
-
-    def spec_paths(call):
-        if _call_name(call) == "spec_from_file_location":
-            arg = call.args[1] if len(call.args) > 1 else next((k.value for k in call.keywords if k.arg == "location"), None)
-            return _consts(arg, assigns) if arg is not None else set()
-        return set()
-
+    chain_count = collections.Counter()
     for n in ast.walk(tree):
-        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call):
-            c, cn = n.value, _call_name(n.value)
-            targets = [".".join(ch) for ch in map(_chain, n.targets) if ch]
-            paths = None
-            if cn == "spec_from_file_location":
-                for t in targets:
-                    specs[t] = spec_paths(c)
-            elif cn == "module_from_spec" and c.args:
-                a0 = c.args[0]
-                paths = spec_paths(a0) if isinstance(a0, ast.Call) else specs.get(".".join(_chain(a0) or []), set())
-            elif cn == "load_module" and isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Call) \
-                    and _call_name(c.func.value) == "SourceFileLoader" and len(c.func.value.args) > 1:
-                paths = _consts(c.func.value.args[1], assigns)
-            elif cn == "import_module" and c.args:
-                for t in targets:
-                    modules[t] = {("module", v) for v in _consts(c.args[0], assigns)}
-            if paths is not None:
-                for t in targets:
-                    modules[t] = {("path", v) for v in paths}
+        if isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
+                ch = _chain(t)
+                if ch:
+                    chain_count[".".join(ch)] += 1
+        elif isinstance(n, ast.Delete):
+            for t in n.targets:
+                ch = _chain(t)
+                if ch:
+                    chain_count[".".join(ch)] += 1
+    once = lambda key: chain_count[key] == 1 and ("." in key or rebound[key] == 1)
+    objs = {}                                   # single-assigned variable -> provenance of the call that produced it
+
+    def prov(f):
+        """Fully qualified name of a callable through the file's imports, or None (local / unknown)."""
+        if isinstance(f, ast.Call):
+            p_ = prov(f.func)
+            return p_ + "()" if p_ else None
+        if isinstance(f, ast.Attribute):
+            inner = f.value
+            if isinstance(inner, ast.Call):
+                p_ = prov(inner)
+                return p_ + "." + f.attr if p_ else None
+            ch = _chain(f)
+            if not ch:
+                return None
+            if ch[0] in alias:
+                b_ = alias[ch[0]]
+                base_ = b_[1] if b_[0] == "mod" else ".".join(x for x in (b_[1], b_[2]) if x)
+                return ".".join([base_] + ch[1:])
+            head = ".".join(ch[:-1])
+            if head in objs:
+                return objs[head] + "." + ch[-1]
+            return None
+        if isinstance(f, ast.Name):
+            b_ = alias.get(f.id)
+            if b_:
+                return b_[1] if b_[0] == "mod" else ".".join(x for x in (b_[1], b_[2]) if x)
+            return objs.get(f.id)
+        return None
+
+    # B-R5-05 / B-R6-01: spec variable -> path strings; module variable -> only through its own spec; only variables
+    # assigned exactly once (a later reassignment, deletion or capture ends the binding)
+    specs, modules = {}, {}
+    for n in sorted((n for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call)),
+                    key=lambda n: (n.lineno, n.col_offset)):
+        c = n.value
+        targets = [k for k in (".".join(ch) for ch in map(_chain, n.targets) if ch) if once(k)]
+        pc = prov(c.func)
+        if pc is None:
+            continue
+        for t in targets:
+            objs[t] = pc + "()"
+        paths = None
+        if pc in SPEC_FNS:
+            arg = c.args[1] if len(c.args) > 1 else next((k.value for k in c.keywords if k.arg == "location"), None)
+            for t in targets:
+                specs[t] = _consts(arg, assigns, 0, rebound) if arg is not None else set()
+        elif pc in MODSPEC_FNS and c.args:
+            a0 = c.args[0]
+            if isinstance(a0, ast.Call) and prov(a0.func) in SPEC_FNS:
+                arg = a0.args[1] if len(a0.args) > 1 else next((k.value for k in a0.keywords if k.arg == "location"), None)
+                paths = _consts(arg, assigns, 0, rebound) if arg is not None else set()
+            else:
+                paths = specs.get(".".join(_chain(a0) or []), set())
+        elif pc in LOADMOD_FNS and isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Call) \
+                and len(c.func.value.args) > 1:
+            paths = _consts(c.func.value.args[1], assigns, 0, rebound)
+        elif pc in IMPORTMOD_FNS and c.args:
+            for t in targets:
+                modules[t] = {("module", v) for v in _consts(c.args[0], assigns, 0, rebound)}
+        if paths is not None:
+            for t in targets:
+                modules[t] = {("path", v) for v in paths}
     loaded_pairs = set()
     for n in ast.walk(tree):
         if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
@@ -331,17 +388,16 @@ def _py_refs(src, rel):
                 base = b[1] if b[0] == "mod" else ".".join(x for x in (b[1], b[2]) if x)
                 refs.add((".".join([base] + ch[1:-1]), ch[-1]))
         elif isinstance(n, ast.Call):
-            cn = _call_name(n)
-            calls.add(cn)
-            # B-R5-04: only the command itself — first positional or args= / the executable path for exec*/run_path
-            if cn in EXEC_CALLS:
-                cmd = list(n.args[:2]) if cn in ("execv", "execvp", "spawnv") else n.args[:1]
+            pc = prov(n.func)
+            # B-R5-04: only the command itself; B-R6-03: only the real process functions
+            if pc in PROCESS_FNS:
+                cmd = list(n.args[:2]) if pc in PATH_ARGV_FNS else n.args[:1]
                 cmd += [k.value for k in n.keywords if k.arg in ("args", "executable", "path_name")]
                 for x in cmd:
-                    exec_strs |= _consts(x, assigns)
-            if cn == "discover":
+                    exec_strs |= _consts(x, assigns, 0, rebound)
+            if pc in DISCOVER_FNS:
                 for x in list(n.args[:1]) + [k.value for k in n.keywords if k.arg == "start_dir"]:
-                    discover_args |= {v.rstrip("/") for v in _consts(x, assigns)}
+                    discover_args |= {v.rstrip("/") for v in _consts(x, assigns, 0, rebound)}
     if rel.endswith("__init__.py"):
         for n in ast.walk(tree):
             if isinstance(n, ast.ImportFrom):
@@ -556,15 +612,24 @@ def connected(rel, qualname, node, index, zero_files):
     return _own_use(ix, rel, qualname, leaf)
 
 
-def _is_test_class(ix, rel, raw_top, top):
-    """Named Test* / *Test(s), or subclasses a *TestCase base (unittest.TestCase, IsolatedAsyncioTestCase, …)."""
+def _is_test_class(ix, rel, raw_top, top, _depth=0):
+    """Named Test* / *Test(s); or subclasses a *TestCase base, directly or through classes defined in the same module;
+    or the runner manifest lists a test of this class."""
     if top.startswith("Test") or top.endswith(("Test", "Tests")):
         return True
-    node = _defs(ix, rel)[1].get(raw_top, (None, None, None))[2]
-    if isinstance(node, ast.ClassDef):
+    mod = rel.rsplit("/", 1)[-1][:-3]
+    if any(i.startswith(f"{mod}.{top}.") for ids in ix["qualified"].values() for i in ids):
+        return True
+    defs = _defs(ix, rel)[1]
+    node = defs.get(raw_top, (None, None, None))[2]
+    if isinstance(node, ast.ClassDef) and _depth < 8:
         for b in node.bases:
             ch = _chain(b)
-            if ch and ch[-1].endswith("TestCase"):
+            if not ch:
+                continue
+            if ch[-1].endswith("TestCase"):
+                return True
+            if len(ch) == 1 and ch[0] in defs and ch[0] != raw_top and _is_test_class(ix, rel, ch[0], ch[0], _depth + 1):
                 return True
     return False
 
