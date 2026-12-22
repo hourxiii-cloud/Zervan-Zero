@@ -641,7 +641,7 @@ def gate(required, exclusions, rulings, zero):
                     fail(8 if kind in ("contract", "schema") else 4, r, "artifact absent", [])
             elif r.get("executable") and not all(os.access(files[h], os.X_OK) for h in hits):
                 fail(3, r, "executable permission lost on a placed copy (Central mode 100755)",
-                     ev + [f"{h}:mode={oct(os.stat(files[h]).st_mode & 0o777)}" for h in hits])
+                     ev + [f"{h}:executable={os.access(files[h], os.X_OK)}" for h in hits])
             elif any(fsha(h) != r["body_sha256"] for h in hits):
                 old = set(r.get("superseded_sha256") or [])
                 if any(fsha(h) in old for h in hits):
@@ -678,7 +678,7 @@ def gate(required, exclusions, rulings, zero):
             continue
         if r.get("executable") and not all(os.access(files[h], os.X_OK) for h, _ in present):
             fail(3, r, "executable permission lost on a placed copy (Central mode 100755)",
-                 ev + [f"{h}:mode={oct(os.stat(files[h]).st_mode & 0o777)}" for h, _ in present])
+                 ev + [f"{h}:executable={os.access(files[h], os.X_OK)}" for h, _ in present])
             continue
         if r["qualname"] == "<module>":
             continue                                            # module-level code: placement + version only

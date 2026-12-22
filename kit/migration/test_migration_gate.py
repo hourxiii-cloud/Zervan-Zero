@@ -271,6 +271,8 @@ cases = [
                                for r in req if r["qualname"] == "scale"]}, 7),
     # ---- Seat B rev-4 findings
     ("B-R4-01 executable bit removed from a required script", {"mutate": lambda root: os.chmod(os.path.join(root, "tools/run.sh"), 0o644)}, 3),
+    ("B-R4-01b evidence does not depend on umask (0644 vs 0664 give identical evidence)",
+     {"mutate": lambda root: os.chmod(os.path.join(root, "tools/run.sh"), 0o664)}, 3),
     ("B-R4-02 imported name rebound before use",
      {"mutate": edit("main.py", SCALE_CALL, "from pkg.core import add, scale, Meter\nscale = lambda *a: None\nprint(add(1, 2), scale(2, 3), Meter().read(1))")}, 7),
     ("B-R4-03 relative import resolves inside its own package",
@@ -324,6 +326,9 @@ for name, kw, cls in cases:
     want_set = set() if cls is None else {G.CLASSES[c - 1] for c in (cls if isinstance(cls, tuple) else (cls,))}
     hit = set(got) == want_set
     check(name, rep["result"] == want and hit, f"gate={rep['result']} classes={got}")
+
+_e = [run(mutate=lambda root, m=m: os.chmod(os.path.join(root, "tools/run.sh"), m))["failures"][0]["evidence"] for m in (0o644, 0o664)]
+check("exec-bit evidence identical under 0644 and 0664", _e[0] == _e[1], str(_e[0])[:80])
 
 # ---------------------------------------------------------------- enumeration, schema, CLI
 _r = tempfile.mkdtemp(); build(_r, FILES)

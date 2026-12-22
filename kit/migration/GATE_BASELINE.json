@@ -2182,7 +2182,7 @@
 "promote_v42_5_1_to_main.sh::<script>": {
 "class": "F3",
 "evidence": [
-"layer1/promote_v42_5_1_to_main.sh:mode=0o644",
+"layer1/promote_v42_5_1_to_main.sh:executable=False",
 "layer1/promote_v42_5_1_to_main.sh=1a89b31a46b8efdc3f2403d4768208d76f97292fd67d3b32bf2810a37d90d9e8"
 ]
 },
