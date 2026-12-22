@@ -5,9 +5,11 @@ A required unit passes only when, in the Zero tree under test:
              present, and no copy elsewhere is accepted (a copy only elsewhere = F6)
   version    EVERY present copy carries the authorized version (exact-byte SHA-256 of the definition from its first
              decorator line to its last line; artifacts: SHA-256 of the file). One wrong copy fails the unit.
-  reference  (code only) static reference found: a Python AST reference (name, attribute, import) in another file, or
-             a use in its own module outside its own definition; scripts and tests: their file or directory named in
-             non-comment text of another file. Comments never count. Runtime connectivity is NOT verified (F7 label).
+  reference  (code only) static reference found: a Python AST use (name / attribute) in another file that imports the
+             defining module, or a use in its own module outside its own definition; constructors / operators via their
+             class; tests when Zero's runner lists them (kit/QUALIFIED_TESTS.json), a command names their file, or a
+             discovering runner is pointed at their directory; scripts when another file names them. Comments, unused
+             imports and workflow trigger filters never count. Runtime connectivity is NOT verified (F7 label).
 Exclusions need a ruling entry consistent with the change. Consistency is not authentication: the ratchet only takes
 rulings from the trusted (base) revision, so a candidate PR cannot add its own (see gate_ratchet.py).
 
@@ -119,8 +121,31 @@ def trivial_test(node):
 _TOK = re.compile(r"[A-Za-z_][A-Za-z0-9_./-]*")
 
 
+def _yaml_run_text(text):
+    """Only the commands of a workflow (`run:` values, single-line or block) execute anything; trigger filters such as
+    `paths:` name files without running them, so they never count as references."""
+    out, block = [], None
+    for line in text.splitlines():
+        ind = len(line) - len(line.lstrip())
+        if block is not None:
+            if line.strip() and ind <= block:
+                block = None
+            else:
+                out.append(line); continue
+        m = re.match(r"^(\s*)(?:-\s*)?run:\s*(.*)$", line)
+        if m:
+            rest = m.group(2).strip()
+            if rest in ("|", ">", "|-", ">-", "|+", ">+"):
+                block = len(m.group(1))
+            else:
+                out.append(rest)
+    return "\n".join(out)
+
+
 def _strip_comments(text, kind):
     """Remove comments from shell / Makefile / YAML text so a comment never counts as a reference (B-R2-01)."""
+    if kind.endswith((".yml", ".yaml")):
+        text = _yaml_run_text(text)
     out = []
     for line in text.splitlines():
         s = line.lstrip()
@@ -156,6 +181,7 @@ def _py_refs(src):
 
 
 GOVERNING_PREFIX = "kit/migration/"                         # the gate's own files never count as references
+QUALIFIED_MANIFEST = "kit/QUALIFIED_TESTS.json"             # Zero's regression runner executes exactly these ids
 
 
 def scan_zero(root):
@@ -167,6 +193,7 @@ def scan_zero(root):
             p = os.path.join(d, f)
             files[os.path.relpath(p, root).replace(os.sep, "/")] = p
     name_refs, path_refs, imports = collections.defaultdict(set), collections.defaultdict(set), {}
+    discover_dirs = collections.defaultdict(set)        # dir -> files that run a discovering test runner on it
     for rel, p in files.items():
         base = rel.rsplit("/", 1)[-1]
         if rel.startswith(GOVERNING_PREFIX) or not (rel.endswith(TEXT_SCAN_EXT) or base == "Makefile"):
@@ -186,12 +213,23 @@ def scan_zero(root):
             names = mods = parts
             paths = toks
         imports[rel] = mods | {t.rsplit("/", 1)[-1][:-3] for t in paths if t.endswith(".py")}
+        if {"discover", "pytest"} & (names | paths):
+            for t in paths:
+                discover_dirs[t.rstrip("/")].add(rel)
         for t in names:
             name_refs[t].add(rel)
         for t in paths:
             path_refs[t].add(rel)
             path_refs[t.rstrip("/")].add(rel)
-    return files, name_refs, path_refs, imports
+    qualified = {}
+    qpath = files.get(QUALIFIED_MANIFEST)
+    if qpath:
+        try:
+            for d, ids in json.load(open(qpath)).items():
+                qualified[d.strip("/")] = set(ids)
+        except (ValueError, AttributeError, OSError):
+            qualified = {}
+    return files, name_refs, path_refs, imports, qualified, discover_dirs
 
 
 def locate(files, path):
@@ -220,11 +258,10 @@ UNITTEST_HOOKS = {"setUp", "tearDown", "setUpClass", "tearDownClass", "asyncSetU
 def connected(rel, qualname, node, index, zero_files):
     """Static reference only. Code unit: another file references its name AND imports its module (by any dotted
     component equal to the module name, or names the module file); or its own module uses it outside its own
-    definition. Scripts and tests: their file, dotted module or a containing directory named by another file."""
-    files, name_refs, path_refs, imports = index
+    definition. Scripts: their file named by another file. Tests: see test_connected()."""
+    files, name_refs, path_refs, imports, qualified, discover_dirs = index
     others = lambda tab, tok: any(f != rel for f in tab.get(tok, ()))
     base = rel.rsplit("/", 1)[-1]
-    dotted = rel[:-3].replace("/", ".") if rel.endswith(".py") else None
     if qualname == "<script>":
         return others(path_refs, base) or others(path_refs, rel) or others(name_refs, base)
     quals = [re.sub(r"#\d+$", "", q) for q in qualname.split(".")]
@@ -234,14 +271,44 @@ def connected(rel, qualname, node, index, zero_files):
         return connected(rel, ".".join(qualname.split(".")[:-1]), None, index, zero_files)
     is_test_class = top.startswith("Test") or top.endswith(("Test", "Tests"))
     if leaf.startswith("test") or (is_test_class and (len(quals) == 1 or leaf in UNITTEST_HOOKS)):
-        parts = rel.split("/")
-        dirs = ["/".join(parts[:i]) for i in range(1, len(parts))]
-        return (others(path_refs, base) or others(path_refs, rel) or (dotted and others(path_refs, dotted))
-                or any(others(path_refs, d) for d in dirs))
+        return test_connected(rel, quals, index)
     mod = base[:-3] if base.endswith(".py") else base
     if any(f != rel and mod in imports.get(f, ()) for f in name_refs.get(leaf, ())):
         return True
     return _own_module_use(open(zero_files[rel], "rb").read(), leaf, node)
+
+
+def test_connected(rel, quals, index):
+    """A test runs when (a) Zero's regression runner lists it: kit/QUALIFIED_TESTS.json maps a start directory (in the
+    assembled layer1/ + kit/layer1/ tree) to unittest ids module.Class.method — a method by its exact id, a class or
+    hook when any test of its class is listed; or (b) another file names the test file in a command; or (c) another
+    file runs a discovering runner (unittest discover / pytest) on the test's own directory. Ancestor directories and
+    workflow trigger filters do not count."""
+    files, name_refs, path_refs, imports, qualified, discover_dirs = index
+    base = rel.rsplit("/", 1)[-1]
+    mod = base[:-3]
+    for root in ROOTS:
+        if root and not rel.startswith(root):
+            continue
+        sub = rel[len(root):]
+        d = sub.rsplit("/", 1)[0] if "/" in sub else ""
+        ids = qualified.get(d)
+        if not ids:
+            continue
+        if len(quals) == 1 and not quals[0][0].isupper():                       # module-level test function
+            if f"{mod}.{quals[0]}" in ids:
+                return True
+        elif len(quals) >= 2 and quals[-1].startswith("test"):
+            if f"{mod}.{quals[0]}.{quals[-1]}" in ids:
+                return True
+        elif any(i.startswith(f"{mod}.{quals[0]}.") for i in ids):
+            return True
+    others = lambda tab, tok: any(f != rel for f in tab.get(tok, ()))
+    dotted = rel[:-3].replace("/", ".")
+    if others(path_refs, rel) or others(path_refs, base) or others(path_refs, dotted):
+        return True
+    parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
+    return any(f != rel for f in discover_dirs.get(parent, ()))
 
 
 def validate_required(required):

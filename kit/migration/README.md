@@ -9,20 +9,22 @@ Human Gate version ruling names one (`REGISTER_REPORT_488bbf9.json` lists them w
 Owner = pipeline stage from the fired Central wire map.
 
 `migration_gate.py` checks each unit in a Zero tree: exact placement under `layer1/`, `kit/layer1/` or the root;
-every placed copy carries the authorized version; code units have a static reference (Python AST use plus an import
-of the defining module; comments and bare imports do not count; constructors via their class; unittest hooks and
-test classes via their test file). Twelve defect classes F1–F12. F7 is static only — runtime connectivity is not
+every placed copy carries the authorized version; code units have a static reference (Python AST use in a file that
+imports the defining module; comments, unused imports, workflow trigger filters and data-file text do not count;
+constructors via their class). Tests count as connected when Zero's runner lists them in `kit/QUALIFIED_TESTS.json`
+(exact unittest id; a class or hook when any of its tests is listed), when a command names their file, or when a
+discovering runner (unittest discover / pytest) is pointed at their directory. Twelve defect classes F1–F12. F7 is static only — runtime connectivity is not
 verified.
 
 | File | Purpose |
 |---|---|
 | `migration_gate.py` | The gate (also the one enumeration/hash function `register.py` uses) |
-| `test_migration_gate.py` | Self-test (66): Seat B's 12 mutations and 6 rev-2 attacks, Seat C attacks, schema, CLI, 9 ratchet cases, 7 mode cases, register on real git fixtures (ancestry vs timestamp, divergence, 10-deep ZIP, CRLF, artifacts, bytecode, owner) |
+| `test_migration_gate.py` | Self-test (72): Seat B's 12 mutations and 6 rev-2 attacks, Seat C attacks (incl. trigger filters, runner manifest, discover), schema, CLI, 11 ratchet cases, 7 mode cases, register on real git fixtures (ancestry vs timestamp, divergence, 10-deep ZIP, CRLF, artifacts, bytecode, owner, determinism across hash seeds) |
 | `gate_ratchet.py` | Compares a tree with `GATE_BASELINE.json` using ONLY the trusted copies of the governing inputs; modes SELF / NORMAL / RULING / MIXED |
 | `REQUIRED_CENTRAL_488bbf9.json` | Required units, one per line; SHA-256 pinned in the baseline |
 | `REGISTER_REPORT_488bbf9.json` | Archives opened, ambiguous identities with candidates, paths reached from several originals |
 | `EXCLUSIONS.json`, `RULINGS.json` | Human Gate exclusions / rulings (empty at PR-01); a ruling may carry `versions: {identity: sha256}` |
-| `GATE_BASELINE.json` | Defects on `main` `056919b` with PR-01 applied: 861, each failing requirement with its class and evidence |
+| `GATE_BASELINE.json` | Defects on `main` `056919b` with PR-01 applied: 982 (516 code, 466 artifacts), each failing requirement with its class and evidence |
 | `register.py` | `python3 -I -B register.py CENTRAL_CLONE CENTRAL_FILES.csv OUT_DIR` |
 
 CI: `migration-gate-trusted.yml` (pull_request_target) runs the BASE branch's gate and inputs against the PR's files,

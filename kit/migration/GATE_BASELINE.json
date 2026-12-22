@@ -9,7 +9,7 @@
 "F4 required artifact missing": 343,
 "F5 exclusion without valid Human Gate ruling": 0,
 "F6 body only in an unrelated module": 129,
-"F7 present but no static reference found (runtime connectivity not verified)": 31,
+"F7 present but no static reference found (runtime connectivity not verified)": 152,
 "F8 required contract or schema missing": 16,
 "F9 required shell script missing": 14
 },
@@ -1679,6 +1679,12 @@
 "kit/layer1/candidate/v42/tests/test_v42_regression.py=ABSENT"
 ]
 },
+"candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_promoted_identity": {
+"class": "F7",
+"evidence": [
+"kit/layer1/candidate/v42/tests/test_v42_regression.py=84d0072711de981b074eecac01106b4d9ba58d8ffe9f2be53cc429acc3018dbd"
+]
+},
 "candidate/v42_1/SUNDIAL_DETACHED_SELF_OBSERVATION_DOCTRINE.md::<artifact>": {
 "class": "F4",
 "evidence": []
@@ -1782,6 +1788,12 @@
 "compiler/operators/operator_registry.json::<artifact>": {
 "class": "F4",
 "evidence": []
+},
+"compiler/zervan_compiler.py::load_json_no_float": {
+"class": "F7",
+"evidence": [
+"layer1/compiler/zervan_compiler.py=259f4efab2ae558e168061bc673c85c91c73b43b00c5863680440e46fc4c81d0"
+]
 },
 "compiler/zervan_compiler.py::sign_sha512_digest": {
 "class": "F3",
@@ -2563,6 +2575,114 @@
 "class": "F4",
 "evidence": []
 },
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=294333b8ccf4c08f3e3582b19eac5869d1d3e7859f4439965551632160238edd"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_authority": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=5891e6d64561d59e85094c74ecf040c9f8e4fddab731a1152b6fcc46377903d6"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_binding": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=78bd4aca7f98742aabdf211698397c0d4338caba09b70167892e775a16fe5570"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_ceiling": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=5c9724a0e8a2d0f91713dc1bc5a17d6b8d844b0fd58aca61d4b27988de74fccf"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_collection": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=08e50c02c53afba9efb60d9eeef742bf484a8d57ccee6432f4e9de34a82db79d"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_deterministic": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=37878d419f7bbdb1f82964f946ac879621be83b4f32ccd033c1a4b0838224965"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=9f5a453cb84219dc16046e5d3ebeaedfa7227d0da874c6119e2c95fd5698637f"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_evidence_escalation": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=e622717f8d5b19068345a4a526692ebef56cf2eb187fb5d478ca3e98f459b461"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_human_gate": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=76099b860c30c52f715213d37292a13c59104020a57bc18d908e155b6dffbf24"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_immutability": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=6297c81ed400fb5deceabafb10aa8bb0a100f7f8167c78141941035f6568f12f"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_missing_dimension": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=e5b11ae952b329981b1f5e4f34297b68a400ace5ae4be6a1acc405188d91b311"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_no_return": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=922f0a9ef742d21543673075cf4b4458c4c6dcdcd29f265f397c018a5f33bbf3"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_observation_scope": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=5837f68dbfab29ed37f19d516c897e71595cf3c9bc9ef4c1ced1175fd32fe28c"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_provenance": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=1d3b36679c37f863aeb76ac7b0869f567506b41b036042a85ae0f216cfe6c020"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_repeat_stops": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=0129d56e73368b7fbf7955474b31830372e2bb01a7a71349430593d9519641aa"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_round_limit": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=1568758cb5569b3af23b5a867e6070f1c1a6376beae65d987e7ecc5daa1721e0"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_valid": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=e754917a5e0cdaf687a0f7adb778643605d0724f5e503c0e9d0b596538fa06d5"
+]
+},
+"stage/azimuth_osprey/tests/test_reciprocal.py::ContractTests.test_wrong_observer": {
+"class": "F7",
+"evidence": [
+"kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py=c65e9a83ffe5ef410381e4d5aa5244f41100695dd4cf859818b0fe9bf060955f"
+]
+},
 "staged/incident_response/CLEAN_INITIALIZATION_REQUIREMENTS.md::<artifact>": {
 "class": "F4",
 "evidence": []
@@ -2722,6 +2842,120 @@
 "tests/test_candidate.py::decision": {
 "class": "F2",
 "evidence": []
+},
+"tests/test_canonical_version_authority_transition.py::CanonicalVersionAuthorityTransitionTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_canonical_version_authority_transition.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_canonical_version_authority_transition.py::CanonicalVersionAuthorityTransitionTests.test_version_unchanged": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_canonical_version_authority_transition.py=e523bd27ac7aa75e955b5780d647a270b50cf96e45d8ddbde500d731275887e4"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_candidate": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=4636caba33d25c1056b162ed023787da41bacb5bb01f8dbcab30f8983585ff93"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_candidate_branch": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=fb6ec829c5d9e0fe7e6955ede6784a424d141715a7d516e4e62d3950b1278c4a"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_implementation_identity": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=1c4fc72fa0dedefd8ddfd869f6ac12fed0b3245ece151215fb82a6e39a6f044c"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_not_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=57a1defffcc0fd6ace7383c9485c3920c3cce1b7119c4a4713b688bef775d48d"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=59aa3277e8d706584cde94a81b80110adc9614c879bf47476a5dfcec11d54913"
+]
+},
+"tests/test_fresh_reader_final_package.py::FreshReaderFinalPackageTests.test_version": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_fresh_reader_final_package.py=dc7c78e29459ba3d1adfaabef3a599f2a6107f53e9644e1261b4119ae8feea6f"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_development_branch": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=a694786eda68bd2d80597f3056f9bd25a5e712ccc72025a9023506b9524bd139"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_entry_candidate_not_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=d7fa6ad99423a5ae7c19fca8b4f86e8ba4fe28a0668b0cce8d39fbe85ab66970"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_initiation_candidate": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=cbd78ea03e070462b9233dcfb69724416c59bfe80c1ee57fa9895a9cf999b885"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_readme_does_not_own_version_authority": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=0e4313e087a7462b8d3412f68e1643c43d0e1f08193b0d42b99a40c804eaf46b"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_readme_has_active_version": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=39fb4e4d245573dc79a9d46b869e774af22858fdc530b9800ba4d4065d7401a0"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_readme_is_orientation": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=a2c0cf67e570681f0dc51b812132eb48a37136e1a982766e866eb1e8afe12764"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_validator_positive": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=b8fbf5d2cf0b706f1da6e3f3b82cbdc40e79357a38974def521d3054772c2811"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_version_file": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=0dde09b2bd5102d0b29f0387d8499ed498628b596dfe4ac0f2e23c407d663932"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_version_json_candidate": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=f76b851a451323acc5d9394dd7c92f4828310b2a615991d89092abf9039f7e29"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_version_json_not_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=3c019986da5d8632cee5fd00327648e11aaf4a524be30829a65071041b2de8cc"
+]
+},
+"tests/test_native_v41_entry.py::NativeV41EntryTests.test_version_json_version": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_native_v41_entry.py=16a7635216e4009795d4fc6ef01d1c0e6f24b760655a71623beab0c9bd47a045"
+]
 },
 "tests/test_null_collapse_v42_5_2.py::CollapseTests": {
 "class": "F2",
@@ -2883,6 +3117,318 @@
 "class": "F2",
 "evidence": []
 },
+"tests/test_pmc_mc_naming_lock.py::test_forbidden_active_expansions_absent": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pmc_mc_naming_lock.py=514f0d2541da48ec80c280d89c98c00b3f514e01292ec76da85e413c0b50e072"
+]
+},
+"tests/test_pmc_mc_naming_lock.py::test_mc_is_not_commitment_construction_in_wire_map": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pmc_mc_naming_lock.py=af0c1f64859488f7db4ab058f2d0e0127d854ff0c5513d92f125c9225f0d1531"
+]
+},
+"tests/test_pmc_mc_naming_lock.py::test_reserved_expansions_are_present": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pmc_mc_naming_lock.py=c05378e806cfa9a4b86a66d979c72f83a1ced7af70099fcb597380fe0d4af704"
+]
+},
+"tests/test_post_promotion_fresh_reader.py::PostPromotionFreshReaderTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_fresh_reader.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_post_promotion_fresh_reader.py::PostPromotionFreshReaderTests.test_version": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_fresh_reader.py=1c83fe026f8edf2259d7ea59badd43170c9017bfad6c442f91d62838bdc667f8"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=26aa15090c9492ed03d9d9606973293827132383205b099f92b8d183739a5eb5"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.setUpClass": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=a74568862ebc7f606d74adcdcb9ba9d0ecadbdaf6202779641dfa6b8f632ae1d"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_approved_candidate_in_main": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=bce5d2ce291e116259855377054b5b27ad9f41fae07d25a11521f5faf86c70a6"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_authority_none": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=32503a1ba57503270223e6cf7b3aff887cd080005b49ed80f53a44dff2c25a9b"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_authorized_delta_count": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=bc96f1cdde05154add181b24106de3890f5ad3c07ef2cfbc39c1e4a308265f48"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_authorized_delta_exact": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=6cbeeec874dd870a011fae9d42583b18ae1187207c335b40ed151da65e35f66f"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_authorized_delta_names": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=87d5050e7cd6d44854086be57d6fdd416723f3b722e9b0fbf38c4278975debc9"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_candidate_preserved": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=1cd22d3ad2be7961bbabf37ff11c46fc44cd1f414645b6e5bcb47a3581f0f332"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=8a3ac175e81274ed95eb8603228b6183ff9c92901409d9e7f2704668ea4615fe"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=46480dc2dc29c37d9834b6aa6f338c0e36a150866a41ce98959dcb0f851ace1c"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_human_gate_active": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=7692f45fdc877365fdd2cf2576e31d63b4d7315ab1952f4c6be3b444e1a86ead"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_human_gate_granted": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=7bded5903f9677cae9b2066b440046e3c05fd455084eed17ea9a4a6af06a2afa"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_next_r8j": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=56e0b3d50f3706c433bafc1d482b58244c32813bd6f2a44a4faaa42d173eac4a"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_r8h_in_main": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=8a310a8745017e2e29a3130fea4abdbd1816555ec122fed43040520bc0352f1b"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_runner_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=5277faa36e1573b7e85719004bae4b8a3570565ac63dcfaa5abb112e7ddd5edb"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_runner_granted": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=9e56e464052f9c33712b65be86bab62167380794298e1fc6235cbbb9df8148ec"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_runner_no_stale_authorization_footer": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=7ccf93b4b2720273f485cee8b0d0c67641a188ffeca75878998d88351526bc08"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_runner_no_stale_candidate_footer": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=e1b23af05cd08dff91a97f12e71a71617c6ec2ba24959cde1b54a4c35618f352"
+]
+},
+"tests/test_post_promotion_integrity.py::PostPromotionIntegrityTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_post_promotion_integrity.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=9a9f09904ac7735d2438f02f7ab74a1672dabbf8bba7da1389f2db0d4ee8ec51"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.setUpClass": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=a74568862ebc7f606d74adcdcb9ba9d0ecadbdaf6202779641dfa6b8f632ae1d"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_authority_none": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=b967c9152f62bca41f4a17a0f66b9e3916e59f79201998a7005403f0b4b174c5"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_binding_sha512": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=1f1882cb638a4c5902d48978517ab97b12269908ecfccfd9e72ebaa981b38a73"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_bounded": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=2a504023bb008493e3867460a0280a80045b9a70723274023aa5bbab67eacd03"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_candidate_branch": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=5ebda4ad8e7e94a064b882c6f6b4b78b7f3749f4bdf43cf4de8c6473a54282b2"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_candidate_commit": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=27ef9bccc6078bf2e51a8ab458a921ccbdfa95a979c0eaa72161d5139e8f7dcd"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_candidate_state": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=b25e6e47bf82d2a4236aa9c7457612886b266fb422dbac85a8baa72e5fde5ed8"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_candidate_tree": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=f754fdc1760a36c4914f1a7febcb1efe56995b13d2c83872344f41311d41a22c"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_closure": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=89ec8015d342a8d935ef5ee6a9c7ed20981ba719250cc74faa1487d6d719098a"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_disposition": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=6693ff2d209250e4109d480faef0db3e69898eddf153c992211e5581bb068f72"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_human_gate_active": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=00e7bbc07378605649938cf07419c3d65f261eb8365134342eb9dd06ec6a3e1e"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_no_decision": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=91d1260e54f1698a148966cfc8e041435285a976bce8e813c0ddee6c298e826a"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_no_self_invalidating_receipt": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=2d99ee738fed43aa6f1baea4e58b9df65318992c8b88a5566b82fd6298b42124"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_not_authorized": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=cd360b714bcb3ce00285acb97d59de5d90a3ed65476c7d75377a06778fe219cf"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_not_canonical": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=24d5c10681eff0b90a14153d186e67d2597b01967492b512d74903b4f6af3141"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_not_merged": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=39fd0c01050f858fe55c8f6d3a7ce671a8b856973ba4a02fa7e4704d402767c1"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_not_promoted": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=798c51627bf1c87b6f80a0e89014254a7e28ec924a933523f63c2359c042a69a"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_r8a": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=dda914fa09062614039a61a106800c8e56f710907ee65c94d7752d459d369528"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_r8b": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=71bbf4538a1be5a029b43bc3f3121aff6924b94ac4a9c0843d271d834d8fa083"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_r8c": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=b3808a745e800066f183af38ab3f5fb99c0fd01a6486e4dcfcf76389a5443b56"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_ring7_ready": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=d50105cd432d1da38ca0d841c17311b66375e579cb679c67a4cfe9ff7afc64c0"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_target_branch": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=1e089baf5469d8c6761af9dfa9f5803cc33d869d77dcdce547455b225a2f9534"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_target_commit": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=38ee8d9685715444c2cbd49efa003f19f8f360a2b288bdde8e86f6ce64925a17"
+]
+},
+"tests/test_pre_promotion_verification.py::PrePromotionVerificationTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_pre_promotion_verification.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_promotion_completion_receipt.py::PromotionCompletionReceiptTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_promotion_completion_receipt.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
+"tests/test_ring7_aggregate_closure.py::Ring7AggregateClosureTests.test_static_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_ring7_aggregate_closure.py=87ac27fc89a8f3af10646620ef899eb59636e5a831033611e164f934fa7334a8"
+]
+},
+"tests/test_ring8_aggregate_promotion_closure.py::Ring8AggregatePromotionClosureTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_ring8_aggregate_promotion_closure.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
 "tests/test_scoped_state_admission.py::ScopedAdmissionTests": {
 "class": "F2",
 "evidence": []
@@ -2987,6 +3533,12 @@
 "class": "F2",
 "evidence": []
 },
+"tests/test_stability_receipt.py::StabilityReceiptTests.test_validator": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_stability_receipt.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
+]
+},
 "tests/test_submask_candidate.py::SubmaskCandidateTests": {
 "class": "F2",
 "evidence": []
@@ -3031,6 +3583,12 @@
 "class": "F2",
 "evidence": []
 },
+"tests/test_transition_receipt.py::TransitionReceiptTests.test_validator_positive": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_transition_receipt.py=0a8f1d4be1e7aa2cf7fac2d5f175f2ecf28cf20283af0087afea5ce12c5713b3"
+]
+},
 "tests/test_v40_candidate_continuity.py::ContinuityRegressionBoundaryFixtures": {
 "class": "F7",
 "evidence": [
@@ -3073,6 +3631,36 @@
 "kit/layer1/tests/test_v40_candidate_continuity.py=02929aa227d8b43b2ab0ed09ee3319b06113bafcc95f1c8b8fa178e82756c93f"
 ]
 },
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_17_structured_repeating_one_third_terminates_and_requires_scar": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=c79b63eda2b439586f2ea517e518173a9f36219843de68fac197ca6bf86c0770"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_18_structured_repeating_two_thirds_terminates_and_requires_scar": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=013380a665665c27b9bf24dd6286ac8aeedc2a78062a47f6f13ba700fee5b5e1"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_19_normal_numeric_one_third_does_not_trigger": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=c5a387f84c2fdd4aa489c5770c83c9cee1d030bbd07aefc8f50e940752b0a117"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_20_free_form_prose_does_not_trigger": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=2c097228e9a07a0c5bb5ded48b6d628d37817ff471d1871aeb0fc9d53d4b47bb"
+]
+},
+"tests/test_v40_candidate_continuity.py::StructuredThirdsMarkerFixtures.test_fixture_22_unknown_thirds_condition_terminates_without_fabrication": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_continuity.py=23e71bc6ce41e8fe293b53d429825f4e5a3a7f811803015b732670f9889e8bdf"
+]
+},
 "tests/test_v40_candidate_continuity.py::_is_date_time": {
 "class": "F1",
 "evidence": [
@@ -3103,10 +3691,148 @@
 "kit/layer1/tests/test_v40_candidate_control_plane.py=afa742142a3183c6f177783fd6213f0f4209316e451f854523e0899803b59dd6"
 ]
 },
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_activation_rejects_unbound_action_handler_registry": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=cae69b62866def5ca63fc95d0a5c97b79f69c74c45abba5a29a6b808c58b6784"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_01_valid_activation_enters_active_and_writes_event_one": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=2eecb9a04efb562c18ec2334729888b60e164c7f5dc3003815089b7b159ba8a4"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_02_authority_drift_during_initialization_stops": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=d3703df9d04e2f6007827fe97729fd6465d6c150cd2a73e0a8a95dcfed8b9ecc"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_05_permitted_action_writes_intent_and_result": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=103b6db720c5879e4d6a149b889eeca7185a7b62df12cf7d7eec985216f43f0d"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_06_explicit_route_replacement_latches_gate_without_execution": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=bd5819025519af15e1ac6590eda954958db84d51ccb68682bdf4587a82bb0d36"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_07_direct_route_drift_invokes_audit_stop": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=97cb33b969c7f1345b47caacbad4b0dc97408506e9590fb425b5507135bf61fd"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_08_prohibited_action_latches_gate_without_execution": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=281367d5864f26c498625204c383111796d7247343e3d8f5bd9d76eef6b80379"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_09_undeclared_action_invokes_audit_stop": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=c67c0f05f11fe60c7066e59670c3a715cbe021c5c494978e83e7fe45bc7650f4"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_10_explicit_audit_fail_interrupts_active_contract": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=06a914d3c2a601fbb15836a541c3d889e8b5eee326990e54cc7e755815668f52"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_11_human_gate_latch_blocks_permitted_action": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=30d5cb4c2f2d5319bdf5ba0d2f06ba7b81dfb12324f4b6c6fe6cded8d7bf4240"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_12_human_gate_denial_enters_terminal_stopped": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=2ce1a7054c37b78c10a58222690c2020f0e5c060ad9eaba9210ded77c3747702"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_13_human_gate_approval_requires_new_contract": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=11c62e47840d097a19ab9ac545d71078e0805832fcd84e21926b2f9b767395af"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_14_runtime_cannot_synthesize_human_gate_approval": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=f468a0206097d959669193813166a752e37f7d1720233196f1c9d0977d53ee4c"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_19_missing_completion_criterion_stops": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=250e62ee033a14d3a9117c07178fb454d95981f0a25a8c5209391af4cbb2bc3d"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_20_complete_criteria_enter_terminal_complete": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=dda2584f94afaef1e33575be433b173318a0709c61d6c133b4693500e917fdc4"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_21_reentry_from_stopped_is_rejected": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=cf38c1517763599c15ca55c149b4ae62b9d78c2b1560557f5ebbf12a7486908d"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_22_reentry_from_complete_is_rejected": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=ba2caeba41f9383e44d31af4099bbcb54cc44855f51124391bcaa3b8d4c4e725"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_fixture_23_default_control_route_has_no_repository_side_effect": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=9ac4526b706d85fba567e2499a1585f030cbbd86c8539d0d8d32e7c7c857cdb2"
+]
+},
+"tests/test_v40_candidate_control_plane.py::ControlPlaneAcceptanceFixtures.test_registered_action_handler_failure_invokes_audit_stop": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_control_plane.py=bc8d7f0929300e4827e1931d9563539db5b20c68a62178eb33338b95281bb91c"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_active_contract_is_bound_to_current_canonical_head": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=ef1916624af04f5104af4ca633bbbc77daf0022b50b23a2ca3063f584897d506"
+]
+},
 "tests/test_v40_candidate_controls.py::OperationalContractTests.test_contract_is_bound_to_current_canonical_head": {
 "class": "F1",
 "evidence": [
 "kit/layer1/tests/test_v40_candidate_controls.py=ABSENT"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_contract_rejects_canonical_hash_drift": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=4d4846c2c38fcf20d0d7f1f44a045e9cd3c95dab1336420f90fe956ebbb46420"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_historical_contract_is_not_reclassified_as_active": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=df557a90931dcdc8234ce0c8ee5bdba81fd5f9a0713d86027a6925ef8644aa80"
+]
+},
+"tests/test_v40_candidate_controls.py::OperationalContractTests.test_historical_wave0_contract_remains_immutable_and_bound": {
+"class": "F7",
+"evidence": [
+"kit/layer1/tests/test_v40_candidate_controls.py=bd1382caa07f88f0e17e00d678eeaf0911dccefc84132b8aa0fcb4f25f487993"
 ]
 },
 "tests/test_v40_candidate_report_projection_schema.py::ReportProjectionSchemaFixtures": {
@@ -3896,5 +4622,5 @@
 "REQUIRED_CENTRAL_488bbf9.json": "833a98b0e8a546b9042c30f8c85e74f644189112faad7a1573fd16431f2f5738",
 "RULINGS.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
 },
-"total": 861
+"total": 982
 }
