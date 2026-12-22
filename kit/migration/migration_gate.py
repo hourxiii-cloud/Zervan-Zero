@@ -591,7 +591,6 @@ def connected(rel, qualname, node, index, zero_files):
             return False
         # an unlisted test class still counts when it is used, e.g. as the base class of tests that run
     names = module_names(rel)
-    names = module_names(rel)
     if len(quals) == 1:
         if any(f != rel for m in names for f in ix["sym"].get((m, leaf), ())):
             return True

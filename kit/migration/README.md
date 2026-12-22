@@ -19,7 +19,7 @@ verified.
 | File | Purpose |
 |---|---|
 | `migration_gate.py` | The gate (also the one enumeration/hash function `register.py` uses) |
-| `test_migration_gate.py` | Self-test (204): Seat B's 12 mutations and 6 rev-2 attacks, Seat B's 5 rev-3 attacks 7 rev-4, 6 rev-5 and 4 rev-6 findings, mutation-testing gap cases (tier table, F10 forms, binding forms, provenance, manifest forms, ratchet exit codes end to end, register exec/kinds/archives/owner ties), Seat C attacks (incl. trigger filters, runner manifest, discover, loading by path), schema, CLI, 11 ratchet cases, 7 mode cases, register on real git fixtures (ancestry vs timestamp, divergence, 10-deep ZIP, CRLF, artifacts, bytecode, owner, determinism across hash seeds) |
+| `test_migration_gate.py` | Self-test (234): Seat B's 12 mutations and 6 rev-2 attacks, Seat B's 5 rev-3 attacks 7 rev-4, 6 rev-5 and 4 rev-6 findings, mutation-testing gap cases (tier table, F10 forms, binding forms, provenance, manifest forms, ratchet exit codes end to end, register exec/kinds/archives/owner ties), Seat C attacks (incl. trigger filters, runner manifest, discover, loading by path), schema, CLI, 11 ratchet cases, 7 mode cases, register on real git fixtures (ancestry vs timestamp, divergence, 10-deep ZIP, CRLF, artifacts, bytecode, owner, determinism across hash seeds) |
 | `gate_ratchet.py` | Compares a tree with `GATE_BASELINE.json` using ONLY the trusted copies of the governing inputs; modes SELF / NORMAL / RULING / MIXED |
 | `REQUIRED_CENTRAL_488bbf9.json` | Required units, one per line; SHA-256 pinned in the baseline |
 | `REGISTER_REPORT_488bbf9.json` | Archives opened, ambiguous identities with candidates, paths reached from several originals |

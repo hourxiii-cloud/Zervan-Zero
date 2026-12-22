@@ -528,14 +528,16 @@ check("single assignment through a variable still binds", "t.sh" in RF("import s
 check("variable deleted before the call gives no evidence", RF("import subprocess\nC = 't.sh'\ndel C\nsubprocess.run(['sh', C])\n")[3] == {"sh"})
 
 # runner manifest forms
-def _manifest_case(listed, qual, kind="method"):
+def _manifest_case(listed, qual, path="tests/test_m.py", key="tests"):
     d = tempfile.mkdtemp()
-    build(d, {"tests/test_m.py": "import unittest\n\n\ndef test_fn():\n    pass\n\n\nclass Base(unittest.TestCase):\n    def helper(self):\n        pass\n\n\n"
-                                 "class CaseT(Base):\n    def setUp(self):\n        pass\n\n    def test_x(self):\n        pass\n",
-              "kit/QUALIFIED_TESTS.json": json.dumps({"tests": listed})})
+    build(d, {path: "import unittest\n\n\ndef test_fn():\n    pass\n\n\nclass Base(unittest.TestCase):\n    def helper(self):\n        pass\n\n"
+                    "    def spare(self):\n        pass\n\n\n"
+                    "class CaseT(Base):\n    def setUp(self):\n        pass\n\n    def test_x(self):\n        self.helper()\n\n"
+                    "    def test_y(self):\n        pass\n",
+              "kit/QUALIFIED_TESTS.json": json.dumps({key: listed})})
     ix = G.scan_zero(d)
     try:
-        return G.connected("tests/test_m.py", qual, None, ix, ix["files"])
+        return G.connected(path, qual, None, ix, ix["files"])
     finally:
         shutil.rmtree(d)
 check("manifest: listed module-level test function", _manifest_case(["test_m.test_fn"], "test_fn"))
@@ -547,6 +549,42 @@ check("manifest: method of another class not connected", not _manifest_case(["te
 check("manifest: base TestCase used as base of a listed class", _manifest_case(["test_m.CaseT.test_x"], "Base"))
 check("manifest: nothing listed, nothing runs", not _manifest_case([], "CaseT.test_x"))
 check("manifest: hook of a class whose tests are not listed is not connected", not _manifest_case(["test_m.Other.test_x"], "CaseT.setUp"))
+
+check("manifest: only the listed method of a class runs (test_y unlisted)", not _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_y"))
+check("manifest: base TestCase helper used by a listed subclass test", _manifest_case(["test_m.CaseT.test_x"], "Base.helper"))
+check("manifest: base TestCase helper nobody calls", not _manifest_case(["test_m.CaseT.test_x"], "Base.spare"))
+check("manifest: file under kit/layer1/ maps to its assembled start directory",
+      _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_x", path="kit/layer1/tests/test_m.py"))
+check("manifest: nested start directory (candidate/v42/tests)",
+      _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_x", path="layer1/candidate/v42/tests/test_m.py", key="candidate/v42/tests"))
+check("manifest: a different start directory does not match",
+      not _manifest_case(["test_m.CaseT.test_x"], "CaseT.test_x", path="layer1/candidate/v42/tests/test_m.py", key="tests"))
+
+# module unit walk (first line, line right after a definition)
+_mu = lambda src_: G.enumerate_defs(src_.encode())["<module>"][0]
+check("module unit: first line of the module is covered", _mu("import os\ndef g():\n    return 1\n") != _mu("import sys\ndef g():\n    return 1\n"))
+check("module unit: line right after a definition is covered", _mu("def g():\n    return 1\nX = 2\n") != _mu("def g():\n    return 1\nX = 3\n"))
+check("module unit: a definition's own body is not part of it", _mu("def g():\n    return 1\nX = 2\n") == _mu("def g():\n    return 5\nX = 2\n"))
+
+# connectivity edges seen on the real tree
+def _conn(files_, rel_, qual_):
+    d = tempfile.mkdtemp(); build(d, files_); ix = G.scan_zero(d)
+    try:
+        return G.connected(rel_, qual_, None, ix, ix["files"])
+    finally:
+        shutil.rmtree(d)
+_mk = {"Makefile": "check:\n\techo ok\n"}
+check("Makefile connected when a workflow runs make", _conn({**_mk, ".github/workflows/w.yml": "jobs:\n  a:\n    steps:\n      - run: make check\n"}, "Makefile", "<script>"))
+check("Makefile alone is not connected", not _conn(_mk, "Makefile", "<script>"))
+check("Makefile naming make itself does not connect it", not _conn({"Makefile": "check:\n\tmake other\n"}, "Makefile", "<script>"))
+_cls = {"pkg/k.py": "class K:\n    def __init__(self):\n        pass\n\n    def used(self):\n        return 1\n\n    def spare(self):\n        return 2\n\n"
+                    "    def __hidden(self):\n        return 3\n\n\nclass Orphan:\n    def a(self):\n        return self.b()\n\n    def b(self):\n        return 1\n",
+        "main.py": "from pkg.k import K\nprint(K().used())\n"}
+check("constructor of a used class is connected", _conn(_cls, "pkg/k.py", "K.__init__"))
+check("used method of a used class is connected", _conn(_cls, "pkg/k.py", "K.used"))
+check("method nobody calls in a used class is NOT connected", not _conn(_cls, "pkg/k.py", "K.spare"))
+check("private __name method (not a dunder) nobody calls is NOT connected", not _conn(_cls, "pkg/k.py", "K.__hidden"))
+check("method of a class nobody uses is NOT connected, even if its sibling calls it", not _conn(_cls, "pkg/k.py", "Orphan.b"))
 
 # gate classification edges
 rep_ = run(excl=[{"identity": "pkg/core.py::scale", "ruling_id": "HG-3", "ruling_sha256": "a" * 64, "change_sha256": "b" * 64}],
@@ -561,6 +599,16 @@ check("artifact absent with a same-name file of other content elsewhere -> F4 (n
       {f["class"][:3].strip() for f in rep_["failures"]} == {"F4"})
 rep_ = run(req_edit=lambda req: [r.update(body_sha256="", ambiguous_candidates=["x"]) for r in req if r["qualname"] == "scale"])
 check("ambiguous version detail names the ruling", "version ruling required" in rep_["failures"][0]["detail"])
+rep_ = run(mutate=write("data/table.bin", "tampered at its placement\n"))
+check("artifact wrong at its own placement -> F3 with the file's hash as evidence",
+      [(f["class"][:3].strip(), f["evidence"]) for f in rep_["failures"]]
+      == [("F3", [f"data/table.bin={sha('tampered at its placement' + chr(10))}"])])
+rep_ = run(mutate=edit("main.py", SCALE_CALL, NO_SCALE))
+check("F7 evidence is placed path = authorized body hash",
+      rep_["failures"][0]["evidence"] == [f"pkg/core.py={G.sha(b'def scale(x, k):' + chr(10).encode() + b'    return x * k' + chr(10).encode())}"])
+rep_ = run(mutate=seq(lambda root: os.chmod(os.path.join(root, "tools/run.sh"), 0o644), write("Makefile", "check:\n\tpython3 -m pytest tests/test_core.py\n")))
+check("unreferenced script that also lost its exec bit -> exactly F3 (no second class)",
+      sorted(f["class"][:3].strip() for f in rep_["failures"]) == ["F3"], str([f["class"][:3] for f in rep_["failures"]]))
 
 # ratchet end to end on fixture trees (exit codes; governing inputs from the trusted copy)
 def _trusted(break_first=None):
@@ -666,7 +714,7 @@ try:
                "deep.zip": nested_zip(10, "deepmod.py", "def deep():\n    return 10\n"),
                "x.schema.json": "{}\n", "api_contract.txt": "c\n", "bad.zip": b"PK\x03\x04 not really a zip",
                "dup1.zip": nested_zip(1, "zipped.sh", "echo zipped\n"), "dup2.zip": nested_zip(1, "zipped.sh", "echo zipped\n"),
-               "tie.md": "t\n", "plain.sh": "echo plain\n"})
+               "tie.md": "t\n", "plain.sh": "echo plain\n", "broken.py": "def (:\n", "kinds.py": "class C:\n    pass\n"})
     os.chmod(os.path.join(_g, "plain.sh"), 0o755)
     build(_g, {"source/tie.txt": "s\n", "payload/tie.txt": "s\n"})
     gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c1", date="2026-01-02T00:00:00")
@@ -676,6 +724,9 @@ try:
     build(_g, {"doc.md": "side\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "side", date="2026-01-03T00:00:00")
     gitrun(_g, "checkout", "-q", "main")
     build(_g, {"doc.md": "main\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c3", date="2026-01-04T00:00:00")
+    build(_g, {"rev.py": "def r():\n    return 'A'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rA", date="2026-01-04T01:00:00")
+    build(_g, {"rev.py": "def r():\n    return 'B'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rB", date="2026-01-04T02:00:00")
+    build(_g, {"rev.py": "def r():\n    return 'A'\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "rA again", date="2026-01-04T03:00:00")
     build(_g, {"gone.md": "temporary\n"}); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c4", date="2026-01-05T00:00:00")
     os.remove(os.path.join(_g, "gone.md")); gitrun(_g, "add", "-A"); gitrun(_g, "commit", "-qm", "c5", date="2026-01-06T00:00:00")
     csvp = os.path.join(_out, "files.csv")
@@ -708,6 +759,24 @@ try:
           rep_r["summary"]["excluded_by_rule"].get("compiled bytecode (*.pyc, __pycache__/)") == 1)
     check("register: one identity from two wrapper copies, stages tied 1-1 -> lowest stage name",
           reg.get("tie.txt::<artifact>", {}).get("owner") == "05 Alpha", str(reg.get("tie.txt::<artifact>", {}).get("owner")))
+    check("register: reverted version A -> B -> A: A is authoritative, B superseded",
+          reg.get("rev.py::r", {}).get("body_sha256") == G.sha(b"def r():\n    return 'A'\n")
+          and reg["rev.py::r"].get("superseded_sha256") == [G.sha(b"def r():\n    return 'B'\n")])
+    check("register: superseded list holds the older version", reg["m.py::f"].get("superseded_sha256") == [G.sha(b"def f():\n    return 1\n")])
+    check("register: version count", reg["m.py::f"].get("versions") == 2)
+    check("register: unparsable module is an artifact unit", reg.get("broken.py::<unparsed module>", {}).get("artifact") is True)
+    check("register: kinds def / class / module", reg["m.py::f"]["kind"] == "def" and reg["kinds.py::C"]["kind"] == "class"
+          and reg["kinds.py::<module>"]["kind"] == "module")
+    check("register: central_location of a tree file is its path", reg["m.py::f"].get("central_location") == "m.py")
+    check("register: archives counted once each (10 nested + 1 unreadable + 1 duplicated pair)",
+          rep_r["summary"]["archives_distinct"] == 12, str(rep_r["summary"]["archives_distinct"]))
+    check("register: single-origin paths are not reported as multi-origin", "m.py" not in rep_r["path_map_multi_origin"])
+    _raw = json.load(open(os.path.join(_out, "REQUIRED_CENTRAL_488bbf9.json")))
+    check("register file: header + required list, count matches",
+          _raw["count"] == len(_raw["required"]) == _raw["summary"]["required"] and set(_raw) >= {"source", "hash", "version_rule", "generator"})
+    check("register: wrapper paths canonicalised", REG.canonical("branch_snapshots/x/source/tools/a.py") == "tools/a.py"
+          and REG.canonical("uncommitted_q/repo/a.py") == "a.py" and REG.canonical(".\\tools\\a.py") == "tools/a.py"
+          and REG.canonical("tools/a.py") == "tools/a.py")
     check("register: canonical path reached from several originals is reported",
           sorted(rep_r["path_map_multi_origin"].get("tie.txt", [])) == ["payload/tie.txt", "source/tie.txt"])
     outs = []
