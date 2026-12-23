@@ -1,4 +1,99 @@
 {
+ "HG-2026-12-21-R1": {
+  "approved_by": "Human Gate (AJ)",
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "covers": [
+   "TEMPORAL_RESONANCE_EQUATIONS_2026_10_09.md::<artifact>",
+   "candidate/canonical/geometry/SCOPED_STATE_ADMISSION.json::<artifact>",
+   "candidate/tests/test_scoped_state_admission.py::<module>",
+   "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests",
+   "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.copied",
+   "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_actual_candidate",
+   "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_changed_source_or_predecessor_or_checker_rejected",
+   "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_false_recovery_claim_rejected",
+   "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_missing_load_rejected",
+   "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected",
+   "candidate/tools/validate_scoped_state_admission.py::<module>",
+   "candidate/tools/validate_scoped_state_admission.py::validate",
+   "candidate/verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json::<artifact>",
+   "canonical/geometry/SCOPED_STATE_ADMISSION.json::<artifact>",
+   "tests/test_scoped_state_admission.py::<module>",
+   "tests/test_scoped_state_admission.py::ScopedAdmissionTests",
+   "tests/test_scoped_state_admission.py::ScopedAdmissionTests.copied",
+   "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_actual_candidate",
+   "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_changed_source_or_predecessor_or_checker_rejected",
+   "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_false_recovery_claim_rejected",
+   "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_missing_load_rejected",
+   "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected",
+   "tools/validate_scoped_state_admission.py::<module>",
+   "tools/validate_scoped_state_admission.py::validate",
+   "verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json::<artifact>"
+  ],
+  "date": "2026-12-21",
+  "hash_meaning": "sha256 = SHA-256 of this ruling's text (UTF-8); change_sha256 = SHA-256 of the compact JSON list of covered identities. The gate checks only that each exclusion carries the same two values as this ruling and is listed in covers. They are not signatures and do not bind any file's bytes.",
+  "sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5",
+  "text": "Human Gate ruling HG-2026-12-21-R1 (Human Gate (AJ), 2026-12-21; recorded in kit/migration/RULINGS_2026-12-21.json): Scoped-state admission: keep the math only; leave out its admission records, source-package index and validator/test, which pin 11 packages that are in no repository Gate record (PR-05): these required identities are excluded from the migration count; Central's versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json; nothing is deleted. No silent exclusion: this ruling is the record."
+ },
+ "HG-2026-12-21-R2": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-21",
+  "sha256": "d626105eeb0ae1b1976cd5b5d5d4655f0470e7aa04162c3e000cb579649a6651",
+  "text": "Human Gate ruling HG-2026-12-21-R2 (Human Gate (AJ), 2026-12-21; recorded in kit/migration/RULINGS_2026-12-21.json): Submask: use the latest submask_candidate.py with test_optimization_equivalence.py version debca50 (the 7efb03 version fails one case against it) Gate record (PR-05): the authorized version of each listed unit is its body in those two files.",
+  "versions": {
+   "tests/test_optimization_equivalence.py::FullReturnEquivalenceTests": "2f5378e3fb58e6f6c28b6a1701ad9efe4dde57548adff9e99834633d8d12be63",
+   "tests/test_optimization_equivalence.py::FullReturnEquivalenceTests.test_every_16_bit_state_matches_every_legacy_return_field": "6682a968c0f092195f563305acdc0112c8c743407878fdf0cdf14776f77e5253",
+   "tools/submask_candidate.py::<module>": "5c58b1f5f09db86a19bcc5da0907dc0dd9d5cb52399b4d9d8d686a9d79ada7f0",
+   "tools/submask_candidate.py::SubmaskLayout": "9a742b55fc90cc3efdaac68cef845d5aae8cabd74962c4f2292e44d53c1d380a",
+   "tools/submask_candidate.py::SubmaskLayout.apply": "10fa98b1e27e7d3a4a043789e2d76f9b8ae4188ebe0023bc3603d579b3ebceb8",
+   "tools/submask_candidate.py::indices": "e28095a0b9f61ca58ac0eee3f8e6ea1a00e048287f256d1d72823042c4546b8e",
+   "tools/submask_candidate.py::remask": "883b0fe2f6e226ad184d168f2b9fbcaa42259458ed9983b17bfffc30990589f5",
+   "tools/submask_candidate.py::selected_value": "112ad212bef8c1205917bdd987a6b698806c50e37905ba4d30a8716f200badbe"
+  }
+ },
+ "HG-2026-12-21-R3": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-21",
+  "sha256": "2792bf0bee48344ab328951649d18740faba8952b410f3e422fc0bb1dec04ad6",
+  "text": "Human Gate ruling HG-2026-12-21-R3 (Human Gate (AJ), 2026-12-21; recorded in kit/migration/RULINGS_2026-12-21.json): Fix hydrate.py: add the parse_args() that main() calls but Central never defined; no other change Gate record (PR-05): the authorized version of each listed unit is its body in the fixed file.",
+  "versions": {
+   "tools/hydrate.py::<module>": "067a6232f9b75a8e7cc2d8f42fbb40eb49eda649be9624a72aec9886c198c3fb"
+  }
+ },
+ "HG-2026-12-21-R4": {
+  "approved_by": "Human Gate (AJ)",
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "covers": [
+   "APPLY_FLOW_MATH_V47_8.sh::<script>",
+   "CR-2R_v42.3/scripts/install_cr2r_on_v42_3_development_branch.sh::<script>",
+   "EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_FREEZE_RECORD.json::<artifact>",
+   "EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json::<artifact>",
+   "EXPORT_v42_5_1_FROM_CODESPACES.sh::<script>",
+   "INSTALL_V42_3_IMPLEMENTATION.py::<module>",
+   "INSTALL_V42_3_IMPLEMENTATION.py::git",
+   "apply_to_development_branch.sh::<script>",
+   "apply_to_main.sh::<script>",
+   "install_authority_guard.py::<module>",
+   "install_v42_4_closure.sh::<script>",
+   "spider_persona_r2_package/integration/apply_canonical_overlay.sh::<script>",
+   "spider_persona_r2_package/integration/install_candidate.sh::<script>",
+   "spider_persona_r2_package/integration/record_publication.py::<module>",
+   "spider_persona_r2_package/integration/record_publication.py::git",
+   "v42.5_FINAL_CLOSURE_PACKAGE/CATCH_AND_INGEST_V42_5.sh::<script>",
+   "v42.5_FINAL_CLOSURE_PACKAGE/scripts/DEPLOY_V42_5_QUALIFIED.sh::<script>",
+   "v42.5_FINAL_CLOSURE_PACKAGE/scripts/PROMOTE_V42_5_0.sh::<script>",
+   "verification/retest_temporal_map_readonly.sh::<script>",
+   "verification/verify_v47_2_provenance.py::<module>",
+   "verification/verify_v47_2_provenance.py::extract_named",
+   "verification/verify_v47_2_provenance.py::read_suffix",
+   "verification/verify_v47_2_provenance.py::verified_evidence"
+  ],
+  "date": "2026-12-21",
+  "hash_meaning": "sha256 = SHA-256 of this ruling's text (UTF-8); change_sha256 = SHA-256 of the compact JSON list of covered identities. The gate checks only that each exclusion carries the same two values as this ruling and is listed in covers. They are not signatures and do not bind any file's bytes.",
+  "sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa",
+  "text": "Human Gate ruling HG-2026-12-21-R4 (Human Gate (AJ), 2026-12-21; recorded in kit/migration/RULINGS_2026-12-21.json): Moot items are not carried into Zero: install/apply/promote/export/deploy/catch-and-ingest scripts; tools/keygen.py (generates classical ECDSA P-384 and RSA-3072 keys, nothing PQC); record_publication.py and retest_temporal_map_readonly.sh (need a live Central checkout); verify_v47_2_provenance.py and its 2 receipts (Central packaging provenance with no code behind it); scoped-state admission records and their 11 cited packages Gate record (PR-05): the required identities of the named items are excluded from the migration count; Central's versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json; nothing is deleted. The category (install/apply/promote/export/deploy/catch-and-ingest scripts) is recorded as the units of those scripts that are absent from Zero, as confirmed by the Human Gate on 2026-12-23; scripts of that kind already in Zero are not excluded. tools/keygen.py is carried under R6 and is not excluded. No silent exclusion: this ruling is the record."
+ },
  "HG-2026-12-22-D1": {
   "approved_by": "Human Gate (AJ)",
   "covers": [],
@@ -31,5 +126,27 @@
   },
   "sha256": "b7737d6e0017bef7ed4046cfbb50dea0d97022779ad18ccc54856d03d2dafef7",
   "text": "Human Gate ruling D3 (AJ, 2026-12-22): Zero's own VERSION_REFERENCES.json and .gitignore stand at their paths. VERSION_REFERENCES.json is regenerated by Zero on every change and SLIM requires it current; .gitignore at the root is Zero's own. Both identities are excluded from the migration count. Central's versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json and REGISTER_REPORT_488bbf9.json; nothing is deleted. No silent exclusion: this ruling is the record."
+ },
+ "HG-2026-12-23-V1": {
+  "approved_by": "Human Gate (AJ)",
+  "change_sha256": "3b1127e69a5b1300b1e3b4488db36872d4475916998a77db5335086270fc319e",
+  "covers": [
+   "tests/test_124_return.py::test_frozen_124_return"
+  ],
+  "date": "2026-12-23",
+  "sha256": "8bd6ca4767d1e23791f3f4af5e73b37de59d23f87180511d43591449f360adcc",
+  "text": "Human Gate ruling HG-2026-12-23-V1 (AJ, 2026-12-23): authorized Central versions for modules that were version-ambiguous at Central's history frontier: benchmark.py = v46.1 (No_Compression_Out_Immutable_Handoff; file 1375f86f\u2026); tests/test_submask_candidate.py = v46.1 (No_Compression_Out_Immutable_Handoff; file 0d311a45\u2026); tests/test_124_return.py = the version Zero carries (v46.1 submask freeze; file 69243dbf\u2026); intake_utils.py = the version Zero carries (v46 Canonical Candidate; file 2ec8c3eb\u2026). Each listed unit's authorized version is its body in that file. Superseded units, excluded from the migration count because they exist only in the version not chosen: tests/test_124_return.py::test_frozen_124_return. Central's versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json; nothing is deleted.",
+  "versions": {
+   "benchmark.py::<module>": "03f85d123e3a0862bc097f99ec73888bce81c035989be8f828d80ee064a9e0fc",
+   "intake_utils.py::<module>": "6e9d64adaad698bc3eacd614d848449c460d688dc92e6fe33158aeacab22521a",
+   "intake_utils.py::IntakeError": "ab89ea025d326b816ac3f81353579b8cb83e5930347a8e14885b5a752d659ec2",
+   "intake_utils.py::IntakeObject": "6825fb1aa886b6c3f7dc8d641f38dc1d82399aac547721376115fdb853eaf9f4",
+   "intake_utils.py::IntakeObject.from_bytes": "3b5396551ce1cd6ae4df37c406cee2e2c79ab38c1aa5b69ade50b77024f3ac8e",
+   "intake_utils.py::IntakeObject.verified_stream": "46fa950194f2b5ac0621f531afbf6d00fb686ce4f883c283305547f1ed672e38",
+   "intake_utils.py::SourceChangedError": "648869877b08ddd5cad20a1f2dac85ac1298e9c65ed9e08d78941c80e1115fae",
+   "tests/test_124_return.py::<module>": "413745fa62cc4e5f61f08de413fbbe7525f8dc72cbac8686709fbb29a36363bf",
+   "tests/test_submask_candidate.py::<module>": "5399c7d6a5f44bcf462bab73ea9a6b8dfde9a77431f17cb2d9f334936cfd8535",
+   "tests/test_submask_candidate.py::SubmaskCandidateTests": "7061920e13cea4106dd43de9c3247fbfac3f531ac75c4b2b1b606deec6a54fce"
+  }
  }
 }
