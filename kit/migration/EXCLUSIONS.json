@@ -6,9 +6,303 @@
   "ruling_sha256": "b7737d6e0017bef7ed4046cfbb50dea0d97022779ad18ccc54856d03d2dafef7"
  },
  {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "APPLY_FLOW_MATH_V47_8.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "CR-2R_v42.3/scripts/install_cr2r_on_v42_3_development_branch.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_FREEZE_RECORD.json::<artifact>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json::<artifact>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "EXPORT_v42_5_1_FROM_CODESPACES.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "INSTALL_V42_3_IMPLEMENTATION.py::<module>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "INSTALL_V42_3_IMPLEMENTATION.py::git",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "TEMPORAL_RESONANCE_EQUATIONS_2026_10_09.md::<artifact>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
   "change_sha256": "3e7aaeb8cf74beb24a0b713648eac9de4e924ddb943a025addb810ab52b447c8",
   "identity": "VERSION_REFERENCES.json::<artifact>",
   "ruling_id": "HG-2026-12-22-D3",
   "ruling_sha256": "b7737d6e0017bef7ed4046cfbb50dea0d97022779ad18ccc54856d03d2dafef7"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "apply_to_development_branch.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "apply_to_main.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/canonical/geometry/SCOPED_STATE_ADMISSION.json::<artifact>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tests/test_scoped_state_admission.py::<module>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.copied",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_actual_candidate",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_changed_source_or_predecessor_or_checker_rejected",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_false_recovery_claim_rejected",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_missing_load_rejected",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tools/validate_scoped_state_admission.py::<module>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/tools/validate_scoped_state_admission.py::validate",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "candidate/verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json::<artifact>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "canonical/geometry/SCOPED_STATE_ADMISSION.json::<artifact>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "install_authority_guard.py::<module>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "install_v42_4_closure.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "spider_persona_r2_package/integration/apply_canonical_overlay.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "spider_persona_r2_package/integration/install_candidate.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "spider_persona_r2_package/integration/record_publication.py::<module>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "spider_persona_r2_package/integration/record_publication.py::git",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "3b1127e69a5b1300b1e3b4488db36872d4475916998a77db5335086270fc319e",
+  "identity": "tests/test_124_return.py::test_frozen_124_return",
+  "ruling_id": "HG-2026-12-23-V1",
+  "ruling_sha256": "8bd6ca4767d1e23791f3f4af5e73b37de59d23f87180511d43591449f360adcc"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tests/test_scoped_state_admission.py::<module>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tests/test_scoped_state_admission.py::ScopedAdmissionTests",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tests/test_scoped_state_admission.py::ScopedAdmissionTests.copied",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_actual_candidate",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_changed_source_or_predecessor_or_checker_rejected",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_false_recovery_claim_rejected",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_missing_load_rejected",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tools/validate_scoped_state_admission.py::<module>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "tools/validate_scoped_state_admission.py::validate",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "v42.5_FINAL_CLOSURE_PACKAGE/CATCH_AND_INGEST_V42_5.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "v42.5_FINAL_CLOSURE_PACKAGE/scripts/DEPLOY_V42_5_QUALIFIED.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "v42.5_FINAL_CLOSURE_PACKAGE/scripts/PROMOTE_V42_5_0.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
+  "identity": "verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json::<artifact>",
+  "ruling_id": "HG-2026-12-21-R1",
+  "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "verification/retest_temporal_map_readonly.sh::<script>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "verification/verify_v47_2_provenance.py::<module>",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "verification/verify_v47_2_provenance.py::extract_named",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "verification/verify_v47_2_provenance.py::read_suffix",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
+  "identity": "verification/verify_v47_2_provenance.py::verified_evidence",
+  "ruling_id": "HG-2026-12-21-R4",
+  "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
  }
 ]
