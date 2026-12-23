@@ -9,7 +9,9 @@ Modes
   SELF     --repo is the trusted repository itself (push to main, local run): run and compare.
   NORMAL   candidate changes no governing file: trusted gate on the candidate, compared with CURRENT main (the trusted
            tree evaluated now, rev 8); while main has defects, FAIL unless the count goes down (every migration PR must
-           lower it); once main has 0 defects nothing can go lower, so the rule is then "no regression".
+           lower it) — except MAINTENANCE (ruling D1): no file where a required unit is placed changed and the gate
+           result is identical to main; its approval is the Human Gate's merge. At 0 defects the rule is
+           "no regression" (ruling D2).
   RULING   candidate changes governing files ONLY (plus the kit/SLIM_SHA256SUMS.txt lines for those files): nothing is evaluated; every change is listed (rulings, exclusions,
            required set, baseline, gate code). Exit 0. Authority is the Human Gate's merge of that PR, not this job.
   MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together.
@@ -119,6 +121,28 @@ def mode_of(repo, changed=None):
     if gov and other:
         return "MIXED", gov, missing
     return ("RULING" if gov else "NORMAL"), gov, missing
+
+
+def placement_paths(required, roots):
+    """Every path where a required unit is (or would be) placed: each required path under each placement root.
+    Excluded identities are included — a ruling takes a unit out of the count, not its path out of migration content."""
+    req = required.get("required") if isinstance(required, dict) else required
+    return {root + r["path"] for r in req for root in roots}
+
+
+def maintenance(changed, required, before, now, roots):
+    """Human Gate ruling D1 (2026-12-22): a NORMAL PR that does not lower the count passes only as MAINTENANCE —
+    (1) it changes at least one file, (2) none of them is where a required unit is placed, and (3) the full gate
+    result (every failing identity, its class and its evidence) is identical to current main. Pure; returns (ok, why)."""
+    if not changed:
+        return False, "the PR changes no file"
+    hit = sorted(set(changed) & placement_paths(required, roots))
+    if hit:
+        return False, f"{len(hit)} changed file(s) are where required units are placed, e.g. {hit[:3]}"
+    if now != before:
+        diff = sorted(set(now) ^ set(before) | {i for i in set(now) & set(before) if now[i] != before[i]})
+        return False, f"the gate result differs from current main for {len(diff)} identity(ies), e.g. {diff[:3]}"
+    return True, f"{len(changed)} file(s) changed, none where a required unit is placed; gate result identical to current main"
 
 
 def state_map(rep):
@@ -302,7 +326,15 @@ def main(argv=None):
             print("REGRESSION:", r)
         print("RATCHET: FAIL"); return 1
     if mode == "NORMAL" and base["total"] > 0 and total >= base["total"]:
-        # Human Gate requirement (PR-01): every later PR has to lower the count.
+        # Human Gate requirement (PR-01): every later PR has to lower the count — unless it is MAINTENANCE
+        # (Human Gate ruling D1, 2026-12-22): it changes no file where a required unit is placed and the full gate
+        # result is identical to current main. Its approval is the Human Gate's merge.
+        ok, why = maintenance(changed_files(a.repo), load(INPUTS[0]), base["failing"], state_map(rep), G.ROOTS)
+        if ok:
+            print(f"RATCHET: PASS — MAINTENANCE: {why}. Not migration progress; approval is the Human Gate's merge "
+                  "(ruling D1).")
+            return 0
+        print(f"NOTE: not maintenance: {why}")
         print(f"RATCHET: FAIL — no migration progress: {total} defects, current main {base['total']}. "
               "Every migration PR must lower the count.")
         return 1

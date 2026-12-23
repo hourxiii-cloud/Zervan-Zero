@@ -735,6 +735,10 @@ def gate(required, exclusions, rulings, zero):
         raise ValueError("exclusions must be a list of objects with a string identity")
     vrul = {}                                                   # identity -> (ruling id, authorized body) by ruling
     for rid in sorted(rulings):
+        keep = rulings[rid].get("keep_paths")
+        if keep is not None and not (isinstance(keep, dict) and all(
+                isinstance(k, str) and isinstance(v, list) and all(isinstance(x, str) for x in v) for k, v in keep.items())):
+            raise ValueError(f"ruling {rid}: keep_paths must map identities to lists of paths")
         versions = rulings[rid].get("versions") or {}
         if not isinstance(versions, dict):
             raise ValueError(f"ruling {rid}: versions must be an object")
@@ -779,6 +783,12 @@ def gate(required, exclusions, rulings, zero):
                 fail(5, r, f"ruling {e.get('ruling_id')} missing or hash mismatch", [])
             elif ident not in rl.get("covers", []) or rl.get("change_sha256") != e.get("change_sha256"):
                 fail(12, r, f"ruling {e.get('ruling_id')} does not cover this identity/change", [])
+            else:                                               # PR-02: a ruled file must stand at its ruled path
+                gone = [p for p in (rl.get("keep_paths") or {}).get(ident, [])
+                        if p not in files or not _regular_inside(files[p], zero)]
+                if gone:
+                    fail(4, r, f"excluded by ruling {e.get('ruling_id')}, but the file the ruling keeps is missing or "
+                               "not a regular file: " + ", ".join(gone), [f"{p}:kept_file_present=False" for p in gone])
             continue
         if ident in vrul:                                       # Human Gate version ruling (e.g. HG R2)
             r = {**r, "body_sha256": vrul[ident][1], "ambiguous_candidates": None}

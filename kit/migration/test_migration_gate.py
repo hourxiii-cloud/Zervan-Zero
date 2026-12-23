@@ -612,6 +612,44 @@ rep_ = run(excl=[{"identity": "pkg/core.py::scale", "ruling_id": "HG-3", "ruling
            rulings={"HG-3": {"sha256": "a" * 64, "covers": ["pkg/core.py::scale"], "change_sha256": "c" * 64}})
 check("M12b ruling covers the identity but not the change -> F12",
       {f["class"][:3].strip() for f in rep_["failures"]} == {"F12"})
+# R9-02 (found by the PR-02 break box: the exclusion's ruling hash was untested; D3 now relies on exclusions)
+_X = "data/table.bin::<artifact>"
+_good_r = {"HG-X": {"sha256": "a" * 64, "covers": [_X], "change_sha256": "c" * 64}}
+_good_e = {"identity": _X, "ruling_id": "HG-X", "ruling_sha256": "a" * 64, "change_sha256": "c" * 64}
+rep_ = run(mutate=rm("data/table.bin"), excl=[_good_e], rulings=_good_r)
+check("R9-02 a valid exclusion takes a failing identity out of the result", rep_["failures"] == [] and rep_["result"] == "PASS",
+      str([(f["identity"], f["class"][:3]) for f in rep_["failures"]]))
+for label, e_, r_, want in (
+        ("ruling hash differs", {**_good_e, "ruling_sha256": "b" * 64}, _good_r, "F5"),
+        ("ruling id unknown", {**_good_e, "ruling_id": "HG-NONE"}, _good_r, "F5"),
+        ("identity not in covers", _good_e, {"HG-X": {**_good_r["HG-X"], "covers": []}}, "F12"),
+        ("change hash differs", {**_good_e, "change_sha256": "d" * 64}, _good_r, "F12")):
+    rep_ = run(mutate=rm("data/table.bin"), excl=[e_], rulings=r_)
+    check(f"R9-02 exclusion with {label} -> {want} (the identity is not silently dropped)",
+          [(f["identity"], f["class"][:3].strip()) for f in rep_["failures"]] == [(_X, want)],
+          str([(f["identity"], f["class"][:3]) for f in rep_["failures"]]))
+# R9-03 (Sourcery on PR #44, confirmed): a file a D3-style ruling keeps must stand at its path
+_kr = {"HG-X": {**_good_r["HG-X"], "keep_paths": {_X: ["data/table.bin"]}}}
+rep_ = run(excl=[_good_e], rulings=_kr)
+check("R9-03 kept file present -> the excluded identity does not fail", rep_["failures"] == [], str(rep_["failures"])[:200])
+rep_ = run(mutate=rm("data/table.bin"), excl=[_good_e], rulings=_kr)
+check("R9-03 kept file deleted -> F4 (not silently dropped)",
+      [(f["identity"], f["class"][:3].strip()) for f in rep_["failures"]] == [(_X, "F4")], str(rep_["failures"])[:200])
+def _link_table(root):
+    p_ = os.path.join(root, "data/table.bin"); os.rename(p_, p_ + ".real"); os.symlink(p_ + ".real", p_)
+rep_ = run(mutate=_link_table, excl=[_good_e], rulings=_kr)
+check("R9-03 kept file replaced by a symlink -> F4 on the ruled identity itself",
+      [(f["identity"], f["class"][:3].strip()) for f in rep_["failures"]] == [(_X, "F4")], str(rep_["failures"])[:200])
+_vreq = [{k: "x" for k in G.REQ_KEYS} | {"identity": "a::b", "path": "a.py", "qualname": "b", "owner": "o"}]
+G.validate_required(_vreq)                                  # the required set itself is valid: only keep_paths is bad
+for bad in ({_X: "data/table.bin"}, [1], {_X: [3]}):
+    try:
+        G.gate(_vreq, [], {"HG-X": {"keep_paths": bad}}, tempfile.mkdtemp()); ok, msg = False, "no error"
+    except ValueError as e:
+        ok, msg = "keep_paths" in str(e), str(e)
+    except Exception as e:
+        ok, msg = False, repr(e)
+    check(f"R9-03 malformed keep_paths {bad!r} -> ValueError naming keep_paths", ok, msg)
 rep_ = run(req_edit=lambda req: [r.update(kind="contract") for r in req if r["path"] == "contracts/meter.schema.json"],
            mutate=rm("contracts/meter.schema.json"))
 check("contract kind missing -> F8", {f["class"][:3].strip() for f in rep_["failures"]} == {"F8"})
@@ -907,10 +945,39 @@ c = _cand(_t)
 rc, out = _main(_RT, ["--repo", c])
 check("R8-02 no change while defects remain FAILS (no migration progress)", rc == 1 and "no migration progress" in out, f"exit {rc}")
 shutil.rmtree(c)
+# R9-01 Human Gate ruling D1 (2026-12-22): MAINTENANCE — no placement path changed, gate result identical
 c = _cand(_t, write("layer1/new_tool.py", "def zz():\n    return 1\n"))
 rc, out = _main(_RT, ["--repo", c])
-check("R8-02 a non-migration change while defects remain FAILS", rc == 1 and "no migration progress" in out, f"exit {rc}")
+check("R9-01 a change outside every placement path with an identical result passes as MAINTENANCE",
+      rc == 0 and "RATCHET: PASS — MAINTENANCE" in out, f"exit {rc}: {out[-200:]}")
 shutil.rmtree(c)
+c = _cand(_t, write("docs/notes.md", "maintenance\n"))
+rc, out = _main(_RT, ["--repo", c])
+check("R9-01 a docs-only change passes as MAINTENANCE", rc == 0 and "MAINTENANCE" in out, f"exit {rc}")
+shutil.rmtree(c)
+c = _cand(_t, write("layer1/data/table.bin", "wrong bytes\n"))
+rc, out = _main(_RT, ["--repo", c])
+check("R9-01 a file written where a required unit is placed is NOT maintenance (FAIL)",
+      rc == 1 and "not maintenance:" in out and "where required units are placed" in out and "no migration progress" in out,
+      f"exit {rc}: {out[-300:]}")
+shutil.rmtree(c)
+c = _cand(_t, write("archive/data/table.bin", FILES["data/table.bin"]))
+rc, out = _main(_RT, ["--repo", c])
+check("R9-01 a non-placement change that alters the gate result is NOT maintenance (FAIL)",
+      rc == 1 and "the gate result differs from current main" in out, f"exit {rc}: {out[-300:]}")
+shutil.rmtree(c)
+_req9 = {"required": [{"path": "a.py"}, {"path": "d/x.json"}]}
+_R = ("layer1/", "kit/layer1/", "")
+check("R9-01 placement_paths = every required path under every root",
+      _RT.placement_paths(_req9, _R) == {"layer1/a.py", "kit/layer1/a.py", "a.py", "layer1/d/x.json", "kit/layer1/d/x.json", "d/x.json"})
+st = {"i": {"class": "F4", "evidence": []}}
+check("R9-01 maintenance(): empty change set -> not maintenance", _RT.maintenance([], _req9, st, st, _R)[0] is False)
+check("R9-01 maintenance(): kit/layer1 placement hit -> not maintenance", _RT.maintenance(["kit/layer1/a.py"], _req9, st, st, _R)[0] is False)
+check("R9-01 maintenance(): evidence change alone -> not maintenance",
+      _RT.maintenance(["docs/z.md"], _req9, st, {"i": {"class": "F4", "evidence": ["x"]}}, _R)[0] is False)
+check("R9-01 maintenance(): an identity newly failing -> not maintenance",
+      _RT.maintenance(["docs/z.md"], _req9, st, {**st, "j": {"class": "F4", "evidence": []}}, _R)[0] is False)
+check("R9-01 maintenance(): outside placements, identical -> maintenance", _RT.maintenance(["docs/z.md"], _req9, st, st, _R)[0] is True)
 
 # R8-03 (Sourcery, CONFIRMED): a ruling PR carries its own SLIM checksum lines and is still a RULING PR
 SUMS_REL = "kit/SLIM_SHA256SUMS.txt"

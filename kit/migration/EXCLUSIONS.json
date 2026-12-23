@@ -1,1 +1,14 @@
-[]
+[
+ {
+  "change_sha256": "3e7aaeb8cf74beb24a0b713648eac9de4e924ddb943a025addb810ab52b447c8",
+  "identity": ".gitignore::<artifact>",
+  "ruling_id": "HG-2026-12-22-D3",
+  "ruling_sha256": "b7737d6e0017bef7ed4046cfbb50dea0d97022779ad18ccc54856d03d2dafef7"
+ },
+ {
+  "change_sha256": "3e7aaeb8cf74beb24a0b713648eac9de4e924ddb943a025addb810ab52b447c8",
+  "identity": "VERSION_REFERENCES.json::<artifact>",
+  "ruling_id": "HG-2026-12-22-D3",
+  "ruling_sha256": "b7737d6e0017bef7ed4046cfbb50dea0d97022779ad18ccc54856d03d2dafef7"
+ }
+]

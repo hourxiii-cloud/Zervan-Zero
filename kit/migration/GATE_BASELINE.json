@@ -5,7 +5,7 @@
 "F11 superseded historical version substituted": 4,
 "F12 approval reference fabricated or mismatched": 0,
 "F2 required module missing": 328,
-"F3 unauthorized body change": 37,
+"F3 unauthorized body change": 35,
 "F4 required artifact missing": 342,
 "F5 exclusion without valid Human Gate ruling": 0,
 "F6 body only in an unrelated module": 135,
@@ -21,13 +21,6 @@
 ".github/workflows/validate-release-authority.yml::<artifact>": {
 "class": "F4",
 "evidence": []
-},
-".gitignore::<artifact>": {
-"class": "F3",
-"evidence": [
-".gitignore=55cd6702376713b093cee81b47cc7f170e88411c242826007cab87941d164254",
-"layer1/.gitignore=43e8fcb79131b5640ed17a3ab25cf4ef8e7a3d923ea9dc6b362f3521e9657247"
-]
 },
 "0001-v42-canonical-promote-governed-developmental-archite.patch::<artifact>": {
 "class": "F4",
@@ -582,12 +575,6 @@
 "evidence": [
 "VERSION=c496b3651e2598c0f89884722e74bfb7eafe15e2415e66d5e9429edd234cf14a",
 "layer1/VERSION=a4239042d59f82b3f395b85eacdebde27e59c3a52d7f61e2ef0d4e38b17150ad"
-]
-},
-"VERSION_REFERENCES.json::<artifact>": {
-"class": "F3",
-"evidence": [
-"layer1/VERSION_REFERENCES.json=165ced15a7e35016123245baa149bf7c3a53101f06302001e76c13efb3d233d5"
 ]
 },
 "ZERVAN_5_6_CANONICAL_DEFINITIONS.md::<artifact>": {
@@ -4786,9 +4773,9 @@
 },
 "required": 5101,
 "sha256": {
-"EXCLUSIONS.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+"EXCLUSIONS.json": "f24666ecf4f81d7ca077d8b0e3afe7d76488016bcfde400b96429bd0dfc8ef14",
 "REQUIRED_CENTRAL_488bbf9.json": "733519b25bf51298d9c700b6e167b36881b3482c793b46f06399f552097367ac",
-"RULINGS.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+"RULINGS.json": "f8aaa0a7e40ac983615ce15e645e10bfaee451d4036fd7d262d58708054230eb"
 },
-"total": 1025
+"total": 1023
 }
