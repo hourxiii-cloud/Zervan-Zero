@@ -6,7 +6,7 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 |---|---|
 | `layer1/` | 290 files: 151 tests, 137 validators and 2 data files they read, at the same relative paths they had in Layer 1 |
 | `verify_slim.py` | One-command verification (see the root README) |
-| `QUALIFIED_TESTS.json` | Regression tests that must pass (`tests/` 1,814, `candidate/v42/tests` 25) |
+| `QUALIFIED_TESTS.json` | Regression tests that must pass (`tests/` 1,873, `candidate/v42/tests` 25) |
 | `EXCLUDED_TESTS.json` | Tests excluded, with the reason: they need Git history or historical release identity that a slim tree does not carry |
 | `CORE_R8_PIN.txt` | SHA-256 of each member of the R8-pinned Zero R1 archive and the path it occupies under `core/` |
 | `SLIM_SHA256SUMS.txt` | SHA-256 of every file under `layer1/` and `kit/` (except itself) |

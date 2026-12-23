@@ -1,0 +1,52 @@
+{
+ "rulings": [
+  {
+   "id": "HG-2026-12-21-R1",
+   "decided_by": "Human Gate (AJ)",
+   "decision": "Scoped-state admission: keep the math only; leave out its admission records, source-package index and validator/test, which pin 11 packages that are in no repository",
+   "removed": [
+    "kit/layer1/tests/test_scoped_state_admission.py",
+    "kit/layer1/tools/validate_scoped_state_admission.py",
+    "kit/layer1/verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json",
+    "layer1/TEMPORAL_RESONANCE_EQUATIONS_2026_10_09.md",
+    "layer1/canonical/geometry/SCOPED_STATE_ADMISSION.json"
+   ]
+  },
+  {
+   "id": "HG-2026-12-21-R2",
+   "decided_by": "Human Gate (AJ)",
+   "decision": "Submask: use the latest submask_candidate.py with test_optimization_equivalence.py version debca50 (the 7efb03 version fails one case against it)",
+   "files": {
+    "layer1/tools/submask_candidate.py": "f3d45b02dcb8a03e0f9f65f4ce7d3bf0c7248200aed7343beff25977ff261e3e",
+    "kit/layer1/tests/test_optimization_equivalence.py": "debca5023498dbfcb3d0c96c89598adbca0a6d06961b7008ce640ef256ad2573"
+   }
+  },
+  {
+   "id": "HG-2026-12-21-R3",
+   "decided_by": "Human Gate (AJ)",
+   "decision": "Fix hydrate.py: add the parse_args() that main() calls but Central never defined; no other change",
+   "file": "layer1/tools/hydrate.py",
+   "central_sha256": "07facb67b00b37b2e0efcdb10fa31bcf1f3fbe47c7c4b59c970d54adc7334d67",
+   "fixed_sha256": "9fc3d82ff4ab31ca974d339a65deebfd7c79252c4a11c262a454b59dcec5435c"
+  },
+  {
+   "id": "HG-2026-12-21-R4",
+   "decided_by": "Human Gate (AJ)",
+   "decision": "Moot items are not carried into Zero: install/apply/promote/export/deploy/catch-and-ingest scripts; tools/keygen.py (generates classical ECDSA P-384 and RSA-3072 keys, nothing PQC); record_publication.py and retest_temporal_map_readonly.sh (need a live Central checkout); verify_v47_2_provenance.py and its 2 receipts (Central packaging provenance with no code behind it); scoped-state admission records and their 11 cited packages"
+  },
+  {
+   "id": "HG-2026-12-21-R5",
+   "decided_by": "Human Gate (AJ)",
+   "decision": "Carry the S5-002 blind dataset generator (Central commit 20dceff, 'make s5 002.py') byte-exact as layer1/tools/make_s5_002.py; only the file name changes (it had spaces)",
+   "sha256": "6d869931ebb8f27e073fc996de3f60d2405a30a2ccf11c919a7d754ced95f518"
+  },
+  {
+   "id": "HG-2026-12-21-R6",
+   "decided_by": "Human Gate (AJ)",
+   "amends": "HG-2026-12-21-R4",
+   "decision": "Carry tools/keygen.py byte-exact. Fired: gen_ecdsa_p384 and gen_rsa_3072 both generate keypairs that PEM round-trip and sign/verify. They are classical; the active PQC-R8 envelope refuses ECDSA and RSA-PSS, so porting keygen to ML-DSA-65 stays in PR-10 as planned.",
+   "sha256": "b539ce2bb391c6fabc98c71c4e7ba439219d6299bd680a7dc0f7278b63e380d0"
+  }
+ ],
+ "held_not_brought_in": []
+}
