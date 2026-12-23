@@ -628,6 +628,27 @@ for label, e_, r_, want in (
     check(f"R9-02 exclusion with {label} -> {want} (the identity is not silently dropped)",
           [(f["identity"], f["class"][:3].strip()) for f in rep_["failures"]] == [(_X, want)],
           str([(f["identity"], f["class"][:3]) for f in rep_["failures"]]))
+# R9-03 (Sourcery on PR #44, confirmed): a file a D3-style ruling keeps must stand at its path
+_kr = {"HG-X": {**_good_r["HG-X"], "keep_paths": {_X: ["data/table.bin"]}}}
+rep_ = run(excl=[_good_e], rulings=_kr)
+check("R9-03 kept file present -> the excluded identity does not fail", rep_["failures"] == [], str(rep_["failures"])[:200])
+rep_ = run(mutate=rm("data/table.bin"), excl=[_good_e], rulings=_kr)
+check("R9-03 kept file deleted -> F4 (not silently dropped)",
+      [(f["identity"], f["class"][:3].strip()) for f in rep_["failures"]] == [(_X, "F4")], str(rep_["failures"])[:200])
+def _link_table(root):
+    p_ = os.path.join(root, "data/table.bin"); os.rename(p_, p_ + ".real"); os.symlink(p_ + ".real", p_)
+rep_ = run(mutate=_link_table, excl=[_good_e], rulings=_kr)
+check("R9-03 kept file replaced by a symlink -> F4", [f["class"][:3].strip() for f in rep_["failures"]] == ["F4"], str(rep_["failures"])[:200])
+_vreq = [{k: "x" for k in G.REQ_KEYS} | {"identity": "a::b", "path": "a.py", "qualname": "b", "owner": "o"}]
+G.validate_required(_vreq)                                  # the required set itself is valid: only keep_paths is bad
+for bad in ({_X: "data/table.bin"}, [1], {_X: [3]}):
+    try:
+        G.gate(_vreq, [], {"HG-X": {"keep_paths": bad}}, tempfile.mkdtemp()); ok, msg = False, "no error"
+    except ValueError as e:
+        ok, msg = "keep_paths" in str(e), str(e)
+    except Exception as e:
+        ok, msg = False, repr(e)
+    check(f"R9-03 malformed keep_paths {bad!r} -> ValueError naming keep_paths", ok, msg)
 rep_ = run(req_edit=lambda req: [r.update(kind="contract") for r in req if r["path"] == "contracts/meter.schema.json"],
            mutate=rm("contracts/meter.schema.json"))
 check("contract kind missing -> F8", {f["class"][:3].strip() for f in rep_["failures"]} == {"F8"})
