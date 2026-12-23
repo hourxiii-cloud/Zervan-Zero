@@ -27,7 +27,7 @@ verified.
 | `REQUIRED_CENTRAL_488bbf9.json` | Required units, one per line; SHA-256 pinned in the baseline |
 | `REGISTER_REPORT_488bbf9.json` | Archives opened, ambiguous identities with candidates, paths reached from several originals |
 | `EXCLUSIONS.json`, `RULINGS.json` | Human Gate exclusions / rulings (empty at PR-01); a ruling may carry `versions: {identity: sha256}` |
-| `GATE_BASELINE.json` | Defects on `main` `056919b` with PR-01 applied: 1,025, each failing requirement with its class and evidence |
+| `GATE_BASELINE.json` | Defects recorded on `main`: 1,023 since the D3 rulings (PR-02; 1,025 after PR-01 alone), each failing requirement with its class and evidence |
 | `register.py` | `python3 -I -B register.py CENTRAL_CLONE CENTRAL_FILES.csv OUT_DIR` |
 
 CI: `migration-gate-trusted.yml` (pull_request_target) runs the BASE branch's gate and inputs against the PR's files,
