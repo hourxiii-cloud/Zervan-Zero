@@ -1,0 +1,222 @@
+{
+ "central_commit": "488bbf9468f41d248378730de90d125064471c5b",
+ "zero_base": "056919b02281480179c407a0f1b9c6214647b31e",
+ "files": [
+  {
+   "zero_path": "layer1/intake_utils.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_No_Compression_Out_Code_Economy(1).zip.d/source_artifacts/Zervan_v46_Canonical_Candidate(1).zip.d/intake_utils.py",
+   "central_sha256": "2ec8c3ebd72910f6a18edf6276af20164077555b80167f6ff9daae38a26c63e5",
+   "zero_sha256": "2ec8c3ebd72910f6a18edf6276af20164077555b80167f6ff9daae38a26c63e5",
+   "byte_exact": true,
+   "note": "8/8"
+  },
+  {
+   "zero_path": "layer1/normalizers/cert_event/cert_event_normalizer.py",
+   "central_source": "normalizers/cert_event/cert_event_normalizer.py",
+   "central_sha256": "d1d00603abb270193fb52b48986e5a728be151b910e69a4e312b73c1b3cbc46f",
+   "zero_sha256": "d1d00603abb270193fb52b48986e5a728be151b910e69a4e312b73c1b3cbc46f",
+   "byte_exact": true,
+   "note": "18/18"
+  },
+  {
+   "zero_path": "layer1/reference/submask_candidate_reference.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip.d/sources/Zervan_v46_No_Compression_Out_Code_Economy_Clean_Full_Freeze.zip.d/Zervan_v46_No_Compression_Out_Code_Economy.zip.d/reference/submask_candidate_reference.py",
+   "central_sha256": "1b36ec255af365fc35cb45aa4179972ac10703f243e73916818c28a5491c5c45",
+   "zero_sha256": "1b36ec255af365fc35cb45aa4179972ac10703f243e73916818c28a5491c5c45",
+   "byte_exact": true,
+   "note": "3/3"
+  },
+  {
+   "zero_path": "layer1/relational_maneuver.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/v42_3_Qualified_Relational_Maneuver_IMPLEMENTATION_PACKAGE.zip.d/payload/relational_maneuver.py",
+   "central_sha256": "6b225cf76f9fdd787030ab2e09b584da12b7262343c6694f61f3ba929ee879b0",
+   "zero_sha256": "6b225cf76f9fdd787030ab2e09b584da12b7262343c6694f61f3ba929ee879b0",
+   "byte_exact": true,
+   "note": "28/28"
+  },
+  {
+   "zero_path": "kit/layer1/test_relational_maneuver.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/v42_3_Qualified_Relational_Maneuver_IMPLEMENTATION_PACKAGE.zip.d/payload/test_relational_maneuver.py",
+   "central_sha256": "a5defe14cb9150c3bb494a373537288d12e45729d41f46e22e934b818f21b784",
+   "zero_sha256": "a5defe14cb9150c3bb494a373537288d12e45729d41f46e22e934b818f21b784",
+   "byte_exact": true,
+   "note": "8/8"
+  },
+  {
+   "zero_path": "kit/layer1/tests/test_124_return.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Hostile_Code_Clean_Room_Boundary_v1_Freeze.zip.d/evidence/v46_1_submask_freeze.zip.d/tests/test_124_return.py",
+   "central_sha256": "69243dbffd876c083e491d0467ddfa715fe9ba188d429d2880065b8acf3eb9e7",
+   "zero_sha256": "69243dbffd876c083e491d0467ddfa715fe9ba188d429d2880065b8acf3eb9e7",
+   "byte_exact": true,
+   "note": "5/6"
+  },
+  {
+   "zero_path": "kit/layer1/tests/test_candidate.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_No_Compression_Out_Code_Economy(1).zip.d/source_artifacts/Zervan_v46_Canonical_Candidate(1).zip.d/tests/test_candidate.py",
+   "central_sha256": "cceb773011a5987951cf4ad9a200bb249bba7ec007ff3daf2bd0c6e4674d59e1",
+   "zero_sha256": "cceb773011a5987951cf4ad9a200bb249bba7ec007ff3daf2bd0c6e4674d59e1",
+   "byte_exact": true,
+   "note": "13/13"
+  },
+  {
+   "zero_path": "kit/layer1/tests/test_null_collapse_v42_5_2.py",
+   "central_source": "Zervan_v42.5.2_Null_Space_Collapse_Increment.zip.d/payload/tests/test_null_collapse_v42_5_2.py",
+   "central_sha256": "50e959d600281dd53bff488a34b228d77cfa793fad74266914ca41a6e55fa8af",
+   "zero_sha256": "50e959d600281dd53bff488a34b228d77cfa793fad74266914ca41a6e55fa8af",
+   "byte_exact": true,
+   "note": "35/35"
+  },
+  {
+   "zero_path": "kit/layer1/tests/test_optimization_equivalence.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Hostile_Code_Clean_Room_Boundary_v1_Freeze.zip.d/evidence/v46_1_submask_freeze.zip.d/sources/Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze.zip.d/Zervan_v46_1_No_Compression_Out_Immutable_Handoff.zip.d/tests/test_optimization_equivalence.py",
+   "central_sha256": "debca5023498dbfcb3d0c96c89598adbca0a6d06961b7008ce640ef256ad2573",
+   "zero_sha256": "debca5023498dbfcb3d0c96c89598adbca0a6d06961b7008ce640ef256ad2573",
+   "byte_exact": true,
+   "note": "version chosen: passes with latest submask (7efb03 fails 1 test with it)"
+  },
+  {
+   "zero_path": "kit/layer1/tests/test_scoped_state_math.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/tests/test_scoped_state_math.py",
+   "central_sha256": "8e0a98e3330d17178cc6cf4afa3d175c3e0b6d9ec2a97db0e388ce386d4d9a48",
+   "zero_sha256": "8e0a98e3330d17178cc6cf4afa3d175c3e0b6d9ec2a97db0e388ce386d4d9a48",
+   "byte_exact": true,
+   "note": "19/19"
+  },
+  {
+   "zero_path": "kit/layer1/tests/test_submask_candidate.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip.d/sources/Zervan_Submask_124_Development.zip.d/tests/test_submask_candidate.py",
+   "central_sha256": "9ab9363cb1cb3e1223e0465467e589e2c206e7705f936a854c3084cf992d772d",
+   "zero_sha256": "9ab9363cb1cb3e1223e0465467e589e2c206e7705f936a854c3084cf992d772d",
+   "byte_exact": true,
+   "note": "6/6"
+  },
+  {
+   "zero_path": "layer1/tools/hydrate.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/tools/hydrate.py",
+   "central_sha256": "07facb67b00b37b2e0efcdb10fa31bcf1f3fbe47c7c4b59c970d54adc7334d67",
+   "zero_sha256": "9fc3d82ff4ab31ca974d339a65deebfd7c79252c4a11c262a454b59dcec5435c",
+   "byte_exact": false,
+   "note": "14/15"
+  },
+  {
+   "zero_path": "layer1/tools/scoped_state_math.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip.d/implementation/tools/scoped_state_math.py",
+   "central_sha256": "8912df9add75ab6044984245870612d8fb8a5761725f48cf8b14f6d469953bb9",
+   "zero_sha256": "8912df9add75ab6044984245870612d8fb8a5761725f48cf8b14f6d469953bb9",
+   "byte_exact": true,
+   "note": "7/7"
+  },
+  {
+   "zero_path": "layer1/tools/submask_candidate.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Hostile_Code_Clean_Room_Boundary_v1_Freeze.zip.d/evidence/v46_1_submask_freeze.zip.d/implementation/tools/submask_candidate.py",
+   "central_sha256": "f3d45b02dcb8a03e0f9f65f4ce7d3bf0c7248200aed7343beff25977ff261e3e",
+   "zero_sha256": "f3d45b02dcb8a03e0f9f65f4ce7d3bf0c7248200aed7343beff25977ff261e3e",
+   "byte_exact": true,
+   "note": "29/31"
+  },
+  {
+   "zero_path": "kit/layer1/tools/validate_null_collapse_v42_5_2.py",
+   "central_source": "Zervan_v42.5.2_Null_Space_Collapse_Increment.zip.d/payload/tools/validate_null_collapse_v42_5_2.py",
+   "central_sha256": "57818a781cd2cb9eabbf903338681903b7ab8b4022c7b4f62ea828760e571a1d",
+   "zero_sha256": "57818a781cd2cb9eabbf903338681903b7ab8b4022c7b4f62ea828760e571a1d",
+   "byte_exact": true,
+   "note": "6/6"
+  },
+  {
+   "zero_path": "kit/layer1/verification/verify_cardinal_inventory.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/verification/verify_cardinal_inventory.py",
+   "central_sha256": "5fb58252c46eccc30c55f3e5f9c9564b6b8bec8d08756cf854d1b86b1406fb40",
+   "zero_sha256": "5fb58252c46eccc30c55f3e5f9c9564b6b8bec8d08756cf854d1b86b1406fb40",
+   "byte_exact": true,
+   "note": "1/1"
+  },
+  {
+   "zero_path": "kit/layer1/verification/verify_rotating_budget.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/verification/verify_rotating_budget.py",
+   "central_sha256": "542fb544612bfcdd32705286b6b47e3bc86accfcfb6e385c3c706f7ec8ef9cac",
+   "zero_sha256": "542fb544612bfcdd32705286b6b47e3bc86accfcfb6e385c3c706f7ec8ef9cac",
+   "byte_exact": true,
+   "note": "1/1"
+  },
+  {
+   "zero_path": "kit/layer1/benchmark.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip.d/sources/Zervan_v46_No_Compression_Out_Code_Economy_Clean_Full_Freeze.zip.d/Zervan_v46_No_Compression_Out_Code_Economy.zip.d/benchmark.py",
+   "central_sha256": "96ebe9ba4e0d37980b0a64b61b7e6243f836514d3c3af2b409047e49f3499b44",
+   "zero_sha256": "96ebe9ba4e0d37980b0a64b61b7e6243f836514d3c3af2b409047e49f3499b44",
+   "byte_exact": true,
+   "note": "1/1"
+  },
+  {
+   "zero_path": "layer1/human_gate.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_No_Compression_Out_Code_Economy(1).zip.d/source_artifacts/Zervan_v46_Canonical_Candidate(1).zip.d/human_gate.py",
+   "central_sha256": "4396637a95e73876005f7fd40131c71fc82b2e4421bcf39b6263bdff52256412",
+   "zero_sha256": "4396637a95e73876005f7fd40131c71fc82b2e4421bcf39b6263bdff52256412",
+   "byte_exact": true,
+   "note": "2/2"
+  },
+  {
+   "zero_path": "layer1/normalizers/cert_event/README.md",
+   "central_source": "normalizers/cert_event/README.md",
+   "central_sha256": "979c26371e947e4b8b6f3cf627189bb16035471d1529a65b509ba97d92e1064b",
+   "zero_sha256": "979c26371e947e4b8b6f3cf627189bb16035471d1529a65b509ba97d92e1064b",
+   "byte_exact": true,
+   "note": "artifact"
+  },
+  {
+   "zero_path": "layer1/normalizers/cert_event/cert_event_stream_contract.json",
+   "central_source": "normalizers/cert_event/cert_event_stream_contract.json",
+   "central_sha256": "f107c58e2317257cbef8310d47809483b195717284e69fcb97837205928cc599",
+   "zero_sha256": "f107c58e2317257cbef8310d47809483b195717284e69fcb97837205928cc599",
+   "byte_exact": true,
+   "note": "artifact"
+  },
+  {
+   "zero_path": "layer1/normalizers/cert_event/schema.json",
+   "central_source": "normalizers/cert_event/schema.json",
+   "central_sha256": "666dd00bc280c706093846aeeaecd1bc20d3254c0aa4fc4e50fe520a57ffa1b4",
+   "zero_sha256": "666dd00bc280c706093846aeeaecd1bc20d3254c0aa4fc4e50fe520a57ffa1b4",
+   "byte_exact": true,
+   "note": "artifact"
+  },
+  {
+   "zero_path": "layer1/canonical/geometry/SCOPED_STATE_MATHEMATICS.md",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/canonical/geometry/SCOPED_STATE_MATHEMATICS.md",
+   "central_sha256": "b1c6b5a04fd2d9c9fefddcbb706907214b51f7f1a4a5a4ac268b25d677f516ed",
+   "zero_sha256": "b1c6b5a04fd2d9c9fefddcbb706907214b51f7f1a4a5a4ac268b25d677f516ed",
+   "byte_exact": true,
+   "note": "dependency"
+  },
+  {
+   "zero_path": "kit/layer1/verification/v42.5.2/WORLD_BOX_COMPOSITION_EXAMPLE.json",
+   "central_source": "Zervan_v42.5.2_World_Box_Increment.zip.d/payload/verification/v42.5.2/WORLD_BOX_COMPOSITION_EXAMPLE.json",
+   "central_sha256": "425412f54754f1df6ae090eb2a9b9af3b1bc6c7f90ede0dbe676b9b483c35d24",
+   "zero_sha256": "425412f54754f1df6ae090eb2a9b9af3b1bc6c7f90ede0dbe676b9b483c35d24",
+   "byte_exact": true,
+   "note": "dependency"
+  },
+  {
+   "zero_path": "layer1/tools/__init__.py",
+   "central_source": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip.d/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip.d/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip.d/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip.d/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip.d/evidence/Full_Worktree_Capture_2026-10-10.zip.d/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip.d/sources/Zervan_v46_No_Compression_Out_Code_Economy_Clean_Full_Freeze.zip.d/Zervan_v46_No_Compression_Out_Code_Economy.zip.d/tools/__init__.py",
+   "central_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "zero_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "byte_exact": true,
+   "note": "dependency"
+  },
+  {
+   "zero_path": "layer1/tools/make_s5_002.py",
+   "central_source": "make s5 002.py",
+   "central_sha256": "6d869931ebb8f27e073fc996de3f60d2405a30a2ccf11c919a7d754ced95f518",
+   "zero_sha256": "6d869931ebb8f27e073fc996de3f60d2405a30a2ccf11c919a7d754ced95f518",
+   "byte_exact": true,
+   "note": "renamed only (HG-R5)"
+  },
+  {
+   "zero_path": "layer1/tools/keygen.py",
+   "central_source": "tools/keygen.py",
+   "central_sha256": "b539ce2bb391c6fabc98c71c4e7ba439219d6299bd680a7dc0f7278b63e380d0",
+   "zero_sha256": "b539ce2bb391c6fabc98c71c4e7ba439219d6299bd680a7dc0f7278b63e380d0",
+   "byte_exact": true,
+   "note": "HG-R6; classical, PR-10 port target"
+  }
+ ]
+}

@@ -8185,6 +8185,24 @@
       "classification": "HISTORICAL_V42_FAMILY"
     },
     {
+      "path": "canonical/geometry/SCOPED_STATE_MATHEMATICS.md",
+      "line": 4,
+      "token": "vTemporal.42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "canonical/geometry/SCOPED_STATE_MATHEMATICS.md",
+      "line": 117,
+      "token": "v42.5.13",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "canonical/geometry/SCOPED_STATE_MATHEMATICS.md",
+      "line": 117,
+      "token": "v42.5.7",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
       "path": "canonical/incident_response/CR_INCIDENT_RESPONSIVE_REPRESENTATION_PROVENANCE_RESET_RETURN_ISOLATION.md",
       "line": 6,
       "token": "vTemporal.42.5.2",
@@ -14485,6 +14503,12 @@
       "classification": "HISTORICAL_V42_FAMILY"
     },
     {
+      "path": "relational_maneuver.py",
+      "line": 1,
+      "token": "vTemporal.42.3",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
       "path": "replay/v39_0_replay_scars.md",
       "line": 1,
       "token": "v39.0",
@@ -15175,6 +15199,12 @@
       "classification": "HISTORICAL_V42_FAMILY"
     },
     {
+      "path": "tests/test_null_collapse_v42_5_2.py",
+      "line": 14,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
       "path": "tests/test_pipeline_integration_boundary.py",
       "line": 32,
       "token": "vTemporal.41.0",
@@ -15635,6 +15665,18 @@
       "line": 59,
       "token": "v41",
       "classification": "HISTORICAL_V41_FAMILY"
+    },
+    {
+      "path": "tools/submask_candidate.py",
+      "line": 190,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "tools/submask_candidate.py",
+      "line": 205,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
     },
     {
       "path": "tools/validate_architecture_guide.py",
