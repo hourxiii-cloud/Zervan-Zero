@@ -638,7 +638,8 @@ check("R9-03 kept file deleted -> F4 (not silently dropped)",
 def _link_table(root):
     p_ = os.path.join(root, "data/table.bin"); os.rename(p_, p_ + ".real"); os.symlink(p_ + ".real", p_)
 rep_ = run(mutate=_link_table, excl=[_good_e], rulings=_kr)
-check("R9-03 kept file replaced by a symlink -> F4", [f["class"][:3].strip() for f in rep_["failures"]] == ["F4"], str(rep_["failures"])[:200])
+check("R9-03 kept file replaced by a symlink -> F4 on the ruled identity itself",
+      [(f["identity"], f["class"][:3].strip()) for f in rep_["failures"]] == [(_X, "F4")], str(rep_["failures"])[:200])
 _vreq = [{k: "x" for k in G.REQ_KEYS} | {"identity": "a::b", "path": "a.py", "qualname": "b", "owner": "o"}]
 G.validate_required(_vreq)                                  # the required set itself is valid: only keep_paths is bad
 for bad in ({_X: "data/table.bin"}, [1], {_X: [3]}):
