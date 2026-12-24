@@ -148,5 +148,41 @@
    "tests/test_submask_candidate.py::<module>": "5399c7d6a5f44bcf462bab73ea9a6b8dfde9a77431f17cb2d9f334936cfd8535",
    "tests/test_submask_candidate.py::SubmaskCandidateTests": "7061920e13cea4106dd43de9c3247fbfac3f531ac75c4b2b1b606deec6a54fce"
   }
+ },
+ "HG-2026-12-24-A1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-24",
+  "text": "Human Gate ruling HG-2026-12-24-A1 (AJ, 2026-12-24): option A on the finding that a PR can edit the harness or workflow that judges it: PR-09 merges first and the governing pin is the immediately following PR (PR-10), under five conditions: (1) PR-09 rev 4 is qualified, then merged; (2) PR-10 follows immediately; (3) no other change affecting deployment qualification merges in between; (4) changes to the inversion harness, its self-test, the break list and the workflow need explicit Human Gate authority; (5) PR-10 receives independent qualification."
+ },
+ "HG-2026-12-24-E1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-24",
+  "text": "Human Gate ruling HG-2026-12-24-E1 (AJ, 2026-12-24): option A on Sourcery finding 3 (PR #50): envelope-state is a mandatory required check for every deployment (MANDATORY_CHECKS in kit/deploy/validate_deployment.py and check_repository_settings.py, and deploy/AUTHORITY.json), and a required status check on main. The envelope-state job also runs the deployment lifecycle self-test and the deployment check with --require-lifecycle (PR-08 rev 7)."
+ },
+ "HG-2026-12-24-G1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-24",
+  "text": "Human Gate ruling HG-2026-12-24-G1 (AJ, 2026-12-24; D1 option a): every file under .github/workflows/ is a governing file of the trusted gate (kit/migration/gate_ratchet.py GOVERNING_PREFIXES), so a workflow can be added or changed only alone, in a RULING PR merged by the Human Gate. This closes check-name spoofing (a job in another workflow reporting a required check's name)."
+ },
+ "HG-2026-12-24-G2": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-24",
+  "text": "Human Gate ruling HG-2026-12-24-G2 (AJ, 2026-12-24; D2 option a): the inversion harness and its self-test (kit/deploy/inversions/run_inversions.py, test_harness.py) are governing files. The break list kit/deploy/inversions/mutations.py stays with the code it tests, but the trusted gate reads it as data (never executed) in every NORMAL PR and fails the PR if a break is dropped, if a break whose text still matches its target changes, or if a stale break is re-pointed without a Human Gate ruling that lists it under break_repoints (list, name, entry_sha256 of the new [old, new] entry)."
+ },
+ "HG-2026-12-24-G3": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-24",
+  "text": "Human Gate ruling HG-2026-12-24-G3 (AJ, 2026-12-24; PR-10 independent qualification F5, N4, F6): requirements.txt is a governing file of the trusted gate (the CI jobs install it before the harness or any test runs, and a local-path requirement would run its own code), and every file under .github/actions/ is governing (a local action a workflow could call). The verify workflow (slim-verify.yml) is hardened with read-only token permissions and no persisted checkout credentials in PR-11, a RULING PR."
+ },
+ "HG-2026-12-24-T1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-24",
+  "text": "Human Gate ruling HG-2026-12-24-T1 (AJ, 2026-12-24): while Seat B is unavailable the work does not stop. Option A replaces its functions with (1) inversion (break) tests of kit/deploy run on GitHub, (2) acceptance tests set before the code, and (3) a fresh independent Claude reviewer that did not write the code. The 18 breaks the reviewer found surviving PR-08's tests are closed in PR-09; the break list is protected in two steps (a floor and the base list in the harness in PR-09; a governing pin in the trusted gate in PR-10); deploy-inversions is a mandatory required check for every deployment."
  }
 }

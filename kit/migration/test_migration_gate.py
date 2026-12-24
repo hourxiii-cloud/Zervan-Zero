@@ -752,6 +752,215 @@ _t, _RT, _rc = _trusted(break_first=write("kit/migration/REQUIRED_CENTRAL_488bbf
 check("ratchet: gate that cannot run -> exit 2", _rc == 2)
 shutil.rmtree(_t)
 
+# ---------------------------------------------------------------- PR-10: governing pin (HG-2026-12-24-G1, -G2)
+_BL = 'V = [("a", "alpha_v = 1", "alpha_v = 2"), ("b", "beta_v = 1", "beta_v = 2")]\nS = [("s1", "gamma = 1", "gamma = 2")]\n'
+
+
+def _breaks(rulings=None, sums=None):
+    """Trusted-tree extras: a break list, its two targets, optional trusted rulings and SLIM sums."""
+    def f(t):
+        build(t, {"kit/deploy/inversions/mutations.py": '"""break list"""\n' + _BL,
+                  "kit/deploy/validate_deployment.py": "alpha_v = 1\nbeta_v = 1\n",
+                  "kit/deploy/check_repository_settings.py": "gamma = 1\n",
+                  "kit/deploy/inversions/run_inversions.py": "print('harness')\n",
+                  "kit/deploy/inversions/test_harness.py": "print('harness test')\n",
+                  ".github/workflows/deploy-inversions.yml": "name: deploy-inversions\n"})
+        if sums is not None:
+            build(t, {"kit/SLIM_SHA256SUMS.txt": sums})
+        if rulings is not None:
+            open(os.path.join(t, "kit/migration/RULINGS.json"), "w").write(json.dumps(rulings))
+    return f
+
+
+_RT10 = None
+_ML = "kit/deploy/inversions/mutations.py"
+_t, _RT10, _rc = _trusted(break_first=_breaks(sums="aa  .github/workflows/deploy-inversions.yml\nbb  layer1/x.py\n"))
+check("PR-10: trusted fixture with a break list builds its baseline", _rc == 0)
+_marker = os.path.join(tempfile.gettempdir(), f"zgate_marker_{os.getpid()}")
+for label, mut, want, needle in (
+        ("G1 a workflow file changed alone is a RULING PR", write(".github/workflows/deploy-inversions.yml", "name: x\n"), 0,
+         "MODE: RULING"),
+        ("G1 a new workflow file alone is a RULING PR", write(".github/workflows/fake.yml", "jobs: {}\n"), 0, "MODE: RULING"),
+        ("G1 a new workflow file together with code is MIXED",
+         seq(write(".github/workflows/fake.yml", "jobs: {}\n"), write("layer1/z.py", "z = 1\n")), 1, "MODE: MIXED"),
+        ("G1 a SLIM sums line for a workflow file travels with a RULING PR",
+         seq(write(".github/workflows/deploy-inversions.yml", "name: x\n"),
+             write("kit/SLIM_SHA256SUMS.txt", "cc  .github/workflows/deploy-inversions.yml\nbb  layer1/x.py\n")), 0,
+         "MODE: RULING"),
+        ("G2 the harness changed together with code is MIXED",
+         seq(write("kit/deploy/inversions/run_inversions.py", "raise SystemExit(0)\n"), write("layer1/z.py", "z = 1\n")), 1,
+         "MODE: MIXED"),
+        ("G2 the harness self-test changed together with code is MIXED",
+         seq(write("kit/deploy/inversions/test_harness.py", "raise SystemExit(0)\n"), write("layer1/z.py", "z = 1\n")), 1,
+         "MODE: MIXED"),
+        ("G2 the harness changed alone is a RULING PR", write("kit/deploy/inversions/run_inversions.py", "x = 1\n"), 0,
+         "MODE: RULING"),
+        ("B1 a break added passes the guard",
+         write(_ML, _BL + 'S += [("s2", "gamma = 1", "gamma = 3")]\n'), 0, "S: 1 trusted breaks, 2 in the candidate (1 added)"),
+        ("B2 a dropped break fails", write(_ML, 'V = [("a", "alpha_v = 1", "alpha_v = 2")]\nS = [("s1", "gamma = 1", "gamma = 2")]\n'),
+         1, "V 'b': dropped from the break list"),
+        ("B3 a break changed while its text still matches fails",
+         write(_ML, _BL.replace('"alpha_v = 2"', '"alpha_v = 3"')), 1, "content changed although its trusted text still matches"),
+        ("B4 a stale break re-pointed without a ruling fails",
+         seq(write("kit/deploy/validate_deployment.py", "alpha_w = 1\nbeta_v = 1\n"),
+             write(_ML, _BL.replace('("a", "alpha_v = 1", "alpha_v = 2")', '("a", "alpha_w = 1", "alpha_w = 2")'))), 1,
+         "re-pointed without a Human Gate ruling"),
+        ("B5 a missing break list fails", rm(_ML), 1, "missing or not a regular file"),
+        ("B6 a break list holding code fails without running it",
+         write(_ML, _BL + f"import os\nopen({_marker!r}, 'w').write('ran')\n"), 1, "is not plain data"),
+        ("B7 duplicate break names fail", write(_ML, _BL + 'V += [("a", "beta_v = 1", "beta_v = 3")]\n'), 1,
+         "duplicate V break names"),
+        ("B8 an entry that is not three strings fails", write(_ML, 'V = [("a", "alpha_v = 1")]\nS = []\n'), 1,
+         "three strings"),
+        ("B9 a break list that is a symlink fails",
+         lambda c: (os.remove(os.path.join(c, _ML)), os.symlink("/etc/hostname", os.path.join(c, _ML))), 1,
+         "missing or not a regular file"),
+        # PR-10 rev 2 (independent qualification): crashes, reset semantics, stale drops, the settings half, links
+        ("B13 a deeply nested break list is a reported FAIL, not a crash",
+         write(_ML, _BL + "V += [a" + "[0]" * 100000 + "]\n"), 1, "is not plain data"),
+        ("B14 an overlong expression in the break list is a reported FAIL, not a crash",
+         write(_ML, _BL + "V += [" + "-" * 200000 + "1]\n"), 1, "is not plain data"),
+        ("B15 V = [] after the list resets it, so every V break counts as dropped",
+         write(_ML, _BL + "V = []\n"), 1, "V 'a': dropped from the break list"),
+        ("B16 a stale break may not be dropped either",
+         seq(write("kit/deploy/validate_deployment.py", "alpha_w = 1\nbeta_v = 1\n"),
+             write(_ML, 'V = [("b", "beta_v = 1", "beta_v = 2")]\nS = [("s1", "gamma = 1", "gamma = 2")]\n')), 1,
+         "V 'a': dropped from the break list"),
+        ("B18 a dropped settings (S) break fails",
+         write(_ML, _BL.replace('S = [("s1", "gamma = 1", "gamma = 2")]', "S = []")), 1, "S 's1': dropped from the break list"),
+        ("B19 a settings (S) break changed while its text still matches fails",
+         write(_ML, _BL.replace('"gamma = 2"', '"gamma = 3"')), 1, "S 's1': content changed although"),
+        ("G3 a symlinked folder under .github/workflows together with code is MIXED",
+         seq(lambda c: os.symlink("../../layer1", os.path.join(c, ".github/workflows/linked")),
+             write("layer1/z.py", "z = 1\n")), 1, "MODE: MIXED"),
+        ("G5 requirements.txt changed together with code is MIXED (HG-2026-12-24-G3)",
+         seq(write("requirements.txt", "./kit/zz_local\n"), write("layer1/z.py", "z = 1\n")), 1, "MODE: MIXED"),
+        ("G5 requirements.txt changed alone is a RULING PR", write("requirements.txt", "cryptography==99\n"), 0, "MODE: RULING"),
+        ("G6 a local action under .github/actions together with code is MIXED (HG-2026-12-24-G3)",
+         seq(write(".github/actions/x/action.yml", "runs: {using: node20}\n"), write("layer1/z.py", "z = 1\n")), 1,
+         "MODE: MIXED"),
+        ("G6 a local action under .github/actions alone is a RULING PR",
+         write(".github/actions/x/action.yml", "runs: {using: node20}\n"), 0, "MODE: RULING"),
+        # PR-10 rev 4 (second qualification): describe_ruling_pr never crashes; bare directory entries; surrogates
+        ("J1 a deeply nested JSON file under .github/actions (RULING) is reported, not a crash",
+         write(".github/actions/x/deep.json", "[" * 200000 + "]" * 200000), 0, "MODE: RULING"),
+        ("J2 the same under .github/workflows with code (MIXED) is reported, not a crash",
+         seq(write(".github/workflows/deep.json", "[" * 200000 + "]" * 200000), write("layer1/z.py", "z = 1\n")), 1,
+         "MODE: MIXED"),
+        ("J3 a deeply nested RULINGS.json (RULING) is reported, not a crash",
+         write("kit/migration/RULINGS.json", "[" * 200000 + "]" * 200000), 0, "MODE: RULING"),
+        ("S6 a bare .github/actions entry that is a symlink, with code, is MIXED",
+         seq(lambda c: os.symlink("../layer1", os.path.join(c, ".github/actions")), write("layer1/z.py", "z = 1\n")), 1,
+         "MODE: MIXED"),
+        ("K36 a break text with a lone surrogate is not plain data (FAIL, not a crash or a pass)",
+         write(_ML, _BL.replace('"alpha_v = 2"', '"alpha_v = 2\\udcff"')), 1, "is not plain data"),
+        ("G3 a symlinked folder under .github/workflows alone is a RULING PR",
+         lambda c: os.symlink("../../layer1", os.path.join(c, ".github/workflows/linked")), 0, "MODE: RULING")):
+    c = _cand(_t, mut)
+    try:
+        rc, out = _main(_RT10, ["--repo", c])
+    except Exception as e:          # the gate must never crash on a candidate: an exception is a failed case
+        rc, out = -1, f"gate raised {type(e).__name__}: {e}"
+    check(f"PR-10 {label} -> exit {want}", rc == want and needle in out, f"exit {rc}: {out[-300:]}")
+    shutil.rmtree(c)
+check("PR-10 B6 the break list was parsed, never executed (no marker file)", not os.path.exists(_marker))
+# B14b oversized target file: the read limit is lowered for this case only (the real limit is 64 MiB)
+_lim = _RT10.MAX_GOVERNING_BYTES
+_RT10.MAX_GOVERNING_BYTES = 4096
+c = _cand(_t, write("kit/deploy/validate_deployment.py", "alpha_v = 1\nbeta_v = 1\n#" + "x" * 5000 + "\n"))
+try:
+    rc, out = _main(_RT10, ["--repo", c])
+except Exception as e:
+    rc, out = -1, f"gate raised {type(e).__name__}: {e}"
+finally:
+    _RT10.MAX_GOVERNING_BYTES = _lim
+check("PR-10 B14b a target file over the read limit is a reported FAIL, not a crash",
+      rc == 1 and "cannot be read to judge its breaks" in out, f"exit {rc}: {out[-200:]}")
+shutil.rmtree(c)
+# J4 an oversized SLIM sums file in a RULING PR is reported, not a crash (read limit lowered for this case only)
+_RT10.MAX_GOVERNING_BYTES = 4096
+c = _cand(_t, seq(write(".github/workflows/deploy-inversions.yml", "name: x\n"),
+                  write("kit/SLIM_SHA256SUMS.txt", "c" * 5000 + "  .github/workflows/deploy-inversions.yml\nbb  layer1/x.py\n")))
+try:
+    rc, out = _main(_RT10, ["--repo", c])
+except Exception as e:
+    rc, out = -1, f"gate raised {type(e).__name__}: {e}"
+finally:
+    _RT10.MAX_GOVERNING_BYTES = _lim
+check("PR-10 J4 an oversized SLIM sums file in a RULING PR is reported, not a crash",
+      rc == 0 and "could not be itemised" in out, f"exit {rc}: {out[-200:]}")
+shutil.rmtree(c)
+# K36b the last-line handler: a guard that raises must give a reported FAIL, never a pass
+_bg = _RT10.break_guard
+def _raising(*a_, **k_):
+    raise RuntimeError("synthetic guard failure")
+_RT10.break_guard = _raising
+c = _cand(_t, write("layer1/z.py", "z = 1\n"))
+try:
+    rc, out = _main(_RT10, ["--repo", c])
+except Exception as e:
+    rc, out = -1, f"gate raised {type(e).__name__}: {e}"
+finally:
+    _RT10.break_guard = _bg
+check("PR-10 K36b a break-list guard that raises gives a reported FAIL, not a pass or a crash",
+      rc == 1 and "break-list guard error: RuntimeError" in out, f"exit {rc}: {out[-200:]}")
+shutil.rmtree(c)
+check("PR-10 S6 the bare governing directory entries are governing",
+      _RT10.is_governing(".github/actions") and _RT10.is_governing(".github/workflows")
+      and not _RT10.is_governing(".github/actions-x") and not _RT10.is_governing(".github"))
+# B17 entry_sha256 pinned by an independently written vector (not the gate's own function)
+check("PR-10 B17 entry_sha256 is SHA-256 of the compact UTF-8 JSON [old, new]",
+      _RT10.entry_sha256("alpha_w = 1", "alpha_w = 2") == hashlib.sha256(b'["alpha_w = 1","alpha_w = 2"]').hexdigest()
+      and _RT10.entry_sha256("caf\u00e9", "x") == hashlib.sha256('["caf\u00e9","x"]'.encode("utf-8")).hexdigest())
+# G4 a workflow path with undecodable bytes, printed to a strict UTF-8 stdout, does not crash the gate
+c = _cand(_t, None)
+_bad = os.path.join(os.fsencode(c), b".github/workflows/x\xff.yml")
+with open(_bad, "wb") as fh_:
+    fh_.write(b"on: push\n")
+_env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+_env["PYTHONIOENCODING"] = "utf-8:strict"
+cp_ = subprocess.run([sys.executable, "-B", os.path.join(_t, "kit/migration/gate_ratchet.py"), "--repo", c],
+                     capture_output=True, env=_env, timeout=300)
+check("PR-10 G4 an undecodable workflow file name under a strict UTF-8 stdout is reported, not a crash",
+      cp_.returncode == 0 and b"MODE: RULING" in cp_.stdout and b"Traceback" not in cp_.stderr,
+      f"exit {cp_.returncode}: {cp_.stderr[-200:]!r}")
+shutil.rmtree(c)
+check("PR-10 is_governing covers every workflow path and the two harness files",
+      all(_RT10.is_governing(p) for p in (".github/workflows/a.yml", ".github/workflows/sub/b.yaml",
+                                          "kit/deploy/inversions/run_inversions.py", "kit/deploy/inversions/test_harness.py"))
+      and _RT10.is_governing("requirements.txt") and _RT10.is_governing(".github/actions/a/action.yml")
+      and not any(_RT10.is_governing(p) for p in (_ML, "kit/deploy/validate_deployment.py", ".github/CODEOWNERS",
+                                                  "kit/requirements.txt", ".github/workflows-x/a.yml")))
+shutil.rmtree(_t)
+
+# re-point under a ruling on the trusted tree
+_new = ("alpha_w = 1", "alpha_w = 2")
+_rul = {"HG-T": {"covers": [], "break_repoints": [{"list": "V", "name": "a", "entry_sha256": _RT10.entry_sha256(*_new)}]}}
+_t, _RTr, _rc = _trusted(break_first=_breaks(rulings=_rul))
+_repoint = seq(write("kit/deploy/validate_deployment.py", "alpha_w = 1\nbeta_v = 1\n"),
+               write(_ML, _BL.replace('("a", "alpha_v = 1", "alpha_v = 2")', '("a", "alpha_w = 1", "alpha_w = 2")')))
+c = _cand(_t, _repoint)
+rc, out = _main(_RTr, ["--repo", c])
+check("PR-10 B10 a stale break re-pointed exactly as a trusted ruling names passes the guard",
+      "re-pointed under a Human Gate ruling" in out and "BREAK LIST FAIL" not in out and "RATCHET: PASS" in out,
+      out[-300:])
+shutil.rmtree(c)
+c = _cand(_t, seq(write("kit/deploy/validate_deployment.py", "alpha_w = 1\nbeta_v = 1\n"),
+                  write(_ML, _BL.replace('("a", "alpha_v = 1", "alpha_v = 2")', '("a", "alpha_w = 1", "alpha_w = 9")'))))
+rc, out = _main(_RTr, ["--repo", c])
+check("PR-10 B11 a re-point that differs from the ruled content fails", rc == 1 and "re-pointed without a Human Gate ruling" in out)
+shutil.rmtree(c); shutil.rmtree(_t)
+# a candidate cannot authorise its own re-point: its own RULINGS.json makes the PR MIXED
+_t, _RTc, _rc = _trusted(break_first=_breaks())
+c = _cand(_t, seq(_repoint, write("kit/migration/RULINGS.json", json.dumps(_rul))))
+rc, out = _main(_RTc, ["--repo", c])
+check("PR-10 B12 a candidate adding its own re-point ruling is MIXED (rulings never travel with code)",
+      rc == 1 and "MODE: MIXED" in out)
+shutil.rmtree(c); shutil.rmtree(_t)
+for p_ in (_marker,):
+    if os.path.exists(p_):
+        os.remove(p_)
+
 # ---------------------------------------------------------------- register (B-R2-09/11/12/14)
 def gitrun(repo, *a, date=None):
     env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
