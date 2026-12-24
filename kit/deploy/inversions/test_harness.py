@@ -31,6 +31,7 @@
   F24 --base-ref to a commit without a break list -> first introduction, PASS
   F25 --base-ref whose list holds entries this list lacks -> FAIL before anything runs
   F26 --base-mutations and --base-ref together -> exit 2
+  F27 --base-ref to a commit whose tree object is missing -> exit 2 (a read error is never "no list")
 (F21-F26: PR-11.)
 Cases that need a list below the floor or a doctored self-test run on a throwaway Git copy whose harness floor is
 set to 1 (F3, F7, F8 also doctor a self-test there). The repository is never written.
@@ -73,6 +74,15 @@ def harness(repo, entries, work, base=None, extra=(), env=None):
         commit = subprocess.run(["git", *G, "-C", repo, "commit-tree", empty_tree, "-m", "empty"], capture_output=True,
                                 check=True).stdout.decode().strip()
         extra = tuple(commit if x == "@EMPTY_COMMIT" else x for x in extra)
+    if "@BROKEN_TREE_COMMIT" in extra:           # a commit that resolves but whose (loose) tree object is gone
+        blob = subprocess.run(["git", "-C", repo, "hash-object", "-w", "--stdin"], input=b"x\n", capture_output=True,
+                              check=True).stdout.decode().strip()
+        tree = subprocess.run(["git", "-C", repo, "mktree"], input=f"100644 blob {blob}\tonly.txt\n".encode(),
+                              capture_output=True, check=True).stdout.decode().strip()
+        commit = subprocess.run(["git", *G, "-C", repo, "commit-tree", tree, "-m", "broken"], capture_output=True,
+                                check=True).stdout.decode().strip()
+        os.remove(os.path.join(repo, ".git", "objects", tree[:2], tree[2:]))
+        extra = tuple(commit if x == "@BROKEN_TREE_COMMIT" else x for x in extra)
     args = [repo, "--mutations", mf] if entries is not None else [repo]
     if base is not None:
         bf = os.path.join(work, "base.py")
@@ -185,6 +195,8 @@ CASES = [
      ONE, "plain", None, ("--base-ref", "HEAD"), 1, "in the base list but not in this one", "CONTROL"),
     ("F26 --base-mutations and --base-ref together stop the run",
      ONE, "plain", ONE, ("--base-ref", "HEAD"), 2, "not both", "CONTROL"),
+    ("F27 a base ref whose tree cannot be read stops the run",
+     ONE, "plain", None, ("--base-ref", "@BROKEN_TREE_COMMIT"), 2, "cannot be read", "CONTROL"),
     ("F18 a stale base break re-pointed under the same name is allowed and printed",
      ONE, "plain", {"V": [(REAL_V[0], "text the validator no longer has", "x")], "S": [REAL_S]}, (), 0,
      f"REPOINT V '{REAL_V[0]}'", "SURVIVED"),
