@@ -1,11 +1,11 @@
 {
 "by_class": {
-"F1 required function missing": 17,
+"F1 required function missing": 12,
 "F10 test replaced with unconditional success": 0,
 "F11 superseded historical version substituted": 4,
 "F12 approval reference fabricated or mismatched": 0,
 "F2 required module missing": 20,
-"F3 unauthorized body change": 38,
+"F3 unauthorized body change": 35,
 "F4 required artifact missing": 331,
 "F5 exclusion without valid Human Gate ruling": 0,
 "F6 body only in an unrelated module": 169,
@@ -1092,12 +1092,6 @@
 "class": "F6",
 "evidence": [
 "layer1/contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md"
-]
-},
-"benchmark.py::<module>": {
-"class": "F3",
-"evidence": [
-"kit/layer1/benchmark.py=c027fab2a020bc5025a38cdf515530778c841784bc0e69fa789174c577598a9f"
 ]
 },
 "binding.json::<artifact>": {
@@ -3065,48 +3059,6 @@
 "kit/layer1/tests/test_stability_receipt.py=a9cdd26849255016493cdca36394ecb44cec7c10c5f916afa87c26f0a08a400f"
 ]
 },
-"tests/test_submask_candidate.py::<module>": {
-"class": "F3",
-"evidence": [
-"kit/layer1/tests/test_submask_candidate.py=c853cfe7072554f27ac9be8a85db45efcca21adca31420d76a6027b96720c22b"
-]
-},
-"tests/test_submask_candidate.py::SubmaskCandidateTests": {
-"class": "F3",
-"evidence": [
-"kit/layer1/tests/test_submask_candidate.py=1fe761a6f352d5541f09d8407b70e2d14c09f652481fa2b5780d552917b1d90f"
-]
-},
-"tests/test_submask_candidate.py::SubmaskCandidateTests.test_constructor_takes_immutable_snapshot_of_supplied_fields": {
-"class": "F1",
-"evidence": [
-"kit/layer1/tests/test_submask_candidate.py=ABSENT"
-]
-},
-"tests/test_submask_candidate.py::SubmaskCandidateTests.test_detached_edit_and_sealed_handoff": {
-"class": "F1",
-"evidence": [
-"kit/layer1/tests/test_submask_candidate.py=ABSENT"
-]
-},
-"tests/test_submask_candidate.py::SubmaskCandidateTests.test_duplicate_or_malformed_envelope_rejected": {
-"class": "F1",
-"evidence": [
-"kit/layer1/tests/test_submask_candidate.py=ABSENT"
-]
-},
-"tests/test_submask_candidate.py::SubmaskCandidateTests.test_invalid_record_cannot_be_sealed": {
-"class": "F1",
-"evidence": [
-"kit/layer1/tests/test_submask_candidate.py=ABSENT"
-]
-},
-"tests/test_submask_candidate.py::SubmaskCandidateTests.test_return_record_and_nested_positions_are_immutable": {
-"class": "F1",
-"evidence": [
-"kit/layer1/tests/test_submask_candidate.py=ABSENT"
-]
-},
 "tests/test_transition_receipt.py::TransitionReceiptTests.test_validator_positive": {
 "class": "F7",
 "evidence": [
@@ -3820,7 +3772,7 @@
 "sha256": {
 "EXCLUSIONS.json": "37c18377ff27b595b69c22878291d6ea7a070fcfc1664a0221e1d98197d2ecc9",
 "REQUIRED_CENTRAL_488bbf9.json": "733519b25bf51298d9c700b6e167b36881b3482c793b46f06399f552097367ac",
-"RULINGS.json": "ebab98e4c7b92ca19389f0bd620f324d21e63c911a534fd3ad82851549b80a96"
+"RULINGS.json": "80d27ae58fcf1f2feecc657aae40c27cf3b4d31d0c9e6238136927ac0fcbb998"
 },
-"total": 753
+"total": 745
 }

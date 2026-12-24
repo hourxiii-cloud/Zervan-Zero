@@ -17,20 +17,36 @@ Modes
   MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together.
   The changed set is derived by comparing the candidate tree with the trusted tree (B-R3-05); --changed is only
   cross-checked and reported when it omits files.
+Governing files (PR-10, Human Gate rulings HG-2026-12-24-G1 and -G2): besides the kit/migration inputs and gate code,
+every file under .github/workflows/ (so no PR can add or alter a workflow, or fake a required check's name, except
+alone in a RULING PR) and the inversion harness and its self-test (kit/deploy/inversions/run_inversions.py,
+test_harness.py).
+Break list (HG-2026-12-24-G2): in NORMAL mode the candidate's kit/deploy/inversions/mutations.py is read as data (ast,
+never executed) and compared with the trusted tree's: no break may be dropped; a break whose text still matches its
+target exactly once may not change; a break whose text no longer matches (stale) may be re-pointed only when a
+trusted ruling lists it under "break_repoints" with the new entry's hash (entry_sha256). Otherwise FAIL.
 Ratchet (per requirement, B-R2-15): FAIL if a requirement satisfied at baseline now fails; if a failing requirement
 moves to a worse tier (absent < module placed without the unit < only elsewhere < wrong version < unreferenced <
 satisfied); if it stays in its tier but its
 class or evidence changes; if the total rises; or if the required set's hash differs from the baseline's.
 Exit 0 pass, 1 regression / MIXED, 2 could not run.
 Usage: python3 -I -B gate_ratchet.py [--repo DIR [--changed CHANGED_FILES.txt]] [--write-baseline]"""
-import argparse, hashlib, importlib.util, json, os, stat, sys, tempfile
+import argparse, ast, hashlib, importlib.util, json, os, stat, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRUSTED_ROOT = os.path.dirname(os.path.dirname(HERE))
 INPUTS = ("REQUIRED_CENTRAL_488bbf9.json", "EXCLUSIONS.json", "RULINGS.json")
 GOVERNING = tuple("kit/migration/" + n for n in INPUTS + ("GATE_BASELINE.json", "REGISTER_REPORT_488bbf9.json", "migration_gate.py", "gate_ratchet.py",
                                                          "register.py", "test_migration_gate.py")) + \
-            (".github/workflows/migration-gate.yml", ".github/workflows/migration-gate-trusted.yml")
+            (".github/workflows/migration-gate.yml", ".github/workflows/migration-gate-trusted.yml") + \
+            ("kit/deploy/inversions/run_inversions.py", "kit/deploy/inversions/test_harness.py")   # HG-2026-12-24-G2
+GOVERNING_PREFIXES = (".github/workflows/",)                                                     # HG-2026-12-24-G1
+BREAKS = "kit/deploy/inversions/mutations.py"
+BREAK_TARGETS = {"V": "kit/deploy/validate_deployment.py", "S": "kit/deploy/check_repository_settings.py"}
+
+
+def is_governing(p):
+    return p in GOVERNING or p.startswith(GOVERNING_PREFIXES)
 TIER = {"F2": 0, "F4": 0, "F5": 0, "F8": 0, "F9": 0, "F12": 0,   # absent entirely / ruling defect
         "F1": 1,                                                # module placed, unit absent
         "F6": 2,                                                # body only elsewhere
@@ -104,7 +120,7 @@ def sums_only_for_governing(repo):
     if a is None or b is None:
         return False
     paths = {l.split("  ", 1)[1] if "  " in l else l for l in a ^ b}
-    return bool(paths) and paths <= set(GOVERNING)
+    return bool(paths) and all(is_governing(p) for p in paths)
 
 
 def mode_of(repo, changed=None):
@@ -112,8 +128,8 @@ def mode_of(repo, changed=None):
     if os.path.realpath(repo) == os.path.realpath(TRUSTED_ROOT):
         return "SELF", [], []
     derived = changed_files(repo)
-    gov = [g for g in GOVERNING if g in derived]
-    other = [p for p in derived if p not in GOVERNING]
+    gov = [p for p in derived if is_governing(p)]
+    other = [p for p in derived if not is_governing(p)]
     if SUMS in other and sums_only_for_governing(repo):
         other = [p for p in other if p != SUMS]
         gov = gov + [SUMS]
@@ -204,6 +220,85 @@ def _read_small(q):
     return b"".join(parts)
 
 
+def entry_sha256(old, new):
+    """The hash a re-point ruling names: SHA-256 of the UTF-8 JSON array [old, new] (ensure_ascii off, no spaces)."""
+    return hashlib.sha256(json.dumps([old, new], ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def read_breaks(path):
+    """A break list read as data, never executed: {"V": [(name, old, new), ...], "S": [...]}. Allowed: an optional
+    leading docstring and assignments V = [...], S = [...], V += [...], S += [...] of list literals whose entries are
+    three strings. Anything else (an import, a call, any other name) is ValueError, and so are duplicate names."""
+    raw = _read_small(path)
+    tree = ast.parse(raw.decode("utf-8"), filename=BREAKS)
+    out = {"V": [], "S": []}
+    for i, node in enumerate(tree.body):
+        if i == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) \
+                and isinstance(node.value.value, str):
+            continue
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and node.targets[0].id in out:
+            key, value, reset = node.targets[0].id, node.value, True
+        elif isinstance(node, ast.AugAssign) and isinstance(node.op, ast.Add) and isinstance(node.target, ast.Name) \
+                and node.target.id in out:
+            key, value, reset = node.target.id, node.value, False
+        else:
+            raise ValueError(f"line {getattr(node, 'lineno', '?')}: only a docstring and V/S list assignments are allowed")
+        if not isinstance(value, ast.List):
+            raise ValueError(f"line {node.lineno}: {key} must be assigned a list literal")
+        items = ast.literal_eval(value)
+        if not all(isinstance(e, (list, tuple)) and len(e) == 3 and all(isinstance(x, str) for x in e) for e in items):
+            raise ValueError(f"line {node.lineno}: every {key} entry must be three strings (name, old text, new text)")
+        out[key] = ([] if reset else out[key]) + [tuple(e) for e in items]
+    for key, entries in out.items():
+        names = [e[0] for e in entries]
+        if len(set(names)) != len(names):
+            raise ValueError(f"duplicate {key} break names")
+    return out
+
+
+def break_guard(repo, rulings):
+    """HG-2026-12-24-G2. Returns (problems, notes). No break list on the trusted tree: nothing to protect yet."""
+    tp, cp = os.path.join(TRUSTED_ROOT, BREAKS), os.path.join(repo, BREAKS)
+    if fsha(tp) is None:
+        return [], [f"no break list on the trusted tree ({BREAKS}); nothing to protect yet"]
+    if fsha(cp) is None:
+        return [f"{BREAKS} is missing or not a regular file, but the trusted tree has a break list"], []
+    try:
+        base = read_breaks(tp)
+    except (ValueError, SyntaxError, OSError, UnicodeDecodeError) as e:
+        return [f"the trusted break list cannot be read as data: {type(e).__name__}: {e}"], []
+    try:
+        cand = read_breaks(cp)
+    except (ValueError, SyntaxError, OSError, UnicodeDecodeError) as e:
+        return [f"{BREAKS} is not plain data: {type(e).__name__}: {e}"], []
+    allowed = set()
+    for rid, r in sorted((rulings or {}).items()):
+        for x in (r.get("break_repoints") or []) if isinstance(r, dict) else []:
+            if isinstance(x, dict):
+                allowed.add((x.get("list"), x.get("name"), x.get("entry_sha256")))
+    problems, notes = [], []
+    for key, target in BREAK_TARGETS.items():
+        tf = os.path.join(repo, target)
+        body = _read_small(tf).decode("utf-8", "replace") if fsha(tf) else ""
+        have = {n: (o, w) for n, o, w in cand[key]}
+        for n, o, w in base[key]:
+            if n not in have:
+                problems.append(f"{key} '{n}': dropped from the break list")
+            elif have[n] != (o, w):
+                h = entry_sha256(*have[n])
+                if body.count(o) == 1:
+                    problems.append(f"{key} '{n}': content changed although its trusted text still matches {target}")
+                elif (key, n, h) not in allowed:
+                    problems.append(f"{key} '{n}': re-pointed without a Human Gate ruling (break_repoints entry with "
+                                    f"list {key}, name {n!r}, entry_sha256 {h})")
+                else:
+                    notes.append(f"{key} '{n}': re-pointed under a Human Gate ruling (entry_sha256 {h[:12]}…)")
+        added = len(set(have) - {n for n, _, _ in base[key]})
+        notes.append(f"{key}: {len(base[key])} trusted breaks, {len(cand[key])} in the candidate ({added} added)")
+    return problems, notes
+
+
 def describe_ruling_pr(repo, gov):
     """List every governing change without executing candidate code. Each JSON file is recognised by its NAME, never
     by its content (a baseline also holds a 'required' count); anything malformed is reported, never fatal."""
@@ -278,6 +373,19 @@ def main(argv=None):
         print("RATCHET: RULING PR — nothing evaluated. Every governing change is listed above. Authority: the Human "
               "Gate's merge. Not cryptographically authenticated.")
         return 0
+    if mode == "NORMAL":
+        try:
+            trusted_rulings = json.load(open(os.path.join(HERE, INPUTS[2])))
+        except (OSError, ValueError) as e:
+            print(f"GATE COULD NOT RUN: trusted rulings unreadable: {e}"); return 2
+        problems, notes = break_guard(a.repo, trusted_rulings)
+        for n in notes:
+            print("BREAK LIST:", n)
+        if problems:
+            for p in problems:
+                print("BREAK LIST FAIL:", p)
+            print("RATCHET: FAIL — the break list was cut or weakened (Human Gate ruling HG-2026-12-24-G2)")
+            return 1
     spec = importlib.util.spec_from_file_location("migration_gate", os.path.join(HERE, "migration_gate.py"))
     G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
     try:
