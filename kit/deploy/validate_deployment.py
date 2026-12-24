@@ -54,7 +54,7 @@ SENTINELS = {                        # files of one deployment: they may never b
 SENTINEL_PREFIXES = {"cutover/": "deployment_evidence", "candidates/pqc-r8-cutover/": "deployment_evidence",
                      "core/": "originating_provenance"}             # the frozen core can never be reclassified (Sourcery)
 CUTOVER_BUILD = "candidates/pqc-r8-cutover"                         # envelope_policy.PACKAGE
-MANDATORY_CHECKS = ("trusted-gate", "verify")                        # the gates every deployment must require
+MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state")   # envelope-state: Human Gate ruling 2026-12-24 (option A)                        # the gates every deployment must require
 CLASSES = ("universal_product", "originating_provenance", "deployment_configuration", "deployment_evidence")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 

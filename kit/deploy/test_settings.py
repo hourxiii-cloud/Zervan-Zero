@@ -32,7 +32,7 @@ ADOPTER = {"schema": "ZERVAN-DEPLOYMENT-AUTHORITY-v1", "deployment_id": "indepen
            "is_originating_deployment": False,
            "human_gate": {"display_name": "Independent Gate", "label_only": True},
            "authority_basis": {"repository": "independent-org/zervan-product", "protected_branch": "trunk",
-                               "required_checks": ["trusted-gate", "verify", "adopter-extra-check"],
+                               "required_checks": ["trusted-gate", "verify", "envelope-state", "adopter-extra-check"],
                                "principal": {"platform": "github", "login": "independent-gate", "account_id": 4242},
                                "cryptographic_root": {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"}}}
 

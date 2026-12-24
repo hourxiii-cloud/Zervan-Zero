@@ -40,7 +40,7 @@ def authority(**over):
          "roles": {"human_gate": "sole authority", "seats": [{"id": "Seat B"}, {"id": "Seat C"}]},
          "human_gate": {"display_name": "Adopter", "label_only": True},
          "authority_basis": {"repository": "adopter/zervan", "protected_branch": "main",
-                             "required_checks": ["trusted-gate", "verify"],
+                             "required_checks": ["trusted-gate", "verify", "envelope-state"],
                              "cryptographic_root": {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"},
                              "principal": {"platform": "github", "login": "adopter", "account_id": 42}},
          "originating_provenance": {"core_register": "core/ZERO_REGISTER.json"}}
@@ -166,6 +166,9 @@ CASES = [
      ("A", "FAIL"), "authority_basis"),
     ("required checks without the mandatory gates fail",
      {"auth": authority(authority_basis=basis(required_checks=["lint"]))}, None, 1, ("A", "FAIL"), "mandatory gates"),
+    ("required checks without envelope-state fail (Human Gate ruling 2026-12-24)",
+     {"auth": authority(authority_basis=basis(required_checks=["trusted-gate", "verify"]))}, None, 1, ("A", "FAIL"),
+     "'envelope-state'"),
     ("a missing principal fails",
      {"auth": authority(authority_basis={k: v for k, v in basis().items() if k != "principal"})}, None, 1,
      ("A", "FAIL"), "principal"),

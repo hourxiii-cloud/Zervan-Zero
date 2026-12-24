@@ -25,7 +25,8 @@
     "protected_branch": "main",
     "required_checks": [
       "trusted-gate",
-      "verify"
+      "verify",
+      "envelope-state"
     ],
     "approval_mechanism": "A merge into the protected branch, made by the principal account, with every required check green and branch protection enforced for administrators. check_repository_settings.py verifies the protection, that no other account can merge, and that recent merges were made by the principal. Limit: GitHub cannot show whether the principal's own hand or an agent holding the principal's credentials made a merge.",
     "cryptographic_root": {
