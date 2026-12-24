@@ -23,11 +23,11 @@ verified.
 |---|---|
 | `migration_gate.py` | The gate (also the one enumeration/hash function `register.py` uses) |
 | `test_migration_gate.py` | Self-test (322; FR-28 corrected the stale count of 251): Seat B's 12 mutations and 6 rev-2 attacks, Seat B's 5 rev-3 attacks 7 rev-4, 6 rev-5 and 4 rev-6 findings, mutation-testing gap cases (tier table, F10 forms, binding forms, provenance, manifest forms, ratchet exit codes end to end, register exec/kinds/archives/owner ties), Seat C attacks (incl. trigger filters, runner manifest, discover, loading by path), schema, CLI, 11 ratchet cases, 7 mode cases, register on real git fixtures (ancestry vs timestamp, divergence, 10-deep ZIP, CRLF, artifacts, bytecode, owner, determinism across hash seeds) |
-| `gate_ratchet.py` | Compares a tree with `GATE_BASELINE.json` using ONLY the trusted copies of the governing inputs; modes SELF / NORMAL / RULING / MIXED |
+| `gate_ratchet.py` | Compares NORMAL PRs against current `main` and SELF runs against the recorded baseline (`GATE_BASELINE.json`), using ONLY the trusted copies of the governing inputs; modes SELF / NORMAL / RULING / MIXED |
 | `REQUIRED_CENTRAL_488bbf9.json` | Required units, one per line; SHA-256 pinned in the baseline |
 | `REGISTER_REPORT_488bbf9.json` | Archives opened, ambiguous identities with candidates, paths reached from several originals |
-| `EXCLUSIONS.json`, `RULINGS.json` | Human Gate exclusions / rulings (empty at PR-01); a ruling may carry `versions: {identity: sha256}` |
-| `GATE_BASELINE.json` | Defects recorded on `main`: 1,023 since the D3 rulings (PR-02; 1,025 after PR-01 alone), each failing requirement with its class and evidence |
+| `EXCLUSIONS.json`, `RULINGS.json` | Human Gate exclusions / rulings (empty at PR-01; D1–D3 from PR-02; HG-2026-12-21 R1–R4 and HG-2026-12-23-V1 from PR-05); a ruling may carry `versions: {identity: sha256}` |
+| `GATE_BASELINE.json` | Each failing requirement with its class and evidence, as of the last baseline write (a RULING PR). It is not the live count: the current count is the `MIGRATION GATE:` line of the `gate` check on the latest `main` commit, and every NORMAL PR is judged against `main`, not against this file |
 | `register.py` | `python3 -I -B register.py CENTRAL_CLONE CENTRAL_FILES.csv OUT_DIR` |
 
 CI: `migration-gate-trusted.yml` (pull_request_target) runs the BASE branch's gate and inputs against the PR's files,
@@ -49,6 +49,7 @@ approval is the Human Gate's merge. **D2** — at 0 defects the rule is "no regr
 **D3** — Zero's own `VERSION_REFERENCES.json` and `.gitignore` stand at their paths; both identities are excluded
 (`EXCLUSIONS.json`), Central's versions stay in the register and report; the files the ruling keeps
 (`layer1/VERSION_REFERENCES.json`, `.gitignore`, `layer1/.gitignore`) must stay regular files at those paths, or the
-identity fails again (F4). Baseline after the rulings: 1,023.
-This protects `main` only if branch protection requires `migration-gate-trusted` and requires branches to
-be up to date before merging (the comparison is with the PR's base commit).
+identity fails again (F4). Human Gate rulings of 2026-12-21 and 2026-12-23, recorded in the gate by PR-05: **R1** and **R4** exclude the units of items ruled not carried into Zero (R4's install/apply/promote/export/deploy/catch-and-ingest scripts as the units absent from Zero); **R2**, **R3** and **V1** authorize versions (`versions`), and V1 also excludes one superseded unit. The full texts are in `RULINGS.json`; the 2026-12-21 originals are in `RULINGS_2026-12-21.json`.
+This protects `main` only if branch protection requires the `trusted-gate` check (the job in `migration-gate-trusted.yml`) and
+requires branches to be up to date before merging (the comparison is with the PR's base commit). On `main` it requires
+`trusted-gate` and `verify` (SLIM, the job in `slim-verify.yml`).
