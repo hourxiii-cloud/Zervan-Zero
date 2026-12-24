@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VALIDATOR = os.path.join(HERE, "validate_deployment.py")
 BASELINE = '{"active":"P-256","disabled":[],"policy":"ZERVAN-ENVELOPE-POLICY-v1"}\n'
 FP = "ab" * 48
+REGISTER = "core/ZERVAN_ZERO_RevB_Instantiation_Candidate_2026-12-01/ZERO_REGISTER.json"
 CLASSES = {c: c for c in ("universal_product", "originating_provenance", "deployment_configuration",
                           "deployment_evidence")}
 RULES = [
@@ -49,7 +50,7 @@ def authority(**over):
                              "required_checks": ["trusted-gate", "verify", "envelope-state"],
                              "cryptographic_root": {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"},
                              "principal": {"platform": "github", "login": "adopter", "account_id": 42}},
-         "originating_provenance": {"core_register": "core/ZERO_REGISTER.json"}}
+         "originating_provenance": {"core_register": REGISTER}}
     for k, v in over.items():
         a[k] = v
     return a
@@ -67,7 +68,7 @@ def build(root, auth=None, rules=None, extra=None, envelope=None, fp="", evidenc
     put("deploy/DEPLOYMENT_MANIFEST.json", json.dumps({
         "schema": "ZERVAN-DEPLOYMENT-MANIFEST-v1", "classes": CLASSES,
         "rules": [{"class": c, "pattern": p} for c, p in (rules or RULES)]}))
-    put("core/ZERO_REGISTER.json", json.dumps({"human_gate": "Originator"}))
+    put(REGISTER, json.dumps({"human_gate": "Originator"}))
     put("kit/tool.py", "print(1)\n")
     os.makedirs(os.path.join(root, "layer1", "envelope"))
     shutil.copy(POLICY_SRC, os.path.join(root, "layer1", "envelope", "envelope_policy.py"))
@@ -131,6 +132,19 @@ def outside_dir_link(root):
         fh.write("")
     os.symlink(out, os.path.join(root, "kit", "linkdir"))     # a directory link leading out of the repository
     return root
+
+
+def decoy(rel, text):
+    """AFTER hook: a decoy file whose content the old checks would accept (Sourcery #1), committed."""
+    def hook(root):
+        p = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        subprocess.run(G(root) + ["add", "-A"], check=True)
+        subprocess.run(G(root) + ["commit", "-q", "-m", "decoy"], check=True)
+        return root
+    return hook
 
 
 def fingerprint_symlink(root):
@@ -204,6 +218,15 @@ CASES = [
      {"rules": R_EVID, "extra": ["candidates/pqc-r8-cutover/zpqc/trust_root.py"]}, None, 1, ("S", "FAIL"),
      "cutover evidence is present"),
     ("an unknown envelope state fails", {"envelope": '{"active":"P-384"}'}, None, 1, ("S", "FAIL"), "refuses this tree"),
+    ("a fingerprint file of the right class but not the designated one fails (Sourcery #1)",
+     {"auth": authority(authority_basis=basis(cryptographic_root={"fingerprint_file": "kit/cutover/OTHER_FP.txt"})),
+      "rules": [("deployment_configuration", "kit/cutover/OTHER_FP.txt")] + RULES,
+      "after": decoy("kit/cutover/OTHER_FP.txt", "")}, None, 1, ("S", "FAIL"), "not the designated file"),
+    ("a decoy register under core/ is not the designated register (Sourcery #1)",
+     {"auth": authority(is_originating_deployment=True, human_gate={"display_name": "x", "label_only": True},
+                        originating_provenance={"core_register": "core/decoy_register.json"}),
+      "after": decoy("core/decoy_register.json", '{"human_gate": "x"}')}, None, 1, ("P", "FAIL"),
+     "not the designated file"),
     ("a core register the manifest does not class as provenance fails",
      {"auth": authority(originating_provenance={"core_register": "kit/tool.py"})}, None, 1, ("P", "FAIL"),
      "not 'originating_provenance'"),

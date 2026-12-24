@@ -62,6 +62,10 @@ SENTINELS = {                        # files of one deployment: they may never b
 }
 SENTINEL_PREFIXES = {"cutover/": "deployment_evidence", "candidates/pqc-r8-cutover/": "deployment_evidence",
                      "core/": "originating_provenance"}             # the frozen core can never be reclassified (Sourcery)
+# The one file each authority reference may name (Sourcery #1): the cutover tooling reads the fingerprint from this
+# path (kit/cutover/check_cutover_build.py), and the frozen core register is pinned by core/CORE_R8_PIN.txt.
+DESIGNATED = {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt",
+              "originating_provenance.core_register": "core/ZERVAN_ZERO_RevB_Instantiation_Candidate_2026-12-01/ZERO_REGISTER.json"}
 CUTOVER_BUILD = "candidates/pqc-r8-cutover"                         # envelope_policy.PACKAGE
 MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state")   # envelope-state: Human Gate ruling 2026-12-24 (option A)                        # the gates every deployment must require
 CLASSES = ("universal_product", "originating_provenance", "deployment_configuration", "deployment_evidence")
@@ -219,7 +223,8 @@ def check_binding(a, r):
 
 def designated(repo, rel, cls, want, r, key, what):
     """A file the authority record points at must be a relative path inside the repository, a regular file (not a
-    link), and classified by the manifest as WANT. Returns its absolute path, or None after a FAIL (Sourcery)."""
+    link), classified by the manifest as WANT, and the designated file itself (DESIGNATED). Returns its absolute path,
+    or None after a FAIL (Sourcery #1)."""
     if not isinstance(rel, str) or not rel or rel.startswith("/") or ".." in rel.split("/") or "\\" in rel:
         r.fail(key, f"{what} {rel!r} is not a relative path inside the repository")
         return None
@@ -232,6 +237,10 @@ def designated(repo, rel, cls, want, r, key, what):
         return None
     if cls is not None and os.path.lexists(path) and cls.get(rel) != want:
         r.fail(key, f"{what} {rel!r} is classified {cls.get(rel)!r} by the manifest, not {want!r}")
+        return None
+    if what in DESIGNATED and rel != DESIGNATED[what]:
+        r.fail(key, f"{what} {rel!r} is not the designated file {DESIGNATED[what]!r}; another file of the same class "
+                    "does not stand in for it")
         return None
     return path
 
