@@ -48,7 +48,9 @@ BREAK_TARGETS = {"V": "kit/deploy/validate_deployment.py", "S": "kit/deploy/chec
 
 
 def is_governing(p):
-    return p in GOVERNING or p.startswith(GOVERNING_PREFIXES)
+    """A governing file, anything under a governing prefix, or the prefix's directory entry itself (a symlink standing
+    in for the whole directory: PR-10 qualification S6)."""
+    return p in GOVERNING or p.startswith(GOVERNING_PREFIXES) or p in {x.rstrip("/") for x in GOVERNING_PREFIXES}
 TIER = {"F2": 0, "F4": 0, "F5": 0, "F8": 0, "F9": 0, "F12": 0,   # absent entirely / ruling defect
         "F1": 1,                                                # module placed, unit absent
         "F6": 2,                                                # body only elsewhere
@@ -254,6 +256,9 @@ def read_breaks(path):
         items = ast.literal_eval(value)
         if not all(isinstance(e, (list, tuple)) and len(e) == 3 and all(isinstance(x, str) for x in e) for e in items):
             raise ValueError(f"line {node.lineno}: every {key} entry must be three strings (name, old text, new text)")
+        for e in items:                  # PR-10 qualification K36: text must be encodable (no lone surrogates)
+            for x in e:
+                x.encode("utf-8")
         out[key] = ([] if reset else out[key]) + [tuple(e) for e in items]
     for key, entries in out.items():
         names = [e[0] for e in entries]
@@ -315,48 +320,57 @@ def describe_ruling_pr(repo, gov):
     by its content (a baseline also holds a 'required' count); anything malformed is reported, never fatal."""
     lines = []
     for g in gov:
-        a, b = os.path.join(TRUSTED_ROOT, g), os.path.join(repo, g)
-        lines.append(f"CHANGED {g}: {(fsha(a) or 'absent')[:12]} → {(fsha(b) or 'absent')[:12]}")
-        name = g.rsplit("/", 1)[-1]
-        if g == SUMS and fsha(b) is not None:
-            rd = lambda q: set(_read_small(q).decode("utf-8", "replace").splitlines()) if fsha(q) else set()
-            o, n = rd(a), rd(b)
-            for l in sorted(n - o):
-                lines.append(f"  sums line added: {l[:200]}")
-            for l in sorted(o - n):
-                lines.append(f"  sums line removed: {l[:200]}")
-            continue
-        if not name.endswith(".json") or fsha(b) is None:      # candidate copy must be a regular file (no links)
-            continue
         try:
-            old = json.loads(_read_small(a)) if fsha(a) else None
-            new = json.loads(_read_small(b))
-        except (ValueError, OSError) as e:
-            lines.append(f"  unreadable JSON: {e}"); continue
-        try:
-            if name == INPUTS[0]:
-                ids = lambda d: {r["identity"] for r in (d.get("required") if isinstance(d, dict) else d) or []}
-                o, n = ids(old or {}), ids(new)
-                lines.append(f"  required set: +{len(n - o)} −{len(o - n)} (e.g. +{sorted(n - o)[:3]} −{sorted(o - n)[:3]})")
-            elif name == "GATE_BASELINE.json":
-                lines.append(f"  baseline total {(old or {}).get('total')} → {new.get('total')}")
-            elif name == "RULINGS.json":
-                old = old or {}
-                for k in sorted(set(old) | set(new)):
-                    if old.get(k) != new.get(k):
-                        lines.append(f"  ruling {k}: {'added' if k not in old else 'removed' if k not in new else 'changed'}"
-                                     f" → {json.dumps(new.get(k))[:400]}")
-            elif name == "EXCLUSIONS.json":
-                o = {json.dumps(x, sort_keys=True) for x in (old or [])}
-                nn = {json.dumps(x, sort_keys=True) for x in new}
-                for x in sorted(nn - o):
-                    lines.append(f"  exclusion added: {x[:400]}")
-                for x in sorted(o - nn):
-                    lines.append(f"  exclusion removed: {x[:400]}")
-            else:
-                lines.append("  (content not itemised)")
-        except (AttributeError, KeyError, TypeError) as e:
-            lines.append(f"  malformed {name}: {type(e).__name__}: {e}")
+            lines.extend(_describe_one(repo, g))
+        except Exception as e:           # PR-10 qualification F8: report, never crash, on any candidate input
+            lines.append(f"CHANGED {g}: could not be itemised ({type(e).__name__}: {str(e)[:160]})")
+    return lines
+
+
+def _describe_one(repo, g):
+    lines = []
+    a, b = os.path.join(TRUSTED_ROOT, g), os.path.join(repo, g)
+    lines.append(f"CHANGED {g}: {(fsha(a) or 'absent')[:12]} → {(fsha(b) or 'absent')[:12]}")
+    name = g.rsplit("/", 1)[-1]
+    if g == SUMS and fsha(b) is not None:
+        rd = lambda q: set(_read_small(q).decode("utf-8", "replace").splitlines()) if fsha(q) else set()
+        o, n = rd(a), rd(b)
+        for l in sorted(n - o):
+            lines.append(f"  sums line added: {l[:200]}")
+        for l in sorted(o - n):
+            lines.append(f"  sums line removed: {l[:200]}")
+        return lines
+    if not name.endswith(".json") or fsha(b) is None:      # candidate copy must be a regular file (no links)
+        return lines
+    try:
+        old = json.loads(_read_small(a)) if fsha(a) else None
+        new = json.loads(_read_small(b))
+    except (ValueError, OSError) as e:
+        lines.append(f"  unreadable JSON: {e}"); return lines
+    try:
+        if name == INPUTS[0]:
+            ids = lambda d: {r["identity"] for r in (d.get("required") if isinstance(d, dict) else d) or []}
+            o, n = ids(old or {}), ids(new)
+            lines.append(f"  required set: +{len(n - o)} −{len(o - n)} (e.g. +{sorted(n - o)[:3]} −{sorted(o - n)[:3]})")
+        elif name == "GATE_BASELINE.json":
+            lines.append(f"  baseline total {(old or {}).get('total')} → {new.get('total')}")
+        elif name == "RULINGS.json":
+            old = old or {}
+            for k in sorted(set(old) | set(new)):
+                if old.get(k) != new.get(k):
+                    lines.append(f"  ruling {k}: {'added' if k not in old else 'removed' if k not in new else 'changed'}"
+                                 f" → {json.dumps(new.get(k))[:400]}")
+        elif name == "EXCLUSIONS.json":
+            o = {json.dumps(x, sort_keys=True) for x in (old or [])}
+            nn = {json.dumps(x, sort_keys=True) for x in new}
+            for x in sorted(nn - o):
+                lines.append(f"  exclusion added: {x[:400]}")
+            for x in sorted(o - nn):
+                lines.append(f"  exclusion removed: {x[:400]}")
+        else:
+            lines.append("  (content not itemised)")
+    except (AttributeError, KeyError, TypeError) as e:
+        lines.append(f"  malformed {name}: {type(e).__name__}: {e}")
     return lines
 
 

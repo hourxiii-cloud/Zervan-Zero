@@ -841,6 +841,19 @@ for label, mut, want, needle in (
          "MODE: MIXED"),
         ("G6 a local action under .github/actions alone is a RULING PR",
          write(".github/actions/x/action.yml", "runs: {using: node20}\n"), 0, "MODE: RULING"),
+        # PR-10 rev 4 (second qualification): describe_ruling_pr never crashes; bare directory entries; surrogates
+        ("J1 a deeply nested JSON file under .github/actions (RULING) is reported, not a crash",
+         write(".github/actions/x/deep.json", "[" * 200000 + "]" * 200000), 0, "MODE: RULING"),
+        ("J2 the same under .github/workflows with code (MIXED) is reported, not a crash",
+         seq(write(".github/workflows/deep.json", "[" * 200000 + "]" * 200000), write("layer1/z.py", "z = 1\n")), 1,
+         "MODE: MIXED"),
+        ("J3 a deeply nested RULINGS.json (RULING) is reported, not a crash",
+         write("kit/migration/RULINGS.json", "[" * 200000 + "]" * 200000), 0, "MODE: RULING"),
+        ("S6 a bare .github/actions entry that is a symlink, with code, is MIXED",
+         seq(lambda c: os.symlink("../layer1", os.path.join(c, ".github/actions")), write("layer1/z.py", "z = 1\n")), 1,
+         "MODE: MIXED"),
+        ("K36 a break text with a lone surrogate is not plain data (FAIL, not a crash or a pass)",
+         write(_ML, _BL.replace('"alpha_v = 2"', '"alpha_v = 2\\udcff"')), 1, "is not plain data"),
         ("G3 a symlinked folder under .github/workflows alone is a RULING PR",
          lambda c: os.symlink("../../layer1", os.path.join(c, ".github/workflows/linked")), 0, "MODE: RULING")):
     c = _cand(_t, mut)
@@ -864,6 +877,37 @@ finally:
 check("PR-10 B14b a target file over the read limit is a reported FAIL, not a crash",
       rc == 1 and "cannot be read to judge its breaks" in out, f"exit {rc}: {out[-200:]}")
 shutil.rmtree(c)
+# J4 an oversized SLIM sums file in a RULING PR is reported, not a crash (read limit lowered for this case only)
+_RT10.MAX_GOVERNING_BYTES = 4096
+c = _cand(_t, seq(write(".github/workflows/deploy-inversions.yml", "name: x\n"),
+                  write("kit/SLIM_SHA256SUMS.txt", "c" * 5000 + "  .github/workflows/deploy-inversions.yml\nbb  layer1/x.py\n")))
+try:
+    rc, out = _main(_RT10, ["--repo", c])
+except Exception as e:
+    rc, out = -1, f"gate raised {type(e).__name__}: {e}"
+finally:
+    _RT10.MAX_GOVERNING_BYTES = _lim
+check("PR-10 J4 an oversized SLIM sums file in a RULING PR is reported, not a crash",
+      rc == 0 and "could not be itemised" in out, f"exit {rc}: {out[-200:]}")
+shutil.rmtree(c)
+# K36b the last-line handler: a guard that raises must give a reported FAIL, never a pass
+_bg = _RT10.break_guard
+def _raising(*a_, **k_):
+    raise RuntimeError("synthetic guard failure")
+_RT10.break_guard = _raising
+c = _cand(_t, write("layer1/z.py", "z = 1\n"))
+try:
+    rc, out = _main(_RT10, ["--repo", c])
+except Exception as e:
+    rc, out = -1, f"gate raised {type(e).__name__}: {e}"
+finally:
+    _RT10.break_guard = _bg
+check("PR-10 K36b a break-list guard that raises gives a reported FAIL, not a pass or a crash",
+      rc == 1 and "break-list guard error: RuntimeError" in out, f"exit {rc}: {out[-200:]}")
+shutil.rmtree(c)
+check("PR-10 S6 the bare governing directory entries are governing",
+      _RT10.is_governing(".github/actions") and _RT10.is_governing(".github/workflows")
+      and not _RT10.is_governing(".github/actions-x") and not _RT10.is_governing(".github"))
 # B17 entry_sha256 pinned by an independently written vector (not the gate's own function)
 check("PR-10 B17 entry_sha256 is SHA-256 of the compact UTF-8 JSON [old, new]",
       _RT10.entry_sha256("alpha_w = 1", "alpha_w = 2") == hashlib.sha256(b'["alpha_w = 1","alpha_w = 2"]').hexdigest()
