@@ -22,7 +22,7 @@ repository and branch named in deploy/AUTHORITY.json, and compares them with wha
   9. no pull-request bypass allowances (users, teams or apps that may skip the protections);
  10. no active repository ruleset with bypass actors;
   7a GitHub App installations with write access: not enumerable with a user token, always UNVERIFIED.
-The mandatory gates (trusted-gate, verify, envelope-state) are always among the checks required in 2, whatever the record lists.
+The mandatory gates (trusted-gate, verify, envelope-state, deploy-inversions) are always among the checks required in 2, whatever the record lists.
 Branch names are URL-encoded. A 404 counts as "no protection" only when GitHub says the branch is not protected;
 any other 404 (for example a token that cannot see the settings) is UNVERIFIED.
 Anything that cannot be read (no token, no permission, an endpoint not exposed) is UNVERIFIED, never PASS.
@@ -41,7 +41,7 @@ import urllib.parse
 import urllib.request
 
 ACTIONS_APP_ID = 15368
-MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state")   # envelope-state: Human Gate ruling 2026-12-24 (option A)          # the gates every deployment must require
+MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state", "deploy-inversions")   # envelope-state: Human Gate ruling 2026-12-24 (option A); deploy-inversions: Human Gate decision 2026-12-24 (PR-09)          # the gates every deployment must require
 GITHUB_OWNED = ("actions", "github")      # owners covered by "Allow actions created by GitHub"
 RULESET_PAGES = 10                        # rulesets are read 100 per page, up to this many pages
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*[\"']?([^\s\"'#]+)", re.M)

@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Self-test of run_inversions.py: the harness itself must fail when it should (PR-09 acceptance tests F1-F4).
+
+    python3 -I -B kit/deploy/inversions/test_harness.py [REPO]
+
+  F1  a validator break the self-tests do not catch (a docstring-only change) -> FAIL, reported SURVIVED
+  F2  a break that matches nothing (a stale list) -> FAIL before anything runs, reported stale
+  F3  a failing control -> FAIL before any break runs
+  F4  a break that matches more than once -> FAIL before anything runs, reported ambiguous
+  F5  a settings break the self-tests do not catch -> FAIL (both targets' totals count)
+  F6  a break that crashes the self-test (no summary line) -> SURVIVED, FAIL (a crash is not a catch)
+  F7  a control that exits 0 without its summary line -> FAIL before any break runs
+  F8  a self-test that changes a tracked file of the repository -> FAIL (repository changed)
+  F9  a list below the floor -> FAIL before anything runs
+  F10 a list that drops an entry of the base list -> FAIL before anything runs
+  F11 --mutations with no file -> exit 2, not a traceback
+  F12 an unexpected or misspelt argument -> exit 2 (never silently ignored)
+  F13 a break that makes the self-test hang past the timeout -> SURVIVED, FAIL
+  F14 a real 1+1 list -> PASS, exit 0, repository unchanged (a harness that always fails would pass F1-F13)
+  F15 a self-test that changes a tracked file's mode -> FAIL (repository changed)
+  F16 a self-test that leaves an untracked file in the repository -> FAIL (repository changed)
+  F17 a base break kept by name but with different content, while its base text still matches -> FAIL
+  F18 a base break whose text no longer matches the code, re-pointed under the same name -> PASS, printed REPOINT
+(F14-F18: PR-09 second review, findings A1, A2.)
+  F19 a self-test that writes a file Git ignores -> FAIL (repository changed)
+  F20 a self-test that edits a file that was already untracked -> FAIL (repository changed)
+(F19-F20: Sourcery finding on PR #51.)
+Cases that need a list below the floor or a doctored self-test run on a throwaway Git copy whose harness floor is
+set to 1 (F3, F7, F8 also doctor a self-test there). The repository is never written.
+(F1-F4: PR-09 acceptance tests; F5-F11: added after the PR-09 independent review.)
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HARNESS = os.path.join(HERE, "run_inversions.py")
+REPO = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
+G = ["-c", "user.name=t", "-c", "user.email=t@t.invalid", "-c", "init.defaultBranch=main", "-c", "commit.gpgsign=false"]
+
+# One real, caught settings break, so every list has a V and an S entry (taken from the shipped list).
+ns = {}
+exec(open(os.path.join(HERE, "mutations.py"), encoding="utf-8").read(), ns)
+REAL_S = ns["S"][0]
+REAL_V = ns["V"][0]
+S_SURVIVOR = ("settings docstring only", '"""Check, live, the repository settings ', '"""Check, live, the repository settings  (mutated)')
+S_CRASH = ("import crash", "ACTIONS_APP_ID = 15368", "ACTIONS_APP_ID = 1 // 0")
+S_HANG = ("hang", "ACTIONS_APP_ID = 15368", "import time; time.sleep(300); ACTIONS_APP_ID = 15368")
+DOC = '"""Validate this deployment\'s boundary and authority record. Read only.'
+
+
+def harness(repo, entries, work, base=None, extra=(), env=None):
+    mf = os.path.join(work, "m.py")
+    if entries is not None:
+        with open(mf, "w", encoding="utf-8") as fh:
+            fh.write(f"V = {entries['V']!r}\nS = {entries['S']!r}\n")
+    args = [repo, "--mutations", mf] if entries is not None else [repo]
+    if base is not None:
+        bf = os.path.join(work, "base.py")
+        with open(bf, "w", encoding="utf-8") as fh:
+            fh.write(f"V = {base['V']!r}\nS = {base['S']!r}\n")
+        args += ["--base-mutations", bf]
+    harness_path = os.path.join(repo, "kit", "deploy", "inversions", "run_inversions.py")
+    cp = subprocess.run([sys.executable, "-I", "-B", harness_path, *args, *extra], capture_output=True,
+                        text=True, timeout=1800, env=dict(os.environ, **(env or {})))
+    return cp.returncode, cp.stdout
+
+
+SETTINGS_FAILS = 'print("0/1 settings self-tests passed")\nraise SystemExit(1)\n'
+SETTINGS_SILENT = 'raise SystemExit(0)\n'
+SETTINGS_CHMOD = ('import os\nos.chmod(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "README.md"), '
+                  '0o777)\nprint("1/1 settings self-tests passed")\n')
+SETTINGS_PLANT = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "PLANT.txt"), "w").write("x")'
+                  '\nprint("1/1 settings self-tests passed")\n')
+SETTINGS_IGNORED = ('import os\nd = os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "__pycache__")\n'
+                    'os.makedirs(d, exist_ok=True)\nopen(os.path.join(d, "planted.pyc"), "wb").write(b"x")\n'
+                    'print("1/1 settings self-tests passed")\n')
+SETTINGS_EDIT_UNTRACKED = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "UNTRACKED_BEFORE.txt"), "a")'
+                           '.write("x")\nprint("1/1 settings self-tests passed")\n')
+SETTINGS_WRITES = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "README.md"), "a")'
+                   '.write("x")\nprint("1/1 settings self-tests passed")\n')
+
+
+def throwaway(work, settings_test=None):
+    """A throwaway Git copy of the work tree with the harness floor set to 1 (so small lists can run), and
+    optionally a doctored settings self-test."""
+    root = os.path.join(work, "repo")
+    shutil.copytree(REPO, root, symlinks=True, ignore=lambda d, names: [n for n in names if n in (".git", "__pycache__")])
+    h = os.path.join(root, "kit", "deploy", "inversions", "run_inversions.py")
+    body = open(h, encoding="utf-8").read()
+    floor = re.search(r'^MIN_BREAKS = \{[^}]*\}', body, re.M).group(0)
+    open(h, "w", encoding="utf-8").write(body.replace(floor, 'MIN_BREAKS = {"V": 1, "S": 1}'))
+    if settings_test is not None:
+        text = settings_test.replace('os.environ.get("ZINV_TARGET", ".")', repr(root))
+        open(os.path.join(root, "kit", "deploy", "test_settings.py"), "w", encoding="utf-8").write(text)
+    for a in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "fixture"]):
+        subprocess.run(["git", *G, "-C", root, *a], check=True, capture_output=True)
+    with open(os.path.join(root, "kit", "UNTRACKED_BEFORE.txt"), "w", encoding="utf-8") as fh:
+        fh.write("untracked before the run\n")         # for F20; untracked, so it is in no copy's Git history
+    return root
+
+
+ONE = {"V": [REAL_V], "S": [REAL_S]}
+CASES = [
+    # name, entries, throwaway settings self-test (None: the real one; "plain": none doctored), base list, extra args,
+    # exit code, required text, text that must NOT appear
+    ("F1 a validator break the self-tests do not catch fails the run",
+     {"V": [("docstring only", DOC, DOC.replace("Read only.", "Read only (mutated)."))], "S": [REAL_S]}, "plain", None,
+     (), 1, "SURVIVED  kit/deploy/validate_deployment.py: docstring only", None),
+    ("F2 a stale break (matches nothing) fails before anything runs",
+     {"V": [("stale", "this text is not in the validator", "x")], "S": [REAL_S]}, "plain", None, (), 1,
+     "0 times (stale", "CONTROL"),
+    ("F3 a failing control stops the run before any break",
+     ONE, SETTINGS_FAILS, None, (), 1, "CONTROL kit/deploy/test_settings.py: exit 1", "CAUGHT"),
+    ("F4 an ambiguous break (matches more than once) fails before anything runs",
+     {"V": [("ambiguous", "        return None\n", "        pass\n")], "S": [REAL_S]}, "plain", None, (), 1,
+     "times (ambiguous", "CONTROL"),
+    ("F5 a settings break the self-tests do not catch fails the run",
+     {"V": [REAL_V], "S": [S_SURVIVOR]}, "plain", None, (), 1,
+     "SURVIVED  kit/deploy/check_repository_settings.py: settings docstring only", None),
+    ("F6 a break that crashes the self-test is a survivor, not a catch",
+     {"V": [REAL_V], "S": [S_CRASH]}, "plain", None, (), 1,
+     "SURVIVED  kit/deploy/check_repository_settings.py: import crash", None),
+    ("F7 a control that exits 0 without its summary line stops the run",
+     ONE, SETTINGS_SILENT, None, (), 1, "CONTROL kit/deploy/test_settings.py: exit 0 | (no output)", "CAUGHT"),
+    ("F8 a self-test that changes a tracked file of the repository fails the run",
+     ONE, SETTINGS_WRITES, None, (), 1, "the repository changed during the run", None),
+    ("F9 a list below the floor fails before anything runs",
+     ONE, None, None, (), 1, "fewer than the floor", "CONTROL"),
+    ("F10 a list that drops an entry of the base list fails before anything runs",
+     ONE, "plain", {"V": [REAL_V, ns["V"][1]], "S": [REAL_S]}, (), 1, "in the base list but not in this one", "CONTROL"),
+    ("F11 --mutations without a file exits 2 with a message",
+     None, "plain", None, ("--mutations",), 2, "--mutations needs a file", "Traceback"),
+    ("F12 an unexpected argument exits 2 with a message",
+     ONE, "plain", None, ("--mutatoins", "x.py"), 2, "unexpected arguments", "Traceback"),
+    ("F13 a break that makes the self-test hang is a survivor (timeout), not a catch",
+     {"V": [REAL_V], "S": [S_HANG]}, "plain", None, (), 1, "SURVIVED  kit/deploy/check_repository_settings.py: hang", None,
+     {"ZINV_TIMEOUT": "60"}),
+    ("F14 a real 1+1 list passes on an unchanged repository",
+     ONE, "plain", None, (), 0, "repository unchanged", "SURVIVED"),
+    ("F15 a self-test that changes a tracked file's mode fails the run",
+     ONE, SETTINGS_CHMOD, None, (), 1, "the repository changed during the run", None),
+    ("F16 a self-test that leaves an untracked file fails the run",
+     ONE, SETTINGS_PLANT, None, (), 1, "the repository changed during the run", None),
+    ("F17 a base break kept by name with different content, still matching the code, fails before anything runs",
+     {"V": [(REAL_V[0], ns["V"][1][1], ns["V"][1][2])], "S": [REAL_S]}, "plain", ONE, (), 1,
+     "content changed although its base text still matches", "CONTROL"),
+    ("F19 a self-test that writes a file Git ignores fails the run",
+     ONE, SETTINGS_IGNORED, None, (), 1, "the repository changed during the run", None),
+    ("F20 a self-test that edits a file that was already untracked fails the run",
+     ONE, SETTINGS_EDIT_UNTRACKED, None, (), 1, "the repository changed during the run", None),
+    ("F18 a stale base break re-pointed under the same name is allowed and printed",
+     ONE, "plain", {"V": [(REAL_V[0], "text the validator no longer has", "x")], "S": [REAL_S]}, (), 0,
+     f"REPOINT V '{REAL_V[0]}'", "SURVIVED"),
+]
+
+
+def main():
+    passed = 0
+    for case in CASES:
+        name, entries, settings_test, base, extra, want_code, want, refuse = case[:8]
+        env = case[8] if len(case) > 8 else None
+        work = tempfile.mkdtemp(prefix="zharness.")
+        try:
+            repo = REPO if settings_test is None else throwaway(work, None if settings_test == "plain" else settings_test)
+            code, out = harness(repo, entries, work, base, extra, env)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        ok = code == want_code and want in out and (refuse is None or refuse not in out) and \
+            {0: "INVERSIONS: PASS" in out, 1: "INVERSIONS: FAIL" in out, 2: True}[want_code]
+        passed += ok
+        print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else f": exit {code}\n      " +
+                                                     out.replace("\n", "\n      ")[:1500]))
+    print(f"{passed}/{len(CASES)} harness self-tests passed")
+    return 0 if passed == len(CASES) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

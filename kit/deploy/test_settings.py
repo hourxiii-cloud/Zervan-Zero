@@ -32,7 +32,8 @@ ADOPTER = {"schema": "ZERVAN-DEPLOYMENT-AUTHORITY-v1", "deployment_id": "indepen
            "is_originating_deployment": False,
            "human_gate": {"display_name": "Independent Gate", "label_only": True},
            "authority_basis": {"repository": "independent-org/zervan-product", "protected_branch": "trunk",
-                               "required_checks": ["trusted-gate", "verify", "envelope-state", "adopter-extra-check"],
+                               "required_checks": ["trusted-gate", "verify", "envelope-state", "deploy-inversions",
+                                                   "adopter-extra-check"],
                                "principal": {"platform": "github", "login": "independent-gate", "account_id": 4242},
                                "cryptographic_root": {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"}}}
 
@@ -88,13 +89,14 @@ def run(auth, answers):
     root = tempfile.mkdtemp(prefix="zsettings.")
     answers = dict(answers)
     workflow = answers.pop("__workflow__", WORKFLOW)
+    wname = answers.pop("__workflow_name__", "w.yml")
     try:
         os.makedirs(os.path.join(root, "deploy"))
         with open(os.path.join(root, "deploy", "AUTHORITY.json"), "w", encoding="utf-8") as fh:
             json.dump(auth, fh)
         if workflow is not None:
             os.makedirs(os.path.join(root, ".github", "workflows"))
-            with open(os.path.join(root, ".github", "workflows", "w.yml"), "w", encoding="utf-8") as fh:
+            with open(os.path.join(root, ".github", "workflows", wname), "w", encoding="utf-8") as fh:
                 fh.write(workflow)
         slug = auth["authority_basis"]["repository"]
 
@@ -160,6 +162,29 @@ def ruleset_pages(auth, pages, bad_id=None, malformed=False):
 def selected(auth, sel, workflow=WORKFLOW):
     return {**good(auth), "actions/permissions": (200, {"enabled": True, "allowed_actions": "selected"}),
             "actions/permissions/selected-actions": (200, sel), "__workflow__": workflow}
+
+
+def without_check(auth, name):
+    """The same record without NAME in required_checks."""
+    a = copy.deepcopy(auth)
+    a["authority_basis"]["required_checks"] = [c for c in a["authority_basis"]["required_checks"] if c != name]
+    return a
+
+
+def protection_without(auth, name):
+    """Correct settings, except that branch protection does not require NAME either."""
+    a = good(auth)
+    k = next(x for x in a if "protection" in x)
+    rsc = a[k][1]["required_status_checks"]
+    rsc["contexts"] = [c for c in rsc["contexts"] if c != name]
+    rsc["checks"] = [c for c in rsc["checks"] if c["context"] != name]
+    return a
+
+
+def collaborator_pages(auth):
+    """Every page full (100 read-only collaborators): more than 50 pages."""
+    return lambda path: (200, [{"login": f"r{i}", "id": other(auth, 20 + i), "role_name": "read",
+                                "permissions": {"pull": True}} for i in range(100)])
 
 
 ALL_READABLE = {'1': 'PASS', '2': 'PASS', '3': 'PASS', '4': 'PASS', '9': 'PASS', '10': 'PASS', '5': 'PASS', '6': 'PASS', '7': 'PASS', '8': 'PASS', '6t': 'UNVERIFIED', '7a': 'UNVERIFIED', '8h': 'UNVERIFIED'}   # every result line the checker must give when every readable setting is correct
@@ -231,6 +256,32 @@ CASES = [
     ("more rulesets than can be read is UNVERIFIED",
      lambda a: ruleset_pages(a, [range(k * 100, k * 100 + 100) for k in range(crs.RULESET_PAGES + 1)]), 3,
      {"10": "UNVERIFIED"}, "enumeration not complete"),
+    # Coverage added after the PR-09 independent review (each kills a break that survived before):
+    ("branch deletion allowed fails",
+     lambda a: mutate(a, "protection", lambda p: p.update(allow_deletions={"enabled": True})), 1, {"4": "FAIL"},
+     "branch deletion allowed"),
+    ("a mandatory gate missing from both the record and the protection still fails",
+     lambda a: protection_without(a, "envelope-state"), 1, {"2": "FAIL"}, "envelope-state",
+     lambda a: without_check(a, "envelope-state")),
+    ("an evaluate-mode ruleset with bypass actors fails (one click from active)",
+     lambda a: {**good(a), "rulesets?": (200, [{"id": 1, "name": "r", "enforcement": "evaluate"}]),
+                "rulesets/": (200, {"name": "r", "bypass_actors": [{"actor_type": "Team"}]})}, 1, {"10": "FAIL"},
+     "bypass actor"),
+    ("GitHub Actions disabled fails",
+     lambda a: {**good(a), "actions/permissions": (200, {"enabled": False, "allowed_actions": "all"})}, 1,
+     {"6": "FAIL"}, "GitHub Actions disabled"),
+    ("an owner that only starts with 'actions' is not GitHub-owned",
+     lambda a: selected(a, {"github_owned_allowed": True, "patterns_allowed": []},
+                        WORKFLOW + "      - uses: actions-evil/tool@v1\n"), 1, {"6": "FAIL"}, "actions-evil/tool@v1"),
+    ("workflows in .yaml files are read too",
+     lambda a: {**selected(a, {"github_owned_allowed": True, "patterns_allowed": []}, THIRD_PARTY),
+                "__workflow_name__": "w.yaml"}, 1, {"6": "FAIL"}, "example-org/some-tool@v1"),
+    ("more than 50 full collaborator pages is UNVERIFIED, not PASS",
+     lambda a: {**good(a), "collaborators?": collaborator_pages(a)}, 3, {"7": "UNVERIFIED"}, "longer than 50 pages"),
+    ("a merge by another account with the principal's login (different id) fails",
+     lambda a: mutate(a, "pulls/", lambda p: p.update(
+         merged_by={"login": a["authority_basis"]["principal"]["login"], "id": other(a, 5)})), 1, {"8": "FAIL"},
+     "not made by the principal"),
     ("release immutability off fails", lambda a: mutate(a, "immutable-releases", lambda p: p.update(enabled=False)),
      1, {"5": "FAIL"}, "disabled"),
     ("local-only Actions fail (the workflows use GitHub's own actions)",

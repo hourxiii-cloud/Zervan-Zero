@@ -47,7 +47,7 @@ def authority(**over):
          "roles": {"human_gate": "sole authority", "seats": [{"id": "Seat B"}, {"id": "Seat C"}]},
          "human_gate": {"display_name": "Adopter", "label_only": True},
          "authority_basis": {"repository": "adopter/zervan", "protected_branch": "main",
-                             "required_checks": ["trusted-gate", "verify", "envelope-state"],
+                             "required_checks": ["trusted-gate", "verify", "envelope-state", "deploy-inversions"],
                              "cryptographic_root": {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"},
                              "principal": {"platform": "github", "login": "adopter", "account_id": 42}},
          "originating_provenance": {"core_register": REGISTER}}
@@ -147,6 +147,22 @@ def decoy(rel, text):
     return hook
 
 
+def nested(root):
+    """AFTER hook (build with git=False): the deployment becomes a subdirectory of an outer Git repository, with one
+    untracked stray file. Not the top of a work tree, so the validator walks the folder and sees the stray."""
+    outer = root + "-outer"
+    os.makedirs(outer)
+    sub = os.path.join(outer, "sub")
+    shutil.move(root, sub)
+    os.makedirs(root)                      # keep the caller's directory, so its cleanup still works
+    subprocess.run(G(outer) + ["init", "-q"], check=True)
+    subprocess.run(G(outer) + ["add", "-A"], check=True)
+    subprocess.run(G(outer) + ["commit", "-q", "-m", "outer"], check=True)
+    with open(os.path.join(sub, "stray.txt"), "w") as fh:
+        fh.write("x")
+    return sub
+
+
 def fingerprint_symlink(root):
     p = os.path.join(root, "kit", "cutover", "APPROVED_FINGERPRINT.txt")
     os.unlink(p)
@@ -189,8 +205,11 @@ CASES = [
     ("required checks without the mandatory gates fail",
      {"auth": authority(authority_basis=basis(required_checks=["lint"]))}, None, 1, ("A", "FAIL"), "mandatory gates"),
     ("required checks without envelope-state fail (Human Gate ruling 2026-12-24)",
-     {"auth": authority(authority_basis=basis(required_checks=["trusted-gate", "verify"]))}, None, 1, ("A", "FAIL"),
-     "'envelope-state'"),
+     {"auth": authority(authority_basis=basis(required_checks=["trusted-gate", "verify", "deploy-inversions"]))}, None,
+     1, ("A", "FAIL"), "missing ['envelope-state']"),
+    ("required checks without deploy-inversions fail (Human Gate decision 2026-12-24, PR-09)",
+     {"auth": authority(authority_basis=basis(required_checks=["trusted-gate", "verify", "envelope-state"]))}, None,
+     1, ("A", "FAIL"), "missing ['deploy-inversions']"),
     ("a missing principal fails",
      {"auth": authority(authority_basis={k: v for k, v in basis().items() if k != "principal"})}, None, 1,
      ("A", "FAIL"), "principal"),
@@ -227,6 +246,28 @@ CASES = [
                         originating_provenance={"core_register": "core/decoy_register.json"}),
       "after": decoy("core/decoy_register.json", '{"human_gate": "x"}')}, None, 1, ("P", "FAIL"),
      "not the designated file"),
+    # Coverage added after the PR-09 independent review (each kills a break that survived before):
+    ("a file in a sibling of a rule's folder (kitchen/ beside kit/**) matches no rule", {"extra": ["kitchen/x.txt"]},
+     None, 1, ("M", "FAIL"), "kitchen/x.txt"),
+    ("a deployment nested in another repository is listed from its own folder, untracked files included",
+     {"git": False, "after": nested}, None, 1, ("M", "FAIL"), "stray.txt"),
+    ("a rule pattern containing .. is refused", {"rules": RULES + [("universal_product", "kit/../core/**")]}, None, 1,
+     ("M", "FAIL"), "manifest schema"),
+    ("the cutover build reclassified as product fails",
+     {"rules": [("universal_product", "candidates/pqc-r8-cutover/**")] + RULES,
+      "extra": ["candidates/pqc-r8-cutover/zpqc/trust_root.py"]}, None, 1, ("M", "FAIL"),
+     "outside their deployment class"),
+    ("a required check that is not text fails",
+     {"auth": authority(authority_basis=basis(required_checks=["trusted-gate", "verify", "envelope-state",
+                                                               "deploy-inversions", 5]))}, None, 1, ("A", "FAIL"),
+     "authority_basis needs"),
+    ("a repository name with a space fails", {"auth": authority(authority_basis=basis(repository="adopter/zer van"))},
+     None, 1, ("A", "FAIL"), "authority_basis needs"),
+    ("a blank deployment_id fails", {"auth": authority(deployment_id="   ")}, None, 1, ("A", "FAIL"), "deployment_id"),
+    ("is_originating_deployment that is not true or false fails", {"auth": authority(is_originating_deployment="yes")},
+     None, 1, ("A", "FAIL"), "is_originating_deployment must be true or false"),
+    ("repository binding in a repository whose name only contains the record's fails", {}, "adopter/zervan-fork", 1,
+     ("B", "FAIL"), "adopter/zervan-fork"),
     ("a core register the manifest does not class as provenance fails",
      {"auth": authority(originating_provenance={"core_register": "kit/tool.py"})}, None, 1, ("P", "FAIL"),
      "not 'originating_provenance'"),
@@ -411,6 +452,8 @@ def lifecycle(root, state, tamper=None):
     fpf = os.path.join(root, "kit", "cutover", "APPROVED_FINGERPRINT.txt")
     if tamper in ("pin", "pin+sums"):
         open(fpf, "w").write(forge_pin(root, tamper == "pin+sums"))
+    elif tamper == "upper":
+        open(fpf, "w").write(pin.upper())
     elif tamper == "fp":
         open(fpf, "w").write(OTHER if pin != OTHER else "ef" * 48)
     elif tamper == "sig":
@@ -435,6 +478,8 @@ LIFE_CASES = [
      "differs from the K3 fingerprint"),
     ("signed abort, altered abort signature is refused", "aborted", "sig", 1, ("S", "FAIL"), "refuses this tree"),
     ("signed activation, intact build: PROVISIONED", "activated", None, 0, ("S", "STATE"), "PROVISIONED"),
+    ("signed activation, fingerprint file in upper case: PROVISIONED (hex compared case-insensitively)", "activated",
+     "upper", 0, ("S", "STATE"), "PROVISIONED"),
     ("signed activation, forged pin with a regenerated SHA256SUMS is refused (V0)", "activated", "pin+sums", 1,
      ("S", "FAIL"), "refuses this tree"),
     ("signed rollback, intact build: ROLLED BACK", "rolled_back", None, 0, ("S", "STATE"), "ROLLED BACK"),
