@@ -3,14 +3,25 @@
 
     python3 -I -B kit/deploy/inversions/test_harness.py [REPO]
 
-  F1  a break the self-tests do not catch (a docstring-only change) -> harness FAIL, reported SURVIVED
-  F2  a break that matches nothing (a stale list) -> harness FAIL before anything runs
-  F3  a failing control -> harness FAIL before any break runs
-  F4  a break that matches more than once (ambiguous) -> harness FAIL before anything runs
-Each case uses its own small break list; F3 runs on a throwaway Git copy whose settings self-test always fails. The
-repository is never written.
+  F1  a validator break the self-tests do not catch (a docstring-only change) -> FAIL, reported SURVIVED
+  F2  a break that matches nothing (a stale list) -> FAIL before anything runs, reported stale
+  F3  a failing control -> FAIL before any break runs
+  F4  a break that matches more than once -> FAIL before anything runs, reported ambiguous
+  F5  a settings break the self-tests do not catch -> FAIL (both targets' totals count)
+  F6  a break that crashes the self-test (no summary line) -> SURVIVED, FAIL (a crash is not a catch)
+  F7  a control that exits 0 without its summary line -> FAIL before any break runs
+  F8  a self-test that changes a tracked file of the repository -> FAIL (repository changed)
+  F9  a list below the floor -> FAIL before anything runs
+  F10 a list that drops an entry of the base list -> FAIL before anything runs
+  F11 --mutations with no file -> exit 2, not a traceback
+  F12 an unexpected or misspelt argument -> exit 2 (never silently ignored)
+  F13 a break that makes the self-test hang past the timeout -> SURVIVED, FAIL
+Cases that need a list below the floor or a doctored self-test run on a throwaway Git copy whose harness floor is
+set to 1 (F3, F7, F8 also doctor a self-test there). The repository is never written.
+(F1-F4: PR-09 acceptance tests; F5-F11: added after the PR-09 independent review.)
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -25,58 +36,105 @@ G = ["-c", "user.name=t", "-c", "user.email=t@t.invalid", "-c", "init.defaultBra
 ns = {}
 exec(open(os.path.join(HERE, "mutations.py"), encoding="utf-8").read(), ns)
 REAL_S = ns["S"][0]
+REAL_V = ns["V"][0]
+S_SURVIVOR = ("settings docstring only", '"""Check, live, the repository settings ', '"""Check, live, the repository settings  (mutated)')
+S_CRASH = ("import crash", "ACTIONS_APP_ID = 15368", "ACTIONS_APP_ID = 1 // 0")
+S_HANG = ("hang", "ACTIONS_APP_ID = 15368", "import time; time.sleep(60); ACTIONS_APP_ID = 15368")
 DOC = '"""Validate this deployment\'s boundary and authority record. Read only.'
 
 
-def harness(repo, entries, work):
+def harness(repo, entries, work, base=None, extra=(), env=None):
     mf = os.path.join(work, "m.py")
-    with open(mf, "w", encoding="utf-8") as fh:
-        fh.write(f"V = {entries['V']!r}\nS = {entries['S']!r}\n")
-    cp = subprocess.run([sys.executable, "-I", "-B", HARNESS, repo, "--mutations", mf], capture_output=True,
-                        text=True, timeout=1800)
+    if entries is not None:
+        with open(mf, "w", encoding="utf-8") as fh:
+            fh.write(f"V = {entries['V']!r}\nS = {entries['S']!r}\n")
+    args = [repo, "--mutations", mf] if entries is not None else [repo]
+    if base is not None:
+        bf = os.path.join(work, "base.py")
+        with open(bf, "w", encoding="utf-8") as fh:
+            fh.write(f"V = {base['V']!r}\nS = {base['S']!r}\n")
+        args += ["--base-mutations", bf]
+    harness_path = os.path.join(repo, "kit", "deploy", "inversions", "run_inversions.py")
+    cp = subprocess.run([sys.executable, "-I", "-B", harness_path, *args, *extra], capture_output=True,
+                        text=True, timeout=1800, env=dict(os.environ, **(env or {})))
     return cp.returncode, cp.stdout
 
 
-def broken_control_repo(work):
-    """A throwaway Git copy of the work tree whose settings self-test prints a summary and always fails."""
+SETTINGS_FAILS = 'print("0/1 settings self-tests passed")\nraise SystemExit(1)\n'
+SETTINGS_SILENT = 'raise SystemExit(0)\n'
+SETTINGS_WRITES = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "README.md"), "a")'
+                   '.write("x")\nprint("1/1 settings self-tests passed")\n')
+
+
+def throwaway(work, settings_test=None):
+    """A throwaway Git copy of the work tree with the harness floor set to 1 (so small lists can run), and
+    optionally a doctored settings self-test."""
     root = os.path.join(work, "repo")
-    shutil.copytree(REPO, root, symlinks=True, copy_function=os.link,
-                    ignore=lambda d, names: [n for n in names if n in (".git", "__pycache__")])
-    t = os.path.join(root, "kit", "deploy", "test_settings.py")
-    os.unlink(t)
-    with open(t, "w", encoding="utf-8") as fh:
-        fh.write('print("0/1 settings self-tests passed")\nraise SystemExit(1)\n')
+    shutil.copytree(REPO, root, symlinks=True, ignore=lambda d, names: [n for n in names if n in (".git", "__pycache__")])
+    h = os.path.join(root, "kit", "deploy", "inversions", "run_inversions.py")
+    body = open(h, encoding="utf-8").read()
+    floor = re.search(r'^MIN_BREAKS = \{[^}]*\}', body, re.M).group(0)
+    open(h, "w", encoding="utf-8").write(body.replace(floor, 'MIN_BREAKS = {"V": 1, "S": 1}'))
+    if settings_test is not None:
+        text = settings_test.replace('os.environ.get("ZINV_TARGET", ".")', repr(root))
+        open(os.path.join(root, "kit", "deploy", "test_settings.py"), "w", encoding="utf-8").write(text)
     for a in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "fixture"]):
         subprocess.run(["git", *G, "-C", root, *a], check=True, capture_output=True)
     return root
 
 
+ONE = {"V": [REAL_V], "S": [REAL_S]}
 CASES = [
-    # name, entries, use the broken-control repo, required text, text that must NOT appear
-    ("F1 a break the self-tests do not catch fails the run",
-     {"V": [("docstring only", DOC, DOC.replace("Read only.", "Read only (mutated)."))], "S": [REAL_S]}, False,
-     "SURVIVED  kit/deploy/validate_deployment.py: docstring only", None),
+    # name, entries, throwaway settings self-test (None: the real one; "plain": none doctored), base list, extra args,
+    # exit code, required text, text that must NOT appear
+    ("F1 a validator break the self-tests do not catch fails the run",
+     {"V": [("docstring only", DOC, DOC.replace("Read only.", "Read only (mutated)."))], "S": [REAL_S]}, "plain", None,
+     (), 1, "SURVIVED  kit/deploy/validate_deployment.py: docstring only", None),
     ("F2 a stale break (matches nothing) fails before anything runs",
-     {"V": [("stale", "this text is not in the validator", "x")], "S": [REAL_S]}, False,
-     "matches kit/deploy/validate_deployment.py 0 times", "CONTROL"),
+     {"V": [("stale", "this text is not in the validator", "x")], "S": [REAL_S]}, "plain", None, (), 1,
+     "0 times (stale", "CONTROL"),
     ("F3 a failing control stops the run before any break",
-     {"V": [ns["V"][0]], "S": [REAL_S]}, True, "a control failed", "CAUGHT"),
+     ONE, SETTINGS_FAILS, None, (), 1, "CONTROL kit/deploy/test_settings.py: exit 1", "CAUGHT"),
     ("F4 an ambiguous break (matches more than once) fails before anything runs",
-     {"V": [("ambiguous", "        return None\n", "        pass\n")], "S": [REAL_S]}, False,
-     "times (must be exactly 1)", "CONTROL"),
+     {"V": [("ambiguous", "        return None\n", "        pass\n")], "S": [REAL_S]}, "plain", None, (), 1,
+     "times (ambiguous", "CONTROL"),
+    ("F5 a settings break the self-tests do not catch fails the run",
+     {"V": [REAL_V], "S": [S_SURVIVOR]}, "plain", None, (), 1,
+     "SURVIVED  kit/deploy/check_repository_settings.py: settings docstring only", None),
+    ("F6 a break that crashes the self-test is a survivor, not a catch",
+     {"V": [REAL_V], "S": [S_CRASH]}, "plain", None, (), 1,
+     "SURVIVED  kit/deploy/check_repository_settings.py: import crash", None),
+    ("F7 a control that exits 0 without its summary line stops the run",
+     ONE, SETTINGS_SILENT, None, (), 1, "CONTROL kit/deploy/test_settings.py: exit 0 | (no output)", "CAUGHT"),
+    ("F8 a self-test that changes a tracked file of the repository fails the run",
+     ONE, SETTINGS_WRITES, None, (), 1, "the repository changed during the run", None),
+    ("F9 a list below the floor fails before anything runs",
+     ONE, None, None, (), 1, "fewer than the floor", "CONTROL"),
+    ("F10 a list that drops an entry of the base list fails before anything runs",
+     ONE, "plain", {"V": [REAL_V, ns["V"][1]], "S": [REAL_S]}, (), 1, "in the base list but not in this one", "CONTROL"),
+    ("F11 --mutations without a file exits 2 with a message",
+     None, "plain", None, ("--mutations",), 2, "--mutations needs a file", "Traceback"),
+    ("F12 an unexpected argument exits 2 with a message",
+     ONE, "plain", None, ("--mutatoins", "x.py"), 2, "unexpected arguments", "Traceback"),
+    ("F13 a break that makes the self-test hang is a survivor (timeout), not a catch",
+     {"V": [REAL_V], "S": [S_HANG]}, "plain", None, (), 1, "SURVIVED  kit/deploy/check_repository_settings.py: hang", None,
+     {"ZINV_TIMEOUT": "20"}),
 ]
 
 
 def main():
     passed = 0
-    for name, entries, broken, want, refuse in CASES:
+    for case in CASES:
+        name, entries, settings_test, base, extra, want_code, want, refuse = case[:8]
+        env = case[8] if len(case) > 8 else None
         work = tempfile.mkdtemp(prefix="zharness.")
         try:
-            repo = broken_control_repo(work) if broken else REPO
-            code, out = harness(repo, entries, work)
+            repo = REPO if settings_test is None else throwaway(work, None if settings_test == "plain" else settings_test)
+            code, out = harness(repo, entries, work, base, extra, env)
         finally:
             shutil.rmtree(work, ignore_errors=True)
-        ok = code == 1 and want in out and (refuse is None or refuse not in out) and "INVERSIONS: FAIL" in out
+        ok = code == want_code and want in out and (refuse is None or refuse not in out) and \
+            (want_code == 2 or "INVERSIONS: FAIL" in out)
         passed += ok
         print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else f": exit {code}\n      " +
                                                      out.replace("\n", "\n      ")[:1500]))

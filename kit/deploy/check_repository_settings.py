@@ -41,7 +41,7 @@ import urllib.parse
 import urllib.request
 
 ACTIONS_APP_ID = 15368
-MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state")   # envelope-state: Human Gate ruling 2026-12-24 (option A)          # the gates every deployment must require
+MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state", "deploy-inversions")   # envelope-state: Human Gate ruling 2026-12-24 (option A); deploy-inversions: Human Gate decision 2026-12-24 (PR-09)          # the gates every deployment must require
 GITHUB_OWNED = ("actions", "github")      # owners covered by "Allow actions created by GitHub"
 RULESET_PAGES = 10                        # rulesets are read 100 per page, up to this many pages
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*[\"']?([^\s\"'#]+)", re.M)

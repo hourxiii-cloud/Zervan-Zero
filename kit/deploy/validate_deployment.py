@@ -67,7 +67,7 @@ SENTINEL_PREFIXES = {"cutover/": "deployment_evidence", "candidates/pqc-r8-cutov
 DESIGNATED = {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt",
               "originating_provenance.core_register": "core/ZERVAN_ZERO_RevB_Instantiation_Candidate_2026-12-01/ZERO_REGISTER.json"}
 CUTOVER_BUILD = "candidates/pqc-r8-cutover"                         # envelope_policy.PACKAGE
-MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state")   # envelope-state: Human Gate ruling 2026-12-24 (option A)                        # the gates every deployment must require
+MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state", "deploy-inversions")   # envelope-state: Human Gate ruling 2026-12-24 (option A); deploy-inversions: Human Gate decision 2026-12-24 (PR-09)                        # the gates every deployment must require
 CLASSES = ("universal_product", "originating_provenance", "deployment_configuration", "deployment_evidence")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
