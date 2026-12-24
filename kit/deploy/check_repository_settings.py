@@ -19,6 +19,12 @@ repository and branch named in deploy/AUTHORITY.json, and compares them with wha
   8. the most recent merged pull requests into the protected branch were merged by the principal: the approval
      evidence. GitHub cannot show whether a merge was made by the Human Gate in person or by an agent holding the
      principal's credentials; that is reported UNVERIFIED every run.
+  9. no pull-request bypass allowances (users, teams or apps that may skip the protections);
+ 10. no active repository ruleset with bypass actors;
+  7a GitHub App installations with write access: not enumerable with a user token, always UNVERIFIED.
+The mandatory gates (trusted-gate, verify) are always among the checks required in 2, whatever the record lists.
+Branch names are URL-encoded. A 404 counts as "no protection" only when GitHub says the branch is not protected;
+any other 404 (for example a token that cannot see the settings) is UNVERIFIED.
 Anything that cannot be read (no token, no permission, an endpoint not exposed) is UNVERIFIED, never PASS.
 Check 6's pull_request_target allowance has no API endpoint known to this script: it is always reported UNVERIFIED,
 with where to look in the GitHub settings.
@@ -28,9 +34,13 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ACTIONS_APP_ID = 15368
+MANDATORY_CHECKS = ("trusted-gate", "verify")          # the gates every deployment must require
+WORKFLOW_ACTIONS = ("actions/checkout", "actions/setup-python", "actions/upload-artifact")   # used by .github/workflows
+WRITE_ROLES = {"admin", "maintain", "write", "push"}
 API = "https://api.github.com"
 
 
@@ -72,9 +82,13 @@ def main(argv):
         put("UNVERIFIED", n, f"{what}: not readable (HTTP {code}{': ' + why if why else ''})"
             + ("" if token else "; no GITHUB_TOKEN given"))
 
-    code, p = get(f"/repos/{slug}/branches/{branch}/protection", token)
-    if code == 404 and token:
-        put("FAIL", 1, f"{slug}@{branch} has no branch protection (HTTP 404)")
+    required = list(dict.fromkeys(list(MANDATORY_CHECKS) + required))    # the mandatory gates are always checked
+    qb = urllib.parse.quote(branch, safe="")
+    code, p = get(f"/repos/{slug}/branches/{qb}/protection", token)
+    if code == 404 and isinstance(p, dict) and "not protected" in str(p.get("message", "")).lower():
+        put("FAIL", 1, f"{slug}@{branch} has no branch protection (GitHub: {p.get('message')})")
+        for n, what in ((2, "required checks"), (3, "strict"), (4, "PR / admins / force push"), (9, "bypass allowances")):
+            put("FAIL", n, f"{what}: the branch has no protection, so none is enforced")
     elif code != 200 or not isinstance(p, dict):
         for n, what in ((1, "branch protection"), (2, "required checks"), (3, "strict"), (4, "PR / admins / force push")):
             unreadable(n, what, code, p)
@@ -113,6 +127,37 @@ def main(argv):
             bad.append("branch deletion allowed")
         put("FAIL" if bad else "PASS", 4, "; ".join(bad) if bad else
             "pull request required, administrators included, no force pushes, no deletion")
+        rpr = p.get("required_pull_request_reviews") or {}
+        byp = rpr.get("bypass_pull_request_allowances")
+        holders = [f"{k}:{x.get('login') or x.get('slug') or x.get('name') or x.get('id')}"
+                   for k in ("users", "teams", "apps") for x in ((byp or {}).get(k) or []) if isinstance(x, dict)]
+        if holders:
+            put("FAIL", 9, f"pull-request bypass allowances let others skip the protections: {holders[:5]}")
+        elif rpr and byp is None:
+            put("PASS", 9, "no pull-request bypass allowances (none returned)")
+        else:
+            put("PASS", 9, "no pull-request bypass allowances")
+    if not (code == 200 and isinstance(p, dict)) and not any(n == 9 for _, n, _ in res):
+        unreadable(9, "pull-request bypass allowances", code, p)
+    code, rs = get(f"/repos/{slug}/rulesets?includes_parents=true&per_page=100", token)
+    if code == 200 and isinstance(rs, list):
+        bypassing, unread = [], []
+        for x in rs:
+            if not isinstance(x, dict) or x.get("enforcement") not in ("active", "evaluate"):
+                continue
+            c3, d = get(f"/repos/{slug}/rulesets/{x.get('id')}", token)
+            if c3 != 200 or not isinstance(d, dict):
+                unread.append(x.get("name"))
+            elif d.get("bypass_actors"):
+                bypassing.append(f"{d.get('name')} ({len(d['bypass_actors'])} bypass actor(s))")
+        if bypassing:
+            put("FAIL", 10, f"repository rulesets with bypass actors: {bypassing[:5]}")
+        elif unread:
+            put("UNVERIFIED", 10, f"ruleset details not readable: {unread[:5]}")
+        else:
+            put("PASS", 10, f"{len(rs)} repository ruleset(s); none active with bypass actors")
+    else:
+        unreadable(10, "repository rulesets", code, rs)
 
     code, im = get(f"/repos/{slug}/immutable-releases", token)
     if code == 200 and isinstance(im, dict) and "enabled" in im:
@@ -123,11 +168,28 @@ def main(argv):
 
     code, ap = get(f"/repos/{slug}/actions/permissions", token)
     if code == 200 and isinstance(ap, dict):
-        put("PASS" if ap.get("enabled") is True else "FAIL", 6,
-            f"GitHub Actions {'enabled' if ap.get('enabled') else 'disabled'} (allowed_actions: {ap.get('allowed_actions')})")
+        allowed = ap.get("allowed_actions")
+        if ap.get("enabled") is not True:
+            put("FAIL", 6, "GitHub Actions disabled")
+        elif allowed == "all":
+            put("PASS", 6, "GitHub Actions enabled; all actions allowed")
+        elif allowed == "local_only":
+            put("FAIL", 6, f"only local actions allowed; the workflows need {list(WORKFLOW_ACTIONS)}")
+        elif allowed == "selected":
+            c4, sel = get(f"/repos/{slug}/actions/permissions/selected-actions", token)
+            if c4 == 200 and isinstance(sel, dict):
+                pats = sel.get("patterns_allowed") or []
+                ok = sel.get("github_owned_allowed") is True or all(
+                    any(pt == a or pt.startswith(a + "@") for pt in pats) for a in WORKFLOW_ACTIONS)
+                put("PASS" if ok else "FAIL", 6, "selected actions " + ("allow" if ok else "do not allow") +
+                    f" the workflows' actions {list(WORKFLOW_ACTIONS)}")
+            else:
+                unreadable(6, "the selected-actions allowlist", c4, sel)
+        else:
+            put("UNVERIFIED", 6, f"GitHub Actions enabled; unrecognised allowed_actions policy {allowed!r}")
     else:
         unreadable(6, "GitHub Actions permissions", code, ap)
-    put("UNVERIFIED", 6, "pull_request_target allowance for .github/workflows/migration-gate-trusted.yml: no API "
+    put("UNVERIFIED", "6t", "pull_request_target allowance for .github/workflows/migration-gate-trusted.yml: no API "
                          "endpoint known to this script. Check Settings → Actions → General (policy for "
                          "pull_request_target) by hand; a PR's trusted-gate run failing at startup is the symptom")
 
@@ -147,8 +209,10 @@ def main(argv):
             if len(cbody) < 100 or pages >= 50:
                 break
         if code == 200 and isinstance(cbody, list) and pages < 50:
-            writers = [c for c in col if isinstance(c, dict) and any((c.get("permissions") or {}).get(k)
-                                                                    for k in ("admin", "maintain", "push"))]
+            # role_name is the highest role after repository, team, organization and enterprise grants (GitHub
+            # docs); the permissions hash may show only the base role. Team members are listed (affiliation=all).
+            writers = [c for c in col if isinstance(c, dict) and (str(c.get("role_name", "")).lower() in WRITE_ROLES or any(
+                (c.get("permissions") or {}).get(k) for k in ("admin", "maintain", "push")))]
             others = [f"{c.get('login')} ({c.get('id')})" for c in writers if c.get("id") != pid]
             if others:
                 put("FAIL", 7, f"accounts other than the principal can merge: {others[:5]}")
@@ -161,7 +225,7 @@ def main(argv):
             put("UNVERIFIED", 7, "collaborator list longer than 50 pages: not completely enumerated")
         else:
             unreadable(7, "collaborators and their permissions", code, cbody)
-        code, prs = get(f"/repos/{slug}/pulls?state=closed&base={branch}&sort=updated&direction=desc&per_page=50", token)
+        code, prs = get(f"/repos/{slug}/pulls?state=closed&base={urllib.parse.quote(branch, safe='')}&sort=updated&direction=desc&per_page=50", token)
         if code == 200 and isinstance(prs, list):
             fetched = [x for x in prs if isinstance(x, dict)]
             merged = sorted((x for x in fetched if x.get("merged_at")), key=lambda x: x["merged_at"], reverse=True)[:10]
@@ -191,12 +255,14 @@ def main(argv):
                                f"made by the principal {plogin} ({pid}): #{nums}")
         else:
             unreadable(8, "recent merges", code, prs)
-    put("UNVERIFIED", 8, "whether a merge was made by the Human Gate in person or by an agent holding the principal's "
+    put("UNVERIFIED", "7a", "GitHub App installations with write access to the repository cannot be enumerated with a "
+                            "user token; an installed app with contents and pull-request write could merge")
+    put("UNVERIFIED", "8h", "whether a merge was made by the Human Gate in person or by an agent holding the principal's "
                          "credentials is not visible to GitHub; separating the two needs a distinct automation account "
                          "without merge rights (a Human Gate decision)")
 
     for state, n, msg in res:
-        print(f"{state:<11} {n}  {msg}")
+        print(f"{state:<11} {n:<3} {msg}")
     f = sum(1 for s, _, _ in res if s == "FAIL")
     u = sum(1 for s, _, _ in res if s == "UNVERIFIED")
     verdict = "FAIL" if f else ("INCOMPLETE" if u else "PASS")

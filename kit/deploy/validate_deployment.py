@@ -16,13 +16,18 @@ Checks:
   M  deploy/DEPLOYMENT_MANIFEST.json: every tracked file matches a rule, every rule matches a file (deployment_evidence
      rules excepted: an unprovisioned deployment has no evidence yet), and the files of one deployment (SENTINELS) stay
      in a deployment class.
-  A  deploy/AUTHORITY.json: schema; the display name is a label only; repository, branch and required checks well formed.
+  A  deploy/AUTHORITY.json: schema; the display name is a label only; repository, branch and required checks well formed;
+     the required checks include the mandatory gates (MANDATORY_CHECKS). Files it points at must be regular files inside
+     the repository with the manifest class they need (fingerprint: deployment_configuration; core register:
+     originating_provenance).
   B  repository binding: in CI ($GITHUB_REPOSITORY set) the record's repository must equal it; otherwise UNVERIFIED.
   S  lifecycle state, from the established envelope policy itself (layer1/envelope/envelope_policy.py load(), which
      verifies the signed records offline; structural presence of evidence is never taken as activation):
-       baseline      -> UNPROVISIONED: no K3 fingerprint may be carried. Authorizes nothing for production use,
+       baseline      -> UNPROVISIONED: no K3 fingerprint and no cutover evidence (cutover/ or the cutover build) may be
+                        carried. Authorizes nothing for production use,
                         classical cryptography included;
-       activated     -> PROVISIONED: the fingerprint file must hold 96 hex characters;
+       activated     -> PROVISIONED: the fingerprint file must hold 96 hex characters equal to the K3 fingerprint pinned in
+                        the cutover build, which the policy's load() has authenticated against the Anchor Record;
        rolled_back   -> ROLLED BACK (signed G5 rollback; P-256 active); the provisioning record must remain;
        aborted       -> ABORTED (signed G5 abort); the provisioning record must remain;
        indeterminate -> UNVERIFIED (history cannot be established offline; every envelope operation is refused);
@@ -46,7 +51,10 @@ SENTINELS = {                        # files of one deployment: they may never b
     "ENVELOPE_POLICY.json": "deployment_configuration",
     "kit/cutover/APPROVED_FINGERPRINT.txt": "deployment_configuration",
 }
-SENTINEL_PREFIXES = {"cutover/": "deployment_evidence", "candidates/pqc-r8-cutover/": "deployment_evidence"}
+SENTINEL_PREFIXES = {"cutover/": "deployment_evidence", "candidates/pqc-r8-cutover/": "deployment_evidence",
+                     "core/": "originating_provenance"}             # the frozen core can never be reclassified (Sourcery)
+CUTOVER_BUILD = "candidates/pqc-r8-cutover"                         # envelope_policy.PACKAGE
+MANDATORY_CHECKS = ("trusted-gate", "verify")                        # the gates every deployment must require
 CLASSES = ("universal_product", "originating_provenance", "deployment_configuration", "deployment_evidence")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
@@ -71,10 +79,14 @@ class Report:
 
 
 def tracked_files(repo):
-    if os.path.isdir(os.path.join(repo, ".git")):
+    """Tracked files that exist. Git is asked whether REPO is the top of a work tree (clones and linked worktrees alike);
+    a tracked file deleted from the work tree is not counted. Without Git, the files on disk."""
+    top = subprocess.run(["git", "-C", repo, "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if top.returncode == 0 and os.path.realpath(top.stdout.strip()) == os.path.realpath(repo):
         cp = subprocess.run(["git", "-C", repo, "ls-files", "-z"], capture_output=True)
         if cp.returncode == 0:
-            return sorted(p for p in cp.stdout.decode().split("\0") if p)
+            return sorted(p for p in cp.stdout.decode().split("\0")
+                          if p and os.path.lexists(os.path.join(repo, p)))
     out = []
     for root, dirs, files in os.walk(repo):
         dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
@@ -170,6 +182,10 @@ def check_authority(repo, r):
             or type(basis["principal"].get("account_id")) is not int or basis["principal"]["account_id"] <= 0:
         problems.append("authority_basis needs repository owner/name, protected_branch, required_checks, "
                         "cryptographic_root.fingerprint_file and a github principal with login and numeric account_id")
+    if not problems:
+        missing = [c for c in MANDATORY_CHECKS if c not in basis["required_checks"]]
+        if missing:
+            problems.append(f"required_checks must include the mandatory gates {list(MANDATORY_CHECKS)}; missing {missing}")
     if problems:
         r.fail("A", "authority record: " + "; ".join(problems))
         return None
@@ -188,8 +204,38 @@ def check_binding(a, r):
         r.fail("B", f"repository binding: this run is in {here}, the authority record names {want}")
     else:
         r.ok("B", f"repository binding: running in {here}, as the authority record names")
-    r.unv("B", "branch protection and merge rights are checked live by kit/deploy/check_repository_settings.py, "
+    r.unv("L", "branch protection and merge rights are checked live by kit/deploy/check_repository_settings.py, "
                "not by this offline check")
+
+
+def designated(repo, rel, cls, want, r, key, what):
+    """A file the authority record points at must be a relative path inside the repository, a regular file (not a
+    link), and classified by the manifest as WANT. Returns its absolute path, or None after a FAIL (Sourcery)."""
+    if not isinstance(rel, str) or not rel or rel.startswith("/") or ".." in rel.split("/") or "\\" in rel:
+        r.fail(key, f"{what} {rel!r} is not a relative path inside the repository")
+        return None
+    path = os.path.join(repo, rel)
+    if not os.path.realpath(path).startswith(os.path.realpath(repo) + os.sep):
+        r.fail(key, f"{what} {rel!r} resolves outside the repository")
+        return None
+    if os.path.lexists(path) and (os.path.islink(path) or not os.path.isfile(path)):
+        r.fail(key, f"{what} {rel!r} is not a regular file")
+        return None
+    if cls is not None and os.path.lexists(path) and cls.get(rel) != want:
+        r.fail(key, f"{what} {rel!r} is classified {cls.get(rel)!r} by the manifest, not {want!r}")
+        return None
+    return path
+
+
+def build_fingerprint(repo):
+    """The K3 fingerprint pinned in the cutover build (zpqc/trust_root.py), or None. The envelope policy's verified
+    load() has already authenticated every cutover-build file against the Anchor Record (V0)."""
+    p = os.path.join(repo, CUTOVER_BUILD, "zpqc", "trust_root.py")
+    try:
+        m = re.search(r'^PROD_ROOT_FP = bytes\.fromhex\("([0-9a-f]{96})"\)', open(p, encoding="utf-8").read(), re.M)
+    except OSError:
+        return None
+    return m.group(1) if m else None
 
 
 def load_policy(repo):
@@ -207,7 +253,7 @@ def load_policy(repo):
         return None, f"{type(e).__name__}: {e}"
 
 
-def classify_state(pol, refusal, fp, fp_rel):
+def classify_state(pol, refusal, fp, fp_rel, build_fp=None, carried=()):
     """Pure mapping from the envelope policy's verdict to (outcome, message); outcome is STATE, UNVERIFIED or FAIL."""
     if pol is None:
         if refusal and "indeterminate" in refusal:
@@ -218,6 +264,9 @@ def classify_state(pol, refusal, fp, fp_rel):
         return "FAIL", f"the envelope policy refuses this tree: {(refusal or 'no verdict')[:200]}"
     st, has_fp = pol.get("state"), bool(re.fullmatch(r"[0-9a-f]{96}", fp))
     if st == "baseline":
+        if carried:
+            return "FAIL", (f"unprovisioned (verified baseline) but another deployment's cutover evidence is present: "
+                            f"{list(carried)[:3]}")
         if fp:
             return "FAIL", (f"unprovisioned (verified baseline) but {fp_rel} carries a K3 fingerprint: another "
                             "deployment's provisioning must not be carried")
@@ -226,28 +275,37 @@ def classify_state(pol, refusal, fp, fp_rel):
     if st in ("activated", "rolled_back", "aborted"):
         if not has_fp:
             return "FAIL", f"{st} (verified) but {fp_rel} does not hold the 96-hex K3 fingerprint"
+        if build_fp != fp:
+            return "FAIL", (f"{st} (verified) but {fp_rel} ({fp[:16]}…) differs from the K3 fingerprint pinned in the "
+                            f"authenticated cutover build ({(build_fp or 'none')[:16]}…)")
         label = {"activated": "PROVISIONED: verified PQC-R8 activation",
                  "rolled_back": "ROLLED BACK: verified G5 rollback, P-256 active; the provisioning record remains",
                  "aborted": "ABORTED: verified G5 abort, P-256 active; the provisioning record remains"}[st]
-        return "STATE", (f"{label} (anchor release {pol.get('anchor_release')}); K3 fingerprint {fp[:16]}… ({fp_rel}). "
+        return "STATE", (f"{label} (anchor release {pol.get('anchor_release')}); K3 fingerprint {fp[:16]}… ({fp_rel}), "
+                         "equal to the authenticated cutover build's pin. "
                          "Verified offline by the envelope policy; live anchor provenance is the envelope-state check.")
     return "FAIL", f"the envelope policy returned an unknown state {st!r}"
 
 
-def check_state(repo, a, r):
+def check_state(repo, a, r, cls, files):
     fp_rel = a["authority_basis"]["cryptographic_root"]["fingerprint_file"]
-    fp_path = os.path.join(repo, fp_rel)
+    fp_path = designated(repo, fp_rel, cls, "deployment_configuration", r, "S", "fingerprint_file")
+    if fp_path is None:
+        return
     fp = open(fp_path, encoding="utf-8").read().strip().lower() if os.path.isfile(fp_path) else ""
+    carried = [f for f in files if f.startswith(CUTOVER_BUILD + "/") or f.startswith("cutover/")]
     pol, refusal = load_policy(repo)
-    outcome, msg = classify_state(pol, refusal, fp, fp_rel)
+    outcome, msg = classify_state(pol, refusal, fp, fp_rel, build_fingerprint(repo), carried)
     {"STATE": r.note, "UNVERIFIED": r.unv, "FAIL": r.fail}[outcome]("S", msg)
 
 
-def check_provenance(repo, a, r):
+def check_provenance(repo, a, r, cls):
     rel = a["originating_provenance"]["core_register"] if isinstance(a.get("originating_provenance"), dict) and \
         isinstance(a["originating_provenance"].get("core_register"), str) else None
     if not rel:
         r.fail("P", "originating_provenance.core_register missing")
+        return
+    if designated(repo, rel, cls, "originating_provenance", r, "P", "originating_provenance.core_register") is None:
         return
     reg = load_json(repo, rel, r, "P")
     if reg is None:
@@ -272,12 +330,12 @@ def main(argv):
     if not files:
         print("DEPLOYMENT CHECK: could not list the repository's files")
         return 2
-    check_manifest(repo, files, r)
+    cls = check_manifest(repo, files, r)
     a = check_authority(repo, r)
     if a is not None:
         check_binding(a, r)
-        check_state(repo, a, r)
-        check_provenance(repo, a, r)
+        check_state(repo, a, r, cls, files)
+        check_provenance(repo, a, r, cls)
     print("\n".join(r.lines))
     verdict = "FAIL" if r.failed else "PASS"
     print(f"DEPLOYMENT CHECK: {verdict} — {r.failed} failed, {r.unverified} unverified (not counted as passing)")

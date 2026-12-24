@@ -19,6 +19,7 @@ import os
 import shutil
 import sys
 import tempfile
+from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -45,20 +46,25 @@ def good(auth):
     """Correct settings for this authority record, derived from it alone."""
     b = auth["authority_basis"]
     pid, login, br = b["principal"]["account_id"], b["principal"]["login"], b["protected_branch"]
-    req = list(b["required_checks"])
+    req = list(dict.fromkeys(list(crs.MANDATORY_CHECKS) + list(b["required_checks"])))
     merged = [{"number": n, "merged_at": f"2026-12-{n:02d}T00:00:00Z", "updated_at": f"2026-12-{n:02d}T00:00:01Z"}
               for n in range(1, 13)]
-    return {
-        f"branches/{br}/protection": (200, {
+    return {   # ordered: a more specific key comes before any key it contains
+        f"branches/{quote(br, safe='')}/protection": (200, {
             "required_status_checks": {"strict": True, "contexts": req,
                                        "checks": [{"context": c, "app_id": APP} for c in req]},
-            "required_pull_request_reviews": {"required_approving_review_count": 0},
+            "required_pull_request_reviews": {"required_approving_review_count": 0,
+                                              "bypass_pull_request_allowances": {"users": [], "teams": [], "apps": []}},
             "enforce_admins": {"enabled": True}, "allow_force_pushes": {"enabled": False},
             "allow_deletions": {"enabled": False}}),
+        "rulesets/": (200, {"name": "r", "bypass_actors": []}),
+        "rulesets?": (200, [{"id": 1, "name": "r", "enforcement": "active"}]),
         "immutable-releases": (200, {"enabled": True}),
+        "actions/permissions/selected-actions": (200, {"github_owned_allowed": True, "patterns_allowed": []}),
         "actions/permissions": (200, {"enabled": True, "allowed_actions": "all"}),
-        "collaborators?": (200, [{"login": login, "id": pid, "permissions": {"admin": True, "push": True}},
-                                 {"login": "reader", "id": other(auth, 0), "permissions": {"pull": True}}]),
+        "collaborators?": (200, [{"login": login, "id": pid, "role_name": "admin", "permissions": {"admin": True}},
+                                 {"login": "reader", "id": other(auth, 0), "role_name": "read",
+                                  "permissions": {"pull": True}}]),
         "pulls?": (200, merged[::-1] + [{"number": 99, "merged_at": None, "updated_at": "2026-12-20T00:00:00Z"}]),
         "pulls/": (200, {"merged_by": {"login": login, "id": pid}}),
     }
@@ -97,11 +103,11 @@ def mutate(auth, key, fn):
 
 
 def prot(auth):
-    return f"branches/{auth['authority_basis']['protected_branch']}/protection"
+    return f"branches/{quote(auth['authority_basis']['protected_branch'], safe='')}/protection"
 
 
 def req(auth):
-    return auth["authority_basis"]["required_checks"]
+    return list(dict.fromkeys(list(crs.MANDATORY_CHECKS) + list(auth["authority_basis"]["required_checks"])))
 
 
 def pid(auth):
@@ -110,60 +116,121 @@ def pid(auth):
 
 def paged(auth, second_page):
     first = [{"login": "u%d" % i, "id": other(auth, 10 + i), "permissions": {"pull": True}} for i in range(99)]
-    first.append({"login": auth["authority_basis"]["principal"]["login"], "id": pid(auth),
+    first.append({"login": auth["authority_basis"]["principal"]["login"], "id": pid(auth), "role_name": "admin",
                   "permissions": {"admin": True}})
     return lambda path: (200, first if "page=1" in path and "page=1" == path.rsplit("&", 1)[-1] else second_page)
 
 
+ALL_READABLE = {'1': 'PASS', '2': 'PASS', '3': 'PASS', '4': 'PASS', '9': 'PASS', '10': 'PASS', '5': 'PASS', '6': 'PASS', '7': 'PASS', '8': 'PASS', '6t': 'UNVERIFIED', '7a': 'UNVERIFIED', '8h': 'UNVERIFIED'}   # every result line the checker must give when every readable setting is correct
+
+
+def slashed(auth):
+    """The same deployment with a protected branch whose name needs URL-encoding."""
+    a = copy.deepcopy(auth)
+    a["authority_basis"]["protected_branch"] = "release/2026 q1"
+    return a
+
+
 CASES = [
-    ("all readable settings correct: only the two things GitHub cannot show stay UNVERIFIED",
-     lambda a: good(a), 3, "0 failed, 2 unverified"),
-    ("no branch protection fails", lambda a: {**good(a), prot(a): (404, {})}, 1, "FAIL        1"),
+    # name, answers(auth), expected exit, {check key: exact marker}, text that must appear; auth transform (optional)
+    ("all readable settings correct: every check reports, only the three things GitHub cannot show are UNVERIFIED",
+     lambda a: good(a), 3, ALL_READABLE, "0 failed, 3 unverified"),
+    ("a branch GitHub says is not protected fails",
+     lambda a: {**good(a), prot(a): (404, {"message": "Branch not protected"})}, 1, {"1": "FAIL"}, "not protected"),
+    ("a 404 for any other reason is UNVERIFIED, not FAIL",
+     lambda a: {**good(a), prot(a): (404, {"message": "Not Found"})}, 3, {"1": "UNVERIFIED", "2": "UNVERIFIED"},
+     "not readable"),
+    ("a branch name that needs encoding is requested encoded", lambda a: good(a), 3, {"1": "PASS", "8": "PASS"},
+     "release/2026 q1 is protected", slashed),
     ("a required check missing fails",
      lambda a: mutate(a, "protection", lambda p: p["required_status_checks"].update(contexts=req(a)[1:])), 1,
-     "FAIL        2"),
+     {"2": "FAIL"}, "missing from branch protection"),
+    ("the mandatory gates are checked even when the record omits them",
+     lambda a: mutate(a, "protection", lambda p: p["required_status_checks"].update(
+         contexts=[c for c in req(a) if c != "verify"])), 1, {"2": "FAIL"}, "'verify'"),
     ("a required check bound to another app fails",
      lambda a: mutate(a, "protection", lambda p: p["required_status_checks"]["checks"][0].update(app_id=1)), 1,
-     "FAIL        2"),
+     {"2": "FAIL"}, "bound to [1]"),
     ("a required check with no binding entry fails (no positive evidence)",
-     lambda a: mutate(a, "protection", lambda p: p["required_status_checks"]["checks"].pop(0)), 1,
+     lambda a: mutate(a, "protection", lambda p: p["required_status_checks"]["checks"].pop(0)), 1, {"2": "FAIL"},
      "no binding entry"),
     ("a required check with a second binding entry fails",
      lambda a: mutate(a, "protection", lambda p: p["required_status_checks"]["checks"].append(
-         {"context": req(a)[0], "app_id": 9})), 1, "FAIL        2"),
+         {"context": req(a)[0], "app_id": 9})), 1, {"2": "FAIL"}, "bound to"),
     ("no per-check binding data is UNVERIFIED, not PASS",
-     lambda a: mutate(a, "protection", lambda p: p["required_status_checks"].pop("checks")), 3, "UNVERIFIED  2"),
+     lambda a: mutate(a, "protection", lambda p: p["required_status_checks"].pop("checks")), 3, {"2": "UNVERIFIED"},
+     "no per-check app binding"),
     ("strict off fails",
-     lambda a: mutate(a, "protection", lambda p: p["required_status_checks"].update(strict=False)), 1, "FAIL        3"),
+     lambda a: mutate(a, "protection", lambda p: p["required_status_checks"].update(strict=False)), 1, {"3": "FAIL"},
+     "strict is off"),
     ("administrators excluded fails",
-     lambda a: mutate(a, "protection", lambda p: p.update(enforce_admins={"enabled": False})), 1, "FAIL        4"),
+     lambda a: mutate(a, "protection", lambda p: p.update(enforce_admins={"enabled": False})), 1, {"4": "FAIL"},
+     "enforce_admins"),
     ("no pull request required fails",
-     lambda a: mutate(a, "protection", lambda p: p.pop("required_pull_request_reviews")), 1, "FAIL        4"),
+     lambda a: mutate(a, "protection", lambda p: p.pop("required_pull_request_reviews")), 1, {"4": "FAIL"},
+     "pull request not required"),
     ("force pushes allowed fails",
-     lambda a: mutate(a, "protection", lambda p: p.update(allow_force_pushes={"enabled": True})), 1, "FAIL        4"),
+     lambda a: mutate(a, "protection", lambda p: p.update(allow_force_pushes={"enabled": True})), 1, {"4": "FAIL"},
+     "force pushes allowed"),
+    ("a pull-request bypass allowance fails",
+     lambda a: mutate(a, "protection", lambda p: p["required_pull_request_reviews"]["bypass_pull_request_allowances"][
+         "apps"].append({"slug": "some-bot"})), 1, {"9": "FAIL"}, "apps:some-bot"),
+    ("an active ruleset with bypass actors fails",
+     lambda a: {**good(a), "rulesets/": (200, {"name": "r", "bypass_actors": [{"actor_type": "Integration"}]})}, 1,
+     {"10": "FAIL"}, "bypass actor"),
+    ("unreadable ruleset details are UNVERIFIED",
+     lambda a: {**good(a), "rulesets/": (403, {"message": "no"})}, 3, {"10": "UNVERIFIED"}, "not readable"),
     ("release immutability off fails", lambda a: mutate(a, "immutable-releases", lambda p: p.update(enabled=False)),
-     1, "FAIL        5"),
+     1, {"5": "FAIL"}, "disabled"),
+    ("local-only Actions fail (the workflows use GitHub's own actions)",
+     lambda a: {**good(a), "actions/permissions": (200, {"enabled": True, "allowed_actions": "local_only"})}, 1,
+     {"6": "FAIL"}, "only local actions"),
+    ("selected Actions without GitHub-owned or matching patterns fail",
+     lambda a: {**good(a), "actions/permissions": (200, {"enabled": True, "allowed_actions": "selected"}),
+                "actions/permissions/selected-actions": (200, {"github_owned_allowed": False,
+                                                               "patterns_allowed": ["actions/checkout@v4"]})}, 1,
+     {"6": "FAIL"}, "do not allow"),
+    ("selected Actions allowing GitHub-owned actions pass",
+     lambda a: {**good(a), "actions/permissions": (200, {"enabled": True, "allowed_actions": "selected"})}, 3,
+     {"6": "PASS"}, "selected actions allow"),
     ("another account able to merge fails",
-     lambda a: mutate(a, "collaborators?", lambda c: c.append({"login": "x", "id": other(a, 1), "permissions": {"push": True}})),
-     1, "FAIL        7"),
+     lambda a: mutate(a, "collaborators?", lambda c: c.append({"login": "x", "id": other(a, 1), "role_name": "write"})),
+     1, {"7": "FAIL"}, "other than the principal"),
+    ("a writer whose permissions hash shows only the base role, but whose role_name is maintain, fails",
+     lambda a: mutate(a, "collaborators?", lambda c: c.append({"login": "teamwriter", "id": other(a, 4),
+                                                              "role_name": "maintain", "permissions": {"pull": True}})),
+     1, {"7": "FAIL"}, "teamwriter"),
     ("another writer on the second collaborator page fails (complete enumeration)",
-     lambda a: {**good(a), "collaborators?": paged(a, [{"login": "late", "id": other(a, 2), "permissions": {"maintain": True}}])},
-     1, lambda a: f"late ({other(a, 2)})"),
+     lambda a: {**good(a), "collaborators?": paged(a, [{"login": "late", "id": other(a, 2), "role_name": "maintain"}])},
+     1, {"7": "FAIL"}, "late ("),
     ("two pages read in full before passing",
-     lambda a: {**good(a), "collaborators?": paged(a, [])}, 3, "over 2 page(s), all read"),
+     lambda a: {**good(a), "collaborators?": paged(a, [])}, 3, {"7": "PASS"}, "over 2 page(s), all read"),
     ("a principal without write access fails",
-     lambda a: mutate(a, "collaborators?", lambda c: c[0].update(permissions={"pull": True})), 1, "FAIL        7"),
+     lambda a: mutate(a, "collaborators?", lambda c: c[0].update(role_name="read", permissions={"pull": True})), 1,
+     {"7": "FAIL"}, "does not hold write access"),
     ("a merge made by another account fails",
-     lambda a: mutate(a, "pulls/", lambda p: p.update(merged_by={"login": "x", "id": other(a, 3)})), 1, "FAIL        8"),
+     lambda a: mutate(a, "pulls/", lambda p: p.update(merged_by={"login": "x", "id": other(a, 3)})), 1, {"8": "FAIL"},
+     "not made by the principal"),
     ("merges are taken in merge-time order, not listing order",
-     lambda a: mutate(a, "pulls?", lambda lst: lst.reverse()), 3, "#12, #11, #10"),
+     lambda a: mutate(a, "pulls?", lambda lst: lst.reverse()), 3, {"8": "PASS"}, "#12, #11, #10"),
     ("completeness not provable from 50 updated PRs is UNVERIFIED",
      lambda a: {**good(a), "pulls?": (200, [{"number": 100 + i, "merged_at": "2026-12-01T00:00:00Z" if i < 10 else None,
                                              "updated_at": "2026-12-30T00:00:00Z"} for i in range(50)])},
-     3, "cannot be shown"),
+     3, {"8": "UNVERIFIED"}, "cannot be shown"),
     ("unreadable settings are UNVERIFIED, never PASS",
-     lambda a: {k: (403, {"message": "no"}) for k in good(a)}, 3, "0 failed, 10 unverified"),
+     lambda a: {k: (403, {"message": "no"}) for k in good(a)}, 3, {k: "UNVERIFIED" for k in ALL_READABLE},
+     "0 failed, "),
 ]
+
+
+def results(out):
+    """{check key: [markers]} from the checker's result lines."""
+    got = {}
+    for line in out.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) >= 2 and parts[0] in ("PASS", "FAIL", "UNVERIFIED"):
+            got.setdefault(parts[1], []).append(parts[0])
+    return got
 
 
 def main():
@@ -175,19 +242,22 @@ def main():
         b1["principal"]["account_id"] = b0["principal"]["account_id"] + 1000
         b1["repository"] = b0["repository"] + "-second"
     passed = total = 0
-    for label, auth in records:
-        for name, answers, want_code, want_text in CASES:
+    for label, auth0 in records:
+        for case in CASES:
+            name, answers, want_code, want, want_text = case[:5]
+            auth = case[5](auth0) if len(case) > 5 else auth0
             total += 1
             code, out = run(auth, answers(auth))
-            if callable(want_text):
-                want_text = want_text(auth)
-            no_pass = want_text.endswith("10 unverified")          # nothing readable: not a single PASS line
-            if code == want_code and want_text in out and not (no_pass and "\nPASS " in "\n" + out):
+            got = results(out)
+            contradictory = {k: v for k, v in got.items() if len(set(v)) != 1}
+            wrong = {k: got.get(k) for k, m in want.items() if set(got.get(k, [])) != {m}}
+            missing = [k for k in ALL_READABLE if k not in got]          # every check must report (Sourcery)
+            if code == want_code and not wrong and not contradictory and not missing and want_text in out:
                 passed += 1
                 print(f"PASS  [{label}] {name}")
             else:
-                print(f"FAIL  [{label}] {name}: exit {code} (want {want_code}); "
-                      f"'{want_text}' {'found' if want_text in out else 'missing'}")
+                print(f"FAIL  [{label}] {name}: exit {code} (want {want_code}); wrong {wrong}; contradictory "
+                      f"{contradictory}; missing {missing}; '{want_text}' {'found' if want_text in out else 'missing'}")
                 print("      " + out.replace("\n", "\n      "))
     print(f"{passed}/{total} settings self-tests passed ({len(CASES)} cases x {len(records)} authority records)")
     return 0 if passed == total else 1
