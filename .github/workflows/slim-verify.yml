@@ -1,9 +1,9 @@
 name: slim-zero-verify
 on:
   push:
-    paths: ["layer1/**", "kit/**", "core/**", ".github/workflows/slim-verify.yml"]
+    paths: ["layer1/**", "kit/**", "core/**", "deploy/**", "ENVELOPE_POLICY.json", "cutover/**", ".github/workflows/slim-verify.yml"]
   pull_request:
-    paths: ["layer1/**", "kit/**", "core/**", ".github/workflows/slim-verify.yml"]
+    paths: ["layer1/**", "kit/**", "core/**", "deploy/**", "ENVELOPE_POLICY.json", "cutover/**", ".github/workflows/slim-verify.yml"]
   workflow_dispatch:
 jobs:
   verify:

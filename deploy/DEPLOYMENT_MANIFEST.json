@@ -1,0 +1,38 @@
+{
+  "schema": "ZERVAN-DEPLOYMENT-MANIFEST-v1",
+  "ruling": "Human Gate, 2026-12-23: four-class deployment boundary (portability review, rulings 1-4)",
+  "classes": {
+    "deployment_evidence": "Authorization and cryptographic evidence of one deployment (its cutover ceremony, its provisioned build). An independent deployment produces its own; it never copies these.",
+    "deployment_configuration": "Values that belong to one deployment (authority record, active envelope state, approved K3 fingerprint, hydration transport). An independent deployment sets its own.",
+    "originating_provenance": "Immutable record of the originating deployment and its development (frozen core, manifests, the Central-to-Zero migration). Kept byte-exact; never edited to change names; never this deployment's authority unless it is the originating deployment.",
+    "universal_product": "The product itself: the same in every deployment."
+  },
+  "rules": [
+    {"class": "deployment_evidence", "pattern": "cutover/**"},
+    {"class": "deployment_evidence", "pattern": "candidates/pqc-r8-cutover/**"},
+    {"class": "deployment_configuration", "pattern": "deploy/AUTHORITY.json"},
+    {"class": "deployment_configuration", "pattern": "ENVELOPE_POLICY.json"},
+    {"class": "deployment_configuration", "pattern": "kit/cutover/APPROVED_FINGERPRINT.txt"},
+    {"class": "deployment_configuration", "pattern": "layer1/Accelerator/hydration_profile.full.json"},
+    {"class": "originating_provenance", "pattern": "core/**"},
+    {"class": "originating_provenance", "pattern": "manifests/**"},
+    {"class": "originating_provenance", "pattern": "kit/migration/**"},
+    {"class": "originating_provenance", "pattern": "kit/CORE_R8_PIN.txt"},
+    {"class": "originating_provenance", "pattern": "kit/PINNED_EVIDENCE_RECORD.json"},
+    {"class": "originating_provenance", "pattern": "kit/historical_pins/**"},
+    {"class": "universal_product", "pattern": "layer1/**"},
+    {"class": "universal_product", "pattern": "kit/**"},
+    {"class": "universal_product", "pattern": "candidates/pqc-r8/**"},
+    {"class": "universal_product", "pattern": "candidates/genesis-transport-r3/**"},
+    {"class": "universal_product", "pattern": "candidates/README.md"},
+    {"class": "universal_product", "pattern": "docs/**"},
+    {"class": "universal_product", "pattern": "deploy/DEPLOYMENT_MANIFEST.json"},
+    {"class": "universal_product", "pattern": ".github/**"},
+    {"class": "universal_product", "pattern": ".devcontainer/**"},
+    {"class": "universal_product", "pattern": ".gitignore"},
+    {"class": "universal_product", "pattern": "README.md"},
+    {"class": "universal_product", "pattern": "VERSION"},
+    {"class": "universal_product", "pattern": "requirements.txt"}
+  ],
+  "rule_order": "First matching rule decides a file's class. Every tracked file must match a rule, and every rule must match at least one file."
+}

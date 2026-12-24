@@ -285,6 +285,28 @@ def main() -> int:
             fail(f"R8 archive extract check exit {cp.returncode}")
         ok("R8 archive extract check", z)
 
+    # Portability rulings (Human Gate, 2026-12-23): deployment boundary and this deployment's authority record.
+    cp = run([sys.executable, "-I", "-B", str(KIT / "deploy" / "test_deployment.py")], REPO, timeout=600)
+    tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+    if cp.returncode != 0:
+        print("\n".join(tail[-25:]))
+        fail(f"deployment validator self-test exit {cp.returncode}")
+    ok("deployment validator self-test", tail[-1] if tail else "exit 0")
+    cp = run([sys.executable, "-I", "-B", str(KIT / "deploy" / "test_settings.py")], REPO, timeout=300)
+    tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+    if cp.returncode != 0:
+        print("\n".join(tail[-25:]))
+        fail(f"repository settings checker self-test exit {cp.returncode}")
+    ok("repository settings checker self-test (offline)", tail[-1] if tail else "exit 0")
+    cp = run([sys.executable, "-I", "-B", str(KIT / "deploy" / "validate_deployment.py"), str(REPO)], REPO, timeout=300)
+    tail = [l.rstrip() for l in cp.stdout.splitlines() if l.strip()]
+    if cp.returncode != 0:
+        print("\n".join(tail))
+        fail(f"deployment boundary and authority exit {cp.returncode}")
+    for l in tail[:-1]:
+        print("      " + l)
+    ok("deployment boundary and authority", tail[-1] if tail else "exit 0")
+
     if snapshot() != before:
         fail("repository files changed during the run")
     ok("repository unchanged after run")

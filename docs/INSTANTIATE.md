@@ -1,6 +1,11 @@
 # Using and instantiating Zervan-Zero (v52.0.0)
 
-Genesis vTemporal.51.1.0 · Rev-B · GPU Functional Baseline · Human Gate: AJ (sole authority)
+Genesis vTemporal.51.1.0 · Rev-B · GPU Functional Baseline · Human Gate: the deployment's own (originating deployment: AJ, sole authority)
+
+This guide is written for the originating deployment, `hourxiii-cloud/Zervan-Zero`, and its commands use that repository as the
+worked example. In your own deployment, put your repository where `<owner>/<repo>` appears; your deployment's authority is its
+`deploy/AUTHORITY.json`, not the originating deployment's (see `kit/deploy/README.md`). An independent deployment starts from a
+fresh-history export of the product, never from a fork of the originating repository (Human Gate ruling, 2026-12-23).
 
 This guide takes a reader from nothing to a verified, instantiated Zervan-Zero, then shows how to use the parts that
 run. Every command here was run on `main` after the v52.0.0 cutover. Scope is virtual/model: nothing here qualifies
@@ -26,7 +31,7 @@ confers no authority; only the Human Gate does.
 ## 1. Get a working environment
 
 ### Option A: GitHub Codespace (works from an iPad)
-1. On github.com open `hourxiii-cloud/Zervan-Zero` → green **Code** button → **Codespaces** → **Create codespace on
+1. On github.com open your deployment's repository, `<owner>/<repo>` (originating deployment: `hourxiii-cloud/Zervan-Zero`) → green **Code** button → **Codespaces** → **Create codespace on
    main**. The devcontainer gives Python 3.13, Rust 1.97.0, the GitHub CLI and the lockable-memory limit the PQC vault
    needs.
 2. In the Codespace terminal, make a virtual environment and use it for everything that follows:
@@ -47,7 +52,7 @@ arena and its own stack and refuses to start if it cannot. The devcontainer sets
 and raise it if lower (needs privileges, e.g. `/etc/security/limits.conf` or the container's `--ulimit memlock`).
 Then:
 ```
-git clone https://github.com/hourxiii-cloud/Zervan-Zero.git && cd Zervan-Zero
+git clone https://github.com/<owner>/<repo>.git && cd <repo>    # originating deployment: hourxiii-cloud/Zervan-Zero
 python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt jsonschema==4.26.0 && source .venv/bin/activate
 ```
 Always a full clone: complete qualification needs it (step 1 checks it). Git history is what the envelope module
