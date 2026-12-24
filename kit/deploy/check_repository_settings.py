@@ -14,6 +14,11 @@ repository and branch named in deploy/AUTHORITY.json, and compares them with wha
   5. release immutability is enabled (the envelope transition log is anchored in immutable releases);
   6. GitHub Actions permissions and the pull_request_target allowance for .github/workflows/migration-gate-trusted.yml
      (needed since GitHub blocks pull_request_target by default in public repositories).
+  7. only the principal account in authority_basis.principal (compared by its immutable account id) holds write,
+     maintain or admin access, so no other account can make a merge;
+  8. the most recent merged pull requests into the protected branch were merged by the principal: the approval
+     evidence. GitHub cannot show whether a merge was made by the Human Gate in person or by an agent holding the
+     principal's credentials; that is reported UNVERIFIED every run.
 Anything that cannot be read (no token, no permission, an endpoint not exposed) is UNVERIFIED, never PASS.
 Check 6's pull_request_target allowance has no API endpoint known to this script: it is always reported UNVERIFIED,
 with where to look in the GitHub settings.
@@ -76,15 +81,25 @@ def main(argv):
     else:
         put("PASS", 1, f"{slug}@{branch} is protected")
         rsc = p.get("required_status_checks") or {}
-        bound = {c.get("context"): c.get("app_id") for c in rsc.get("checks") or []}
         missing = [c for c in required if c not in (rsc.get("contexts") or [])]
-        unbound = [c for c in required if c in bound and bound[c] != ACTIONS_APP_ID]
         if missing:
             put("FAIL", 2, f"required checks missing from branch protection: {missing}")
-        elif unbound:
-            put("FAIL", 2, f"required checks not bound to the GitHub Actions app ({ACTIONS_APP_ID}): {unbound}")
+        elif not isinstance(rsc.get("checks"), list):
+            put("UNVERIFIED", 2, f"required checks {required} present, but the API gave no per-check app binding")
         else:
-            put("PASS", 2, f"required checks {required} present, each bound to the GitHub Actions app")
+            entries = {}
+            for c in rsc["checks"]:
+                if isinstance(c, dict):
+                    entries.setdefault(c.get("context"), []).append(c.get("app_id"))
+            # Positive evidence for every required check (Seat B B-PR08-03): exactly one entry, bound to Actions.
+            bad = [f"{c}: {('no binding entry' if c not in entries else f'bound to {entries[c]}')}" for c in required
+                   if entries.get(c) != [ACTIONS_APP_ID]]
+            if bad:
+                put("FAIL", 2, f"required checks without positive binding to the GitHub Actions app ({ACTIONS_APP_ID}): "
+                               + "; ".join(bad))
+            else:
+                put("PASS", 2, f"required checks {required} present; each has one binding entry, to the GitHub "
+                               f"Actions app ({ACTIONS_APP_ID})")
         put("PASS" if rsc.get("strict") is True else "FAIL", 3,
             "branches must be up to date before merging" + ("" if rsc.get("strict") is True else ": strict is off"))
         bad = []
@@ -115,6 +130,49 @@ def main(argv):
     put("UNVERIFIED", 6, "pull_request_target allowance for .github/workflows/migration-gate-trusted.yml: no API "
                          "endpoint known to this script. Check Settings → Actions → General (policy for "
                          "pull_request_target) by hand; a PR's trusted-gate run failing at startup is the symptom")
+
+    principal = basis.get("principal") or {}
+    pid, plogin = principal.get("account_id"), principal.get("login")
+    if type(pid) is not int:
+        put("FAIL", 7, "deploy/AUTHORITY.json names no principal account_id")
+        put("FAIL", 8, "deploy/AUTHORITY.json names no principal account_id")
+    else:
+        code, col = get(f"/repos/{slug}/collaborators?affiliation=all&per_page=100", token)
+        if code == 200 and isinstance(col, list):
+            writers = [c for c in col if isinstance(c, dict) and any((c.get("permissions") or {}).get(k)
+                                                                    for k in ("admin", "maintain", "push"))]
+            others = [f"{c.get('login')} ({c.get('id')})" for c in writers if c.get("id") != pid]
+            if others:
+                put("FAIL", 7, f"accounts other than the principal can merge: {others[:5]}")
+            elif not any(c.get("id") == pid for c in writers):
+                put("FAIL", 7, f"the principal {plogin} ({pid}) does not hold write access")
+            else:
+                put("PASS", 7, f"only the principal {plogin} ({pid}) holds write, maintain or admin access")
+        else:
+            unreadable(7, "collaborators and their permissions", code, col)
+        code, prs = get(f"/repos/{slug}/pulls?state=closed&base={branch}&sort=updated&direction=desc&per_page=20", token)
+        if code == 200 and isinstance(prs, list):
+            merged = [x.get("number") for x in prs if isinstance(x, dict) and x.get("merged_at")][:10]
+            wrong, unread = [], []
+            for n_ in merged:
+                c2, pr = get(f"/repos/{slug}/pulls/{n_}", token)
+                mb = (pr or {}).get("merged_by") if c2 == 200 and isinstance(pr, dict) else None
+                if not isinstance(mb, dict):
+                    unread.append(n_)
+                elif mb.get("id") != pid:
+                    wrong.append(f"#{n_} by {mb.get('login')} ({mb.get('id')})")
+            if wrong:
+                put("FAIL", 8, f"merges into {branch} not made by the principal: {wrong}")
+            elif unread or not merged:
+                put("UNVERIFIED", 8, f"merger of recent PRs not readable: {unread or 'no merged PRs found'}")
+            else:
+                put("PASS", 8, f"the last {len(merged)} merged PRs into {branch} were merged by the principal "
+                               f"{plogin} ({pid}): #{', #'.join(str(x) for x in merged)}")
+        else:
+            unreadable(8, "recent merges", code, prs)
+    put("UNVERIFIED", 8, "whether a merge was made by the Human Gate in person or by an agent holding the principal's "
+                         "credentials is not visible to GitHub; separating the two needs a distinct automation account "
+                         "without merge rights (a Human Gate decision)")
 
     for state, n, msg in res:
         print(f"{state:<11} {n}  {msg}")

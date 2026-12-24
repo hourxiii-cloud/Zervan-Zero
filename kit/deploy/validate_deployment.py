@@ -18,15 +18,23 @@ Checks:
      in a deployment class.
   A  deploy/AUTHORITY.json: schema; the display name is a label only; repository, branch and required checks well formed.
   B  repository binding: in CI ($GITHUB_REPOSITORY set) the record's repository must equal it; otherwise UNVERIFIED.
-  S  lifecycle state, from ENVELOPE_POLICY.json:
-       provisioned    PQC-R8 active: the fingerprint file holds 96 hex characters and cutover/ evidence is present;
-       unprovisioned  the P-256 baseline bytes: no fingerprint, no cutover/ evidence. Reported as UNPROVISIONED: this
-                      authorizes nothing for production, classical cryptography included;
-       anything else  FAIL.
+  S  lifecycle state, from the established envelope policy itself (layer1/envelope/envelope_policy.py load(), which
+     verifies the signed records offline; structural presence of evidence is never taken as activation):
+       baseline      -> UNPROVISIONED: no K3 fingerprint may be carried. Authorizes nothing for production use,
+                        classical cryptography included;
+       activated     -> PROVISIONED: the fingerprint file must hold 96 hex characters;
+       rolled_back   -> ROLLED BACK (signed G5 rollback; P-256 active); the provisioning record must remain;
+       aborted       -> ABORTED (signed G5 abort); the provisioning record must remain;
+       indeterminate -> UNVERIFIED (history cannot be established offline; every envelope operation is refused);
+       no ML-DSA-65 library in the running environment (SLIM's CI job installs none) -> UNVERIFIED: an environment
+                        limit, not a verdict on the tree;
+       any other refusal -> FAIL.
+     Live provenance of the anchor releases stays with the envelope-state check.
   P  originating provenance: the frozen core register is present; if this is the originating deployment, its Human
      Gate label equals the core register's; if not, the core register is reported as provenance only.
 Exit 0 when no check FAILs (UNVERIFIED lines are not failures, and are listed), 1 on any FAIL, 2 if it could not run.
 """
+import importlib.util
 import json
 import os
 import re
@@ -40,7 +48,6 @@ SENTINELS = {                        # files of one deployment: they may never b
 }
 SENTINEL_PREFIXES = {"cutover/": "deployment_evidence", "candidates/pqc-r8-cutover/": "deployment_evidence"}
 CLASSES = ("universal_product", "originating_provenance", "deployment_configuration", "deployment_evidence")
-BASELINE = b'{"active":"P-256","disabled":[],"policy":"ZERVAN-ENVELOPE-POLICY-v1"}\n'
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
 
@@ -157,14 +164,18 @@ def check_authority(repo, r):
             or not isinstance(basis.get("protected_branch"), str) or not basis["protected_branch"] \
             or not isinstance(basis.get("required_checks"), list) or not basis["required_checks"] \
             or not all(isinstance(c, str) and c for c in basis["required_checks"]) \
-            or not isinstance((basis.get("cryptographic_root") or {}).get("fingerprint_file"), str):
-        problems.append("authority_basis needs repository owner/name, protected_branch, required_checks and "
-                        "cryptographic_root.fingerprint_file")
+            or not isinstance((basis.get("cryptographic_root") or {}).get("fingerprint_file"), str) \
+            or not isinstance(basis.get("principal"), dict) or basis["principal"].get("platform") != "github" \
+            or not isinstance(basis["principal"].get("login"), str) or not basis["principal"]["login"] \
+            or type(basis["principal"].get("account_id")) is not int or basis["principal"]["account_id"] <= 0:
+        problems.append("authority_basis needs repository owner/name, protected_branch, required_checks, "
+                        "cryptographic_root.fingerprint_file and a github principal with login and numeric account_id")
     if problems:
         r.fail("A", "authority record: " + "; ".join(problems))
         return None
     r.ok("A", f"authority record: deployment {a['deployment_id']}, Human Gate label '{hg['display_name']}' (label only), "
-              f"{len(seats)} seat(s), {basis['repository']}@{basis['protected_branch']}, "
+              f"{len(seats)} seat(s), {basis['repository']}@{basis['protected_branch']}, principal "
+              f"{basis['principal']['login']} (id {basis['principal']['account_id']}), "
               f"required checks {', '.join(basis['required_checks'])}")
     return a
 
@@ -181,41 +192,55 @@ def check_binding(a, r):
                "not by this offline check")
 
 
-def check_state(repo, a, r):
+def load_policy(repo):
+    """The established envelope policy's own verdict for this tree: (state dict, None) or (None, refusal text)."""
+    path = os.path.join(repo, "layer1", "envelope", "envelope_policy.py")
+    if not os.path.isfile(path):
+        return None, "layer1/envelope/envelope_policy.py missing"
+    spec = importlib.util.spec_from_file_location("zervan_envelope_policy_for_deploy_check", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True
     try:
-        raw = open(os.path.join(repo, "ENVELOPE_POLICY.json"), "rb").read()
-    except OSError as e:
-        r.fail("S", f"ENVELOPE_POLICY.json unreadable: {e}")
-        return
+        spec.loader.exec_module(mod)
+        return mod.load(repo), None
+    except Exception as e:  # PolicyError or anything else: a refusal, never a pass
+        return None, f"{type(e).__name__}: {e}"
+
+
+def classify_state(pol, refusal, fp, fp_rel):
+    """Pure mapping from the envelope policy's verdict to (outcome, message); outcome is STATE, UNVERIFIED or FAIL."""
+    if pol is None:
+        if refusal and "indeterminate" in refusal:
+            return "UNVERIFIED", f"lifecycle state cannot be established offline ({refusal[:160]})"
+        if refusal and "cryptography package with ML-DSA-65 is required" in refusal:
+            return "UNVERIFIED", ("this environment has no ML-DSA-65 library, so the signed lifecycle records cannot be "
+                                  "verified here; the envelope-state check verifies them with requirements.txt installed")
+        return "FAIL", f"the envelope policy refuses this tree: {(refusal or 'no verdict')[:200]}"
+    st, has_fp = pol.get("state"), bool(re.fullmatch(r"[0-9a-f]{96}", fp))
+    if st == "baseline":
+        if fp:
+            return "FAIL", (f"unprovisioned (verified baseline) but {fp_rel} carries a K3 fingerprint: another "
+                            "deployment's provisioning must not be carried")
+        return "STATE", ("UNPROVISIONED: verified P-256 baseline, no K3 fingerprint, no cutover evidence. This authorizes "
+                         "nothing for production use, classical cryptography included.")
+    if st in ("activated", "rolled_back", "aborted"):
+        if not has_fp:
+            return "FAIL", f"{st} (verified) but {fp_rel} does not hold the 96-hex K3 fingerprint"
+        label = {"activated": "PROVISIONED: verified PQC-R8 activation",
+                 "rolled_back": "ROLLED BACK: verified G5 rollback, P-256 active; the provisioning record remains",
+                 "aborted": "ABORTED: verified G5 abort, P-256 active; the provisioning record remains"}[st]
+        return "STATE", (f"{label} (anchor release {pol.get('anchor_release')}); K3 fingerprint {fp[:16]}… ({fp_rel}). "
+                         "Verified offline by the envelope policy; live anchor provenance is the envelope-state check.")
+    return "FAIL", f"the envelope policy returned an unknown state {st!r}"
+
+
+def check_state(repo, a, r):
     fp_rel = a["authority_basis"]["cryptographic_root"]["fingerprint_file"]
     fp_path = os.path.join(repo, fp_rel)
     fp = open(fp_path, encoding="utf-8").read().strip().lower() if os.path.isfile(fp_path) else ""
-    evidence = os.path.isdir(os.path.join(repo, "cutover"))
-    if raw == BASELINE:
-        if fp or evidence:
-            r.fail("S", "unprovisioned (P-256 baseline) but a K3 fingerprint or cutover/ evidence is present: "
-                        "provisioning files of another deployment must not be carried")
-        else:
-            r.note("S", "UNPROVISIONED: P-256 baseline, no K3 fingerprint, no cutover evidence. This authorizes "
-                        "nothing for production use, classical cryptography included.")
-        return
-    try:
-        p = json.loads(raw)
-    except ValueError:
-        p = None
-    if isinstance(p, dict) and p.get("active") == "PQC-R8":
-        bad = []
-        if not re.fullmatch(r"[0-9a-f]{96}", fp):
-            bad.append(f"{fp_rel} must hold the 96-hex K3 fingerprint")
-        if not evidence:
-            bad.append("cutover/ evidence missing")
-        if bad:
-            r.fail("S", "provisioned (PQC-R8 active) but " + "; ".join(bad))
-        else:
-            r.note("S", f"PROVISIONED: PQC-R8 active; K3 fingerprint {fp[:16]}… ({fp_rel}); cutover evidence present. "
-                        "Its live verification is the envelope-state and pqc-cutover checks.")
-        return
-    r.fail("S", "ENVELOPE_POLICY.json is neither the unprovisioned baseline nor a PQC-R8 activation")
+    pol, refusal = load_policy(repo)
+    outcome, msg = classify_state(pol, refusal, fp, fp_rel)
+    {"STATE": r.note, "UNVERIFIED": r.unv, "FAIL": r.fail}[outcome]("S", msg)
 
 
 def check_provenance(repo, a, r):

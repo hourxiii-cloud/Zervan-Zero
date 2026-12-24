@@ -12,9 +12,9 @@ Human Gate rulings, 2026-12-23 (portability review):
 | File | What it is |
 |---|---|
 | `../../deploy/DEPLOYMENT_MANIFEST.json` | The four classes and the rules that put every tracked file in one of them (first matching rule wins) |
-| `../../deploy/AUTHORITY.json` | This deployment's authority record: the role model, the Human Gate's display label (a label only), and the mechanisms that carry authority (protected-branch merges with named required checks; the K3 fingerprint once provisioned) |
+| `../../deploy/AUTHORITY.json` | This deployment's authority record: the role model, the Human Gate's display label (a label only), and the mechanisms that carry authority. These are merges into the protected branch, with named required checks, by the **principal** account (compared by its immutable account id), and the K3 fingerprint once provisioned |
 | `validate_deployment.py` | Offline check of both files and of the lifecycle state. Run by SLIM. Anything it cannot check offline is UNVERIFIED, never PASS |
-| `check_repository_settings.py` | Live, read-only check of the GitHub settings the authority depends on (branch protection, required checks bound to GitHub Actions, strict, admins included, release immutability, Actions permissions). Needs a token that can read the settings. Not run by CI |
+| `check_repository_settings.py` | Live, read-only check of the GitHub settings the authority depends on. It covers branch protection; positive evidence that each required check is bound to GitHub Actions; strict; admins included; release immutability; and Actions permissions. It also checks that **only the principal can merge**, and that recent merges were made by the principal (the approval evidence). Needs a token that can read the settings. Not run by CI |
 | `test_deployment.py`, `test_settings.py` | Self-tests: each breaks one thing and requires the check to catch it. Run by SLIM |
 
 The four classes:
@@ -26,12 +26,13 @@ The four classes:
 | `deployment_configuration` | sets its own (`deploy/AUTHORITY.json`, `ENVELOPE_POLICY.json`, `kit/cutover/APPROVED_FINGERPRINT.txt`, the hydration profile) |
 | `deployment_evidence` | produces its own (its cutover ceremony in `cutover/`, its provisioned build `candidates/pqc-r8-cutover/`); never copies another's |
 
-Lifecycle states reported by `validate_deployment.py`:
-- **PROVISIONED**: PQC-R8 active, a K3 fingerprint and cutover evidence present. The live proof is the
-  `envelope-state` and `pqc-cutover` checks.
-- **UNPROVISIONED**: the P-256 baseline, no fingerprint, no evidence. This authorizes nothing for production use,
-  classical cryptography included. A provisioned deployment's fingerprint or evidence carried into an unprovisioned
-  one is a FAIL.
+Lifecycle states reported by `validate_deployment.py` come from the established envelope policy's own verified `load()`. Structural presence of evidence is never taken as activation:
+- **UNPROVISIONED**: a verified P-256 baseline, with no fingerprint and no evidence. This authorizes nothing for production use, classical cryptography included. A fingerprint or evidence carried in from another deployment is a FAIL.
+- **PROVISIONED**: a verified PQC-R8 activation, with the K3 fingerprint present.
+- **ROLLED BACK** / **ABORTED**: a verified G5 rollback or abort. The provisioning record remains.
+- **UNVERIFIED**: the state can't be established in this environment. Either the Git history is indeterminate, or no ML-DSA-65 library is installed (SLIM's CI job installs none). The `envelope-state` check verifies the signed states live.
+
+Limit (B-PR08-02): GitHub records which account merged, not whether the Human Gate made the merge in person or an agent holding that account's credentials made it. Separating the two needs a distinct automation account without merge rights. That is a Human Gate decision.
 
 ```
 python3 -I -B kit/deploy/validate_deployment.py

@@ -5,8 +5,14 @@
   "roles": {
     "human_gate": "Sole authority of this deployment: approvals, rulings, freezes, promotion and merges. A role, independent of its occupant.",
     "seats": [
-      {"id": "Seat B", "role": "Independent review and validation. A seat confers no authority."},
-      {"id": "Seat C", "role": "Build and verification. A seat confers no authority."}
+      {
+        "id": "Seat B",
+        "role": "Independent review and validation. A seat confers no authority."
+      },
+      {
+        "id": "Seat C",
+        "role": "Build and verification. A seat confers no authority."
+      }
     ]
   },
   "human_gate": {
@@ -17,11 +23,20 @@
   "authority_basis": {
     "repository": "hourxiii-cloud/Zervan-Zero",
     "protected_branch": "main",
-    "required_checks": ["trusted-gate", "verify"],
-    "approval_mechanism": "A merge into the protected branch by an account holding merge rights, with every required check green and branch protection enforced for administrators. Checked by kit/deploy/check_repository_settings.py.",
+    "required_checks": [
+      "trusted-gate",
+      "verify"
+    ],
+    "approval_mechanism": "A merge into the protected branch, made by the principal account, with every required check green and branch protection enforced for administrators. check_repository_settings.py verifies the protection, that no other account can merge, and that recent merges were made by the principal. Limit: GitHub cannot show whether the principal's own hand or an agent holding the principal's credentials made a merge.",
     "cryptographic_root": {
       "kind": "PQC-R8 master gate key (K3) fingerprint, set only in a provisioned deployment",
       "fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"
+    },
+    "principal": {
+      "platform": "github",
+      "login": "hourxiii-cloud",
+      "account_id": 238739298,
+      "note": "The account whose merges into the protected branch are this deployment's Human Gate approvals. The immutable account_id, not the login, is what check_repository_settings.py compares. Only this account may hold write, maintain or admin access."
     }
   },
   "originating_provenance": {
