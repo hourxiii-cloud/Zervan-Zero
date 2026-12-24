@@ -1899,6 +1899,11 @@
   "test_submask_candidate.SubmaskCandidateTests.test_all_65536_raw_states",
   "test_submask_candidate.SubmaskCandidateTests.test_eight_exposed_bits_discriminate_old_projection_collision",
   "test_submask_candidate.SubmaskCandidateTests.test_invalid_mask_and_missing_source_rejected",
-  "test_submask_candidate.SubmaskCandidateTests.test_removed_bits_can_collide_in_new_projection"
+  "test_submask_candidate.SubmaskCandidateTests.test_removed_bits_can_collide_in_new_projection",
+  "test_submask_candidate.SubmaskCandidateTests.test_constructor_takes_immutable_snapshot_of_supplied_fields",
+  "test_submask_candidate.SubmaskCandidateTests.test_detached_edit_and_sealed_handoff",
+  "test_submask_candidate.SubmaskCandidateTests.test_duplicate_or_malformed_envelope_rejected",
+  "test_submask_candidate.SubmaskCandidateTests.test_invalid_record_cannot_be_sealed",
+  "test_submask_candidate.SubmaskCandidateTests.test_return_record_and_nested_positions_are_immutable"
  ]
 }

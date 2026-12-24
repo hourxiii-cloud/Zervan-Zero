@@ -63,7 +63,7 @@ Run these from the repository root, in order. Each prints a PASS/FAIL line per c
 | # | Command | What it proves | Expected end |
 |---|---|---|---|
 | 1 | `git log --oneline -1 && git rev-parse --is-shallow-repository` | which commit you are instantiating; full history | the commit, then `false` |
-| 2 | `python3 -I -B kit/verify_slim.py` | every file under `layer1/` and `kit/` matches `kit/SLIM_SHA256SUMS.txt`, nothing unlisted; both frozen candidates intact; Layer 1 gates, `make check`, release authority, observers, the qualified regression list (1,873 + 25 tests); the core matches its R8 pin; the repository is unchanged afterwards | `SLIM ZERO: PASS` |
+| 2 | `python3 -I -B kit/verify_slim.py` | every file under `layer1/` and `kit/` matches `kit/SLIM_SHA256SUMS.txt`, nothing unlisted; both frozen candidates intact; Layer 1 gates, `make check`, release authority, observers, the qualified regression list (1,878 + 25 tests); the core matches its R8 pin; the repository is unchanged afterwards | `SLIM ZERO: PASS` |
 | 3 | `python3 -I -B kit/cutover/verify_envelope_state.py` | the committed envelope state verifies offline, and matches the immutable anchor release on GitHub (network) | `ENVELOPE STATE (...): PASS` |
 | 4 | `python3 -I -B kit/cutover/check_cutover_build.py` | the cutover build is frozen PQC R8 plus only the approved fingerprint pin | `CUTOVER BUILD CHECK: PASS` |
 | 5 | `python3 -I -B kit/cutover/run_cutover_qualification.py /tmp/zq-$(date +%s)` | rebuilds the PQC vault, re-runs the full PQC qualification on the cutover build, the 20 envelope tests and 23 mutants | `PQC CUTOVER CANDIDATE: PASS` |

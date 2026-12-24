@@ -34,12 +34,12 @@ for repeat in range(5):
     for samples, function in pair:
         samples.extend(measure(function, repeats=1))
 result = {
-    "workload": "65,536 raw values; 16-bit synthetic layout; complete return dict built each call; process CPU time",
+    "workload": "65,536 raw values; 16-bit synthetic layout; complete immutable return built each call; handoff serialization excluded; process CPU time",
     "reference_seconds": old,
     "compiled_seconds": new,
     "median_reference_seconds": statistics.median(old),
     "median_compiled_seconds": statistics.median(new),
     "median_speedup": statistics.median(old) / statistics.median(new),
-    "scope_limit": "Local microbenchmark only; not end-to-end or production performance evidence.",
+    "scope_limit": "Local microbenchmark only; handoff serialization excluded; not end-to-end or production performance evidence.",
 }
 print(json.dumps(result, sort_keys=True, indent=2))
