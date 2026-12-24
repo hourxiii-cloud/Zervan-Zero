@@ -8,9 +8,11 @@ option A: the break-tests Seat B ran by hand now run on GitHub). It needs ML-DSA
 deployment self-test runs with --require-lifecycle.
 
 Order, and what fails the run (exit 1):
-  1. The list must keep at least MIN_BREAKS entries per target, and, with --base-mutations (the list on the base the
-     change is judged against), every base entry must still be present by name: a change cannot shrink the list
-     that judges it without also editing this file or the workflow, which shows in its diff (Human Gate decision
+  1. The list must keep at least MIN_BREAKS entries per target. With --base-mutations (the list on the base the change
+     is judged against), every base entry must still be present by name and, while its text still matches its target
+     exactly once, with identical content: a break can be re-pointed only after the code it targeted changed, and
+     each re-pointing is printed for review (PR-09 review finding A1). A change cannot shrink or weaken the list that
+     judges it without also editing this file or the workflow, which shows in its diff (Human Gate decision
      2026-12-24; a governing pin in the trusted gate follows in the next rulings PR).
   2. Every break must match its target file exactly once: no match (the list went stale) or more than one match
      (ambiguous) fails before anything runs.
@@ -103,16 +105,28 @@ def main(argv):
 
     guard = [f"{k}: {len(ns[k])} breaks, fewer than the floor of {MIN_BREAKS[k]}" for k in ("V", "S")
              if len(ns[k]) < MIN_BREAKS[k]]
+    repointed = []
     if base is not None:
+        bodies = {k: open(os.path.join(repo, t), encoding="utf-8").read() for k, t, *_ in TARGETS}
         for k in ("V", "S"):
-            have = {n for n, _, _ in ns[k]}
-            guard += [f"{k} '{n}': in the base list but not in this one" for n, _, _ in base[k] if n not in have]
+            have = {n: (o, w) for n, o, w in ns[k]}
+            for n, o, w in base[k]:
+                if n not in have:
+                    guard.append(f"{k} '{n}': in the base list but not in this one")
+                elif have[n] != (o, w):
+                    if bodies[k].count(o) == 1:
+                        guard.append(f"{k} '{n}': content changed although its base text still matches the code")
+                    else:
+                        repointed.append(f"{k} '{n}'")
     if guard:
         print("\n".join("SHRUNK  " + g for g in guard))
         print(f"INVERSIONS: FAIL — the break list was cut ({len(guard)} problem(s)); nothing was run")
         return 1
     print(f"GUARD   list holds {len(ns['V'])} V and {len(ns['S'])} S breaks (floor {MIN_BREAKS['V']} and "
-          f"{MIN_BREAKS['S']}); " + ("every base entry present" if base is not None else "no base list given"))
+          f"{MIN_BREAKS['S']}); " + ("every base entry present, content unchanged unless stale"
+                                     if base is not None else "no base list given"))
+    for r in repointed:
+        print(f"REPOINT {r}: its base text no longer matches the code, so it was re-pointed (review this)")
 
     bad = []
     for key, target, _, _, _ in TARGETS:

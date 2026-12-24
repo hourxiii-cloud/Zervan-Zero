@@ -16,6 +16,12 @@
   F11 --mutations with no file -> exit 2, not a traceback
   F12 an unexpected or misspelt argument -> exit 2 (never silently ignored)
   F13 a break that makes the self-test hang past the timeout -> SURVIVED, FAIL
+  F14 a real 1+1 list -> PASS, exit 0, repository unchanged (a harness that always fails would pass F1-F13)
+  F15 a self-test that changes a tracked file's mode -> FAIL (repository changed)
+  F16 a self-test that leaves an untracked file in the repository -> FAIL (repository changed)
+  F17 a base break kept by name but with different content, while its base text still matches -> FAIL
+  F18 a base break whose text no longer matches the code, re-pointed under the same name -> PASS, printed REPOINT
+(F14-F18: PR-09 second review, findings A1, A2.)
 Cases that need a list below the floor or a doctored self-test run on a throwaway Git copy whose harness floor is
 set to 1 (F3, F7, F8 also doctor a self-test there). The repository is never written.
 (F1-F4: PR-09 acceptance tests; F5-F11: added after the PR-09 independent review.)
@@ -39,7 +45,7 @@ REAL_S = ns["S"][0]
 REAL_V = ns["V"][0]
 S_SURVIVOR = ("settings docstring only", '"""Check, live, the repository settings ', '"""Check, live, the repository settings  (mutated)')
 S_CRASH = ("import crash", "ACTIONS_APP_ID = 15368", "ACTIONS_APP_ID = 1 // 0")
-S_HANG = ("hang", "ACTIONS_APP_ID = 15368", "import time; time.sleep(60); ACTIONS_APP_ID = 15368")
+S_HANG = ("hang", "ACTIONS_APP_ID = 15368", "import time; time.sleep(300); ACTIONS_APP_ID = 15368")
 DOC = '"""Validate this deployment\'s boundary and authority record. Read only.'
 
 
@@ -62,6 +68,10 @@ def harness(repo, entries, work, base=None, extra=(), env=None):
 
 SETTINGS_FAILS = 'print("0/1 settings self-tests passed")\nraise SystemExit(1)\n'
 SETTINGS_SILENT = 'raise SystemExit(0)\n'
+SETTINGS_CHMOD = ('import os\nos.chmod(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "README.md"), '
+                  '0o777)\nprint("1/1 settings self-tests passed")\n')
+SETTINGS_PLANT = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "PLANT.txt"), "w").write("x")'
+                  '\nprint("1/1 settings self-tests passed")\n')
 SETTINGS_WRITES = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "README.md"), "a")'
                    '.write("x")\nprint("1/1 settings self-tests passed")\n')
 
@@ -118,7 +128,19 @@ CASES = [
      ONE, "plain", None, ("--mutatoins", "x.py"), 2, "unexpected arguments", "Traceback"),
     ("F13 a break that makes the self-test hang is a survivor (timeout), not a catch",
      {"V": [REAL_V], "S": [S_HANG]}, "plain", None, (), 1, "SURVIVED  kit/deploy/check_repository_settings.py: hang", None,
-     {"ZINV_TIMEOUT": "20"}),
+     {"ZINV_TIMEOUT": "60"}),
+    ("F14 a real 1+1 list passes on an unchanged repository",
+     ONE, "plain", None, (), 0, "repository unchanged", "SURVIVED"),
+    ("F15 a self-test that changes a tracked file's mode fails the run",
+     ONE, SETTINGS_CHMOD, None, (), 1, "the repository changed during the run", None),
+    ("F16 a self-test that leaves an untracked file fails the run",
+     ONE, SETTINGS_PLANT, None, (), 1, "the repository changed during the run", None),
+    ("F17 a base break kept by name with different content, still matching the code, fails before anything runs",
+     {"V": [(REAL_V[0], ns["V"][1][1], ns["V"][1][2])], "S": [REAL_S]}, "plain", ONE, (), 1,
+     "content changed although its base text still matches", "CONTROL"),
+    ("F18 a stale base break re-pointed under the same name is allowed and printed",
+     ONE, "plain", {"V": [(REAL_V[0], "text the validator no longer has", "x")], "S": [REAL_S]}, (), 0,
+     f"REPOINT V '{REAL_V[0]}'", "SURVIVED"),
 ]
 
 
@@ -134,7 +156,7 @@ def main():
         finally:
             shutil.rmtree(work, ignore_errors=True)
         ok = code == want_code and want in out and (refuse is None or refuse not in out) and \
-            (want_code == 2 or "INVERSIONS: FAIL" in out)
+            {0: "INVERSIONS: PASS" in out, 1: "INVERSIONS: FAIL" in out, 2: True}[want_code]
         passed += ok
         print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else f": exit {code}\n      " +
                                                      out.replace("\n", "\n      ")[:1500]))
