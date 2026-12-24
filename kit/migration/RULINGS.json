@@ -173,6 +173,12 @@
   "date": "2026-12-24",
   "text": "Human Gate ruling HG-2026-12-24-G2 (AJ, 2026-12-24; D2 option a): the inversion harness and its self-test (kit/deploy/inversions/run_inversions.py, test_harness.py) are governing files. The break list kit/deploy/inversions/mutations.py stays with the code it tests, but the trusted gate reads it as data (never executed) in every NORMAL PR and fails the PR if a break is dropped, if a break whose text still matches its target changes, or if a stale break is re-pointed without a Human Gate ruling that lists it under break_repoints (list, name, entry_sha256 of the new [old, new] entry)."
  },
+ "HG-2026-12-24-G3": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-24",
+  "text": "Human Gate ruling HG-2026-12-24-G3 (AJ, 2026-12-24; PR-10 independent qualification F5, N4, F6): requirements.txt is a governing file of the trusted gate (the CI jobs install it before the harness or any test runs, and a local-path requirement would run its own code), and every file under .github/actions/ is governing (a local action a workflow could call). The verify workflow (slim-verify.yml) is hardened with read-only token permissions and no persisted checkout credentials in PR-11, a RULING PR."
+ },
  "HG-2026-12-24-T1": {
   "approved_by": "Human Gate (AJ)",
   "covers": [],

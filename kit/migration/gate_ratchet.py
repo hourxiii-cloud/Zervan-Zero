@@ -20,7 +20,8 @@ Modes
 Governing files (PR-10, Human Gate rulings HG-2026-12-24-G1 and -G2): besides the kit/migration inputs and gate code,
 every file under .github/workflows/ (so no PR can add or alter a workflow, or fake a required check's name, except
 alone in a RULING PR) and the inversion harness and its self-test (kit/deploy/inversions/run_inversions.py,
-test_harness.py).
+test_harness.py); per HG-2026-12-24-G3 also requirements.txt (the CI jobs install it before running anything) and every
+file under .github/actions/ (local actions a workflow could call).
 Break list (HG-2026-12-24-G2): in NORMAL mode the candidate's kit/deploy/inversions/mutations.py is read as data (ast,
 never executed) and compared with the trusted tree's: no break may be dropped; a break whose text still matches its
 target exactly once may not change; a break whose text no longer matches (stale) may be re-pointed only when a
@@ -39,8 +40,9 @@ INPUTS = ("REQUIRED_CENTRAL_488bbf9.json", "EXCLUSIONS.json", "RULINGS.json")
 GOVERNING = tuple("kit/migration/" + n for n in INPUTS + ("GATE_BASELINE.json", "REGISTER_REPORT_488bbf9.json", "migration_gate.py", "gate_ratchet.py",
                                                          "register.py", "test_migration_gate.py")) + \
             (".github/workflows/migration-gate.yml", ".github/workflows/migration-gate-trusted.yml") + \
-            ("kit/deploy/inversions/run_inversions.py", "kit/deploy/inversions/test_harness.py")   # HG-2026-12-24-G2
-GOVERNING_PREFIXES = (".github/workflows/",)                                                     # HG-2026-12-24-G1
+            ("kit/deploy/inversions/run_inversions.py", "kit/deploy/inversions/test_harness.py") + \
+            ("requirements.txt",)                                                                 # HG-2026-12-24-G2, -G3
+GOVERNING_PREFIXES = (".github/workflows/", ".github/actions/")                                  # HG-2026-12-24-G1, -G3
 BREAKS = "kit/deploy/inversions/mutations.py"
 BREAK_TARGETS = {"V": "kit/deploy/validate_deployment.py", "S": "kit/deploy/check_repository_settings.py"}
 

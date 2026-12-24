@@ -833,6 +833,14 @@ for label, mut, want, needle in (
         ("G3 a symlinked folder under .github/workflows together with code is MIXED",
          seq(lambda c: os.symlink("../../layer1", os.path.join(c, ".github/workflows/linked")),
              write("layer1/z.py", "z = 1\n")), 1, "MODE: MIXED"),
+        ("G5 requirements.txt changed together with code is MIXED (HG-2026-12-24-G3)",
+         seq(write("requirements.txt", "./kit/zz_local\n"), write("layer1/z.py", "z = 1\n")), 1, "MODE: MIXED"),
+        ("G5 requirements.txt changed alone is a RULING PR", write("requirements.txt", "cryptography==99\n"), 0, "MODE: RULING"),
+        ("G6 a local action under .github/actions together with code is MIXED (HG-2026-12-24-G3)",
+         seq(write(".github/actions/x/action.yml", "runs: {using: node20}\n"), write("layer1/z.py", "z = 1\n")), 1,
+         "MODE: MIXED"),
+        ("G6 a local action under .github/actions alone is a RULING PR",
+         write(".github/actions/x/action.yml", "runs: {using: node20}\n"), 0, "MODE: RULING"),
         ("G3 a symlinked folder under .github/workflows alone is a RULING PR",
          lambda c: os.symlink("../../layer1", os.path.join(c, ".github/workflows/linked")), 0, "MODE: RULING")):
     c = _cand(_t, mut)
@@ -876,7 +884,9 @@ shutil.rmtree(c)
 check("PR-10 is_governing covers every workflow path and the two harness files",
       all(_RT10.is_governing(p) for p in (".github/workflows/a.yml", ".github/workflows/sub/b.yaml",
                                           "kit/deploy/inversions/run_inversions.py", "kit/deploy/inversions/test_harness.py"))
-      and not any(_RT10.is_governing(p) for p in (_ML, "kit/deploy/validate_deployment.py", ".github/CODEOWNERS")))
+      and _RT10.is_governing("requirements.txt") and _RT10.is_governing(".github/actions/a/action.yml")
+      and not any(_RT10.is_governing(p) for p in (_ML, "kit/deploy/validate_deployment.py", ".github/CODEOWNERS",
+                                                  "kit/requirements.txt", ".github/workflows-x/a.yml")))
 shutil.rmtree(_t)
 
 # re-point under a ruling on the trusted tree
