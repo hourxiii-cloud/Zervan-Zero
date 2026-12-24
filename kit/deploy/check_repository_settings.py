@@ -137,8 +137,16 @@ def main(argv):
         put("FAIL", 7, "deploy/AUTHORITY.json names no principal account_id")
         put("FAIL", 8, "deploy/AUTHORITY.json names no principal account_id")
     else:
-        code, col = get(f"/repos/{slug}/collaborators?affiliation=all&per_page=100", token)
-        if code == 200 and isinstance(col, list):
+        col, code, cbody, pages = [], 200, None, 0
+        while True:                                   # every page (Seat B: complete enumeration)
+            pages += 1
+            code, cbody = get(f"/repos/{slug}/collaborators?affiliation=all&per_page=100&page={pages}", token)
+            if code != 200 or not isinstance(cbody, list):
+                break
+            col += cbody
+            if len(cbody) < 100 or pages >= 50:
+                break
+        if code == 200 and isinstance(cbody, list) and pages < 50:
             writers = [c for c in col if isinstance(c, dict) and any((c.get("permissions") or {}).get(k)
                                                                     for k in ("admin", "maintain", "push"))]
             others = [f"{c.get('login')} ({c.get('id')})" for c in writers if c.get("id") != pid]
@@ -147,27 +155,40 @@ def main(argv):
             elif not any(c.get("id") == pid for c in writers):
                 put("FAIL", 7, f"the principal {plogin} ({pid}) does not hold write access")
             else:
-                put("PASS", 7, f"only the principal {plogin} ({pid}) holds write, maintain or admin access")
+                put("PASS", 7, f"only the principal {plogin} ({pid}) holds write, maintain or admin access "
+                               f"({len(col)} collaborator(s) over {pages} page(s), all read)")
+        elif code == 200:
+            put("UNVERIFIED", 7, "collaborator list longer than 50 pages: not completely enumerated")
         else:
-            unreadable(7, "collaborators and their permissions", code, col)
-        code, prs = get(f"/repos/{slug}/pulls?state=closed&base={branch}&sort=updated&direction=desc&per_page=20", token)
+            unreadable(7, "collaborators and their permissions", code, cbody)
+        code, prs = get(f"/repos/{slug}/pulls?state=closed&base={branch}&sort=updated&direction=desc&per_page=50", token)
         if code == 200 and isinstance(prs, list):
-            merged = [x.get("number") for x in prs if isinstance(x, dict) and x.get("merged_at")][:10]
+            fetched = [x for x in prs if isinstance(x, dict)]
+            merged = sorted((x for x in fetched if x.get("merged_at")), key=lambda x: x["merged_at"], reverse=True)[:10]
+            # Completeness (Seat B: merge-time ordering): a closed PR that was not fetched was updated no later than the
+            # oldest fetched one, and a merge updates a PR, so it was merged no later either. If the oldest fetched update
+            # is earlier than the 10th selected merge, no unfetched PR can be among the 10 most recent merges.
+            complete = len(fetched) < 50 or (merged and len(merged) == 10 and
+                                             min(x.get("updated_at") or "" for x in fetched) < merged[-1]["merged_at"])
             wrong, unread = [], []
-            for n_ in merged:
-                c2, pr = get(f"/repos/{slug}/pulls/{n_}", token)
+            for x in merged:
+                c2, pr = get(f"/repos/{slug}/pulls/{x.get('number')}", token)
                 mb = (pr or {}).get("merged_by") if c2 == 200 and isinstance(pr, dict) else None
                 if not isinstance(mb, dict):
-                    unread.append(n_)
+                    unread.append(x.get("number"))
                 elif mb.get("id") != pid:
-                    wrong.append(f"#{n_} by {mb.get('login')} ({mb.get('id')})")
+                    wrong.append(f"#{x.get('number')} by {mb.get('login')} ({mb.get('id')})")
+            nums = ", #".join(str(x.get("number")) for x in merged)
             if wrong:
                 put("FAIL", 8, f"merges into {branch} not made by the principal: {wrong}")
             elif unread or not merged:
                 put("UNVERIFIED", 8, f"merger of recent PRs not readable: {unread or 'no merged PRs found'}")
+            elif not complete:
+                put("UNVERIFIED", 8, f"#{nums} were merged by the principal, but that they are the {len(merged)} most "
+                                     "recent merges cannot be shown from the 50 most recently updated PRs")
             else:
-                put("PASS", 8, f"the last {len(merged)} merged PRs into {branch} were merged by the principal "
-                               f"{plogin} ({pid}): #{', #'.join(str(x) for x in merged)}")
+                put("PASS", 8, f"the {len(merged)} most recent merges into {branch} (by merge time, shown complete) were "
+                               f"made by the principal {plogin} ({pid}): #{nums}")
         else:
             unreadable(8, "recent merges", code, prs)
     put("UNVERIFIED", 8, "whether a merge was made by the Human Gate in person or by an agent holding the principal's "
