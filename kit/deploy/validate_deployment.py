@@ -63,7 +63,7 @@ SENTINELS = {                        # files of one deployment: they may never b
 SENTINEL_PREFIXES = {"cutover/": "deployment_evidence", "candidates/pqc-r8-cutover/": "deployment_evidence",
                      "core/": "originating_provenance"}             # the frozen core can never be reclassified (Sourcery)
 # The one file each authority reference may name (Sourcery #1): the cutover tooling reads the fingerprint from this
-# path (kit/cutover/check_cutover_build.py), and the frozen core register is pinned by core/CORE_R8_PIN.txt.
+# path (kit/cutover/check_cutover_build.py), and the frozen core register is pinned by kit/CORE_R8_PIN.txt.
 DESIGNATED = {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt",
               "originating_provenance.core_register": "core/ZERVAN_ZERO_RevB_Instantiation_Candidate_2026-12-01/ZERO_REGISTER.json"}
 CUTOVER_BUILD = "candidates/pqc-r8-cutover"                         # envelope_policy.PACKAGE

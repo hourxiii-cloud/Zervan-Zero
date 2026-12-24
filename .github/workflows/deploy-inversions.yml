@@ -1,0 +1,28 @@
+# Inversion (mutation) testing of kit/deploy on GitHub (Human Gate decision 2026-12-24, option A): the break-tests a
+# second seat used to run by hand. First the harness's own self-test (it must fail on a surviving, stale or ambiguous
+# break and on a failing control), then every break in kit/deploy/inversions/mutations.py against the self-tests.
+# ML-DSA-65 is installed (requirements.txt) because the deployment self-test runs with --require-lifecycle.
+# Read only. Runs on every push and pull request, and on demand.
+name: deploy-inversions
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inversions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 -m pip install --no-cache-dir -r requirements.txt
+      - name: Harness self-test (must fail on survivor, stale, ambiguous, failing control)
+        run: python3 -I -B kit/deploy/inversions/test_harness.py .
+      - name: Every kit/deploy break must be caught
+        run: python3 -I -B kit/deploy/inversions/run_inversions.py .
