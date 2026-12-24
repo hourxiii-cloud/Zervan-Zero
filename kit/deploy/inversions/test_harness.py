@@ -25,6 +25,13 @@
   F19 a self-test that writes a file Git ignores -> FAIL (repository changed)
   F20 a self-test that edits a file that was already untracked -> FAIL (repository changed)
 (F19-F20: Sourcery finding on PR #51.)
+  F21 a self-test that rewrites one byte of a tracked file in place (same size) -> FAIL (repository changed)
+  F22 a break list holding code -> exit 2, and the code never runs (lists are read as data)
+  F23 --base-ref that does not resolve -> exit 2
+  F24 --base-ref to a commit without a break list -> first introduction, PASS
+  F25 --base-ref whose list holds entries this list lacks -> FAIL before anything runs
+  F26 --base-mutations and --base-ref together -> exit 2
+(F21-F26: PR-11.)
 Cases that need a list below the floor or a doctored self-test run on a throwaway Git copy whose harness floor is
 set to 1 (F3, F7, F8 also doctor a self-test there). The repository is never written.
 (F1-F4: PR-09 acceptance tests; F5-F11: added after the PR-09 independent review.)
@@ -54,9 +61,18 @@ DOC = '"""Validate this deployment\'s boundary and authority record. Read only.'
 
 def harness(repo, entries, work, base=None, extra=(), env=None):
     mf = os.path.join(work, "m.py")
-    if entries is not None:
+    if isinstance(entries, str):
+        with open(mf, "w", encoding="utf-8") as fh:
+            fh.write(entries)
+    elif entries is not None:
         with open(mf, "w", encoding="utf-8") as fh:
             fh.write(f"V = {entries['V']!r}\nS = {entries['S']!r}\n")
+    if "@EMPTY_COMMIT" in extra:                 # a commit whose tree is empty: resolves, holds no break list
+        empty_tree = subprocess.run(["git", "-C", repo, "hash-object", "-t", "tree", "-w", "--stdin"], input=b"",
+                                    capture_output=True, check=True).stdout.decode().strip()
+        commit = subprocess.run(["git", *G, "-C", repo, "commit-tree", empty_tree, "-m", "empty"], capture_output=True,
+                                check=True).stdout.decode().strip()
+        extra = tuple(commit if x == "@EMPTY_COMMIT" else x for x in extra)
     args = [repo, "--mutations", mf] if entries is not None else [repo]
     if base is not None:
         bf = os.path.join(work, "base.py")
@@ -80,6 +96,11 @@ SETTINGS_IGNORED = ('import os\nd = os.path.join(os.environ.get("ZINV_TARGET", "
                     'print("1/1 settings self-tests passed")\n')
 SETTINGS_EDIT_UNTRACKED = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "UNTRACKED_BEFORE.txt"), "a")'
                            '.write("x")\nprint("1/1 settings self-tests passed")\n')
+SETTINGS_SAMESIZE = ('import os\np = os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "README.md")\n'
+                     'fh = open(p, "r+b"); fh.seek(5); b = fh.read(1); fh.seek(5); fh.write(b"X" if b != b"X" else b"Y")'
+                     '; fh.close()\nprint("1/1 settings self-tests passed")\n')
+MARKER = os.path.join(tempfile.gettempdir(), f"zharness_marker_{os.getpid()}")
+CODE_LIST = f"import os\nopen({MARKER!r}, 'w').write('ran')\nV = []\nS = []\n"
 SETTINGS_WRITES = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "README.md"), "a")'
                    '.write("x")\nprint("1/1 settings self-tests passed")\n')
 
@@ -152,6 +173,18 @@ CASES = [
      ONE, SETTINGS_IGNORED, None, (), 1, "the repository changed during the run", None),
     ("F20 a self-test that edits a file that was already untracked fails the run",
      ONE, SETTINGS_EDIT_UNTRACKED, None, (), 1, "the repository changed during the run", None),
+    ("F21 a self-test that rewrites one byte of a tracked file in place fails the run",
+     ONE, SETTINGS_SAMESIZE, None, (), 1, "the repository changed during the run", None),
+    ("F22 a break list holding code is refused, and the code never runs",
+     CODE_LIST, "plain", None, (), 2, "only a docstring and V/S list assignments", "CONTROL"),
+    ("F23 a base ref that does not resolve stops the run",
+     ONE, "plain", None, ("--base-ref", "no-such-ref"), 2, "cannot be resolved", "CONTROL"),
+    ("F24 a base ref without a break list is its first introduction and the run passes",
+     ONE, "plain", None, ("--base-ref", "@EMPTY_COMMIT"), 0, "(first introduction)", "SURVIVED"),
+    ("F25 a base ref whose list holds entries this list lacks fails before anything runs",
+     ONE, "plain", None, ("--base-ref", "HEAD"), 1, "in the base list but not in this one", "CONTROL"),
+    ("F26 --base-mutations and --base-ref together stop the run",
+     ONE, "plain", ONE, ("--base-ref", "HEAD"), 2, "not both", "CONTROL"),
     ("F18 a stale base break re-pointed under the same name is allowed and printed",
      ONE, "plain", {"V": [(REAL_V[0], "text the validator no longer has", "x")], "S": [REAL_S]}, (), 0,
      f"REPOINT V '{REAL_V[0]}'", "SURVIVED"),
@@ -174,8 +207,14 @@ def main():
         passed += ok
         print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else f": exit {code}\n      " +
                                                      out.replace("\n", "\n      ")[:1500]))
-    print(f"{passed}/{len(CASES)} harness self-tests passed")
-    return 0 if passed == len(CASES) else 1
+    marker_ok = not os.path.exists(MARKER)
+    if not marker_ok:
+        os.remove(MARKER)
+    print(("PASS  " if marker_ok else "FAIL  ") + "F22 the code in the break list never ran (no marker file)")
+    passed += marker_ok
+    total = len(CASES) + 1
+    print(f"{passed}/{total} harness self-tests passed")
+    return 0 if passed == total else 1
 
 
 if __name__ == "__main__":
