@@ -3,8 +3,9 @@
 
     python3 -I -B kit/deploy/test_settings.py
 
-Deployment-independent (Seat B B-PR08-R2-01): no account, repository, branch or check name is written here. Every
-canned answer is derived from the authority record under test, and every case runs twice, unchanged: against this
+Deployment-independent (Seat B B-PR08-R2-01, B-PR08-R3-01): no account, repository, branch or check name is written
+here, and no fixed comparison identity either: every other account in a fixture is derived from the principal under
+test (other()), so it can never collide with it. Every canned answer is derived from the authority record under test, and every case runs twice, unchanged: against this
 repository's own deploy/AUTHORITY.json and against a synthetic independent deployment's record (another repository,
 branch, principal and required-check list). Each case breaks one setting and requires FAIL; unreadable or unprovable
 settings must give UNVERIFIED (exit 3), never PASS.
@@ -35,6 +36,11 @@ ADOPTER = {"schema": "ZERVAN-DEPLOYMENT-AUTHORITY-v1", "deployment_id": "indepen
                                "cryptographic_root": {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"}}}
 
 
+def other(auth, k):
+    """The k-th synthetic comparison account id, derived from the principal so that it can never equal it."""
+    return auth["authority_basis"]["principal"]["account_id"] + 1_000_003 * (k + 1)
+
+
 def good(auth):
     """Correct settings for this authority record, derived from it alone."""
     b = auth["authority_basis"]
@@ -52,7 +58,7 @@ def good(auth):
         "immutable-releases": (200, {"enabled": True}),
         "actions/permissions": (200, {"enabled": True, "allowed_actions": "all"}),
         "collaborators?": (200, [{"login": login, "id": pid, "permissions": {"admin": True, "push": True}},
-                                 {"login": "reader", "id": pid + 1, "permissions": {"pull": True}}]),
+                                 {"login": "reader", "id": other(auth, 0), "permissions": {"pull": True}}]),
         "pulls?": (200, merged[::-1] + [{"number": 99, "merged_at": None, "updated_at": "2026-12-20T00:00:00Z"}]),
         "pulls/": (200, {"merged_by": {"login": login, "id": pid}}),
     }
@@ -103,7 +109,7 @@ def pid(auth):
 
 
 def paged(auth, second_page):
-    first = [{"login": "u%d" % i, "id": 10_000_000 + i, "permissions": {"pull": True}} for i in range(99)]
+    first = [{"login": "u%d" % i, "id": other(auth, 10 + i), "permissions": {"pull": True}} for i in range(99)]
     first.append({"login": auth["authority_basis"]["principal"]["login"], "id": pid(auth),
                   "permissions": {"admin": True}})
     return lambda path: (200, first if "page=1" in path and "page=1" == path.rsplit("&", 1)[-1] else second_page)
@@ -138,17 +144,17 @@ CASES = [
     ("release immutability off fails", lambda a: mutate(a, "immutable-releases", lambda p: p.update(enabled=False)),
      1, "FAIL        5"),
     ("another account able to merge fails",
-     lambda a: mutate(a, "collaborators?", lambda c: c.append({"login": "x", "id": 99, "permissions": {"push": True}})),
+     lambda a: mutate(a, "collaborators?", lambda c: c.append({"login": "x", "id": other(a, 1), "permissions": {"push": True}})),
      1, "FAIL        7"),
     ("another writer on the second collaborator page fails (complete enumeration)",
-     lambda a: {**good(a), "collaborators?": paged(a, [{"login": "late", "id": 77, "permissions": {"maintain": True}}])},
-     1, "late (77)"),
+     lambda a: {**good(a), "collaborators?": paged(a, [{"login": "late", "id": other(a, 2), "permissions": {"maintain": True}}])},
+     1, lambda a: f"late ({other(a, 2)})"),
     ("two pages read in full before passing",
      lambda a: {**good(a), "collaborators?": paged(a, [])}, 3, "over 2 page(s), all read"),
     ("a principal without write access fails",
      lambda a: mutate(a, "collaborators?", lambda c: c[0].update(permissions={"pull": True})), 1, "FAIL        7"),
     ("a merge made by another account fails",
-     lambda a: mutate(a, "pulls/", lambda p: p.update(merged_by={"login": "x", "id": 99})), 1, "FAIL        8"),
+     lambda a: mutate(a, "pulls/", lambda p: p.update(merged_by={"login": "x", "id": other(a, 3)})), 1, "FAIL        8"),
     ("merges are taken in merge-time order, not listing order",
      lambda a: mutate(a, "pulls?", lambda lst: lst.reverse()), 3, "#12, #11, #10"),
     ("completeness not provable from 50 updated PRs is UNVERIFIED",
@@ -173,6 +179,8 @@ def main():
         for name, answers, want_code, want_text in CASES:
             total += 1
             code, out = run(auth, answers(auth))
+            if callable(want_text):
+                want_text = want_text(auth)
             no_pass = want_text.endswith("10 unverified")          # nothing readable: not a single PASS line
             if code == want_code and want_text in out and not (no_pass and "\nPASS " in "\n" + out):
                 passed += 1
