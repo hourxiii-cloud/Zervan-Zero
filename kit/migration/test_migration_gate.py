@@ -814,7 +814,27 @@ for label, mut, want, needle in (
          "three strings"),
         ("B9 a break list that is a symlink fails",
          lambda c: (os.remove(os.path.join(c, _ML)), os.symlink("/etc/hostname", os.path.join(c, _ML))), 1,
-         "missing or not a regular file")):
+         "missing or not a regular file"),
+        # PR-10 rev 2 (independent qualification): crashes, reset semantics, stale drops, the settings half, links
+        ("B13 a deeply nested break list is a reported FAIL, not a crash",
+         write(_ML, _BL + "V += [a" + "[0]" * 100000 + "]\n"), 1, "is not plain data"),
+        ("B14 an overlong expression in the break list is a reported FAIL, not a crash",
+         write(_ML, _BL + "V += [" + "-" * 200000 + "1]\n"), 1, "is not plain data"),
+        ("B15 V = [] after the list resets it, so every V break counts as dropped",
+         write(_ML, _BL + "V = []\n"), 1, "V 'a': dropped from the break list"),
+        ("B16 a stale break may not be dropped either",
+         seq(write("kit/deploy/validate_deployment.py", "alpha_w = 1\nbeta_v = 1\n"),
+             write(_ML, 'V = [("b", "beta_v = 1", "beta_v = 2")]\nS = [("s1", "gamma = 1", "gamma = 2")]\n')), 1,
+         "V 'a': dropped from the break list"),
+        ("B18 a dropped settings (S) break fails",
+         write(_ML, _BL.replace('S = [("s1", "gamma = 1", "gamma = 2")]', "S = []")), 1, "S 's1': dropped from the break list"),
+        ("B19 a settings (S) break changed while its text still matches fails",
+         write(_ML, _BL.replace('"gamma = 2"', '"gamma = 3"')), 1, "S 's1': content changed although"),
+        ("G3 a symlinked folder under .github/workflows together with code is MIXED",
+         seq(lambda c: os.symlink("../../layer1", os.path.join(c, ".github/workflows/linked")),
+             write("layer1/z.py", "z = 1\n")), 1, "MODE: MIXED"),
+        ("G3 a symlinked folder under .github/workflows alone is a RULING PR",
+         lambda c: os.symlink("../../layer1", os.path.join(c, ".github/workflows/linked")), 0, "MODE: RULING")):
     c = _cand(_t, mut)
     try:
         rc, out = _main(_RT10, ["--repo", c])
@@ -823,6 +843,36 @@ for label, mut, want, needle in (
     check(f"PR-10 {label} -> exit {want}", rc == want and needle in out, f"exit {rc}: {out[-300:]}")
     shutil.rmtree(c)
 check("PR-10 B6 the break list was parsed, never executed (no marker file)", not os.path.exists(_marker))
+# B14b oversized target file: the read limit is lowered for this case only (the real limit is 64 MiB)
+_lim = _RT10.MAX_GOVERNING_BYTES
+_RT10.MAX_GOVERNING_BYTES = 4096
+c = _cand(_t, write("kit/deploy/validate_deployment.py", "alpha_v = 1\nbeta_v = 1\n#" + "x" * 5000 + "\n"))
+try:
+    rc, out = _main(_RT10, ["--repo", c])
+except Exception as e:
+    rc, out = -1, f"gate raised {type(e).__name__}: {e}"
+finally:
+    _RT10.MAX_GOVERNING_BYTES = _lim
+check("PR-10 B14b a target file over the read limit is a reported FAIL, not a crash",
+      rc == 1 and "cannot be read to judge its breaks" in out, f"exit {rc}: {out[-200:]}")
+shutil.rmtree(c)
+# B17 entry_sha256 pinned by an independently written vector (not the gate's own function)
+check("PR-10 B17 entry_sha256 is SHA-256 of the compact UTF-8 JSON [old, new]",
+      _RT10.entry_sha256("alpha_w = 1", "alpha_w = 2") == hashlib.sha256(b'["alpha_w = 1","alpha_w = 2"]').hexdigest()
+      and _RT10.entry_sha256("caf\u00e9", "x") == hashlib.sha256('["caf\u00e9","x"]'.encode("utf-8")).hexdigest())
+# G4 a workflow path with undecodable bytes, printed to a strict UTF-8 stdout, does not crash the gate
+c = _cand(_t, None)
+_bad = os.path.join(os.fsencode(c), b".github/workflows/x\xff.yml")
+with open(_bad, "wb") as fh_:
+    fh_.write(b"on: push\n")
+_env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+_env["PYTHONIOENCODING"] = "utf-8:strict"
+cp_ = subprocess.run([sys.executable, "-B", os.path.join(_t, "kit/migration/gate_ratchet.py"), "--repo", c],
+                     capture_output=True, env=_env, timeout=300)
+check("PR-10 G4 an undecodable workflow file name under a strict UTF-8 stdout is reported, not a crash",
+      cp_.returncode == 0 and b"MODE: RULING" in cp_.stdout and b"Traceback" not in cp_.stderr,
+      f"exit {cp_.returncode}: {cp_.stderr[-200:]!r}")
+shutil.rmtree(c)
 check("PR-10 is_governing covers every workflow path and the two harness files",
       all(_RT10.is_governing(p) for p in (".github/workflows/a.yml", ".github/workflows/sub/b.yaml",
                                           "kit/deploy/inversions/run_inversions.py", "kit/deploy/inversions/test_harness.py"))
@@ -838,7 +888,8 @@ _repoint = seq(write("kit/deploy/validate_deployment.py", "alpha_w = 1\nbeta_v =
 c = _cand(_t, _repoint)
 rc, out = _main(_RTr, ["--repo", c])
 check("PR-10 B10 a stale break re-pointed exactly as a trusted ruling names passes the guard",
-      "re-pointed under a Human Gate ruling" in out and "BREAK LIST FAIL" not in out, out[-300:])
+      "re-pointed under a Human Gate ruling" in out and "BREAK LIST FAIL" not in out and "RATCHET: PASS" in out,
+      out[-300:])
 shutil.rmtree(c)
 c = _cand(_t, seq(write("kit/deploy/validate_deployment.py", "alpha_w = 1\nbeta_v = 1\n"),
                   write(_ML, _BL.replace('("a", "alpha_v = 1", "alpha_v = 2")', '("a", "alpha_w = 1", "alpha_w = 9")'))))

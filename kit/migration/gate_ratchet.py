@@ -75,9 +75,12 @@ def fsha(path):
 
 
 def tree_files(root):
+    """Every entry of the tree except .git. A symbolic link to a directory is an entry of its own (os.walk lists it
+    among directories and never follows it), so adding or changing one is a change (PR-10 qualification F4)."""
     out = {}
     for d, dirs, fs in os.walk(root):
         dirs[:] = [x for x in dirs if x != ".git"]
+        fs = list(fs) + [x for x in dirs if os.path.islink(os.path.join(d, x))]
         for f in fs:
             p = os.path.join(d, f)
             out[os.path.relpath(p, root).replace(os.sep, "/")] = p
@@ -264,14 +267,16 @@ def break_guard(repo, rulings):
         return [], [f"no break list on the trusted tree ({BREAKS}); nothing to protect yet"]
     if fsha(cp) is None:
         return [f"{BREAKS} is missing or not a regular file, but the trusted tree has a break list"], []
+    # Any exception from reading candidate input is a reported FAIL, never a crash of the trusted job (PR-10
+    # qualification F1: a deeply nested or overlong list makes ast.parse raise RecursionError or MemoryError).
     try:
         base = read_breaks(tp)
-    except (ValueError, SyntaxError, OSError, UnicodeDecodeError) as e:
-        return [f"the trusted break list cannot be read as data: {type(e).__name__}: {e}"], []
+    except Exception as e:
+        return [f"the trusted break list cannot be read as data: {type(e).__name__}: {str(e)[:200]}"], []
     try:
         cand = read_breaks(cp)
-    except (ValueError, SyntaxError, OSError, UnicodeDecodeError) as e:
-        return [f"{BREAKS} is not plain data: {type(e).__name__}: {e}"], []
+    except Exception as e:
+        return [f"{BREAKS} is not plain data: {type(e).__name__}: {str(e)[:200]}"], []
     allowed = set()
     for rid, r in sorted((rulings or {}).items()):
         for x in (r.get("break_repoints") or []) if isinstance(r, dict) else []:
@@ -280,7 +285,11 @@ def break_guard(repo, rulings):
     problems, notes = [], []
     for key, target in BREAK_TARGETS.items():
         tf = os.path.join(repo, target)
-        body = _read_small(tf).decode("utf-8", "replace") if fsha(tf) else ""
+        try:
+            body = _read_small(tf).decode("utf-8", "replace") if fsha(tf) else ""
+        except Exception as e:           # PR-10 qualification F2: an oversized or unreadable target is a FAIL
+            problems.append(f"{target} cannot be read to judge its breaks: {type(e).__name__}: {str(e)[:200]}")
+            continue
         have = {n: (o, w) for n, o, w in cand[key]}
         for n, o, w in base[key]:
             if n not in have:
@@ -350,6 +359,10 @@ def describe_ruling_pr(repo, gov):
 
 
 def main(argv=None):
+    try:                                 # PR-10 qualification F7: a path with undecodable bytes must not crash output
+        sys.stdout.reconfigure(errors="backslashreplace")
+    except (AttributeError, ValueError):
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=TRUSTED_ROOT)
     ap.add_argument("--changed")
@@ -378,7 +391,10 @@ def main(argv=None):
             trusted_rulings = json.load(open(os.path.join(HERE, INPUTS[2])))
         except (OSError, ValueError) as e:
             print(f"GATE COULD NOT RUN: trusted rulings unreadable: {e}"); return 2
-        problems, notes = break_guard(a.repo, trusted_rulings)
+        try:
+            problems, notes = break_guard(a.repo, trusted_rulings)
+        except Exception as e:           # last line of defence: the trusted job reports, it never crashes
+            problems, notes = [f"break-list guard error: {type(e).__name__}: {str(e)[:200]}"], []
         for n in notes:
             print("BREAK LIST:", n)
         if problems:
