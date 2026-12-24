@@ -44,7 +44,12 @@ jobs:
           if ! git rev-parse --verify --quiet "$base^{commit}" > /dev/null; then
             echo "::error::base $base cannot be resolved; refusing to run without the base break list"; exit 1
           fi
-          if git cat-file -e "$base:kit/deploy/inversions/mutations.py" 2>/dev/null; then
+          # ls-tree succeeds with empty output only when the base tree is readable and has no list; any lookup
+          # error stops the job (Sourcery finding on PR #51: a failed read must not pass as "no list").
+          if ! listing=$(git ls-tree "$base" -- kit/deploy/inversions/mutations.py); then
+            echo "::error::the tree of base $base cannot be read; refusing to run without the base break list"; exit 1
+          fi
+          if [ -n "$listing" ]; then
             git show "$base:kit/deploy/inversions/mutations.py" > "$RUNNER_TEMP/base_mutations.py"
             echo "base list taken from $base"
           else

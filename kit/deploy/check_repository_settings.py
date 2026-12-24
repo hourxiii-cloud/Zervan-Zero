@@ -22,7 +22,7 @@ repository and branch named in deploy/AUTHORITY.json, and compares them with wha
   9. no pull-request bypass allowances (users, teams or apps that may skip the protections);
  10. no active repository ruleset with bypass actors;
   7a GitHub App installations with write access: not enumerable with a user token, always UNVERIFIED.
-The mandatory gates (trusted-gate, verify, envelope-state) are always among the checks required in 2, whatever the record lists.
+The mandatory gates (trusted-gate, verify, envelope-state, deploy-inversions) are always among the checks required in 2, whatever the record lists.
 Branch names are URL-encoded. A 404 counts as "no protection" only when GitHub says the branch is not protected;
 any other 404 (for example a token that cannot see the settings) is UNVERIFIED.
 Anything that cannot be read (no token, no permission, an endpoint not exposed) is UNVERIFIED, never PASS.

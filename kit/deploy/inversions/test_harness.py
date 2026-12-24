@@ -22,6 +22,9 @@
   F17 a base break kept by name but with different content, while its base text still matches -> FAIL
   F18 a base break whose text no longer matches the code, re-pointed under the same name -> PASS, printed REPOINT
 (F14-F18: PR-09 second review, findings A1, A2.)
+  F19 a self-test that writes a file Git ignores -> FAIL (repository changed)
+  F20 a self-test that edits a file that was already untracked -> FAIL (repository changed)
+(F19-F20: Sourcery finding on PR #51.)
 Cases that need a list below the floor or a doctored self-test run on a throwaway Git copy whose harness floor is
 set to 1 (F3, F7, F8 also doctor a self-test there). The repository is never written.
 (F1-F4: PR-09 acceptance tests; F5-F11: added after the PR-09 independent review.)
@@ -72,6 +75,11 @@ SETTINGS_CHMOD = ('import os\nos.chmod(os.path.join(os.environ.get("ZINV_TARGET"
                   '0o777)\nprint("1/1 settings self-tests passed")\n')
 SETTINGS_PLANT = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "PLANT.txt"), "w").write("x")'
                   '\nprint("1/1 settings self-tests passed")\n')
+SETTINGS_IGNORED = ('import os\nd = os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "__pycache__")\n'
+                    'os.makedirs(d, exist_ok=True)\nopen(os.path.join(d, "planted.pyc"), "wb").write(b"x")\n'
+                    'print("1/1 settings self-tests passed")\n')
+SETTINGS_EDIT_UNTRACKED = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "UNTRACKED_BEFORE.txt"), "a")'
+                           '.write("x")\nprint("1/1 settings self-tests passed")\n')
 SETTINGS_WRITES = ('import os\nopen(os.path.join(os.environ.get("ZINV_TARGET", "."), "kit", "deploy", "README.md"), "a")'
                    '.write("x")\nprint("1/1 settings self-tests passed")\n')
 
@@ -90,6 +98,8 @@ def throwaway(work, settings_test=None):
         open(os.path.join(root, "kit", "deploy", "test_settings.py"), "w", encoding="utf-8").write(text)
     for a in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "fixture"]):
         subprocess.run(["git", *G, "-C", root, *a], check=True, capture_output=True)
+    with open(os.path.join(root, "kit", "UNTRACKED_BEFORE.txt"), "w", encoding="utf-8") as fh:
+        fh.write("untracked before the run\n")         # for F20; untracked, so it is in no copy's Git history
     return root
 
 
@@ -138,6 +148,10 @@ CASES = [
     ("F17 a base break kept by name with different content, still matching the code, fails before anything runs",
      {"V": [(REAL_V[0], ns["V"][1][1], ns["V"][1][2])], "S": [REAL_S]}, "plain", ONE, (), 1,
      "content changed although its base text still matches", "CONTROL"),
+    ("F19 a self-test that writes a file Git ignores fails the run",
+     ONE, SETTINGS_IGNORED, None, (), 1, "the repository changed during the run", None),
+    ("F20 a self-test that edits a file that was already untracked fails the run",
+     ONE, SETTINGS_EDIT_UNTRACKED, None, (), 1, "the repository changed during the run", None),
     ("F18 a stale base break re-pointed under the same name is allowed and printed",
      ONE, "plain", {"V": [(REAL_V[0], "text the validator no longer has", "x")], "S": [REAL_S]}, (), 0,
      f"REPOINT V '{REAL_V[0]}'", "SURVIVED"),

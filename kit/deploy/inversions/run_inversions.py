@@ -20,8 +20,9 @@ Order, and what fails the run (exit 1):
   4. Each break runs in its own full copy of the tree (real copies, not links, so nothing a test does in its copy
      reaches the repository). A break is CAUGHT only when its self-test exits non-zero AND still prints its summary
      line (it ran and reported a failure). A pass, a crash or a timeout is a SURVIVOR.
-  5. The repository must be unchanged after the run: tracked files' bytes and modes, and git status (untracked files
-     included).
+  5. The repository must be unchanged after the run: every file under it except .git, tracked, untracked or ignored,
+     by path, mode and content (Sourcery finding on PR #51: git status misses ignored files and edits to files that
+     were already untracked).
 Exit 0 only when every break is caught, 1 otherwise, 2 if the run could not start.
 """
 import hashlib
@@ -42,20 +43,22 @@ TARGETS = (("V", "kit/deploy/validate_deployment.py", "kit/deploy/test_deploymen
 
 
 def repo_state(repo):
-    """Tracked files' paths, modes and bytes, plus git status (untracked files included)."""
-    out = subprocess.run(["git", "-C", repo, "ls-files", "-z"], capture_output=True, check=True).stdout
+    """Every path under REPO except .git (tracked, untracked and ignored alike): its mode, and its content (a file's
+    bytes, a link's target). Directories count too, so an added empty directory is a change."""
     h = hashlib.sha256()
-    for rel in sorted(p for p in out.decode().split("\0") if p):
-        p = os.path.join(repo, rel)
-        h.update(rel.encode() + b"\0")
-        if os.path.lexists(p):
-            h.update(oct(os.lstat(p).st_mode).encode())
-        if os.path.isfile(p) and not os.path.islink(p):
-            with open(p, "rb") as fh:
-                h.update(hashlib.sha256(fh.read()).digest())
-    status = subprocess.run(["git", "-C", repo, "status", "--porcelain", "--untracked-files=all"], capture_output=True,
-                            check=True).stdout
-    return h.hexdigest(), status
+    for root, dirs, files in os.walk(repo):
+        dirs[:] = sorted(d for d in dirs if not (root == repo and d == ".git"))
+        for name in sorted(dirs) + sorted(files):
+            p = os.path.join(root, name)
+            rel = os.path.relpath(p, repo)
+            st = os.lstat(p)
+            h.update(rel.encode() + b"\0" + oct(st.st_mode).encode() + b"\0")
+            if os.path.islink(p):
+                h.update(os.readlink(p).encode())
+            elif os.path.isfile(p):
+                with open(p, "rb") as fh:
+                    h.update(hashlib.sha256(fh.read()).digest())
+    return h.hexdigest()
 
 
 def copy_tree(repo, dest):
@@ -169,7 +172,7 @@ def main(argv):
     after = repo_state(repo)
     unchanged = after == before
     if not unchanged:
-        print("FAIL  the repository changed during the run (tracked bytes or modes, or git status)")
+        print("FAIL  the repository changed during the run (a file's content or mode, or a file added or removed)")
     v, s = totals["V"], totals["S"]
     ok = unchanged and v[0] == v[1] and s[0] == s[1]
     print(f"INVERSIONS: {'PASS' if ok else 'FAIL'} — validator {v[0]}/{v[1]} caught; settings {s[0]}/{s[1]} caught "
