@@ -30,8 +30,11 @@ Check 6's pull_request_target allowance has no API endpoint known to this script
 with where to look in the GitHub settings.
 Exit 0 = every check PASS; 1 = any FAIL; 3 = no FAIL but something UNVERIFIED; 2 = could not run.
 """
+import fnmatch
+import glob
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -39,7 +42,41 @@ import urllib.request
 
 ACTIONS_APP_ID = 15368
 MANDATORY_CHECKS = ("trusted-gate", "verify", "envelope-state")   # envelope-state: Human Gate ruling 2026-12-24 (option A)          # the gates every deployment must require
-WORKFLOW_ACTIONS = ("actions/checkout", "actions/setup-python", "actions/upload-artifact")   # used by .github/workflows
+GITHUB_OWNED = ("actions", "github")      # owners covered by "Allow actions created by GitHub"
+RULESET_PAGES = 10                        # rulesets are read 100 per page, up to this many pages
+USES = re.compile(r"^\s*(?:-\s*)?uses:\s*[\"']?([^\s\"'#]+)", re.M)
+
+
+def workflow_refs(repo_dir):
+    """Every action or reusable workflow the repository's workflows reference (owner/repo[/path]@ref), from
+    .github/workflows/*.yml|*.yaml (Seat B B-PR08-R6, Sourcery #8). Local (./) references are always allowed and are
+    left out; docker:// images are kept, and no allowlist rule here proves them. None when no workflow can be read."""
+    paths = sorted(glob.glob(os.path.join(repo_dir, ".github", "workflows", "*.yml")) +
+                   glob.glob(os.path.join(repo_dir, ".github", "workflows", "*.yaml")))
+    if not paths:
+        return None
+    refs = set()
+    for p in paths:
+        try:
+            body = open(p, encoding="utf-8").read()
+        except (OSError, UnicodeDecodeError):
+            return None
+        refs.update(r for r in USES.findall(body) if not r.startswith("./"))
+    return sorted(refs)
+
+
+def allowed_by(ref, sel):
+    """True when the selected-actions allowlist SEL allows REF, False when it does not, None when only the verified-
+    creator rule could allow it (which creators are verified is not known here). A pattern is matched against the
+    whole reference, ref included: actions/checkout@v3 does not allow actions/checkout@v4."""
+    if ref.startswith("docker://"):
+        return None
+    owner = ref.split("/", 1)[0]
+    if sel.get("github_owned_allowed") is True and owner in GITHUB_OWNED:
+        return True
+    if any(isinstance(pt, str) and fnmatch.fnmatchcase(ref, pt) for pt in sel.get("patterns_allowed") or []):
+        return True
+    return None if sel.get("verified_allowed") is True else False
 WRITE_ROLES = {"admin", "maintain", "write", "push"}
 API = "https://api.github.com"
 
@@ -139,13 +176,27 @@ def main(argv):
             put("PASS", 9, "no pull-request bypass allowances")
     if not (code == 200 and isinstance(p, dict)) and not any(n == 9 for _, n, _ in res):
         unreadable(9, "pull-request bypass allowances", code, p)
-    code, rs = get(f"/repos/{slug}/rulesets?includes_parents=true&per_page=100", token)
-    if code == 200 and isinstance(rs, list):
+    rs, code, last, page = [], None, None, 0
+    while page < RULESET_PAGES:                 # complete enumeration (Seat B B-PR08-R6, Sourcery #7)
+        page += 1
+        code, last = get(f"/repos/{slug}/rulesets?includes_parents=true&per_page=100&page={page}", token)
+        if code != 200 or not isinstance(last, list):
+            break
+        rs += last
+        if len(last) < 100:
+            break
+    complete = code == 200 and isinstance(last, list) and len(last) < 100
+    if code == 200 and isinstance(last, list) and not complete:
+        put("UNVERIFIED", 10, f"more than {RULESET_PAGES * 100} rulesets returned; enumeration not complete")
+    elif complete:
         bypassing, unread = [], []
         for x in rs:
-            if not isinstance(x, dict) or x.get("enforcement") not in ("active", "evaluate"):
+            if not isinstance(x, dict) or type(x.get("id")) is not int:
+                unread.append(repr(x)[:40])
                 continue
-            c3, d = get(f"/repos/{slug}/rulesets/{x.get('id')}", token)
+            if x.get("enforcement") not in ("active", "evaluate"):
+                continue
+            c3, d = get(f"/repos/{slug}/rulesets/{x['id']}", token)
             if c3 != 200 or not isinstance(d, dict):
                 unread.append(x.get("name"))
             elif d.get("bypass_actors"):
@@ -155,9 +206,10 @@ def main(argv):
         elif unread:
             put("UNVERIFIED", 10, f"ruleset details not readable: {unread[:5]}")
         else:
-            put("PASS", 10, f"{len(rs)} repository ruleset(s); none active with bypass actors")
+            put("PASS", 10, f"{len(rs)} repository ruleset(s) over {page} page(s), all read; none active with "
+                            f"bypass actors")
     else:
-        unreadable(10, "repository rulesets", code, rs)
+        unreadable(10, "repository rulesets", code, last)
 
     code, im = get(f"/repos/{slug}/immutable-releases", token)
     if code == 200 and isinstance(im, dict) and "enabled" in im:
@@ -166,6 +218,7 @@ def main(argv):
     else:
         unreadable(5, "release immutability", code, im)
 
+    refs = workflow_refs(repo_dir)
     code, ap = get(f"/repos/{slug}/actions/permissions", token)
     if code == 200 and isinstance(ap, dict):
         allowed = ap.get("allowed_actions")
@@ -173,16 +226,28 @@ def main(argv):
             put("FAIL", 6, "GitHub Actions disabled")
         elif allowed == "all":
             put("PASS", 6, "GitHub Actions enabled; all actions allowed")
+        elif refs is None and allowed in ("local_only", "selected"):
+            put("UNVERIFIED", 6, f"Actions policy {allowed!r}, but no workflow file could be read under "
+                                 f"{repo_dir}/.github/workflows to check it against")
         elif allowed == "local_only":
-            put("FAIL", 6, f"only local actions allowed; the workflows need {list(WORKFLOW_ACTIONS)}")
+            if refs:
+                put("FAIL", 6, f"only local actions allowed; the workflows reference {refs[:6]}")
+            else:
+                put("PASS", 6, "only local actions allowed; the workflows reference no other action")
         elif allowed == "selected":
             c4, sel = get(f"/repos/{slug}/actions/permissions/selected-actions", token)
             if c4 == 200 and isinstance(sel, dict):
-                pats = sel.get("patterns_allowed") or []
-                ok = sel.get("github_owned_allowed") is True or all(
-                    any(pt == a or pt.startswith(a + "@") for pt in pats) for a in WORKFLOW_ACTIONS)
-                put("PASS" if ok else "FAIL", 6, "selected actions " + ("allow" if ok else "do not allow") +
-                    f" the workflows' actions {list(WORKFLOW_ACTIONS)}")
+                verdict = {r: allowed_by(r, sel) for r in refs}
+                blocked = [r for r, v in verdict.items() if v is False]
+                unknown = [r for r, v in verdict.items() if v is None]
+                if blocked:
+                    put("FAIL", 6, f"selected actions do not allow {blocked[:6]}, which the workflows reference")
+                elif unknown:
+                    put("UNVERIFIED", 6, f"selected actions: {unknown[:6]} allowed only if their creators are "
+                                         "verified, which this script cannot see")
+                else:
+                    put("PASS", 6, f"selected actions allow every action the workflows reference ({len(refs)}: "
+                                   f"{refs[:6]})")
             else:
                 unreadable(6, "the selected-actions allowlist", c4, sel)
         else:

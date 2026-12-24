@@ -3,6 +3,9 @@
 # the published cutover-anchor-* / rollback-* releases: immutable, exact assets, digests and bytes equal to cutover/,
 # publish time equal to the recorded time, latest transition. Before the ceremony it checks that no anchor exists.
 # Read only. Runs on every push and pull request, when a release changes, daily, and on demand.
+# A required check on main (Human Gate ruling 2026-12-24, option A). It also runs the deployment lifecycle checks in
+# this cryptography-enabled environment (Seat B B-PR08-R6-01): the end-to-end signed lifecycle self-test and this
+# deployment's own lifecycle state, both with --require-lifecycle, so an unverified lifecycle fails here.
 name: envelope-state
 on:
   push:
@@ -31,3 +34,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -I -B kit/cutover/verify_envelope_state.py "$GITHUB_REPOSITORY"
+      - name: Deployment lifecycle self-test (signed states, ML-DSA-65 required)
+        run: python3 -I -B kit/deploy/test_deployment.py --require-lifecycle
+      - name: Deployment boundary and signed lifecycle state (ML-DSA-65 required)
+        run: python3 -I -B kit/deploy/validate_deployment.py . --require-lifecycle

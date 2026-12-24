@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Self-test of kit/deploy/validate_deployment.py: synthetic unprovisioned deployments with one break each, and the
-lifecycle mapping for the states that need a signing ceremony (activated, rolled back, aborted), tested directly.
+"""Self-test of kit/deploy/validate_deployment.py: synthetic unprovisioned deployments with one break each, the
+lifecycle mapping tested directly, and end-to-end signed lifecycle states (activated, rolled back, aborted).
 
-    python3 -I -B kit/deploy/test_deployment.py
+    python3 -I -B kit/deploy/test_deployment.py [--require-lifecycle]
+
+The end-to-end lifecycle cases (Seat B B-PR08-R6-01, R6-02) build complete deployments around the real cutover build
+and the real envelope policy, with records signed by a fresh TEST ML-DSA-65 key (never the Human Gate's), and run the
+validator on them. They need the cryptography package with ML-DSA-65: without it they are reported NOT RUN, and with
+--require-lifecycle (the envelope-state CI job) that is a failure.
 
 Each case builds a small synthetic deployment tree in a temporary directory (never the repository), breaks exactly one
 thing, runs the validator as a separate process and requires the stated outcome. A break that the validator lets pass
@@ -32,7 +37,8 @@ RULES = [
     ("universal_product", "layer1/**"),
     ("universal_product", "deploy/DEPLOYMENT_MANIFEST.json"),
 ]
-POLICY_SRC = os.path.join(os.path.dirname(os.path.dirname(HERE)), "layer1", "envelope", "envelope_policy.py")
+SRC = os.path.dirname(os.path.dirname(HERE))
+POLICY_SRC = os.path.join(SRC, "layer1", "envelope", "envelope_policy.py")
 
 
 def authority(**over):
@@ -82,12 +88,12 @@ def G(root):
     return ["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@t.invalid", "-c", "init.defaultBranch=main"]
 
 
-def run(root, env_repo=None):
+def run(root, env_repo=None, args=()):
     env = dict(os.environ)
     env.pop("GITHUB_REPOSITORY", None)
     if env_repo:
         env["GITHUB_REPOSITORY"] = env_repo
-    cp = subprocess.run([sys.executable, "-I", "-B", VALIDATOR, root], capture_output=True, text=True, env=env)
+    cp = subprocess.run([sys.executable, "-I", "-B", VALIDATOR, root, *args], capture_output=True, text=True, env=env)
     return cp.returncode, cp.stdout
 
 
@@ -141,6 +147,8 @@ CASES = [
      "authorizes nothing for production use"),
     ("without Git history the state is UNVERIFIED, not PASS", {"git": False}, None, 0, ("S", "UNVERIFIED"),
      "cannot be established"),
+    ("with --require-lifecycle an unverified state fails (Seat B B-PR08-R6-01)", {"git": False}, None, 1, ("S", "FAIL"),
+     "--require-lifecycle: the lifecycle state must be verified here", ("--require-lifecycle",)),
     ("repository binding in matching CI passes", {}, "adopter/zervan", 0, ("B", "PASS"), "repository binding"),
     ("repository binding in another repository fails", {}, "someone/else", 1, ("B", "FAIL"), "someone/else"),
     ("outside CI the binding is UNVERIFIED", {}, None, 0, ("B", "UNVERIFIED"), "not running in a repository's CI"),
@@ -212,7 +220,8 @@ CASES = [
 FPREL = "kit/cutover/APPROVED_FINGERPRINT.txt"
 OTHER = "cd" * 48
 STATE_CASES = [
-    # name, (policy verdict, refusal, fingerprint, cutover-build pin, carried evidence), outcome, text
+    # name, (policy verdict, refusal, fingerprint, cutover-build pin, carried evidence[, build authentication]),
+    # outcome, text. Build authentication defaults to None (authenticated) here; the validator's own default fails.
     ("verified activation whose fingerprint equals the build's pin is PROVISIONED",
      ({"state": "activated", "anchor_release": "a-1"}, None, FP, FP, ()), "STATE", "PROVISIONED"),
     ("verified activation whose fingerprint differs from the build's pin fails",
@@ -230,6 +239,14 @@ STATE_CASES = [
     ("verified baseline carrying a cutover build fails",
      ({"state": "baseline"}, None, "", None, ("candidates/pqc-r8-cutover/x",)), "FAIL", "cutover evidence is present"),
     ("an unknown state from the policy fails", ({"state": "half-active"}, None, FP, FP, ()), "FAIL", "unknown state"),
+    ("a verified abort whose cutover build is not authenticated fails (Seat B B-PR08-R6-02)",
+     ({"state": "aborted", "anchor_release": "a-1"}, None, FP, FP, (), "V0: build differs"), "FAIL",
+     "not authenticated by the signed Anchor Record"),
+    ("a verified activation whose cutover build is not authenticated fails",
+     ({"state": "activated", "anchor_release": "a-1"}, None, FP, FP, (), "V0: build differs"), "FAIL",
+     "not authenticated by the signed Anchor Record"),
+    ("a signed state whose build authentication was never run fails (fail closed)",
+     ({"state": "rolled_back", "anchor_release": "a-1"}, None, FP, FP, (), "default"), "FAIL", "was not authenticated"),
     ("an indeterminate history is UNVERIFIED", (None, "PolicyError: indeterminate: shallow clone", "", None, ()),
      "UNVERIFIED", "cannot be established"),
     ("no ML-DSA-65 library is UNVERIFIED, not PASS or FAIL",
@@ -245,8 +262,12 @@ def state_cases():
     vd = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(vd)
     passed = 0
-    for name, (pol, refusal, fp, bfp, carried), want, text in STATE_CASES:
-        got, msg = vd.classify_state(pol, refusal, fp, FPREL, bfp, carried)
+    for name, args, want, text in STATE_CASES:
+        pol, refusal, fp, bfp, carried = args[:5]
+        if len(args) > 5 and args[5] == "default":
+            got, msg = vd.classify_state(pol, refusal, fp, FPREL, bfp, carried)
+        else:
+            got, msg = vd.classify_state(pol, refusal, fp, FPREL, bfp, carried, args[5] if len(args) > 5 else None)
         if got == want and text in msg:
             passed += 1
             print(f"PASS  {name}")
@@ -255,32 +276,209 @@ def state_cases():
     return passed
 
 
-def main():
+# ---- End-to-end signed lifecycle states (B-PR08-R6-01, R6-02) ----
+PKG = "candidates/pqc-r8-cutover"
+R_LIFE = RULES + [("deployment_evidence", PKG + "/**")]
+PIN_RE = r'^PROD_ROOT_FP = bytes\.fromhex\("([0-9a-f]{96})"\)'
+CTXS = {"activate": b"ZERVAN-PQC-R3 G5 cutover", "rollback": b"ZERVAN-PQC-R3 G5 rollback",
+        "abort": b"ZERVAN-PQC-R3 G5 abort", "evidence": b"ZERVAN-PQC-R3 G5 evidence"}
+
+
+def have_mldsa():
+    try:
+        from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def policy_module():
+    spec = importlib.util.spec_from_file_location("zervan_policy_for_lifecycle_fixture", POLICY_SRC)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def forge_pin(root, resum):
+    """Replace the cutover build's K3 pin (and, if RESUM, regenerate its SHA256SUMS so the build is self-consistent);
+    returns the forged pin. The Anchor Record still names the real build."""
+    import hashlib
+    import re
+    tr = os.path.join(root, PKG, "zpqc", "trust_root.py")
+    body = open(tr, encoding="utf-8").read()
+    pin = re.search(PIN_RE, body, re.M).group(1)
+    forged = OTHER if pin != OTHER else "ef" * 48
+    open(tr, "w", encoding="utf-8").write(body.replace(pin, forged))
+    if resum:
+        sums = os.path.join(root, PKG, "SHA256SUMS.txt")
+        lines = []
+        for line in open(sums, encoding="utf-8").read().splitlines():
+            h, rel = line.split(None, 1)
+            rel = rel.lstrip("*")
+            p = os.path.join(root, PKG, rel)
+            lines.append(f"{hashlib.sha256(open(p, 'rb').read()).hexdigest()}  {rel}" if os.path.isfile(p) else line)
+        open(sums, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    return forged
+
+
+def lifecycle(root, state, tamper=None):
+    """A complete deployment in a signed STATE (activated, rolled_back, aborted) around the real cutover build and the
+    real envelope policy, signed with a fresh TEST ML-DSA-65 key. TAMPER: 'pin' (build pin and fingerprint file forged
+    together), 'pin+sums' (the same, build SHA256SUMS regenerated), 'fp' (fingerprint file differs from the pin),
+    'sig' (the state's own signature altered)."""
+    import base64
+    import hashlib
+    import re
+    from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
+    E = policy_module()
+    sha = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
+    shutil.copytree(os.path.join(SRC, PKG), os.path.join(root, PKG),
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "target"))
+    pin = re.search(PIN_RE, open(os.path.join(root, PKG, "zpqc", "trust_root.py"), encoding="utf-8").read(),
+                    re.M).group(1)
+    build(root, rules=R_LIFE, fp=pin, git=False)
+    for rel in E.BOUND_FILES:
+        os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+        shutil.copy(os.path.join(SRC, rel), os.path.join(root, rel))
+    subprocess.run(G(root) + ["init", "-q"], check=True)
+    subprocess.run(G(root) + ["add", "-A"], check=True)
+    subprocess.run(G(root) + ["commit", "-q", "-m", "baseline"], check=True)
+    sk = MLDSA65PrivateKey.generate()
+    pk = sk.public_key().public_bytes_raw()
+    tbr = E.jcs({"purpose": "ZERVAN-PQC-R3 human-gate-key", "alg": "ML-DSA-65",
+                 "pk": base64.b64encode(pk).decode(), "pk_sha384": E._sha384(pk).hex(), "kid": E.kid_of(pk).hex()})
+    pkg_sha = sha(open(os.path.join(root, PKG, "SHA256SUMS.txt"), "rb").read())
+    ar = E.jcs({"tbr_sha256": sha(tbr), "tbr_sha384": E._sha384(tbr).hex(), "human_gate_kid": E.kid_of(pk).hex(),
+                "pqc_package_sha256": pkg_sha, "rollback_package_sha256": "ab" * 32,
+                "verifier_sha256": sha(open(os.path.join(root, PKG, "zpqc", "g5.py"), "rb").read())})
+
+    def record(action, lo, hi):
+        rec = E.jcs({"action": action, "ar_sha256": sha(ar), "pqc_package_sha256": pkg_sha,
+                     "rollback_package_sha256": "ab" * 32, "not_before": lo, "not_after": hi})
+        return rec, sk.sign(rec, CTXS[action])
+    out = {"AR.json": ar, "TBR.json": tbr}
+    anchor = {"anchor_record": "cutover/AR.json", "trust_bootstrap_record": "cutover/TBR.json",
+              "offline_ar_sha256": sha(ar), "anchor_release": "cutover-anchor-1"}
+    if state in ("activated", "rolled_back"):
+        out["CR.json"], out["CR.sig"] = record("activate", 1000, 2000)
+        ev = E.jcs({"purpose": "ZERVAN-PQC cutover evidence", "freeze_tag": "test", "pqc_package_sha256": pkg_sha,
+                    "files": {rel: sha(open(os.path.join(root, rel), "rb").read()) for rel in E.BOUND_FILES}})
+        out["EVIDENCE.json"], out["EVIDENCE.sig"] = ev, sk.sign(ev, CTXS["evidence"])
+        c = dict(anchor, cutover_record="cutover/CR.json", cutover_signature="cutover/CR.sig",
+                 evidence="cutover/EVIDENCE.json", evidence_signature="cutover/EVIDENCE.sig", activated_utc=1500)
+        pol = {"active": "PQC-R8", "disabled": E.DISABLED, "policy": "ZERVAN-ENVELOPE-POLICY-v1", "package": PKG,
+               "cutover": c}
+        sig_name = "CR.sig"
+        if state == "rolled_back":
+            out["ROLLBACK.json"], out["ROLLBACK.sig"] = record("rollback", 3000, 4000)
+            pol = dict(pol, active="P-256", disabled=[], rollback={
+                "rollback_record": "cutover/ROLLBACK.json", "rollback_signature": "cutover/ROLLBACK.sig",
+                "rollback_release": "rollback-1", "rolled_back_utc": 3500})
+            sig_name = "ROLLBACK.sig"
+    else:
+        out["ABORT.json"], out["ABORT.sig"] = record("abort", 3000, 4000)
+        pol = {"active": "P-256", "disabled": [], "policy": "ZERVAN-ENVELOPE-POLICY-v1", "package": PKG,
+               "abort": dict(anchor, abort_record="cutover/ABORT.json", abort_signature="cutover/ABORT.sig",
+                             anchor_published_utc=2500, abort_release="abort-1", aborted_utc=3500)}
+        sig_name = "ABORT.sig"
+    os.makedirs(os.path.join(root, "cutover"))
+    for n, b in out.items():
+        open(os.path.join(root, "cutover", n), "wb").write(b)
+    open(os.path.join(root, "ENVELOPE_POLICY.json"), "wb").write(E.canonical(pol))
+    fpf = os.path.join(root, "kit", "cutover", "APPROVED_FINGERPRINT.txt")
+    if tamper in ("pin", "pin+sums"):
+        open(fpf, "w").write(forge_pin(root, tamper == "pin+sums"))
+    elif tamper == "fp":
+        open(fpf, "w").write(OTHER if pin != OTHER else "ef" * 48)
+    elif tamper == "sig":
+        p = os.path.join(root, "cutover", sig_name)
+        b = bytearray(open(p, "rb").read())
+        b[100] ^= 1
+        open(p, "wb").write(bytes(b))
+    subprocess.run(G(root) + ["add", "-A"], check=True)
+    subprocess.run(G(root) + ["commit", "-q", "-m", state], check=True)
+    return root
+
+
+LIFE_CASES = [
+    # name, state, tamper, expected exit, (check key, exact marker), text
+    ("signed abort, intact build: ABORTED, build authenticated", "aborted", None, 0, ("S", "STATE"),
+     "ABORTED: verified G5 abort"),
+    ("signed abort, build pin and fingerprint forged together fails (B-PR08-R6-02)", "aborted", "pin", 1,
+     ("S", "FAIL"), "not authenticated by the signed Anchor Record"),
+    ("signed abort, forged pin with a regenerated SHA256SUMS fails (B-PR08-R6-02)", "aborted", "pin+sums", 1,
+     ("S", "FAIL"), "not authenticated by the signed Anchor Record"),
+    ("signed abort, fingerprint differs from the build pin fails", "aborted", "fp", 1, ("S", "FAIL"),
+     "differs from the K3 fingerprint"),
+    ("signed abort, altered abort signature is refused", "aborted", "sig", 1, ("S", "FAIL"), "refuses this tree"),
+    ("signed activation, intact build: PROVISIONED", "activated", None, 0, ("S", "STATE"), "PROVISIONED"),
+    ("signed activation, forged pin with a regenerated SHA256SUMS is refused (V0)", "activated", "pin+sums", 1,
+     ("S", "FAIL"), "refuses this tree"),
+    ("signed rollback, intact build: ROLLED BACK", "rolled_back", None, 0, ("S", "STATE"), "ROLLED BACK"),
+    ("signed rollback, altered rollback signature is refused", "rolled_back", "sig", 1, ("S", "FAIL"),
+     "refuses this tree"),
+]
+
+
+def check_case(name, code, out, want_code, key, marker, want_text):
+    got = markers(out)
+    dup = {k: v for k, v in got.items() if len(set(v)) != 1}
+    # Exact result (Sourcery): the targeted check reports only MARKER, and no check gives contradictory markers.
+    if code == want_code and set(got.get(key, [])) == {marker} and not dup and want_text in out:
+        print(f"PASS  {name}")
+        return 1
+    print(f"FAIL  {name}: exit {code} (want {want_code}); {key} = {got.get(key)} (want only {marker}); "
+          f"contradictory {dup}; '{want_text}' {'found' if want_text in out else 'missing'}")
+    print("      " + out.replace("\n", "\n      ")[:1500])
+    return 0
+
+
+def lifecycle_cases():
+    if not have_mldsa():
+        return 0, len(LIFE_CASES)
     passed = 0
-    for name, kw, env_repo, want_code, (key, marker), want_text in CASES:
+    for name, state, tamper, want_code, (key, marker), want_text in LIFE_CASES:
+        base = tempfile.mkdtemp(prefix="zlife.")
+        root = os.path.join(base, "repo")
+        os.makedirs(root)
+        try:
+            lifecycle(root, state, tamper)
+            code, out = run(root, None, ("--require-lifecycle",))
+        except Exception as e:
+            code, out = -1, f"fixture error: {type(e).__name__}: {e}"
+        finally:
+            shutil.rmtree(base, ignore_errors=True)
+        passed += check_case(name, code, out, want_code, key, marker, want_text)
+    return passed, 0
+
+
+def main():
+    require = "--require-lifecycle" in sys.argv
+    passed = 0
+    for case in CASES:
+        name, kw, env_repo, want_code, (key, marker), want_text = case[:6]
+        args = case[6] if len(case) > 6 else ()
         base = tempfile.mkdtemp(prefix="zdeploy.")
         root = os.path.join(base, "repo")
         os.makedirs(root)
         try:
             target = build(root, **kw)
-            code, out = run(target, env_repo)
+            code, out = run(target, env_repo, args)
         finally:
             shutil.rmtree(base, ignore_errors=True)
-        got = markers(out)
-        dup = {k: v for k, v in got.items() if len(set(v)) != 1}
-        # Exact result (Sourcery): the targeted check reports only MARKER, and no check gives contradictory markers.
-        ok = code == want_code and set(got.get(key, [])) == {marker} and not dup and want_text in out
-        if ok:
-            passed += 1
-            print(f"PASS  {name}")
-        else:
-            print(f"FAIL  {name}: exit {code} (want {want_code}); {key} = {got.get(key)} (want only {marker}); "
-                  f"contradictory {dup}; '{want_text}' {'found' if want_text in out else 'missing'}")
-            print("      " + out.replace("\n", "\n      ")[:1500])
+        passed += check_case(name, code, out, want_code, key, marker, want_text)
     passed += state_cases()
-    total = len(CASES) + len(STATE_CASES)
-    print(f"{passed}/{total} deployment self-tests passed")
-    return 0 if passed == total else 1
+    lp, not_run = lifecycle_cases()
+    passed += lp
+    total = len(CASES) + len(STATE_CASES) + len(LIFE_CASES) - not_run
+    if not_run:
+        print(f"NOT RUN  {not_run} end-to-end signed lifecycle cases: no ML-DSA-65 library in this environment "
+              f"({sys.version.split()[0]})" + ("; --require-lifecycle makes this a failure" if require else ""))
+        print(f"{passed}/{total} deployment self-tests passed; {not_run} lifecycle cases NOT RUN")
+    else:
+        print(f"{passed}/{total} deployment self-tests passed (including {len(LIFE_CASES)} end-to-end signed lifecycle "
+              f"cases)")
+    return 0 if passed == total and not (require and not_run) else 1
 
 
 if __name__ == "__main__":

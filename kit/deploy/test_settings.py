@@ -70,12 +70,32 @@ def good(auth):
     }
 
 
+# A synthetic workflow (not this repository's): the checker reads the references from the deployment's own files.
+WORKFLOW = """name: synthetic
+on: push
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/local-step
+"""
+THIRD_PARTY = WORKFLOW + "      - uses: example-org/some-tool@v1\n"
+
+
 def run(auth, answers):
     root = tempfile.mkdtemp(prefix="zsettings.")
+    answers = dict(answers)
+    workflow = answers.pop("__workflow__", WORKFLOW)
     try:
         os.makedirs(os.path.join(root, "deploy"))
         with open(os.path.join(root, "deploy", "AUTHORITY.json"), "w", encoding="utf-8") as fh:
             json.dump(auth, fh)
+        if workflow is not None:
+            os.makedirs(os.path.join(root, ".github", "workflows"))
+            with open(os.path.join(root, ".github", "workflows", "w.yml"), "w", encoding="utf-8") as fh:
+                fh.write(workflow)
         slug = auth["authority_basis"]["repository"]
 
         def fake_get(path, token):
@@ -119,6 +139,27 @@ def paged(auth, second_page):
     first.append({"login": auth["authority_basis"]["principal"]["login"], "id": pid(auth), "role_name": "admin",
                   "permissions": {"admin": True}})
     return lambda path: (200, first if "page=1" in path and "page=1" == path.rsplit("&", 1)[-1] else second_page)
+
+
+def ruleset_pages(auth, pages, bad_id=None, malformed=False):
+    """PAGES pages of rulesets (100 on every page but the last); BAD_ID's details carry a bypass actor."""
+    def lst(path):
+        n = int(path.rsplit("page=", 1)[-1])
+        if n > len(pages):
+            return 200, []
+        out = [{"id": i, "name": f"r{i}", "enforcement": "active"} for i in pages[n - 1]]
+        if malformed and n == len(pages):
+            out.append({"name": "no-id", "enforcement": "active"})
+        return 200, out
+    return {**good(auth), "rulesets?": lst,
+            "rulesets/": lambda path: (200, {"name": "r" + path.rsplit("/", 1)[-1],
+                                             "bypass_actors": [{"actor_type": "Team"}]
+                                             if path.endswith(f"/{bad_id}") else []})}
+
+
+def selected(auth, sel, workflow=WORKFLOW):
+    return {**good(auth), "actions/permissions": (200, {"enabled": True, "allowed_actions": "selected"}),
+            "actions/permissions/selected-actions": (200, sel), "__workflow__": workflow}
 
 
 ALL_READABLE = {'1': 'PASS', '2': 'PASS', '3': 'PASS', '4': 'PASS', '9': 'PASS', '10': 'PASS', '5': 'PASS', '6': 'PASS', '7': 'PASS', '8': 'PASS', '6t': 'UNVERIFIED', '7a': 'UNVERIFIED', '8h': 'UNVERIFIED'}   # every result line the checker must give when every readable setting is correct
@@ -180,6 +221,16 @@ CASES = [
      {"10": "FAIL"}, "bypass actor"),
     ("unreadable ruleset details are UNVERIFIED",
      lambda a: {**good(a), "rulesets/": (403, {"message": "no"})}, 3, {"10": "UNVERIFIED"}, "not readable"),
+    ("a ruleset with bypass actors on the second page fails (complete enumeration)",
+     lambda a: ruleset_pages(a, [range(1, 101), [1000]], bad_id=1000), 1, {"10": "FAIL"}, "r1000"),
+    ("two full ruleset pages read before passing",
+     lambda a: ruleset_pages(a, [range(1, 101), range(101, 201), []]), 3, {"10": "PASS"},
+     "200 repository ruleset(s) over 3 page(s), all read"),
+    ("a malformed ruleset entry is UNVERIFIED, not skipped",
+     lambda a: ruleset_pages(a, [[1]], malformed=True), 3, {"10": "UNVERIFIED"}, "no-id"),
+    ("more rulesets than can be read is UNVERIFIED",
+     lambda a: ruleset_pages(a, [range(k * 100, k * 100 + 100) for k in range(crs.RULESET_PAGES + 1)]), 3,
+     {"10": "UNVERIFIED"}, "enumeration not complete"),
     ("release immutability off fails", lambda a: mutate(a, "immutable-releases", lambda p: p.update(enabled=False)),
      1, {"5": "FAIL"}, "disabled"),
     ("local-only Actions fail (the workflows use GitHub's own actions)",
@@ -193,6 +244,27 @@ CASES = [
     ("selected Actions allowing GitHub-owned actions pass",
      lambda a: {**good(a), "actions/permissions": (200, {"enabled": True, "allowed_actions": "selected"})}, 3,
      {"6": "PASS"}, "selected actions allow"),
+    ("selected Actions whose patterns name exactly the referenced versions pass",
+     lambda a: selected(a, {"github_owned_allowed": False,
+                            "patterns_allowed": ["actions/checkout@v4", "actions/setup-python@*"]}), 3,
+     {"6": "PASS"}, "allow every action the workflows reference (2"),
+    ("a pattern for another version does not allow the referenced one",
+     lambda a: selected(a, {"github_owned_allowed": False,
+                            "patterns_allowed": ["actions/checkout@v3", "actions/setup-python@v5"]}), 1,
+     {"6": "FAIL"}, "actions/checkout@v4"),
+    ("a third-party action the workflows reference, not allowlisted, fails",
+     lambda a: selected(a, {"github_owned_allowed": True, "patterns_allowed": []}, THIRD_PARTY), 1,
+     {"6": "FAIL"}, "example-org/some-tool@v1"),
+    ("a third-party action allowed only as verified-creator is UNVERIFIED",
+     lambda a: selected(a, {"github_owned_allowed": True, "verified_allowed": True, "patterns_allowed": []},
+                        THIRD_PARTY), 3, {"6": "UNVERIFIED"}, "creators are verified"),
+    ("selected Actions with no workflow to check against are UNVERIFIED",
+     lambda a: selected(a, {"github_owned_allowed": True, "patterns_allowed": []}, None), 3, {"6": "UNVERIFIED"},
+     "no workflow file could be read"),
+    ("local-only Actions pass when the workflows use only local actions",
+     lambda a: {**good(a), "actions/permissions": (200, {"enabled": True, "allowed_actions": "local_only"}),
+                "__workflow__": "jobs:\n  j:\n    steps:\n      - uses: ./.github/actions/x\n"}, 3, {"6": "PASS"},
+     "reference no other action"),
     ("another account able to merge fails",
      lambda a: mutate(a, "collaborators?", lambda c: c.append({"login": "x", "id": other(a, 1), "role_name": "write"})),
      1, {"7": "FAIL"}, "other than the principal"),

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Validate this deployment's boundary and authority record. Read only.
 
-    python3 -I -B kit/deploy/validate_deployment.py [REPO_DIR]
+    python3 -I -B kit/deploy/validate_deployment.py [REPO_DIR] [--require-lifecycle]
+
+--require-lifecycle (the envelope-state CI job, which installs requirements.txt): the lifecycle state S must be
+verified; an UNVERIFIED state (no ML-DSA-65 library, history indeterminate) is then a FAIL (Seat B B-PR08-R6-01).
 
 Human Gate rulings (2026-12-23, portability review): every file belongs to one of four classes (universal product,
 originating provenance, deployment configuration, deployment evidence); the frozen core register is originating
@@ -27,9 +30,15 @@ Checks:
                         carried. Authorizes nothing for production use,
                         classical cryptography included;
        activated     -> PROVISIONED: the fingerprint file must hold 96 hex characters equal to the K3 fingerprint pinned in
-                        the cutover build, which the policy's load() has authenticated against the Anchor Record;
+                        the cutover build;
        rolled_back   -> ROLLED BACK (signed G5 rollback; P-256 active); the provisioning record must remain;
        aborted       -> ABORTED (signed G5 abort); the provisioning record must remain;
+                        in all three, before the pin is trusted, this script authenticates the cutover build itself
+                        against the signed Anchor Record (RT5 and V0, with the policy module's own functions). The
+                        policy's load() does that for an activation and a rollback, but not for an abort: an abort runs
+                        no cutover-build code, so it skips V0 (Seat B B-PR08-R6-02). The Anchor Record carries no K3
+                        fingerprint; the signed path to the pin is record -> AR -> pqc_package_sha256 -> the build's
+                        SHA256SUMS -> zpqc/trust_root.py;
        indeterminate -> UNVERIFIED (history cannot be established offline; every envelope operation is refused);
        no ML-DSA-65 library in the running environment (SLIM's CI job installs none) -> UNVERIFIED: an environment
                         limit, not a verdict on the tree;
@@ -228,8 +237,8 @@ def designated(repo, rel, cls, want, r, key, what):
 
 
 def build_fingerprint(repo):
-    """The K3 fingerprint pinned in the cutover build (zpqc/trust_root.py), or None. The envelope policy's verified
-    load() has already authenticated every cutover-build file against the Anchor Record (V0)."""
+    """The K3 fingerprint pinned in the cutover build (zpqc/trust_root.py), or None. Trusted only after
+    authenticate_build() has passed for the same tree."""
     p = os.path.join(repo, CUTOVER_BUILD, "zpqc", "trust_root.py")
     try:
         m = re.search(r'^PROD_ROOT_FP = bytes\.fromhex\("([0-9a-f]{96})"\)', open(p, encoding="utf-8").read(), re.M)
@@ -239,28 +248,56 @@ def build_fingerprint(repo):
 
 
 def load_policy(repo):
-    """The established envelope policy's own verdict for this tree: (state dict, None) or (None, refusal text)."""
+    """The established envelope policy's own verdict for this tree: (state dict, None, module) or (None, refusal text,
+    module or None)."""
     path = os.path.join(repo, "layer1", "envelope", "envelope_policy.py")
     if not os.path.isfile(path):
-        return None, "layer1/envelope/envelope_policy.py missing"
+        return None, "layer1/envelope/envelope_policy.py missing", None
     spec = importlib.util.spec_from_file_location("zervan_envelope_policy_for_deploy_check", path)
     mod = importlib.util.module_from_spec(spec)
     sys.dont_write_bytecode = True
     try:
         spec.loader.exec_module(mod)
-        return mod.load(repo), None
+    except Exception as e:
+        return None, f"{type(e).__name__}: {e}", None
+    try:
+        return mod.load(repo), None, mod
     except Exception as e:  # PolicyError or anything else: a refusal, never a pass
-        return None, f"{type(e).__name__}: {e}"
+        return None, f"{type(e).__name__}: {e}", mod
 
 
-def classify_state(pol, refusal, fp, fp_rel, build_fp=None, carried=()):
-    """Pure mapping from the envelope policy's verdict to (outcome, message); outcome is STATE, UNVERIFIED or FAIL."""
+def authenticate_build(repo, mod, state):
+    """None when the cutover build is the one the signed Anchor Record names, else the reason (B-PR08-R6-02).
+    Uses the established policy's own RT5 and V0 (offline_ar_sha256, _record, _check_package); nothing in the cutover
+    build is imported or run. The policy has already verified the signed record that commits to this Anchor Record
+    (the Cutover Record, or for an abort the Abort Record)."""
+    try:
+        p = json.loads(mod._read(repo, mod.POLICY_NAME))
+        sec = p["abort"] if state == "aborted" else p["cutover"]
+        ar = mod._read(repo, sec["anchor_record"])
+        if mod._sha256(ar) != sec["offline_ar_sha256"]:
+            return "RT5: the Anchor Record does not match the recorded offline reference"
+        a = mod._record(ar, "Anchor Record")
+        mod._check_package(repo, os.path.join(repo, *mod.PACKAGE.split("/")), a)
+        return None
+    except Exception as e:  # PolicyError, missing key, unreadable file: not authenticated
+        return f"{type(e).__name__}: {e}"
+
+
+NOT_CHECKED = "the cutover build was not authenticated"
+
+
+def classify_state(pol, refusal, fp, fp_rel, build_fp=None, carried=(), build_auth=NOT_CHECKED):
+    """Pure mapping from the envelope policy's verdict to (outcome, message); outcome is STATE, UNVERIFIED or FAIL.
+    BUILD_AUTH is authenticate_build()'s result: None when the cutover build is authenticated, else the reason; by
+    default a signed state FAILs (fail closed)."""
     if pol is None:
         if refusal and "indeterminate" in refusal:
             return "UNVERIFIED", f"lifecycle state cannot be established offline ({refusal[:160]})"
         if refusal and "cryptography package with ML-DSA-65 is required" in refusal:
             return "UNVERIFIED", ("this environment has no ML-DSA-65 library, so the signed lifecycle records cannot be "
-                                  "verified here; the envelope-state check verifies them with requirements.txt installed")
+                                  "verified here; the envelope-state CI job runs this check with --require-lifecycle "
+                                  "and requirements.txt installed")
         return "FAIL", f"the envelope policy refuses this tree: {(refusal or 'no verdict')[:200]}"
     st, has_fp = pol.get("state"), bool(re.fullmatch(r"[0-9a-f]{96}", fp))
     if st == "baseline":
@@ -275,6 +312,9 @@ def classify_state(pol, refusal, fp, fp_rel, build_fp=None, carried=()):
     if st in ("activated", "rolled_back", "aborted"):
         if not has_fp:
             return "FAIL", f"{st} (verified) but {fp_rel} does not hold the 96-hex K3 fingerprint"
+        if build_auth is not None:
+            return "FAIL", (f"{st} (verified) but the cutover build is not authenticated by the signed Anchor Record "
+                            f"({str(build_auth)[:200]}), so its K3 pin cannot be trusted")
         if build_fp != fp:
             return "FAIL", (f"{st} (verified) but {fp_rel} ({fp[:16]}…) differs from the K3 fingerprint pinned in the "
                             f"authenticated cutover build ({(build_fp or 'none')[:16]}…)")
@@ -282,20 +322,24 @@ def classify_state(pol, refusal, fp, fp_rel, build_fp=None, carried=()):
                  "rolled_back": "ROLLED BACK: verified G5 rollback, P-256 active; the provisioning record remains",
                  "aborted": "ABORTED: verified G5 abort, P-256 active; the provisioning record remains"}[st]
         return "STATE", (f"{label} (anchor release {pol.get('anchor_release')}); K3 fingerprint {fp[:16]}… ({fp_rel}), "
-                         "equal to the authenticated cutover build's pin. "
-                         "Verified offline by the envelope policy; live anchor provenance is the envelope-state check.")
+                         "equal to the pin in the cutover build, which is authenticated by the signed Anchor Record "
+                         "(RT5, V0). Verified offline; live anchor provenance is the envelope-state check.")
     return "FAIL", f"the envelope policy returned an unknown state {st!r}"
 
 
-def check_state(repo, a, r, cls, files):
+def check_state(repo, a, r, cls, files, require=False):
     fp_rel = a["authority_basis"]["cryptographic_root"]["fingerprint_file"]
     fp_path = designated(repo, fp_rel, cls, "deployment_configuration", r, "S", "fingerprint_file")
     if fp_path is None:
         return
     fp = open(fp_path, encoding="utf-8").read().strip().lower() if os.path.isfile(fp_path) else ""
     carried = [f for f in files if f.startswith(CUTOVER_BUILD + "/") or f.startswith("cutover/")]
-    pol, refusal = load_policy(repo)
-    outcome, msg = classify_state(pol, refusal, fp, fp_rel, build_fingerprint(repo), carried)
+    pol, refusal, mod = load_policy(repo)
+    st = (pol or {}).get("state")
+    auth = authenticate_build(repo, mod, st) if st in ("activated", "rolled_back", "aborted") else NOT_CHECKED
+    outcome, msg = classify_state(pol, refusal, fp, fp_rel, build_fingerprint(repo), carried, auth)
+    if outcome == "UNVERIFIED" and require:
+        outcome, msg = "FAIL", f"--require-lifecycle: the lifecycle state must be verified here, but {msg}"
     {"STATE": r.note, "UNVERIFIED": r.unv, "FAIL": r.fail}[outcome]("S", msg)
 
 
@@ -323,6 +367,8 @@ def check_provenance(repo, a, r, cls):
 
 
 def main(argv):
+    require = "--require-lifecycle" in argv
+    argv = [x for x in argv if x != "--require-lifecycle"]
     repo = os.path.abspath(argv[1] if len(argv) > 1 else os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__)))))
     r = Report()
@@ -334,7 +380,7 @@ def main(argv):
     a = check_authority(repo, r)
     if a is not None:
         check_binding(a, r)
-        check_state(repo, a, r, cls, files)
+        check_state(repo, a, r, cls, files, require)
         check_provenance(repo, a, r, cls)
     print("\n".join(r.lines))
     verdict = "FAIL" if r.failed else "PASS"
