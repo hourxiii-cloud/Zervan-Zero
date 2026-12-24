@@ -1,0 +1,606 @@
+{
+  "schema": "ZERVAN-DEPLOYMENT-MANIFEST-v1",
+  "ruling": "Human Gate, 2026-12-23: four-class deployment boundary (portability review, rulings 1-4)",
+  "classes": {
+    "deployment_evidence": "Authorization and cryptographic evidence of one deployment (its cutover ceremony, its provisioned build). An independent deployment produces its own; it never copies these.",
+    "deployment_configuration": "Values that belong to one deployment (authority record, active envelope state, approved K3 fingerprint, hydration transport). An independent deployment sets its own.",
+    "originating_provenance": "Immutable record of the originating deployment and its development (frozen core, manifests, the Central-to-Zero migration). Kept byte-exact; never edited to change names; never this deployment's authority unless it is the originating deployment.",
+    "universal_product": "The product itself: the same in every deployment."
+  },
+  "rules": [
+    {
+      "class": "deployment_evidence",
+      "pattern": "cutover/**"
+    },
+    {
+      "class": "deployment_evidence",
+      "pattern": "candidates/pqc-r8-cutover/**"
+    },
+    {
+      "class": "deployment_evidence",
+      "pattern": "kit/migration/RULINGS.json"
+    },
+    {
+      "class": "deployment_evidence",
+      "pattern": "kit/migration/EXCLUSIONS.json"
+    },
+    {
+      "class": "deployment_configuration",
+      "pattern": "deploy/AUTHORITY.json"
+    },
+    {
+      "class": "deployment_configuration",
+      "pattern": "ENVELOPE_POLICY.json"
+    },
+    {
+      "class": "deployment_configuration",
+      "pattern": "kit/cutover/APPROVED_FINGERPRINT.txt"
+    },
+    {
+      "class": "deployment_configuration",
+      "pattern": "layer1/Accelerator/hydration_profile.full.json"
+    },
+    {
+      "class": "deployment_configuration",
+      "pattern": "kit/migration/GATE_BASELINE.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "core/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "manifests/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "kit/migration/REQUIRED_CENTRAL_488bbf9.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "kit/migration/REGISTER_REPORT_488bbf9.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "kit/migration/RULINGS_2026-12-21.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "kit/migration/RECOVERY_1_MANIFEST.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "kit/CORE_R8_PIN.txt"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "kit/PINNED_EVIDENCE_RECORD.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "kit/historical_pins/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "candidates/pqc-r8/evidence/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "candidates/genesis-transport-r3/evidence/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/freeze/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/receipts/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/call/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/change_requests/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/staged/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/skyfall_mobius_clean_frozen_v48_1_1.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/skyfall_buffer_leap_clean_frozen_v48_1_3.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/BEAGLE_GATE0_CANDIDATE_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/BEAGLE_STATUS_CORRECTION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/CR_CHATGPT_CODEX_CLEAN_FULL_FREEZE_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/DUCK_100000_MIDDLEWARE_STRESS_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/FOUR_LENS_CR_QUALIFICATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/azimuth/CR001/PROMOTION_RECEIPT.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/clean_room/CLEAN_FREEZE_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/geometry/FLOW_MATH_QUALIFICATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/incident_response/INCIDENT_RESPONSE_QUALIFICATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/middleware/MIDDLEWARE_PROMOTION_RECEIPT.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/middleware_revision2/CLEAN_FULL_FREEZE_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/middleware_revision2/QUALIFICATION_VALIDATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.2/WORLD_IMPLEMENTATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.2/WORLD_SOURCE_RECEIPT.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.3/SPIDER_INTEGRATION_RECEIPT.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.4/SPIDER_PERSONA_INTEGRATION_RECEIPT.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v47.8/FLOW_MATH_PORT_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v47.8/PROMOTION_RECEIPT.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v48.1.3/ARCHITECTURE_FRICTION_CLOSURE_RECEIPT.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v48.1.3/INTEGRATION_RECEIPT.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/Spider/history/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/v40/receipts/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/v42_1/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/CLEAN_FREEZE_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/integration/clean_room/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/integration/incident_response/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/manifests/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.4/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.1/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.2/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.3/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v42.5.4/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/geometry/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/middleware_revision2/IN_CHANNEL_APPLICATION_REPORT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/middleware_revision2/POST_FREEZE_IN_CHANNEL_ATTRIBUTION_FAILURE.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/observers/ac_revalidation/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/observers/human_gate/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/observers/post_promotion/**"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "kit/qualification/DEV-1_DISPOSITION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/AC_06_CLOSURE.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/PMC_MC_NAMING_REPAIR_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/ZERVAN_5_6_MODIFIED_FILE_RECORD.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/ZERVAN_5_6_VALIDATION_RESULTS.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/ZERVAN_5_6_CODE_REVIEW_RESPONSE.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/ZERVAN_5_6_TRANSITION_NOTE.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/VERSION_AUTHORITY_APPEND_v42_5.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/SPIDER_R1_CLEAN_FULL_FROZEN_STAGE.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/Spider_R2_Full_Persona_Correction_Candidate.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/ZERVAN_CR_2026_10_15_v4813_GOLD_CLEAN_FULL_FREEZE.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/Zervan_v42_1_1_ROOT_OVERLAY.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/Zervan_v47_8_Flow_Math_Port.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/azimuth/AZIMUTH_CR001_REV3_CANONICAL_SOURCE.zip"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/Spider/CR_SPIDER_R1_CLEAN_FULL_FROZEN.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/Spider/FREEZE_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/SpiderPersonaR2/source/CR_SPIDER_R1_CLEAN_FULL_FROZEN.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/SpiderPersonaR2/source/INITIATION_STATEMENT_V42_5_3.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/SpiderPersonaR2/source/ZERVAN_v42_5_3_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/SpiderPersonaR2/verification/QUALIFICATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/QUALIFICATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/VALIDATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/v42.5.1/TEMPORAL_COMPUTE_AVAILABILITY_FROZEN_SOURCE.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/v42.5.1/POST_V42_5_0_DEVELOPMENT_REGISTER.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/v42.5/CAPTURED_DEVELOPMENT_REGISTER.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/v42/VALIDATION_REPORT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/v42_1_1/V42_1_1_INTEGRATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/candidate/RING7_INSTANTIATION_STATEMENT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/V42_4_0_PROMOTION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v39_0_CANONICAL_LOAD.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v40_0_CANONICAL_LOAD.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v41_0_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_0_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_1_1_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_1_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_2_0_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_4_0_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_5_0_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_5_1_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_5_2_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_5_3_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/azimuth/AZIMUTH_CR001_REV3_HUMAN_GATE.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/incident_response/INCIDENT_RESPONSE_QUALIFICATION_RECEIPT.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/incident_response/CR_INCIDENT_RESPONSIVE_REPRESENTATION_PROVENANCE_RESET_RETURN_ISOLATION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v47.8/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v47.8/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v47.8/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v47.8/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v47.8/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v47.8/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v47.8/HUMAN_GATE_DECISION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v48.1.3/HUMAN_GATE_DECISION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/v48.1.3/CR_2026_10_15_V4813_GOLD_HUMAN_GATE_DECISION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/canonical/observers/OBSERVER_RECOVERY_INVENTORY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/docs/observers/OBSERVER_RESTORATION_V41.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/replay/v39_0_replay_scars.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/CHATGPT_CODEX_COMPARATIVE_CANON_ANALYSIS.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/CHATGPT_CODEX_FAILURE_INVENTORY.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/CHAT_MIDDLEWARE_RUNTIME_TELEMETRY.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/CORRECTIVE_PACKAGE_README.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/PACKAGE_MANIFEST.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/TECH_EAGLE_OSPREY_MIDDLEWARE_VALIDATION.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/V42_1_1_CANONICAL_VALIDATOR_TRANSITION.json"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/v39_0_validation_checklist.md"
+    },
+    {
+      "class": "originating_provenance",
+      "pattern": "layer1/verification/hash_inventory_plan.md"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "kit/migration/**"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "layer1/**"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "kit/**"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "candidates/pqc-r8/**"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "candidates/genesis-transport-r3/**"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "candidates/README.md"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "docs/**"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "deploy/DEPLOYMENT_MANIFEST.json"
+    },
+    {
+      "class": "universal_product",
+      "pattern": ".github/**"
+    },
+    {
+      "class": "universal_product",
+      "pattern": ".devcontainer/**"
+    },
+    {
+      "class": "universal_product",
+      "pattern": ".gitignore"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "README.md"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "VERSION"
+    },
+    {
+      "class": "universal_product",
+      "pattern": "requirements.txt"
+    }
+  ],
+  "rule_order": "First matching rule decides a file's class. Every tracked file must match a rule, and every rule must match at least one file.",
+  "notes": "Revision 2 (Seat B B-PR08-01): kit/migration is split. The gate software (migration_gate.py, gate_ratchet.py, register.py, test_migration_gate.py, README.md) is product. The Central register, its report, the 2026-12-21 rulings and the recovery manifest are originating provenance. RULINGS.json and EXCLUSIONS.json are this deployment's authorization records (deployment_evidence), and GATE_BASELINE.json is its recorded state (deployment_configuration). Historical freezes, receipts, change requests, staged records, initiation statements, frozen zips and candidate qualification evidence are originating provenance. Revision 3 (Seat B B-PR08-R2-02): every non-code file classed as product was reviewed by name, and where the name was not decisive by its opening lines; the review is recorded file by file in the PR-08 package. Historical records are originating provenance: receipts, freeze records and archives, promotion, qualification and validation records and reports, Human Gate decisions, change requests, canonical entries and loads of past versions, development registers, initiation and instantiation statements, integration packages, version-specific verification sets. Definitions stay product, including contracts and schemas that define a receipt or record, admissions, specifications, doctrine, guides and fixtures. Code files are product unless they sit inside a provenance directory."
+}

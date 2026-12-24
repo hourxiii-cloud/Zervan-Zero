@@ -1,0 +1,47 @@
+{
+  "schema": "ZERVAN-DEPLOYMENT-AUTHORITY-v1",
+  "deployment_id": "zervan-zero-originating",
+  "is_originating_deployment": true,
+  "roles": {
+    "human_gate": "Sole authority of this deployment: approvals, rulings, freezes, promotion and merges. A role, independent of its occupant.",
+    "seats": [
+      {
+        "id": "Seat B",
+        "role": "Independent review and validation. A seat confers no authority."
+      },
+      {
+        "id": "Seat C",
+        "role": "Build and verification. A seat confers no authority."
+      }
+    ]
+  },
+  "human_gate": {
+    "display_name": "AJ",
+    "label_only": true,
+    "note": "A display label. Authority comes from authority_basis, never from this name."
+  },
+  "authority_basis": {
+    "repository": "hourxiii-cloud/Zervan-Zero",
+    "protected_branch": "main",
+    "required_checks": [
+      "trusted-gate",
+      "verify",
+      "envelope-state"
+    ],
+    "approval_mechanism": "A merge into the protected branch, made by the principal account, with every required check green and branch protection enforced for administrators. check_repository_settings.py verifies the protection, that no other account can merge, and that recent merges were made by the principal. Limit: GitHub cannot show whether the principal's own hand or an agent holding the principal's credentials made a merge.",
+    "cryptographic_root": {
+      "kind": "PQC-R8 master gate key (K3) fingerprint, set only in a provisioned deployment",
+      "fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"
+    },
+    "principal": {
+      "platform": "github",
+      "login": "hourxiii-cloud",
+      "account_id": 238739298,
+      "note": "The account whose merges into the protected branch are this deployment's Human Gate approvals. The immutable account_id, not the login, is what check_repository_settings.py compares. Only this account may hold write, maintain or admin access."
+    }
+  },
+  "originating_provenance": {
+    "core_register": "core/ZERVAN_ZERO_RevB_Instantiation_Candidate_2026-12-01/ZERO_REGISTER.json",
+    "note": "The frozen core register records the originating deployment's authority. It is provenance: it is never edited, and it is this deployment's authority only when is_originating_deployment is true."
+  }
+}

@@ -63,7 +63,8 @@ key material, and check the staged list in step 12 before committing. Passphrase
 passphrase or a sealed copy into a chat. The G5 passphrase is new: not the master gate key's. Each command prints what
 it wrote; stop at the first error. Until step 11 the policy stays at the P-256 baseline.
 
-1. Open a new Codespace on `hourxiii-cloud/Zervan-Zero`, branch `main` (green Code button, Codespaces tab, Create
+1. Open a new Codespace on your deployment's repository, `<owner>/<repo>` (the originating deployment's was
+   `hourxiii-cloud/Zervan-Zero`; the ceremony is per deployment, with that deployment's own keys), branch `main` (green Code button, Codespaces tab, Create
    codespace on main). In its terminal:
    ```
    git checkout -b cutover

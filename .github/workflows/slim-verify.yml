@@ -1,9 +1,10 @@
 name: slim-zero-verify
+# No path filter (Seat B B-PR08-05): `verify` is a required check and the deployment manifest governs every tracked
+# file, so it runs on every push and pull request. A filtered required check never reports on a PR outside its paths,
+# which would leave that PR unmergeable and its files unchecked.
 on:
   push:
-    paths: ["layer1/**", "kit/**", "core/**", ".github/workflows/slim-verify.yml"]
   pull_request:
-    paths: ["layer1/**", "kit/**", "core/**", ".github/workflows/slim-verify.yml"]
   workflow_dispatch:
 jobs:
   verify:
