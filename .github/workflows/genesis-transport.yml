@@ -4,15 +4,20 @@ on:
   push:
     paths: ["candidates/genesis-transport-r3/**", "candidates/pqc-r8/**", "core/**", ".github/workflows/genesis-transport.yml", "requirements.txt"]
   workflow_dispatch:
+# PR-11 (Human Gate ruling HG-2026-12-24-G3, F6): read-only token, no persisted checkout credentials, isolated pip.
+permissions:
+  contents: read
 jobs:
   qualify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python3 -m pip install --no-cache-dir -r requirements.txt
+      - run: python3 -I -m pip install --no-cache-dir -r requirements.txt
       - name: Rust toolchain (pinned by candidates/pqc-r8/native/zvault/rust-toolchain.toml)
         working-directory: candidates/pqc-r8/native/zvault
         run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version

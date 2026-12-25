@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python3 -m pip install --no-cache-dir -r requirements.txt jsonschema==4.26.0
+      - run: python3 -I -m pip install --no-cache-dir -r requirements.txt jsonschema==4.26.0
       - name: Rust toolchain pinned by the candidate (1.97.0)
         working-directory: candidates/pqc-r8-cutover/native/zvault
         run: rustup toolchain install 1.97.0 --profile minimal && rustc --version && cargo --version
