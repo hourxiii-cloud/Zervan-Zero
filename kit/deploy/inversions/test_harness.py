@@ -32,6 +32,9 @@
   F25 --base-ref whose list holds entries this list lacks -> FAIL before anything runs
   F26 --base-mutations and --base-ref together -> exit 2
   F27 --base-ref to a commit whose tree object is missing -> exit 2 (a read error is never "no list")
+  P1-P12 the harness's list reader (parse_breaks) and the trusted gate's (read_breaks) give the same answer on
+         each rule: duplicates, reset on "=", "+=" appends, lone surrogates, anything that is not a list of
+         three-string entries, and the real break list (PR-11 qualification: H4-H6 survived without these)
 (F21-F26: PR-11.)
 Cases that need a list below the floor or a doctored self-test run on a throwaway Git copy whose harness floor is
 set to 1 (F3, F7, F8 also doctor a self-test there). The repository is never written.
@@ -203,8 +206,74 @@ CASES = [
 ]
 
 
+A, B_, C_ = '("a", "x", "y")', '("b", "x", "y")', '("c", "x", "y")'
+PARSE_CASES = [                  # (name, text, expected {"V": [names], "S": [names]} or None = refused)
+    ("P1 a duplicate V name is refused", f"V = [{A}, {A}]\nS = []\n", None),
+    ("P2 a duplicate S name across = and += is refused", f"V = []\nS = [{A}]\nS += [{A}]\n", None),
+    ("P3 a plain assignment resets the list", f"V = [{A}]\nV = [{B_}]\nS = []\n", {"V": ["b"], "S": []}),
+    ("P4 += appends", f"V = [{A}]\nV += [{B_}, {C_}]\nS = [{A}]\n", {"V": ["a", "b", "c"], "S": ["a"]}),
+    ("P5 a lone surrogate is refused", 'V = [("a", "\\ud800", "y")]\nS = []\n', None),
+    ("P6 an import is refused", f"import os\nV = [{A}]\nS = []\n", None),
+    ("P7 a value that is not a list literal is refused", f"V = [{A}] + []\nS = []\n", None),
+    ("P8 a two-string entry is refused", 'V = [("a", "x")]\nS = []\n', None),
+    ("P9 a string anywhere but first is refused", f"V = [{A}]\n'late'\nS = []\n", None),
+    ("P10 any other name is refused", f"V = [{A}]\nS = []\nW = []\n", None),
+    ("P11 a leading docstring is allowed", f'"""doc"""\nV = [{A}]\nS = []\n', {"V": ["a"], "S": []}),
+]
+
+
+def parse_checks():
+    """P1-P12 run in-process: the harness's parse_breaks and the trusted gate's read_breaks, from the tree under test."""
+    import importlib.util
+    mods = []
+    for rel, name in (("kit/deploy/inversions/run_inversions.py", "zh_run_inversions"),
+                      ("kit/migration/gate_ratchet.py", "zh_gate_ratchet")):
+        spec = importlib.util.spec_from_file_location(name, os.path.join(REPO, rel))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mods.append(mod)
+    run_mod, gate_mod = mods
+
+    def both(text):
+        res = []
+        for reader in ("harness", "gate"):
+            try:
+                if reader == "harness":
+                    got = run_mod.parse_breaks(text, "case")
+                else:
+                    d = tempfile.mkdtemp(prefix="zparse.")
+                    try:
+                        p = os.path.join(d, "mutations.py")
+                        with open(p, "w", encoding="utf-8", errors="surrogatepass") as fh:
+                            fh.write(text)
+                        got = gate_mod.read_breaks(p)
+                    finally:
+                        shutil.rmtree(d, ignore_errors=True)
+                res.append({k: [e[0] for e in v] for k, v in got.items()})
+            except (ValueError, SyntaxError):
+                res.append(None)
+        return res
+
+    results = []
+    for name, text, want in PARSE_CASES:
+        h, g = both(text)
+        results.append((name, h == want and g == want, f"harness {h}, gate {g}, expected {want}"))
+    with open(os.path.join(REPO, "kit/deploy/inversions/mutations.py"), encoding="utf-8") as fh:
+        real = fh.read()
+    h_full = run_mod.parse_breaks(real, "real")
+    g_full = gate_mod.read_breaks(os.path.join(REPO, "kit/deploy/inversions/mutations.py"))
+    results.append(("P12 both readers give the identical list for the real break list",
+                    h_full == g_full and len(h_full["V"]) > 0 and len(h_full["S"]) > 0,
+                    f"harness {len(h_full['V'])}/{len(h_full['S'])}, gate {len(g_full['V'])}/{len(g_full['S'])}"))
+    return results
+
+
 def main():
     passed = 0
+    parse_results = parse_checks()
+    for name, ok, detail in parse_results:
+        passed += ok
+        print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else ": " + detail))
     for case in CASES:
         name, entries, settings_test, base, extra, want_code, want, refuse = case[:8]
         env = case[8] if len(case) > 8 else None
@@ -224,7 +293,7 @@ def main():
         os.remove(MARKER)
     print(("PASS  " if marker_ok else "FAIL  ") + "F22 the code in the break list never ran (no marker file)")
     passed += marker_ok
-    total = len(CASES) + 1
+    total = len(CASES) + 1 + len(parse_results)
     print(f"{passed}/{total} harness self-tests passed")
     return 0 if passed == total else 1
 
