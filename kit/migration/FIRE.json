@@ -1,0 +1,131 @@
+{
+ "packages": {
+  "AZIMUTH_OSPREY_RECIPROCAL_STAGE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "stage/azimuth_osprey/tests",
+      "-t",
+      "stage/azimuth_osprey",
+      "-v"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "OK",
+     "source": "README.md: 'python -m unittest discover -s stage/azimuth_osprey/tests -t stage/azimuth_osprey -v'",
+     "stream": "stderr"
+    },
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "stage/azimuth_osprey/MANIFEST_SHA256.txt"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "stage/azimuth_osprey/tests/test_reciprocal.py: OK",
+     "source": "README.md: 'Inspect ... MANIFEST_SHA256.txt'",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42.5.2_Box_Question_Return_Increment": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md: OK",
+     "source": "SHA256SUMS (installer verifies payload hashes)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "tests/test_box_question_return_v42_5_2.py",
+      "-v"
+     ],
+     "cwd": "payload",
+     "expect_exit": 0,
+     "expect_line": "OK",
+     "source": "README.md: 'python3 -m unittest tests/test_box_question_return_v42_5_2.py -v' (after the installer copies payload/ into a Central checkout)",
+     "stream": "stderr"
+    }
+   ]
+  },
+  "Zervan_v46_Canonical_Candidate(1)": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verification/verify_package.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 11 manifested files",
+     "source": "verification/verify_package.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "OK",
+     "source": "README.md: 'python3 -m unittest discover -s tests -v'",
+     "stream": "stderr"
+    }
+   ]
+  },
+  "Zervan_v46_Current_Canon_Integration_Review": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verify_review.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 5 payloads",
+     "source": "verify_review.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v46_Spider_Interrelation_Rewrite_Stage": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verify_rewrite.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 11 files",
+     "source": "verify_rewrite.py",
+     "stream": "stdout"
+    }
+   ]
+  }
+ },
+ "ruling": "HG-2026-12-25-F1",
+ "schema": "ZERVAN-PACKAGE-FIRE-v1"
+}

@@ -1781,6 +1781,187 @@ if os.path.exists(os.path.join(HERE, "packages.py")):
     finally:
         shutil.rmtree(_cg); shutil.rmtree(_cw)
 
+# ---------------------------------------------------------------- PR-15: fire.py, the package FIRE runner (HG-2026-12-25-F1)
+if os.path.exists(os.path.join(HERE, "fire.py")):
+    FIREMOD = load("fire_under_test", "fire.py")
+
+    def _fire_base(entries, rulings=None, base_has_pkg=False):
+        b = tempfile.mkdtemp(); os.makedirs(os.path.join(b, "kit/migration"))
+        if base_has_pkg:
+            _pk_place(b)
+        for f_ in ("migration_gate.py", "gate_ratchet.py"):
+            shutil.copy(os.path.join(HERE, f_), os.path.join(b, "kit/migration", f_))
+        json.dump({"required": _pk_req()}, open(os.path.join(b, "kit/migration/REQUIRED_CENTRAL_488bbf9.json"), "w"))
+        json.dump(_pk_index(), open(os.path.join(b, "kit/migration/PACKAGES.json"), "w"))
+        json.dump({"schema": "ZERVAN-PACKAGE-FIRE-v1", "packages": entries}, open(os.path.join(b, "kit/migration/FIRE.json"), "w"))
+        json.dump(rulings or {}, open(os.path.join(b, "kit/migration/RULINGS.json"), "w"))
+        return b
+
+    def _fire(entries, mutate=None, rulings=None, place=True, extra=(), base_has_pkg=False, argv_fn=None):
+        b = _fire_base(entries, rulings, base_has_pkg); c = tempfile.mkdtemp()
+        try:
+            if place:
+                _pk_place(c)
+            if mutate:
+                mutate(c)
+            if argv_fn:                                     # a record that needs the change's own path (FR14)
+                fx = os.path.join(b, "kit/migration/FIRE.json"); d_ = json.load(open(fx)); argv_fn(d_, c); json.dump(d_, open(fx, "w"))
+            before = R.tree_files(c); bsum = {p: R.ident(q) for p, q in before.items()}
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = FIREMOD.main(["--base", b, "--cand", c, *extra])
+            after = {p: R.ident(q) for p, q in R.tree_files(c).items()}
+            return rc, buf.getvalue(), bsum == after
+        finally:
+            shutil.rmtree(b); shutil.rmtree(c)
+
+    _RUN = {"cwd": "tools", "argv": ["sh", "run.sh"], "expect_exit": 0, "stream": "stdout", "expect_line": "run"}
+    rc, out, same = _fire({"Pkg_A": {"runs": [_RUN]}})
+    check("FR1 a package whose recorded run fires as recorded passes", rc == 0 and "EXECUTION PASS: Pkg_A run 1/1" in out
+          and "PACKAGE FIRE: PASS" in out and same, out[-200:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{**_RUN, "expect_exit": 3}]}})
+    check("FR2 a run with another exit code than recorded fails", rc == 1 and "EXECUTION FAIL" in out, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{**_RUN, "expect_line": "something else"}]}})
+    check("FR3 a run whose last line does not start with the recorded success line fails", rc == 1 and "expected to start with" in out, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sleep", "5"], "expect_exit": 0, "stream": "stdout", "expect_line": "x", "timeout": 1}]}})
+    check("FR4 a run that exceeds its time limit fails", rc == 1 and "timed out" in out, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [_RUN]}}, mutate=lambda c: open(os.path.join(c, G.PACKAGE_ROOT, "Pkg_A/README.md"), "wb").write(b"x"))
+    check("FR5 a package whose bytes differ from the index is refused and nothing runs", rc == 1 and "INTEGRITY FAIL" in out
+          and "EXECUTION" not in out, out[-200:])
+    rc, out, _ = _fire({})
+    check("FR6 a package with no entry in the base's FIRE record fails and nothing runs", rc == 1 and "no entry" in out
+          and "EXECUTION" not in out, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"not_runnable": {"reason": "installer", "ruling": "HG-R"}}}, rulings={"HG-R": {}})
+    check("FR7 a not_runnable package under a ruling is reported and not run", rc == 0 and "EXECUTION NOT RUNNABLE: Pkg_A" in out, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"not_runnable": {"reason": "installer", "ruling": "HG-R"}}})
+    check("FR7 ...and without that ruling on the base it fails", rc == 1 and "names no ruling" in out, out[-160:])
+    rc, out, same = _fire({"Pkg_A": {"runs": [{"cwd": "tools", "argv": ["sh", "-c", "echo x > written.txt; rm -f run.sh; echo done"],
+                                               "expect_exit": 0, "stream": "stdout", "expect_line": "done"}]}})
+    check("FR8 a run that writes and deletes in its folder leaves the change's tree unchanged (runs are in a copy)", rc == 0 and same, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [_RUN]}}, place=False)
+    check("FR9 a change that adds no package fires nothing and passes", rc == 0 and "0 package(s) to fire" in out, out[-160:])
+    os.environ["ZERVAN_FIRE_TEST_SECRET"] = "leaked"
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sh", "-c", "echo ${ZERVAN_FIRE_TEST_SECRET:-none}"],
+                                            "expect_exit": 0, "stream": "stdout", "expect_line": "none"}]}})
+    del os.environ["ZERVAN_FIRE_TEST_SECRET"]
+    check("FR10 a run does not see the runner's environment (only PATH, LANG, HOME, TMPDIR)", rc == 0, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{"cwd": ".", "argv": ["{python}", "-c", "import sys; print(sys.flags.ignore_environment, sys.flags.no_user_site)"],
+                                            "expect_exit": 0, "stream": "stdout", "expect_line": "1 1"}]}})
+    check("FR11 {python} runs with environment variables and user site-packages off", rc == 0, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{**_RUN, "cwd": "../.."}]}})
+    check("FR12 a run whose folder leaves the package is refused before anything runs", rc == 1 and "EXECUTION" not in out, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [_RUN]}}, extra=("--all",), base_has_pkg=True)
+    check("FR13 --all fires every package present, also one main already has", rc == 0
+          and "1 package(s) to fire (all present)" in out and "EXECUTION PASS: Pkg_A" in out, out[-160:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [_RUN]}}, base_has_pkg=True)
+    check("FR13 ...and without --all a package main already has is not fired", rc == 0 and "0 package(s) to fire" in out, out[-160:])
+    _pd = tempfile.mkdtemp(); build(_pd, {"p/a.txt": "a"})
+    _ok, _why = FIREMOD.run_one(os.path.join(_pd, "p"), {"cwd": "..", "argv": ["true"], "expect_exit": 0, "stream": "stdout", "expect_line": "x"}, 5)
+    check("FR12 ...and the runner itself refuses a folder outside the package (second line of defence)",
+          not _ok and "not a folder inside the package" in _why, _why); shutil.rmtree(_pd)
+    rc, out, same = _fire({"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sh", "-c", "x"], "expect_exit": 0, "stream": "stdout", "expect_line": "done"}]}},
+                          argv_fn=lambda d_, c: d_["packages"]["Pkg_A"]["runs"][0].__setitem__(
+                              "argv", ["sh", "-c", f"echo x >> '{c}/{G.PACKAGE_ROOT}Pkg_A/README.md'; echo done"]))
+    check("FR14 a run that writes into the change's own package folder (by full path) is caught", rc == 1
+          and "repository changed while firing" in out, out[-200:])
+
+    def _full(cmd_fn):                                  # a record whose command needs the change's or base's path
+        return lambda d_, c: d_["packages"]["Pkg_A"]["runs"][0].__setitem__("argv", ["sh", "-c", cmd_fn(c)])
+    _SH = {"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sh", "-c", "x"], "expect_exit": 0, "stream": "stdout", "expect_line": "done"}]}}
+    rc, out, same = _fire(_SH, argv_fn=_full(lambda c: f"echo x > '{c}/kit/ZZ_WRITTEN.txt'; echo done"))
+    check("FR15 a run that writes into the change tree outside the packages folder is caught (qualification E1)",
+          rc == 1 and "repository changed while firing (change tree" in out and not same, out[-200:])
+    rc, out, same = _fire(_SH, argv_fn=_full(lambda c: f"rm -f '{c}/.git/ZZ'; mkdir -p '{c}/.git'; echo x > '{c}/.git/ZZ'; echo done"))
+    check("FR15 ...and only .git is left out of the whole-tree check", rc == 0, out[-200:])
+    rc, out, same = _fire(_SH, argv_fn=_full(lambda c: f"mkdir '{c}/kit/ZZ_EMPTY_DIR'; echo done"))
+    check("FR15 ...and a run that only adds an empty folder to the change tree is caught", rc == 1
+          and "repository changed while firing (change tree" in out, out[-200:])
+    rc, out, same = _fire(_SH, mutate=lambda c: os.symlink("a", os.path.join(c, "kit/ZZ_LINK")),
+                          argv_fn=_full(lambda c: f"ln -sfn b '{c}/kit/ZZ_LINK'; echo done"))
+    check("FR15 ...and a run that only retargets a link in the change tree is caught", rc == 1
+          and "repository changed while firing (change tree" in out, out[-200:])
+    rc, out, same = _fire(_SH, argv_fn=_full(lambda c: f"chmod +x '{c}/kit/migration/PACKAGES.json'; echo done"),
+                          mutate=lambda c: (os.makedirs(os.path.join(c, "kit/migration"), exist_ok=True),
+                                            open(os.path.join(c, "kit/migration/PACKAGES.json"), "w").write("{}")))
+    check("FR15 ...and a run that only changes a file's mode in the change tree is caught (qualification NB10)", rc == 1
+          and "repository changed while firing (change tree" in out, out[-200:])
+    _bp = {}
+    _orig_fire_base = _fire_base
+    def _fire_base_spy(*a_, **k_):
+        b_ = _orig_fire_base(*a_, **k_); _bp["b"] = b_; return b_
+    _fire_base = _fire_base_spy
+    rc, out, _ = _fire(_SH, argv_fn=_full(lambda c: f"echo x > '{_bp['b']}/kit/migration/ZZ.txt'; echo done"))
+    _fire_base = _orig_fire_base
+    check("FR15 ...and a run that writes into the base tree is caught", rc == 1 and "repository changed while firing (base tree" in out, out[-200:])
+    rc, out, same = _fire(_SH, argv_fn=_full(lambda c: f"(sleep 2; echo late > '{c}/kit/ZZ_LATE.txt') </dev/null >/dev/null 2>&1 & echo done"))
+    check("FR16 a run that leaves a background process behind fails and the process is killed (qualification E3/E4)",
+          rc == 1 and "still running after the run ended (killed)" in out, out[-220:])
+    _det = ("import subprocess; subprocess.Popen(['sleep', '30'], start_new_session=True, stdin=subprocess.DEVNULL, "
+            "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); print('done')")
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{"cwd": ".", "argv": ["{python}", "-c", _det], "expect_exit": 0, "stream": "stdout", "expect_line": "done"}]}})
+    def _sleepers():
+        n_ = 0
+        for p_ in (x for x in os.listdir("/proc") if x.isdigit()) if os.path.isdir("/proc") else ():
+            try:
+                cl = open(f"/proc/{p_}/cmdline", "rb").read()
+                st_ = open(f"/proc/{p_}/stat").read()
+            except OSError:
+                continue
+            n_ += cl == b"sleep\x0030\x00" and st_[st_.rindex(")") + 2] != "Z"
+        return n_
+    check("FR16 ...also one that left the process group but works inside the run's folder, and it is gone afterwards",
+          rc == 1 and "still running after the run ended (killed)" in out and _sleepers() == 0, out[-220:])
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sh", "-c", "(cd /; exec sleep 30) </dev/null >/dev/null 2>&1 & echo done"],
+                                            "expect_exit": 0, "stream": "stdout", "expect_line": "done"}]}})
+    check("FR16 ...also one that stays in the run's process group but moved its working folder out", rc == 1
+          and "still running after the run ended (killed)" in out and _sleepers() == 0, out[-220:])
+    import time as _time
+    _t0 = _time.monotonic()
+    rc, out, _ = _fire({"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sh", "-c", "sleep 30 & wait"], "expect_exit": 0,
+                                            "stream": "stdout", "expect_line": "x", "timeout": 1}]}})
+    check("FR4 ...a run that times out has its whole process group killed, children included",
+          rc == 1 and "timed out" in out and _sleepers() == 0 and _time.monotonic() - _t0 < 15, out[-160:])
+    if os.path.isdir("/proc"):
+        _zd = tempfile.mkdtemp()
+        _z = subprocess.Popen(["true"], cwd=_zd, start_new_session=True)
+        for _ in range(200):                            # wait for it to exit, without reaping it (a zombie)
+            try:
+                _zs = open(f"/proc/{_z.pid}/stat").read()
+            except OSError:
+                break
+            if _zs[_zs.rindex(")") + 2] == "Z":
+                break
+            _time.sleep(0.01)
+        _found = FIREMOD._live(_z.pid, _zd)
+        _z.wait(); shutil.rmtree(_zd)
+        check("FR21 a finished process not yet reaped (a zombie) is not counted as still running", _found == [], str(_found))
+    def _say(o, e, stream, line):
+        return {"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sh", "-c", f"printf '{o}'; printf '{e}' >&2"], "expect_exit": 0,
+                                    "stream": stream, "expect_line": line}]}}
+    rc, out, _ = _fire(_say("OK first\\nchatter\\n", "", "stdout", "OK"))
+    check("FR17 the success line is the LAST non-empty line, not the first", rc == 1 and "'chatter'" in out, out[-200:])
+    rc, out, _ = _fire(_say("chatter\\nOK last\\n\\n", "", "stdout", "OK"))
+    check("FR17 ...and a matching last line after other lines passes", rc == 0, out[-200:])
+    rc, out, _ = _fire(_say("result: OK\\n", "", "stdout", "OK"))
+    check("FR18 a last line that only CONTAINS the success line fails (it must start with it)", rc == 1, out[-200:])
+    rc, out, _ = _fire(_say("chatter from a test\\n", "Ran 1 test\\n\\nOK\\n", "stderr", "OK"))
+    check("FR19 stream stderr: unittest's summary on stderr is read even when the test printed to stdout (qualification E7)",
+          rc == 0, out[-200:])
+    rc, out, _ = _fire(_say("chatter\\n", "OK\\n", "stdout", "OK"))
+    check("FR19 ...stream stdout reads stdout only, never stderr", rc == 1 and "last stdout line: 'chatter'" in out, out[-200:])
+    rc, out, _ = _fire(_say("", "OK\\n", "stdout", "OK"))
+    check("FR19 ...and an empty stdout is not filled from stderr", rc == 1, out[-200:])
+    _wk = tempfile.mkdtemp(); _pd = tempfile.mkdtemp(); build(_pd, {"p/a.txt": "a"}); os.makedirs(os.path.join(_wk, "pkgX"))
+    _mk = FIREMOD.tempfile.mkdtemp
+    FIREMOD.tempfile.mkdtemp = lambda prefix=None: _wk
+    try:
+        _ok, _why = FIREMOD.run_one(os.path.join(_pd, "p"), {"cwd": "../pkgX", "argv": ["true"], "expect_exit": 0,
+                                                             "stream": "stdout", "expect_line": "x"}, 5)
+    finally:
+        FIREMOD.tempfile.mkdtemp = _mk
+    check("FR20 the runner refuses a sibling folder whose name starts with the copy's name (qualification N2)",
+          not _ok and "not a folder inside the package" in _why, _why); shutil.rmtree(_pd); shutil.rmtree(_wk, ignore_errors=True)
+
 n, bad = len(results), results.count(False)
 print(f"{n - bad}/{n} self-tests passed")
 sys.exit(1 if bad else 0)
