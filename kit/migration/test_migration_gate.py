@@ -1552,7 +1552,12 @@ check("P24 PACKAGES.json and packages.py are governing", R.is_governing("kit/mig
       and R.is_governing("kit/migration/packages.py") and not R.is_governing(G.PACKAGE_ROOT + "Pkg_A/README.md"))
 
 
-def _pk_trusted():
+_FIRE_OK = {"schema": "ZERVAN-PACKAGE-FIRE-v1", "ruling": "HG-2026-12-25-F1", "packages": {
+    "Pkg_A": {"runs": [{"cwd": "tools", "argv": ["sh", "run.sh"], "expect_exit": 0, "stream": "stdout", "expect_line": "run"}]},
+    "Pkg_B": {"not_runnable": {"reason": "fixture", "ruling": "HG-FIX"}}}}
+
+
+def _pk_trusted(fire=_FIRE_OK, rulings={"HG-FIX": {"covers": []}}):
     t = tempfile.mkdtemp(); build(t, {"layer1/keep.txt": "k\n", "layer1/data.json": _PK["data.json"],
                                       "kit/layer1/data.json": _PK["data.json"]})
     os.makedirs(os.path.join(t, "kit/migration"))
@@ -1564,6 +1569,10 @@ def _pk_trusted():
     open(os.path.join(t, "kit/migration/RULINGS.json"), "w").write("{}\n")
     open(os.path.join(t, "kit/migration/REGISTER_REPORT_488bbf9.json"), "w").write("{}\n")
     json.dump(_pk_index(), open(os.path.join(t, "kit/migration/PACKAGES.json"), "w"))
+    if fire is not None:
+        json.dump(fire, open(os.path.join(t, "kit/migration/FIRE.json"), "w"))
+    if rulings is not None:
+        json.dump(rulings, open(os.path.join(t, "kit/migration/RULINGS.json"), "w"))
     RT = load(f"rtp_{os.path.basename(t)}", os.path.join(t, "kit/migration/gate_ratchet.py"))
     with contextlib.redirect_stdout(io.StringIO()):
         rc = RT.main(["--write-baseline"])
@@ -1581,6 +1590,54 @@ os.symlink("../kit", os.path.join(_q, "layer1/linkdir")); os.symlink("data.json"
 check("P29 regular_paths lists regular files only (no link to a folder or a file, no folder): qualification Q31",
       R.regular_paths(_q) == {"layer1/data.json", "kit/f.txt"}, str(sorted(R.regular_paths(_q))))
 shutil.rmtree(_q)
+check("F1 FIRE.json and fire.py are governing (HG-2026-12-25-F1)",
+      R.is_governing("kit/migration/FIRE.json") and R.is_governing("kit/migration/fire.py"))
+_ok_run = {"runs": [{"cwd": ".", "argv": ["x"], "expect_exit": 0, "stream": "stdout", "expect_line": "ok"}]}
+for label, entry, rul, want in (
+        ("F2 a well-formed runs entry", _ok_run, {}, None),
+        ("F2 not_runnable naming a ruling on main", {"not_runnable": {"reason": "installer", "ruling": "HG-R"}}, {"HG-R": {}}, None),
+        ("F3 not_runnable naming no ruling on main", {"not_runnable": {"reason": "installer", "ruling": "HG-R"}}, {}, "names no ruling"),
+        ("F3 not_runnable without a reason", {"not_runnable": {"reason": " ", "ruling": "HG-R"}}, {"HG-R": {}}, "needs a reason"),
+        ("F3 both runs and not_runnable", {**_ok_run, "not_runnable": {"reason": "r", "ruling": "HG-R"}}, {"HG-R": {}}, "exactly one"),
+        ("F3 neither runs nor not_runnable", {}, {}, "exactly one"),
+        ("F3 empty runs", {"runs": []}, {}, "non-empty"),
+        ("F3 a run whose cwd leaves the package", {"runs": [{**_ok_run["runs"][0], "cwd": "../x"}]}, {}, "malformed"),
+        ("F3 an absolute cwd", {"runs": [{**_ok_run["runs"][0], "cwd": "/tmp"}]}, {}, "malformed"),
+        ("F3 argv not a list of strings", {"runs": [{**_ok_run["runs"][0], "argv": "python x.py"}]}, {}, "malformed"),
+        ("F3 expect_exit a boolean", {"runs": [{**_ok_run["runs"][0], "expect_exit": False}]}, {}, "malformed"),
+        ("F3 no expected line", {"runs": [{**_ok_run["runs"][0], "expect_line": ""}]}, {}, "malformed"),
+        ("F3 no stream named (qualification E7)", {"runs": [{k: v for k, v in _ok_run["runs"][0].items() if k != "stream"}]}, {}, "malformed"),
+        ("F3 a stream other than stdout or stderr", {"runs": [{**_ok_run["runs"][0], "stream": "both"}]}, {}, "malformed")):
+    got = R.fire_entry_problem("P", entry, rul)
+    check(f"{label} -> {'well formed' if want is None else 'refused'}", (got is None) if want is None else (got is not None and want in got), str(got))
+_t, _RT, _rc = _pk_trusted(fire=None)
+c = _cand(_t, lambda c: _pk_place(c)); rc, out = _main(_RT, ["--repo", c])
+check("F4 a package drop when main has no FIRE record fails", rc == 1 and "main has no FIRE record" in out, out[-160:])
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _pk_trusted(fire={**_FIRE_OK, "packages": {"Pkg_B": _FIRE_OK["packages"]["Pkg_B"]}})
+c = _cand(_t, lambda c: _pk_place(c)); rc, out = _main(_RT, ["--repo", c])
+check("F4 a package drop whose package has no FIRE entry fails", rc == 1 and "Pkg_A: no entry in main's FIRE record" in out, out[-160:])
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _pk_trusted(rulings={})
+c = _cand(_t, lambda c: _pk_place(c, "Pkg_B", _PKB)); rc, out = _main(_RT, ["--repo", c])
+check("F4 a package drop marked not_runnable under a ruling main lacks fails", rc == 1 and "names no ruling on main" in out, out[-160:])
+shutil.rmtree(c); shutil.rmtree(_t)
+_t, _RT, _rc = _pk_trusted()
+for label, mut, want, needle in (
+        ("F5 a package drop with a FIRE entry passes the static rule (the run is the package-fire job's)", lambda c: _pk_place(c), 0, "lowered by"),
+        ("F5 a not_runnable package under a ruling on main passes the static rule", lambda c: _pk_place(c, "Pkg_B", _PKB), 0, "lowered by"),
+        ("F5 a FIRE.json edit plus a package drop is MIXED",
+         lambda c: (_pk_place(c), jedit("kit/migration/FIRE.json", lambda d: {**d, "ruling": "x"})(c)), 1, "MIXED"),
+        ("F6 a FIRE.json edit alone is a RULING PR, itemised",
+         jedit("kit/migration/FIRE.json", lambda d: {**d, "packages": {**d["packages"], "Pkg_N": {"runs": [{"cwd": ".", "argv": ["x"],
+               "expect_exit": 0, "stream": "stdout", "expect_line": "ok"}]}}}), 0, "FIRE entry added: Pkg_N: 1 run(s)"),
+        ("F6 a changed FIRE entry is listed", jedit("kit/migration/FIRE.json", lambda d: {**d, "packages": {**d["packages"],
+               "Pkg_A": {"runs": [{"cwd": ".", "argv": ["y"], "expect_exit": 0, "stream": "stdout", "expect_line": "ok"}]}}}), 0, "FIRE entry changed: Pkg_A")):
+    c = _cand(_t, mut)
+    rc, out = _main(_RT, ["--repo", c])
+    check(f"ratchet end-to-end: {label} -> exit {want}", rc == want and needle in out, f"exit {rc} " + out[-160:].replace("\n", " | "))
+    shutil.rmtree(c)
+shutil.rmtree(_t)
 _t, _RT, _rc = _pk_trusted()
 check("P25 SELF --write-baseline on a trusted tree with a package index", _rc == 0)
 for label, mut, want, needle in (

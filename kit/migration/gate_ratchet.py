@@ -39,7 +39,8 @@ TRUSTED_ROOT = os.path.dirname(os.path.dirname(HERE))
 PACKAGES = "PACKAGES.json"                      # HG-2026-12-25-P1: the Central package index (governing input)
 INPUTS = ("REQUIRED_CENTRAL_488bbf9.json", "EXCLUSIONS.json", "RULINGS.json", PACKAGES)
 GOVERNING = tuple("kit/migration/" + n for n in INPUTS + ("GATE_BASELINE.json", "REGISTER_REPORT_488bbf9.json", "migration_gate.py", "gate_ratchet.py",
-                                                         "register.py", "test_migration_gate.py", "packages.py")) + \
+                                                         "register.py", "test_migration_gate.py", "packages.py",
+                                                         "FIRE.json", "fire.py")) + \
             (".github/workflows/migration-gate.yml", ".github/workflows/migration-gate-trusted.yml") + \
             ("kit/deploy/inversions/run_inversions.py", "kit/deploy/inversions/test_harness.py") + \
             ("requirements.txt",)                                                                 # HG-2026-12-24-G2, -G3
@@ -171,6 +172,75 @@ def maintenance(changed, required, before, now, roots):
         diff = sorted(set(now) ^ set(before) | {i for i in set(now) & set(before) if now[i] != before[i]})
         return False, f"the gate result differs from current main for {len(diff)} identity(ies), e.g. {diff[:3]}"
     return True, f"{len(changed)} file(s) changed, none where a required unit is placed; gate result identical to current main"
+
+
+FIRE = "FIRE.json"                              # HG-2026-12-25-F1: the package FIRE record (governing)
+FIRE_SCHEMA = "ZERVAN-PACKAGE-FIRE-v1"
+
+
+def fire_entry_problem(name, entry, rulings):
+    """HG-2026-12-25-F1. An entry either lists runs (each: cwd, argv, expect_exit, stream, expect_line) or is not_runnable
+    with a reason and the id of a ruling that exists on the trusted tree. None when the entry is well formed."""
+    if not isinstance(entry, dict):
+        return f"{name}: FIRE entry is not an object"
+    runs, nr = entry.get("runs"), entry.get("not_runnable")
+    if (runs is None) == (nr is None):
+        return f"{name}: FIRE entry must have exactly one of runs / not_runnable"
+    if nr is not None:
+        if not isinstance(nr, dict) or not isinstance(nr.get("reason"), str) or not nr["reason"].strip():
+            return f"{name}: not_runnable needs a reason"
+        if not isinstance(nr.get("ruling"), str) or nr["ruling"] not in (rulings or {}):
+            return f"{name}: not_runnable names no ruling on main ({nr.get('ruling')!r})"
+        return None
+    if not isinstance(runs, list) or not runs:
+        return f"{name}: runs must be a non-empty list"
+    for i, r in enumerate(runs):
+        if not isinstance(r, dict) or not isinstance(r.get("cwd"), str) or r["cwd"].startswith("/") or \
+                ".." in r["cwd"].split("/") or not isinstance(r.get("argv"), list) or not r["argv"] or \
+                not all(isinstance(x, str) for x in r["argv"]) or not isinstance(r.get("expect_exit"), int) or \
+                isinstance(r.get("expect_exit"), bool) or not isinstance(r.get("expect_line"), str) or \
+                not r["expect_line"].strip() or r.get("stream") not in ("stdout", "stderr"):
+            return (f"{name}: run {i} is malformed (cwd inside the package, argv list of strings, expect_exit int, "
+                    f"stream stdout or stderr, expect_line)")
+    return None
+
+
+def package_folders(root):
+    top = os.path.join(root, PACKAGE_ROOT)
+    if not os.path.isdir(top) or os.path.islink(top.rstrip("/")):
+        return set()
+    return {e for e in os.listdir(top) if os.path.isdir(os.path.join(top, e)) and not os.path.islink(os.path.join(top, e))}
+
+
+def fire_gaps(here, trusted_root, repo):
+    """HG-2026-12-25-F1: every package folder a NORMAL PR adds needs a well-formed entry in the TRUSTED FIRE record
+    (main's), so the package-fire check has something to run, or a ruling that it cannot run. Static only: the
+    running is done by the package-fire job. Returns a list of problems."""
+    added = sorted(package_folders(repo) - package_folders(trusted_root))
+    if not added:
+        return []
+    p = os.path.join(here, FIRE)
+    if not os.path.lexists(p):
+        return [f"{len(added)} package folder(s) added, but main has no FIRE record ({FIRE}), e.g. {added[:3]}"]
+    try:
+        fire = json.loads(_read_small(p))
+    except (ValueError, OSError) as e:
+        return [f"main's FIRE record is unreadable: {e}"]
+    try:
+        rulings = json.load(open(os.path.join(here, INPUTS[2])))
+    except (ValueError, OSError):
+        rulings = {}
+    if not isinstance(fire, dict) or fire.get("schema") != FIRE_SCHEMA or not isinstance(fire.get("packages"), dict):
+        return [f"main's FIRE record has the wrong schema"]
+    out = []
+    for name in added:
+        if name not in fire["packages"]:
+            out.append(f"{name}: no entry in main's FIRE record")
+            continue
+        prob = fire_entry_problem(name, fire["packages"][name], rulings)
+        if prob:
+            out.append(prob)
+    return out
 
 
 def regular_paths(root):
@@ -413,6 +483,19 @@ def _describe_one(repo, g):
                                  f"~{len([x for x in set(a_) & set(b_) if a_[x] != b_[x]])}"
                                  f"{'; location changed' if o[k].get('location') != n[k].get('location') else ''}"
                                  f"{'; zip changed' if o[k].get('zip_sha256') != n[k].get('zip_sha256') else ''}")
+        elif name == FIRE:                                 # HG-2026-12-25-F1: itemised like the package index
+            o, n = ((old or {}).get("packages") or {}), (new.get("packages") or {})
+            lines.append(f"  FIRE record: {len(o)} → {len(n)} package entries")
+            for k in sorted(set(n) - set(o))[:100]:
+                e = n[k]
+                desc = (f"not_runnable ({str((e.get('not_runnable') or {}).get('ruling'))})" if isinstance(e, dict) and
+                        "not_runnable" in e else f"{len((e or {}).get('runs') or [])} run(s)")
+                lines.append(f"  FIRE entry added: {k}: {desc}")
+            for k in sorted(set(o) - set(n))[:100]:
+                lines.append(f"  FIRE entry removed: {k}")
+            for k in sorted(set(o) & set(n)):
+                if o[k] != n[k]:
+                    lines.append(f"  FIRE entry changed: {k}")
         elif name == "GATE_BASELINE.json":
             lines.append(f"  baseline total {(old or {}).get('total')} → {new.get('total')}")
         elif name == "RULINGS.json":
@@ -524,6 +607,8 @@ def main(argv=None):
     reg, notes = compare(base, rep, hashes[INPUTS[0]])
     if mode == "NORMAL":
         gone = removed_flat_copies(load(INPUTS[0]), G.ROOTS, repo=a.repo)
+        for prob in fire_gaps(HERE, TRUSTED_ROOT, a.repo):
+            reg.append(f"FIRE record (HG-2026-12-25-F1): {prob}")
         if gone:
             reg.append(f"{len(gone)} flat placement(s) on current main removed, e.g. {gone[:3]} "
                        "(a package copy never replaces a flat copy)")
