@@ -12,7 +12,9 @@ A required unit passes only when, in the Zero tree under test:
 Exclusions need a ruling entry consistent with the change. Consistency is not authentication: the ratchet only takes
 rulings from the trusted (base) revision, so a candidate PR cannot add its own (see gate_ratchet.py).
 
-Inputs: --required REQUIRED.json (the register object or its "required" list), --exclusions, --rulings, --zero DIR.
+Inputs: --required REQUIRED.json (the register object or its "required" list), --exclusions, --rulings, --zero DIR,
+--packages PACKAGES.json (HG-2026-12-25-P1: a unit from inside a Central package is also placed by its copy in its own
+package folder, kit/layer1/packages/<name>/<member path>; every package folder must be complete and exact).
 Exit 0 = PASS, 1 = FAIL, 2 = invalid input. Report: JSON on stdout with every failure, its class and evidence.
 """
 import argparse, ast, collections, hashlib, json, os, re, stat, sys
@@ -26,6 +28,10 @@ CLASSES = [
     "F12 approval reference fabricated or mismatched",
 ]
 ROOTS = ("layer1/", "kit/layer1/", "")          # where Zero places Central content
+PACKAGE_ROOT = "kit/layer1/packages/"           # HG-2026-12-25-P1: Central packages, intact, one folder each
+PACKAGES_SCHEMA = "ZERVAN-CENTRAL-PACKAGES-v1"
+PACKAGE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.()+,-]*$")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
 CODE_EXT = (".py", ".sh")
 TEXT_SCAN_EXT = (".py", ".sh", ".yml", ".yaml")
 REQ_KEYS = ("identity", "path", "qualname", "kind", "owner", "body_sha256", "artifact")
@@ -723,8 +729,137 @@ def validate_required(required):
     return required
 
 
-def gate(required, exclusions, rulings, zero):
+def _safe_member(p):
+    return (isinstance(p, str) and bool(p) and not p.startswith("/") and "\\" not in p and "\x00" not in p
+            and all(seg not in ("", ".", "..", ".git") for seg in p.split("/")))
+
+
+def validate_packages(packages, required):
+    """HG-2026-12-25-P1. Schema of PACKAGES.json and its consistency with the register. Returns
+    {location prefix: (name, {member path: sha256})}. Every package location the register names must be listed,
+    every listed location must be one the register names, and every register artifact inside a package must be the
+    listed member with the register's SHA-256: an index that contradicts the register is invalid input."""
+    if not isinstance(packages, dict) or packages.get("schema") != PACKAGES_SCHEMA or \
+            packages.get("root") != PACKAGE_ROOT or not isinstance(packages.get("packages"), list):
+        raise ValueError("package index: schema, root and a packages list are required")
+    by_loc, names = {}, set()
+    for i, p in enumerate(packages["packages"]):
+        if not isinstance(p, dict) or not isinstance(p.get("name"), str) or not PACKAGE_NAME_RE.match(p["name"]):
+            raise ValueError(f"package index [{i}]: missing or disallowed name")
+        if p["name"] in names:
+            raise ValueError(f"package index: duplicate package name {p['name']!r}")
+        names.add(p["name"])
+        loc = p.get("location")
+        if not isinstance(loc, str) or not loc or loc in by_loc:
+            raise ValueError(f"package {p['name']!r}: missing or duplicate location")
+        if not isinstance(p.get("zip_sha256"), str) or not HEX64.match(p["zip_sha256"]):
+            raise ValueError(f"package {p['name']!r}: zip_sha256 must be 64 lowercase hex digits")
+        mem, ms = {}, p.get("members")
+        if not isinstance(ms, list) or not ms:
+            raise ValueError(f"package {p['name']!r}: members must be a non-empty list")
+        for m in ms:
+            if not isinstance(m, dict) or not _safe_member(m.get("path")) or \
+                    not isinstance(m.get("sha256"), str) or not HEX64.match(m["sha256"]) or \
+                    not isinstance(m.get("size"), int) or isinstance(m.get("size"), bool) or m["size"] < 0 or \
+                    not isinstance(m.get("executable"), bool):
+                raise ValueError(f"package {p['name']!r}: malformed member {str(m)[:80]}")
+            if m["path"] in mem:
+                raise ValueError(f"package {p['name']!r}: duplicate member {m['path']!r}")
+            mem[m["path"]] = (m["sha256"], m.get("executable"))     # validated as a bool above
+        folders = {"/".join(k.split("/")[:j]) for k in mem for j in range(1, k.count("/") + 1)}
+        if folders & set(mem):
+            raise ValueError(f"package {p['name']!r}: a member path is also a folder")
+        by_loc[loc] = (p["name"], mem)
+    named = set()
+    for r in required:
+        loc = r.get("central_location") or ""
+        if "!" not in loc:
+            continue
+        prefix, member = loc.rsplit("!", 1)
+        named.add(prefix)
+        if prefix not in by_loc:
+            raise ValueError(f"package index lacks the package of {r['identity']} ({prefix[-80:]})")
+        mem = by_loc[prefix][1]
+        if member not in mem:
+            raise ValueError(f"package index: {r['identity']} names member {member!r}, not listed for "
+                             f"{by_loc[prefix][0]!r}")
+        if r["artifact"] and r["body_sha256"] and mem[member][0] != r["body_sha256"]:
+            raise ValueError(f"package index contradicts the register for {r['identity']}")
+    extra = sorted(set(by_loc) - named)
+    if extra:
+        raise ValueError(f"package index lists {len(extra)} location(s) the register does not name, e.g. {extra[0][-80:]}")
+    return by_loc
+
+
+def package_check(zero, index):
+    """HG-2026-12-25-P1: every folder under kit/layer1/packages/ is a listed package and is COMPLETE and EXACT —
+    every member present as a regular file with its SHA-256 and its executable bit as in its ZIP (Git keeps only
+    that bit of a file's mode), nothing else (no extra file, no symlink to a file or a folder, no special file).
+    Returns (names present, failures)."""
+    fails, present = [], []
+    top = os.path.join(zero, PACKAGE_ROOT.rstrip("/"))
+    for part in ("kit", "kit/layer1", PACKAGE_ROOT.rstrip("/")):
+        q = os.path.join(zero, part)
+        if os.path.islink(q):
+            return present, [f"{part} is a symbolic link"]
+    if not os.path.lexists(top):
+        return present, fails
+    if not os.path.isdir(top):
+        return present, [f"{PACKAGE_ROOT} is not a folder"]
+    names = {} if index is None else {n: mem for n, mem in index.values()}
+    for entry in sorted(os.listdir(top)):
+        p = os.path.join(top, entry)
+        if os.path.islink(p) or not os.path.isdir(p):
+            fails.append(f"{PACKAGE_ROOT}{entry}: not a package folder (a file or a link)")
+            continue
+        if entry not in names:
+            fails.append(f"{PACKAGE_ROOT}{entry}: not a listed package" + ("" if index is not None else
+                         " (no package index)"))
+            continue
+        present.append(entry)
+        want, seen = names[entry], set()
+        for d, dirs, fs in os.walk(p):
+            for x in list(dirs):
+                if os.path.islink(os.path.join(d, x)):
+                    fails.append(f"{PACKAGE_ROOT}{entry}/{os.path.relpath(os.path.join(d, x), p)}: symbolic link")
+                    dirs.remove(x)
+            for x in fs:
+                q = os.path.join(d, x)
+                rel = os.path.relpath(q, p).replace(os.sep, "/")
+                st = os.lstat(q)
+                if not stat.S_ISREG(st.st_mode):
+                    fails.append(f"{PACKAGE_ROOT}{entry}/{rel}: not a regular file")
+                    continue
+                if rel not in want:
+                    fails.append(f"{PACKAGE_ROOT}{entry}/{rel}: not a member of the package")
+                    continue
+                seen.add(rel)
+                h = hashlib.sha256()
+                with open(q, "rb") as fh:
+                    for chunk in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(chunk)
+                if h.hexdigest() != want[rel][0]:
+                    fails.append(f"{PACKAGE_ROOT}{entry}/{rel}: differs from Central")
+                elif bool(st.st_mode & 0o100) != want[rel][1]:
+                    fails.append(f"{PACKAGE_ROOT}{entry}/{rel}: executable bit is "
+                                 f"{'set' if st.st_mode & 0o100 else 'not set'}; in its ZIP it is "
+                                 f"{'set' if want[rel][1] else 'not set'}")
+        for rel in sorted(set(want) - seen):
+            fails.append(f"{PACKAGE_ROOT}{entry}/{rel}: missing")
+    return present, fails
+
+
+def _exec_ok(files, hits):
+    """B-R4-01 with HG-2026-12-25-P1: ZIP members carry no git mode, so package-folder copies are not judged for the
+    executable bit; an executable unit still needs at least one flat placement, and every flat copy must be
+    executable."""
+    flat = [h for h in hits if not h.startswith(PACKAGE_ROOT)]
+    return bool(flat) and all(os.access(files[h], os.X_OK) for h in flat)
+
+
+def gate(required, exclusions, rulings, zero, packages=None):
     required = validate_required(required)
+    pindex = validate_packages(packages, required) if packages is not None else None
     if rulings is None:
         rulings = {}
     if exclusions is None:
@@ -793,8 +928,22 @@ def gate(required, exclusions, rulings, zero):
         if ident in vrul:                                       # Human Gate version ruling (e.g. HG R2)
             r = {**r, "body_sha256": vrul[ident][1], "ambiguous_candidates": None}
         hits = locate(files, r["path"])
+        loc = r.get("central_location") or ""
+        if pindex is not None and "!" in loc and ident not in vrul:
+            # HG-2026-12-25-P1: the copy in its own package folder. Not for an identity with a Human Gate version
+            # ruling: its recorded package holds a different historical version, and the ruling decides.
+            prefix, member = loc.rsplit("!", 1)
+            pk = pindex.get(prefix)                         # validate_packages is the one guard for completeness
+            pp = PACKAGE_ROOT + pk[0] + "/" + member if pk else None
+            if pp in files:
+                hits = hits + [pp]
         kind = r["kind"]
         amb = r.get("ambiguous_candidates")
+        dirlinks = [root + r["path"] for root in ROOTS if root + r["path"] not in files
+                    and os.path.islink(os.path.join(zero, root + r["path"]))]
+        if dirlinks:                                            # PR-12 qualification Q31: a link to a folder at a
+            fail(3, r, "placed copy is a symbolic link to a folder", [f"{h}:regular_file=False" for h in dirlinks])
+            continue                                            # placement path is never "no copy"
         odd = [h for h in hits if not _regular_inside(files[h], zero)]
         if odd:                                                 # B-R5-01: Central has no symlinks
             fail(3, r, "placed copy is not a regular file inside the repository (symlink or outside object)",
@@ -809,7 +958,7 @@ def gate(required, exclusions, rulings, zero):
                     fail(6, r, "artifact found only outside its placement: " + ";".join(sorted(elsewhere))[:300], elsewhere)
                 else:
                     fail(8 if kind in ("contract", "schema") else 4, r, "artifact absent", [])
-            elif r.get("executable") and not all(os.access(files[h], os.X_OK) for h in hits):
+            elif r.get("executable") and not _exec_ok(files, hits):
                 fail(3, r, "executable permission lost on a placed copy (Central mode 100755)",
                      ev + [f"{h}:executable={os.access(files[h], os.X_OK)}" for h in hits])
             elif any(fsha(h) != r["body_sha256"] for h in hits):
@@ -846,7 +995,7 @@ def gate(required, exclusions, rulings, zero):
             else:
                 fail(3, r, "body differs from the authorized version in at least one copy", ev)
             continue
-        if r.get("executable") and not all(os.access(files[h], os.X_OK) for h, _ in present):
+        if r.get("executable") and not _exec_ok(files, [h for h, _ in present]):
             fail(3, r, "executable permission lost on a placed copy (Central mode 100755)",
                  ev + [f"{h}:executable={os.access(files[h], os.X_OK)}" for h, _ in present])
             continue
@@ -855,8 +1004,10 @@ def gate(required, exclusions, rulings, zero):
         if not any(connected(h, r["qualname"], u[2], index, files) for h, u in present):
             fail(7, r, "no static reference found (comments excluded); runtime connectivity not verified", ev)
     by = collections.Counter(f["class"] for f in fails)
-    return {"result": "PASS" if not fails else "FAIL", "required": len(required),
-            "by_class": {c: by.get(c, 0) for c in CLASSES}, "failures": fails}
+    present, pfails = package_check(zero, pindex)
+    return {"result": "PASS" if not fails and not pfails else "FAIL", "required": len(required),
+            "by_class": {c: by.get(c, 0) for c in CLASSES}, "failures": fails,
+            "packages": {"index": pindex is not None, "present": present, "failures": pfails}}
 
 
 if __name__ == "__main__":
@@ -865,10 +1016,12 @@ if __name__ == "__main__":
     ap.add_argument("--exclusions")
     ap.add_argument("--rulings")
     ap.add_argument("--zero", required=True)
+    ap.add_argument("--packages")
     a = ap.parse_args()
     load = lambda p, d: json.load(open(p)) if p else d
     try:
-        rep = gate(load(a.required, None), load(a.exclusions, []), load(a.rulings, {}), a.zero)
+        rep = gate(load(a.required, None), load(a.exclusions, []), load(a.rulings, {}), a.zero,
+                   load(a.packages, None))
     except ValueError as e:
         print(f"INVALID INPUT: {e}", file=sys.stderr); sys.exit(2)
     json.dump(rep, sys.stdout, indent=1)

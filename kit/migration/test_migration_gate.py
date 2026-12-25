@@ -1378,6 +1378,352 @@ try:
 finally:
     shutil.rmtree(_g); shutil.rmtree(_out)
 
+# ---------------------------------------------------------------- PR-12: package placement (HG-2026-12-25-P1)
+_PK_MOD = "def f(x):\n    return x + 1\n\n\nprint(f(1))\n"
+_PK = {"source/mod.py": _PK_MOD, "data.json": '{"a": 1}\n', "README.md": "pkg A\n", "nested/inner.zip": b"PK\x05\x06" + b"\0" * 18,
+       "tools/run.sh": "#!/bin/sh\necho run\n"}         # build() makes .sh files 0755; the index says executable
+_PK_LOC = "outer.zip!dir/Pkg_A.zip"
+_PKB = {"other.txt": "pkg B\n"}
+_PKB_LOC = "outer.zip!Pkg_B.zip"
+
+
+def _pk_bytes(v):
+    return v.encode() if isinstance(v, str) else v
+
+
+def _pk_index(extra=None, pkg_b=True):
+    pk = [{"name": "Pkg_A", "location": _PK_LOC, "zip_sha256": "a" * 64,
+           "members": sorted([{"path": p, "sha256": sha(_pk_bytes(b)), "size": len(_pk_bytes(b)), "executable": p.endswith(".sh")}
+                            for p, b in _PK.items()],
+                             key=lambda m: m["path"])}]
+    if pkg_b:
+        pk.append({"name": "Pkg_B", "location": _PKB_LOC, "zip_sha256": "b" * 64,
+                   "members": [{"path": p, "sha256": sha(_pk_bytes(b)), "size": len(_pk_bytes(b)), "executable": False}
+                               for p, b in _PKB.items()]})
+    d = {"schema": G.PACKAGES_SCHEMA, "root": G.PACKAGE_ROOT, "central_commit": "c" * 40, "ruling": "HG-2026-12-25-P1",
+         "packages": pk}
+    if extra:
+        extra(d)
+    return d
+
+
+def _pk_req():
+    u = G.enumerate_defs(_PK_MOD.encode())
+    base = {"owner": "fixture", "superseded_sha256": [], "executable": False}
+    req = [{**base, "identity": "mod.py::f", "path": "mod.py", "qualname": "f", "kind": "def", "artifact": False,
+            "body_sha256": u["f"][0], "central_location": _PK_LOC + "!source/mod.py"},
+           {**base, "identity": "mod.py::<module>", "path": "mod.py", "qualname": "<module>", "kind": "module",
+            "artifact": False, "body_sha256": u["<module>"][0], "central_location": _PK_LOC + "!source/mod.py"},
+           {**base, "identity": "data.json::<artifact>", "path": "data.json", "qualname": "<artifact>", "kind": "artifact",
+            "artifact": True, "body_sha256": sha(_PK["data.json"]), "central_location": _PK_LOC + "!data.json"},
+           {**base, "identity": "other.txt::<artifact>", "path": "other.txt", "qualname": "<artifact>", "kind": "artifact",
+            "artifact": True, "body_sha256": sha(_PKB["other.txt"]), "central_location": _PKB_LOC + "!other.txt"}]
+    return req
+
+
+def _pk_place(root, name="Pkg_A", files=None):
+    build(root, {G.PACKAGE_ROOT + name + "/" + p: b for p, b in (files or _PK).items()})
+
+
+def _pk_gate(mutate=None, index=None, req=None, rulings=None, place=True):
+    root = tempfile.mkdtemp()
+    try:
+        if place:
+            _pk_place(root)
+        if mutate:
+            mutate(root)
+        return G.gate(req or _pk_req(), [], rulings or {}, root, _pk_index() if index is None else index)
+    finally:
+        shutil.rmtree(root)
+
+
+def _pk_classes(rep):
+    return {f["identity"]: G.CLASSES.index(f["class"]) + 1 for f in rep["failures"]}
+
+
+_rep = _pk_gate()
+_c = _pk_classes(_rep)
+check("P1 a complete, exact package satisfies its units from its own folder (module and artifact pass)",
+      "mod.py::<module>" not in _c and "data.json::<artifact>" not in _c and _c.get("mod.py::f") in (None, 7)
+      and _rep["packages"] == {"index": True, "present": ["Pkg_A"], "failures": []}, str(_c))
+check("P1 ...a unit of a package not present stays failing (F4)", _c.get("other.txt::<artifact>") == 4, str(_c))
+_rep = _pk_gate(place=False)
+check("P1 ...the same tree without the package: its units are absent (F2/F4) and no package problem",
+      _pk_classes(_rep).get("data.json::<artifact>") == 4 and _pk_classes(_rep).get("mod.py::<module>") == 2
+      and _rep["packages"]["failures"] == [])
+for label, mut, needle in (
+        ("P2 a package folder missing a file", lambda r: os.remove(os.path.join(r, G.PACKAGE_ROOT, "Pkg_A/README.md")), "README.md: missing"),
+        ("P3 a package folder with an extra file", lambda r: build(r, {G.PACKAGE_ROOT + "Pkg_A/extra.py": "x = 1\n"}), "extra.py: not a member"),
+        ("P4 one changed byte", lambda r: open(os.path.join(r, G.PACKAGE_ROOT, "Pkg_A/README.md"), "wb").write(b"pkg a\n"), "README.md: differs from Central"),
+        ("P5 a symlinked file in a package folder",
+         lambda r: (os.remove(os.path.join(r, G.PACKAGE_ROOT, "Pkg_A/README.md")),
+                    os.symlink("data.json", os.path.join(r, G.PACKAGE_ROOT, "Pkg_A/README.md"))), "README.md: not a regular file"),
+        ("P6 a symlinked folder inside a package folder",
+         lambda r: os.symlink(os.path.join(r, G.PACKAGE_ROOT, "Pkg_A/nested"), os.path.join(r, G.PACKAGE_ROOT, "Pkg_A/sub")), "Pkg_A/sub: symbolic link"),
+        ("P8 an unlisted package folder", lambda r: build(r, {G.PACKAGE_ROOT + "Pkg_Z/a.txt": "z\n"}), "Pkg_Z: not a listed package"),
+        ("P9 a file directly under the packages root", lambda r: build(r, {G.PACKAGE_ROOT + "loose.txt": "l\n"}), "loose.txt: not a package folder"),
+        ("P11 a member copied into the wrong package's folder",
+         lambda r: (_pk_place(r, "Pkg_B", _PKB), build(r, {G.PACKAGE_ROOT + "Pkg_B/data.json": _PK["data.json"]})), "Pkg_B/data.json: not a member")):
+    _rep = _pk_gate(mut)
+    check(f"{label} fails the gate", _rep["result"] == "FAIL" and any(needle in x for x in _rep["packages"]["failures"]),
+          str(_rep["packages"]["failures"])[:160])
+
+
+def _p7(r):
+    real = os.path.join(r, "elsewhere"); shutil.move(os.path.join(r, G.PACKAGE_ROOT.rstrip("/")), real)
+    os.symlink(real, os.path.join(r, G.PACKAGE_ROOT.rstrip("/")))
+
+
+_rep = _pk_gate(lambda r: (os.makedirs(os.path.join(r, "layer1")), os.symlink("../kit", os.path.join(r, "layer1/data.json"))))
+check("P31 a link to a folder at a placement path is a placed copy that is not a regular file (F3), never 'no copy'",
+      _pk_classes(_rep).get("data.json::<artifact>") == 3, str(_pk_classes(_rep)))
+_rep = _pk_gate(_p7)
+check("P7 the packages root as a symbolic link fails the gate", _rep["result"] == "FAIL"
+      and any("symbolic link" in x for x in _rep["packages"]["failures"]), str(_rep["packages"]["failures"]))
+_rep = _pk_gate(lambda r: (_pk_place(r, "Pkg_B", _PKB), build(r, {G.PACKAGE_ROOT + "Pkg_B/data.json": _PK["data.json"]})))
+check("P11 ...and the copy in the wrong folder never places the unit's identity for another package",
+      _pk_classes(_rep).get("other.txt::<artifact>") is None and _pk_classes(_rep).get("data.json::<artifact>") is None
+      and len([h for f in _rep["failures"] for h in f["evidence"] if "Pkg_B/data.json" in h]) == 0)
+_root = tempfile.mkdtemp(); _pk_place(_root)
+_rep = G.gate(_pk_req(), [], {}, _root, None); shutil.rmtree(_root)
+check("P10 a package folder with no package index fails the gate", _rep["result"] == "FAIL"
+      and any("no package index" in x for x in _rep["packages"]["failures"]))
+for label, idx, req_fn, needle in (
+        ("P12 an index entry whose member hash disagrees with the register",
+         _pk_index(lambda d: [m.update(sha256="0" * 64) for m in d["packages"][0]["members"] if m["path"] == "data.json"]),
+         None, "contradicts the register"),
+        ("P13 an index lacking a package the register names", _pk_index(pkg_b=False), None, "lacks the package"),
+        ("P14 an index listing a location the register does not name",
+         _pk_index(lambda d: d["packages"].append({"name": "Pkg_C", "location": "x.zip", "zip_sha256": "c" * 64,
+                                                   "members": [{"path": "a", "sha256": "d" * 64, "size": 1, "executable": False}]})), None,
+         "does not name"),
+        ("P15 a package name collision", _pk_index(lambda d: d["packages"][1].__setitem__("name", "Pkg_A")), None, "duplicate package name"),
+        ("P16 an unsafe member path", _pk_index(lambda d: d["packages"][1]["members"].append(
+            {"path": "../escape", "sha256": "e" * 64, "size": 1, "executable": False})), None, "malformed member"),
+        ("P16 a member path with a .git segment (qualification B1)", _pk_index(lambda d: d["packages"][1]["members"].append(
+            {"path": "x/.git/config", "sha256": "e" * 64, "size": 1, "executable": False})), None, "malformed member"),
+        ("P16 a duplicate member path (qualification B2)", _pk_index(lambda d: d["packages"][1]["members"].append(
+            dict(d["packages"][1]["members"][0]))), None, "duplicate member"),
+        ("P16 a member without its executable flag (qualification X3)", _pk_index(lambda d: d["packages"][1]["members"][0].pop(
+            "executable")), None, "malformed member"),
+        ("P17 a member path that is also a folder", _pk_index(lambda d: d["packages"][1]["members"].append(
+            {"path": "other.txt/x", "sha256": "e" * 64, "size": 1, "executable": False})), None, "also a folder"),
+        ("P16 a disallowed package name", _pk_index(lambda d: d["packages"][1].__setitem__("name", "../B")), None, "disallowed name"),
+        ("P16 a wrong schema", _pk_index(lambda d: d.__setitem__("schema", "x")), None, "schema")):
+    try:
+        _pk_gate(index=idx); ok, msg = False, "no error"
+    except ValueError as e:
+        ok, msg = needle in str(e), str(e)
+    check(f"{label} is invalid input", ok, msg[:120])
+_rq = _pk_req()
+_rep = _pk_gate(rulings={"HG-V": {"versions": {"data.json::<artifact>": sha(_PK["data.json"])}}})
+check("P18 a version-ruled identity is not placed by a package copy (flat placement only: F6, found only elsewhere)",
+      _pk_classes(_rep).get("data.json::<artifact>") == 6, str(_pk_classes(_rep)))
+_rq = _pk_req(); _rq[2]["executable"] = True
+_rep = _pk_gate(req=_rq)
+check("P19 an executable unit with only a package copy fails (F3: needs an executable flat copy)",
+      _pk_classes(_rep).get("data.json::<artifact>") == 3, str(_pk_classes(_rep)))
+_rep = _pk_gate(req=_rq, mutate=lambda r: (build(r, {"layer1/data.json": _PK["data.json"]}),
+                                           os.chmod(os.path.join(r, "layer1/data.json"), 0o755)))
+check("P19 ...with an executable flat copy plus the 0644 package copy it passes",
+      _pk_classes(_rep).get("data.json::<artifact>") is None, str(_pk_classes(_rep)))
+_rep = _pk_gate(lambda r: build(r, {G.PACKAGE_ROOT + "Pkg_A/extra.py": "x = 1\n"}),
+                req=[r_ for r_ in _pk_req() if r_["identity"] != "other.txt::<artifact>"],
+                index=_pk_index(pkg_b=False))
+check("P20 a package problem fails the gate even when no requirement fails", _rep["result"] == "FAIL"
+      and not _rep["failures"], str(_rep["failures"])[:120])
+check("P21 state_map leaves out package-folder evidence only (flat lines under layer1/ and kit/layer1/ stay: B18)",
+      R.state_map({"failures": [{"identity": "i", "class": G.CLASSES[2], "evidence": [
+          "layer1/a.py=1", "kit/layer1/a.py=3", "kit/layer1/packagesX/a.py=4", G.PACKAGE_ROOT + "Pkg_A/a.py=2"]}]})
+      == {"i": {"class": "F3", "evidence": ["layer1/a.py=1", "kit/layer1/a.py=3", "kit/layer1/packagesX/a.py=4"]}})
+for label, mut, needle in (
+        ("P27 an executable member stored without its executable bit", lambda r: os.chmod(os.path.join(r, G.PACKAGE_ROOT, "Pkg_A/tools/run.sh"), 0o644),
+         "tools/run.sh: executable bit is not set"),
+        ("P27 a member made executable that is not in its ZIP", lambda r: os.chmod(os.path.join(r, G.PACKAGE_ROOT, "Pkg_A/README.md"), 0o755),
+         "README.md: executable bit is set")):
+    _rep = _pk_gate(mut)
+    check(f"{label} fails the gate (qualification X3)", _rep["result"] == "FAIL"
+          and any(needle in x for x in _rep["packages"]["failures"]), str(_rep["packages"]["failures"])[:160])
+_ok, _why = R.maintenance([G.PACKAGE_ROOT + "Pkg_A/README.md"], [], {}, {}, G.ROOTS)
+check("P22 any change under the packages root is never MAINTENANCE", not _ok and "placed" in _why, _why)
+check("P22 ...nor the packages root entry itself", not R.maintenance([G.PACKAGE_ROOT.rstrip("/")], [], {}, {}, G.ROOTS)[0])
+check("P23 gate and ratchet agree on the packages root", G.PACKAGE_ROOT == R.PACKAGE_ROOT)
+check("P24 PACKAGES.json and packages.py are governing", R.is_governing("kit/migration/PACKAGES.json")
+      and R.is_governing("kit/migration/packages.py") and not R.is_governing(G.PACKAGE_ROOT + "Pkg_A/README.md"))
+
+
+def _pk_trusted():
+    t = tempfile.mkdtemp(); build(t, {"layer1/keep.txt": "k\n", "layer1/data.json": _PK["data.json"],
+                                      "kit/layer1/data.json": _PK["data.json"]})
+    os.makedirs(os.path.join(t, "kit/migration"))
+    for f_ in ("migration_gate.py", "gate_ratchet.py", "register.py", "test_migration_gate.py", "packages.py"):
+        if os.path.exists(os.path.join(HERE, f_)):          # packages.py arrives in PR-13; the ratchet never needs it
+            shutil.copy(os.path.join(HERE, f_), os.path.join(t, "kit/migration", f_))
+    json.dump({"required": _pk_req()}, open(os.path.join(t, "kit/migration/REQUIRED_CENTRAL_488bbf9.json"), "w"))
+    open(os.path.join(t, "kit/migration/EXCLUSIONS.json"), "w").write("[]\n")
+    open(os.path.join(t, "kit/migration/RULINGS.json"), "w").write("{}\n")
+    open(os.path.join(t, "kit/migration/REGISTER_REPORT_488bbf9.json"), "w").write("{}\n")
+    json.dump(_pk_index(), open(os.path.join(t, "kit/migration/PACKAGES.json"), "w"))
+    RT = load(f"rtp_{os.path.basename(t)}", os.path.join(t, "kit/migration/gate_ratchet.py"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = RT.main(["--write-baseline"])
+    return t, RT, rc
+
+
+for _root in G.ROOTS:                                   # qualification N2: every placement root, not only layer1/
+    check(f"P29 removed_flat_copies: a flat placement on main missing from the candidate is reported (root {_root!r})",
+          R.removed_flat_copies(_pk_req(), G.ROOTS, trusted_regular={_root + "data.json", "x"}, cand_regular={"x"})
+          == [_root + "data.json"])
+check("P29 ...and nothing is reported when every flat placement stays",
+      R.removed_flat_copies(_pk_req(), G.ROOTS, trusted_regular={"layer1/data.json"}, cand_regular={"layer1/data.json"}) == [])
+_q = tempfile.mkdtemp(); build(_q, {"layer1/data.json": "x", "kit/f.txt": "f"}); os.makedirs(os.path.join(_q, "kit/d"))
+os.symlink("../kit", os.path.join(_q, "layer1/linkdir")); os.symlink("data.json", os.path.join(_q, "layer1/linkfile"))
+check("P29 regular_paths lists regular files only (no link to a folder or a file, no folder): qualification Q31",
+      R.regular_paths(_q) == {"layer1/data.json", "kit/f.txt"}, str(sorted(R.regular_paths(_q))))
+shutil.rmtree(_q)
+_t, _RT, _rc = _pk_trusted()
+check("P25 SELF --write-baseline on a trusted tree with a package index", _rc == 0)
+for label, mut, want, needle in (
+        ("P25 a complete package drop lowers the count", lambda c: _pk_place(c), 0, "lowered by"),
+        ("P25 an incomplete package drop fails", lambda c: (_pk_place(c), os.remove(os.path.join(c, G.PACKAGE_ROOT, "Pkg_A/README.md"))),
+         1, "not complete and exact"),
+        ("P25 a package drop plus a PACKAGES.json edit is MIXED",
+         lambda c: (_pk_place(c), jedit("kit/migration/PACKAGES.json", lambda d: {**d, "ruling": "x"})(c)), 1, "MIXED"),
+        ("P25 a PACKAGES.json edit alone is a RULING PR, itemised", jedit("kit/migration/PACKAGES.json", lambda d: {**d, "ruling": "x"}), 0,
+         "package index: 2 → 2 packages"),
+        ("P28 a package added to PACKAGES.json is listed by name (qualification X4)",
+         jedit("kit/migration/PACKAGES.json", lambda d: {**d, "packages": d["packages"] + [{"name": "Pkg_N", "location": "n.zip",
+               "zip_sha256": "f" * 64, "members": [{"path": "n", "sha256": "f" * 64, "size": 1, "executable": False}]}]}), 0,
+         "package added: Pkg_N (1 members)"),
+        ("P28 a member changed in PACKAGES.json is counted",
+         jedit("kit/migration/PACKAGES.json", lambda d: {**d, "packages": [dict(p, members=[dict(m, sha256="0" * 64) for m in p["members"]])
+                                                                          if p["name"] == "Pkg_B" else p for p in d["packages"]]}), 0,
+         "package changed: Pkg_B: members +0 −0 ~1"),
+        ("P29 a package drop that deletes a passing flat copy fails (qualification X1)",
+         lambda c: (_pk_place(c), os.remove(os.path.join(c, "layer1/data.json"))), 1, "flat placement(s) on current main removed"),
+        ("P30 a passing flat copy replaced by a link to a folder, with its package dropped, fails (qualification Q31)",
+         lambda c: (_pk_place(c), os.remove(os.path.join(c, "layer1/data.json")), os.symlink("../kit", os.path.join(c, "layer1/data.json"))),
+         1, "flat placement(s) on current main removed"),
+        ("P30 a passing flat copy under kit/layer1/ deleted with its package dropped fails (qualification N2)",
+         lambda c: (_pk_place(c), os.remove(os.path.join(c, "kit/layer1/data.json"))), 1, "flat placement(s) on current main removed"),
+        ("P25 an extra file in an otherwise complete package fails",
+         lambda c: (_pk_place(c), build(c, {G.PACKAGE_ROOT + "Pkg_A/extra.txt": "e\n"})), 1, "not complete and exact")):
+    c = _cand(_t, mut)
+    rc, out = _main(_RT, ["--repo", c])
+    check(f"ratchet end-to-end: {label} -> exit {want}", rc == want and needle in out, f"exit {rc} " + out[-160:].replace("\n", " | "))
+    shutil.rmtree(c)
+c = _cand(_t, lambda c: (_pk_place(c), os.remove(os.path.join(c, G.PACKAGE_ROOT, "Pkg_A/README.md"))))
+rc, out = _main(_RT, ["--repo", c, "--write-baseline"])
+check("P26 the ratchet refuses a baseline from a candidate, and the trusted SELF run fails on a broken package",
+      rc == 2, f"exit {rc}")
+shutil.rmtree(c)
+_pk_place(_t); os.remove(os.path.join(_t, G.PACKAGE_ROOT, "Pkg_A/README.md"))
+rc, out = _main(_RT, ["--write-baseline"])
+check("P26 SELF --write-baseline is refused while a package folder is broken", rc == 2 and "package folder" in out, out[-120:])
+shutil.rmtree(_t)
+
+# ---------------------------------------------------------------- PR-12 qualification N7-N9: packages.py itself
+# packages.py arrives in PR-13; these cases run wherever it is present (PR-13 and later).
+if os.path.exists(os.path.join(HERE, "packages.py")):
+    PKG = load("packages_under_test", "packages.py")
+
+    def _zip(members):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            for name, data, mode in members:
+                zi = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)); zi.create_system = 3
+                zi.external_attr = (0o100000 | mode) << 16
+                z.writestr(zi, data)
+        return b.getvalue()
+
+    _inner = _zip([("a.py", "def a():\n    return 1\n", 0o644), ("tools/run.sh", "#!/bin/sh\necho hi\n", 0o755),
+                   ("data.txt", "d\n", 0o600)])
+    _cg = tempfile.mkdtemp(); _cw = tempfile.mkdtemp()
+    try:
+        gitrun(_cg, "init", "-q")
+        open(os.path.join(_cg, "outer.zip"), "wb").write(_zip([("Pkg_T.zip", _inner, 0o644)]))
+        gitrun(_cg, "add", "-A"); gitrun(_cg, "commit", "-q", "-m", "c1")
+        _head = subprocess.run(["git", "-C", _cg, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        _u = G.enumerate_defs(b"def a():\n    return 1\n")
+        _rq = {"required": [{"identity": "a.py::a", "path": "a.py", "qualname": "a", "kind": "def", "owner": "t", "artifact": False,
+                             "body_sha256": _u["a"][0], "central_location": "outer.zip!Pkg_T.zip!a.py"}]}
+        _rp = os.path.join(_cw, "REQUIRED.json"); json.dump(_rq, open(_rp, "w"))
+        PKG.REQUIRED = _rp; PKG.CENTRAL_COMMIT = _head
+        _o1, _o2 = os.path.join(_cw, "i1.json"), os.path.join(_cw, "i2.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            PKG.build(_cg, _o1); PKG.build(_cg, _o2)
+        _ix = json.load(open(_o1))
+        _m = {m["path"]: m for m in _ix["packages"][0]["members"]}
+        check("N9 packages.py build: one package named after its ZIP, every member listed, deterministic",
+              [p["name"] for p in _ix["packages"]] == ["Pkg_T"] and sorted(_m) == ["a.py", "data.txt", "tools/run.sh"]
+              and open(_o1, "rb").read() == open(_o2, "rb").read() and _ix["central_commit"] == _head)
+        check("N7 packages.py build: the executable bit comes from the ZIP's Unix mode",
+              _m["tools/run.sh"]["executable"] is True and _m["a.py"]["executable"] is False and _m["data.txt"]["executable"] is False)
+        G.validate_packages(_ix, _rq["required"]); check("N9 the built index is valid input for the gate", True)
+        PKG.CENTRAL_COMMIT = "0" * 40
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                PKG.build(_cg, os.path.join(_cw, "i3.json"))
+            ok = False
+        except SystemExit as e:
+            ok = "must be checked out at" in str(e)
+        check("N9 packages.py build refuses a Central clone whose HEAD is not the register's source", ok)
+        PKG.CENTRAL_COMMIT = _head
+        _sh = tempfile.mkdtemp(); shutil.rmtree(_sh)
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + _cg, _sh], check=True, capture_output=True)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                PKG.build(_sh, os.path.join(_cw, "i4.json"))
+            ok = False
+        except SystemExit as e:
+            ok = "shallow" in str(e)
+        check("N9 packages.py build refuses a shallow clone", ok); shutil.rmtree(_sh)
+        PKG.INDEX = _o1
+        _z = tempfile.mkdtemp()
+        with contextlib.redirect_stdout(io.StringIO()):
+            PKG.extract(_cg, "Pkg_T", _z)
+        _d = os.path.join(_z, G.PACKAGE_ROOT, "Pkg_T")
+        check("N7 packages.py extract restores the executable bit and writes the rest 0644",
+              os.stat(os.path.join(_d, "tools/run.sh")).st_mode & 0o777 == 0o755
+              and os.stat(os.path.join(_d, "a.py")).st_mode & 0o777 == 0o644
+              and os.stat(os.path.join(_d, "data.txt")).st_mode & 0o777 == 0o644)
+        _idx = {p["location"]: (p["name"], {m["path"]: (m["sha256"], m["executable"]) for m in p["members"]}) for p in _ix["packages"]}
+        check("N7 ...and the extracted folder passes the gate's package check", G.package_check(_z, _idx) == (["Pkg_T"], []),
+              str(G.package_check(_z, _idx)))
+        shutil.rmtree(_z)
+        for part in ("kit", "kit/layer1", "kit/layer1/packages"):
+            _z = tempfile.mkdtemp(); _out = tempfile.mkdtemp()
+            os.makedirs(os.path.join(_z, os.path.dirname(part)) or _z, exist_ok=True); os.symlink(_out, os.path.join(_z, part))
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    PKG.extract(_cg, "Pkg_T", _z)
+                ok = False
+            except SystemExit as e:
+                ok = "symbolic link" in str(e)
+            check(f"N8 packages.py extract refuses to write through a symlinked {part} (and writes nothing)",
+                  ok and os.listdir(_out) == [])
+            shutil.rmtree(_z); shutil.rmtree(_out)
+        open(os.path.join(_cg, "outer.zip"), "wb").write(_zip([("Pkg_T.zip", _zip([("a.py", "def a():\n    return 2\n", 0o644)]), 0o644)]))
+        gitrun(_cg, "add", "-A"); gitrun(_cg, "commit", "-q", "-m", "c2")
+        PKG.CENTRAL_COMMIT = subprocess.run(["git", "-C", _cg, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                PKG.build(_cg, os.path.join(_cw, "i5.json"))
+            ok = False
+        except SystemExit as e:
+            ok = "2 versions" in str(e)
+        except Exception as e:                         # any other failure is not the required refusal
+            ok = False
+        check("N9 packages.py build refuses a package with two versions in Central's history", ok)
+        _ng = tempfile.mkdtemp()
+        try:
+            PKG.build(_ng, os.path.join(_cw, "i6.json")); ok = False
+        except SystemExit as e:
+            ok = "not a git repository" in str(e)
+        check("N9 packages.py build on a folder that is not a git repository stops with a message", ok); shutil.rmtree(_ng)
+    finally:
+        shutil.rmtree(_cg); shutil.rmtree(_cw)
+
 n, bad = len(results), results.count(False)
 print(f"{n - bad}/{n} self-tests passed")
 sys.exit(1 if bad else 0)
