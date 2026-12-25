@@ -36,9 +36,10 @@ import argparse, ast, hashlib, importlib.util, json, os, stat, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRUSTED_ROOT = os.path.dirname(os.path.dirname(HERE))
-INPUTS = ("REQUIRED_CENTRAL_488bbf9.json", "EXCLUSIONS.json", "RULINGS.json")
+PACKAGES = "PACKAGES.json"                      # HG-2026-12-25-P1: the Central package index (governing input)
+INPUTS = ("REQUIRED_CENTRAL_488bbf9.json", "EXCLUSIONS.json", "RULINGS.json", PACKAGES)
 GOVERNING = tuple("kit/migration/" + n for n in INPUTS + ("GATE_BASELINE.json", "REGISTER_REPORT_488bbf9.json", "migration_gate.py", "gate_ratchet.py",
-                                                         "register.py", "test_migration_gate.py")) + \
+                                                         "register.py", "test_migration_gate.py", "packages.py")) + \
             (".github/workflows/migration-gate.yml", ".github/workflows/migration-gate-trusted.yml") + \
             ("kit/deploy/inversions/run_inversions.py", "kit/deploy/inversions/test_harness.py") + \
             ("requirements.txt",)                                                                 # HG-2026-12-24-G2, -G3
@@ -146,6 +147,9 @@ def mode_of(repo, changed=None):
     return ("RULING" if gov else "NORMAL"), gov, missing
 
 
+PACKAGE_ROOT = "kit/layer1/packages/"           # HG-2026-12-25-P1; must equal migration_gate.PACKAGE_ROOT
+
+
 def placement_paths(required, roots):
     """Every path where a required unit is (or would be) placed: each required path under each placement root.
     Excluded identities are included — a ruling takes a unit out of the count, not its path out of migration content."""
@@ -159,7 +163,8 @@ def maintenance(changed, required, before, now, roots):
     result (every failing identity, its class and its evidence) is identical to current main. Pure; returns (ok, why)."""
     if not changed:
         return False, "the PR changes no file"
-    hit = sorted(set(changed) & placement_paths(required, roots))
+    hit = sorted((set(changed) & placement_paths(required, roots)) |
+                 {p for p in changed if p.startswith(PACKAGE_ROOT) or p == PACKAGE_ROOT.rstrip("/")})
     if hit:
         return False, f"{len(hit)} changed file(s) are where required units are placed, e.g. {hit[:3]}"
     if now != before:
@@ -168,8 +173,43 @@ def maintenance(changed, required, before, now, roots):
     return True, f"{len(changed)} file(s) changed, none where a required unit is placed; gate result identical to current main"
 
 
+def regular_paths(root):
+    """Every regular file of the tree (no links, folders or special files), by relative path."""
+    return {p for p, q in tree_files(root).items() if ident(q)[0] == "file"}
+
+
+def removed_flat_copies(required, roots, trusted=None, repo=None, trusted_regular=None, cand_regular=None):
+    """Human Gate ruling HG-2026-12-25-P2 (PR-12 qualification X1): a flat placement (a required path under a
+    placement root) that is a regular file on current main must still be a regular file in the candidate — not
+    gone, and not a link (to a file or a folder: qualification Q31), a folder or a special file. A package copy only
+    ever adds a placement. Pure when the two sets of regular-file paths are passed."""
+    t = trusted_regular if trusted_regular is not None else regular_paths(trusted or TRUSTED_ROOT)
+    c = cand_regular if cand_regular is not None else regular_paths(repo)
+    return sorted(p for p in placement_paths(required, roots) if p in t and p not in c)
+
+
 def state_map(rep):
-    return {f["identity"]: {"class": code(f["class"]), "evidence": f.get("evidence", [])} for f in rep["failures"]}
+    """HG-2026-12-25-P1: evidence lines about package-folder copies are left out, so adding a byte-exact package does
+    not count as churn for a unit whose class is unchanged; a class change, and every flat-copy line, still count."""
+    return {f["identity"]: {"class": code(f["class"]),
+                            "evidence": [e for e in f.get("evidence", []) if not str(e).startswith(PACKAGE_ROOT)]}
+            for f in rep["failures"]}
+
+
+def load_packages(here):
+    """The trusted package index, or None when the trusted tree has none (bootstrap and older trees)."""
+    p = os.path.join(here, PACKAGES)
+    return json.load(open(p)) if os.path.lexists(p) else None
+
+
+def package_lines(rep):
+    pk = rep.get("packages") or {}
+    out = [f"PACKAGE CHECK: {len(pk.get('present', []))} package folder(s) present, "
+           f"{len(pk.get('failures', []))} problem(s)"]
+    out += [f"PACKAGE FAIL: {x}" for x in (pk.get("failures") or [])[:50]]
+    if len(pk.get("failures") or []) > 50:
+        out.append(f"PACKAGE FAIL: … {len(pk['failures']) - 50} more")
+    return out
 
 
 def compare(base, rep, req_hash):
@@ -352,6 +392,27 @@ def _describe_one(repo, g):
             ids = lambda d: {r["identity"] for r in (d.get("required") if isinstance(d, dict) else d) or []}
             o, n = ids(old or {}), ids(new)
             lines.append(f"  required set: +{len(n - o)} −{len(o - n)} (e.g. +{sorted(n - o)[:3]} −{sorted(o - n)[:3]})")
+        elif name == PACKAGES:                             # PR-12 qualification X4: itemised, not opaque
+            def pk(d):
+                return {p["name"]: p for p in ((d or {}).get("packages") or [])}
+            o, n = pk(old), pk(new)
+            mem = lambda p: {m["path"]: (m["sha256"], m.get("executable")) for m in p.get("members") or []}
+            lines.append(f"  package index: {len(o)} → {len(n)} packages, "
+                         f"{sum(len(p.get('members') or []) for p in o.values())} → "
+                         f"{sum(len(p.get('members') or []) for p in n.values())} members; "
+                         f"central_commit {(old or {}).get('central_commit')} → {new.get('central_commit')}")
+            for k in sorted(set(n) - set(o))[:100]:
+                lines.append(f"  package added: {k} ({len(n[k].get('members') or [])} members) from "
+                             f"{str(n[k].get('location'))[-120:]}")
+            for k in sorted(set(o) - set(n))[:100]:
+                lines.append(f"  package removed: {k}")
+            for k in sorted(set(o) & set(n)):
+                a_, b_ = mem(o[k]), mem(n[k])
+                if a_ != b_ or o[k].get("location") != n[k].get("location") or o[k].get("zip_sha256") != n[k].get("zip_sha256"):
+                    lines.append(f"  package changed: {k}: members +{len(set(b_) - set(a_))} −{len(set(a_) - set(b_))} "
+                                 f"~{len([x for x in set(a_) & set(b_) if a_[x] != b_[x]])}"
+                                 f"{'; location changed' if o[k].get('location') != n[k].get('location') else ''}"
+                                 f"{'; zip changed' if o[k].get('zip_sha256') != n[k].get('zip_sha256') else ''}")
         elif name == "GATE_BASELINE.json":
             lines.append(f"  baseline total {(old or {}).get('total')} → {new.get('total')}")
         elif name == "RULINGS.json":
@@ -422,15 +483,17 @@ def main(argv=None):
     G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
     try:
         load = lambda n: json.load(open(os.path.join(HERE, n)))
-        rep = G.gate(load(INPUTS[0]), load(INPUTS[1]), load(INPUTS[2]), a.repo)
+        rep = G.gate(load(INPUTS[0]), load(INPUTS[1]), load(INPUTS[2]), a.repo, load_packages(HERE))
     except Exception as e:
         print(f"GATE COULD NOT RUN: {type(e).__name__}: {e}"); return 2
-    hashes = {n: fsha(os.path.join(HERE, n)) for n in INPUTS}
+    hashes = {n: fsha(os.path.join(HERE, n)) for n in INPUTS[:3]}   # the recorded baseline keeps its three hashes
     total = sum(rep["by_class"].values())
     bpath = os.path.join(HERE, "GATE_BASELINE.json")
     if a.write_baseline:
         if mode != "SELF":
             print("refusing to write a baseline from a candidate tree"); return 2
+        if (rep.get("packages") or {}).get("failures"):
+            print("refusing to write a baseline while a package folder is not complete and exact"); return 2
         fd, tmp = tempfile.mkstemp(dir=HERE, prefix=".baseline.")       # rev 8: never leave a half-written baseline
         with os.fdopen(fd, "w") as fh:
             json.dump({"total": total, "by_class": rep["by_class"], "required": rep["required"], "sha256": hashes,
@@ -441,7 +504,7 @@ def main(argv=None):
         # rev 8: a PR is judged against CURRENT main (the trusted tree, evaluated now with the same gate and inputs),
         # not against the PR-01 snapshot — otherwise a later PR could undo progress an earlier merged PR made.
         try:
-            brep = G.gate(load(INPUTS[0]), load(INPUTS[1]), load(INPUTS[2]), TRUSTED_ROOT)
+            brep = G.gate(load(INPUTS[0]), load(INPUTS[1]), load(INPUTS[2]), TRUSTED_ROOT, load_packages(HERE))
         except Exception as e:
             print(f"GATE COULD NOT RUN ON THE TRUSTED TREE: {type(e).__name__}: {e}"); return 2
         base = {"total": sum(brep["by_class"].values()), "by_class": brep["by_class"], "sha256": hashes,
@@ -459,8 +522,18 @@ def main(argv=None):
     if os.environ.get("GATE_REPORT"):
         json.dump(rep, open(os.environ["GATE_REPORT"], "w"), indent=1)
     reg, notes = compare(base, rep, hashes[INPUTS[0]])
+    if mode == "NORMAL":
+        gone = removed_flat_copies(load(INPUTS[0]), G.ROOTS, repo=a.repo)
+        if gone:
+            reg.append(f"{len(gone)} flat placement(s) on current main removed, e.g. {gone[:3]} "
+                       "(a package copy never replaces a flat copy)")
     for n in notes:
         print("NOTE:", n)
+    for l in package_lines(rep):
+        print(l)
+    if (rep.get("packages") or {}).get("failures"):
+        print("RATCHET: FAIL — a package folder is not complete and exact (Human Gate ruling HG-2026-12-25-P1)")
+        return 1
     if reg:
         for r in reg:
             print("REGRESSION:", r)

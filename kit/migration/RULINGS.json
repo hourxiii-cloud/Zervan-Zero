@@ -184,5 +184,23 @@
   "covers": [],
   "date": "2026-12-24",
   "text": "Human Gate ruling HG-2026-12-24-T1 (AJ, 2026-12-24): while Seat B is unavailable the work does not stop. Option A replaces its functions with (1) inversion (break) tests of kit/deploy run on GitHub, (2) acceptance tests set before the code, and (3) a fresh independent Claude reviewer that did not write the code. The 18 breaks the reviewer found surviving PR-08's tests are closed in PR-09; the break list is protected in two steps (a floor and the base list in the harness in PR-09; a governing pin in the trusted gate in PR-10); deploy-inversions is a mandatory required check for every deployment."
+ },
+ "HG-2026-12-25-N4": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-25",
+  "text": "Human Gate ruling HG-2026-12-25-N4 (AJ, 2026-12-25; PR-11 qualification T12): accepted as an explicit, recorded limit (option A). The harness self-test case P13 is a regression test, claimed only for the ways of executing the break list that were tried (11 by the independent qualifier, 7 by Seat C). A deliberately evasive edit of kit/deploy/inversions/test_harness.py is covered only by the Human Gate's review of RULING PRs, since that file is governing (HG-2026-12-24-G2)."
+ },
+ "HG-2026-12-25-P1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-25",
+  "text": "Human Gate ruling HG-2026-12-25-P1 (AJ, 2026-12-25): Central packages land in Zero intact. The migration goes package by package and every package must fire: a function counts as moved when its whole Central package is in Zero byte-exact and runs. Measured before the ruling: 4,196 of 5,101 units come from inside 83 Central packages; 975 register paths are reached from several packages, and three packages whose verifiers PASS in their original form all FAIL with only the files the flat register places. Each package (the innermost ZIP of a unit's recorded Central location) is placed at kit/layer1/packages/<package file name without .zip>/<member path exactly as inside the ZIP>, every member included (nested ZIPs and files that are not register units). kit/migration/PACKAGES.json, generated from Central 488bbf9 by kit/migration/packages.py and governing, lists every package with its full location, its ZIP's SHA-256 and every member's SHA-256, size and executable bit (from the ZIP's Unix mode; Git keeps only that bit); the gate checks every package folder COMPLETE and EXACT against it (nothing missing, extra, changed, linked or special, and every executable bit as in its ZIP) and fails a PR otherwise, whatever the count. A unit from inside a package is also placed by its copy in its own package folder; copies in other packages' folders never count for it. Rules that keep main's result identical and stop a byte-exact drop from blocking itself: an identity with a Human Gate version ruling is placed by flat copies only; the executable bit is judged on flat copies only (ZIP members carry no git mode) and an executable unit still needs an executable flat copy; the ratchet's within-tier churn check leaves out evidence lines about package-folder copies (class changes and flat-copy lines still count); any change under kit/layer1/packages/ is migration content, never MAINTENANCE. Large files: everything in the tree (option A), including the six members over 50 MB (largest 59.8 MB, under GitHub's 100 MB limit); about 530 MB of new content across the package PRs. Ambiguous identities (48) and the repository-level conflicts still need Human Gate version rulings."
+ },
+ "HG-2026-12-25-P2": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-25",
+  "text": "Human Gate ruling HG-2026-12-25-P2 (AJ, 2026-12-25; PR-12 independent qualification X1, option A): a package drop can never remove a flat copy that is on main. A package copy only ever adds a placement; it never stands in for a flat copy that Zero's own code may use (the qualifier's example: deleting layer1/stage/azimuth_osprey/bridge/reciprocal.py, imported by Zero's kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py, while adding its package passed as 'lowered by 19'). In a NORMAL PR, every flat placement (a required path under a placement root) that is a file on current main must still be one in the candidate, or the ratchet fails the PR. Removing a flat copy needs its own Human Gate ruling."
  }
 }
