@@ -32,6 +32,7 @@
   F25 --base-ref whose list holds entries this list lacks -> FAIL before anything runs
   F26 --base-mutations and --base-ref together -> exit 2
   F27 --base-ref to a commit whose tree object is missing -> exit 2 (a read error is never "no list")
+  F28 --base-ref to a commit that lists the break list but whose file content is missing -> exit 2
   P1-P12 the harness's list reader (parse_breaks) and the trusted gate's (read_breaks) give the same answer on
          each rule: duplicates, reset on "=", "+=" appends, lone surrogates, anything that is not a list of
          three-string entries, and the real break list (PR-11 qualification: H4-H6 survived without these)
@@ -86,6 +87,20 @@ def harness(repo, entries, work, base=None, extra=(), env=None):
                                 check=True).stdout.decode().strip()
         os.remove(os.path.join(repo, ".git", "objects", tree[:2], tree[2:]))
         extra = tuple(commit if x == "@BROKEN_TREE_COMMIT" else x for x in extra)
+    if "@BROKEN_BLOB_COMMIT" in extra:           # the tree lists the break list, but its (loose) blob is gone
+        def mk(entries):
+            return subprocess.run(["git", "-C", repo, "mktree"], input="".join(entries).encode(), capture_output=True,
+                                  check=True).stdout.decode().strip()
+        blob = subprocess.run(["git", "-C", repo, "hash-object", "-w", "--stdin"],
+                              input=f"V = []\nS = []\n# {os.getpid()}\n".encode(), capture_output=True,
+                              check=True).stdout.decode().strip()
+        t = mk([f"100644 blob {blob}\tmutations.py\n"])
+        for name in ("inversions", "deploy", "kit"):
+            t = mk([f"040000 tree {t}\t{name}\n"])
+        commit = subprocess.run(["git", *G, "-C", repo, "commit-tree", t, "-m", "broken blob"], capture_output=True,
+                                check=True).stdout.decode().strip()
+        os.remove(os.path.join(repo, ".git", "objects", blob[:2], blob[2:]))
+        extra = tuple(commit if x == "@BROKEN_BLOB_COMMIT" else x for x in extra)
     args = [repo, "--mutations", mf] if entries is not None else [repo]
     if base is not None:
         bf = os.path.join(work, "base.py")
@@ -199,7 +214,9 @@ CASES = [
     ("F26 --base-mutations and --base-ref together stop the run",
      ONE, "plain", ONE, ("--base-ref", "HEAD"), 2, "not both", "CONTROL"),
     ("F27 a base ref whose tree cannot be read stops the run",
-     ONE, "plain", None, ("--base-ref", "@BROKEN_TREE_COMMIT"), 2, "cannot be read", "CONTROL"),
+     ONE, "plain", None, ("--base-ref", "@BROKEN_TREE_COMMIT"), 2, "the tree of base ref", "CONTROL"),
+    ("F28 a base ref whose break list cannot be read stops the run",
+     ONE, "plain", None, ("--base-ref", "@BROKEN_BLOB_COMMIT"), 2, "the break list at base ref", "CONTROL"),
     ("F18 a stale base break re-pointed under the same name is allowed and printed",
      ONE, "plain", {"V": [(REAL_V[0], "text the validator no longer has", "x")], "S": [REAL_S]}, (), 0,
      f"REPOINT V '{REAL_V[0]}'", "SURVIVED"),
