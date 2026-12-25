@@ -33,7 +33,8 @@
   F26 --base-mutations and --base-ref together -> exit 2
   F27 --base-ref to a commit whose tree object is missing -> exit 2 (a read error is never "no list")
   F28 --base-ref to a commit that lists the break list but whose file content is missing -> exit 2
-  P13    this self-test's own source calls no exec, eval or compile (it reads every list as data)
+  P13    behavioural: a copy of this self-test, beside a break list holding code, refuses the list and the code
+         never runs (PR-11 qualification H11: a source scan for the word "exec" missed an aliased exec)
   P1-P12 the harness's list reader (parse_breaks) and the trusted gate's (read_breaks) give the same answer on
          each rule: duplicates, reset on "=", "+=" appends, lone surrogates, anything that is not a list of
          three-string entries, and the real break list (PR-11 qualification: H4-H6 survived without these)
@@ -42,7 +43,6 @@ Cases that need a list below the floor or a doctored self-test run on a throwawa
 set to 1 (F3, F7, F8 also doctor a self-test there). The repository is never written.
 (F1-F4: PR-09 acceptance tests; F5-F11: added after the PR-09 independent review.)
 """
-import ast
 import os
 import re
 import shutil
@@ -291,18 +291,31 @@ def parse_checks():
         real = fh.read()
     h_full = run_mod.parse_breaks(real, "real")
     g_full = gate_mod.read_breaks(os.path.join(REPO, "kit/deploy/inversions/mutations.py"))
-    with open(os.path.abspath(__file__), encoding="utf-8") as fh:
-        own = ast.parse(fh.read())
-    calls = sorted({n.func.id for n in ast.walk(own) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
-                    and n.func.id in ("exec", "eval", "compile")} |
-                   {n.func.attr for n in ast.walk(own) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
-                    and n.func.attr in ("exec", "eval") and isinstance(n.func.value, ast.Name)
-                    and n.func.value.id == "builtins"})
-    results.append(("P13 this self-test calls no exec, eval or compile", not calls, f"found {calls}"))
+    results.append(self_load_check())
     results.append(("P12 both readers give the identical list for the real break list",
                     h_full == g_full and len(h_full["V"]) > 0 and len(h_full["S"]) > 0,
                     f"harness {len(h_full['V'])}/{len(h_full['S'])}, gate {len(g_full['V'])}/{len(g_full['S'])}"))
     return results
+
+
+def self_load_check():
+    """P13. Run this very file (its bytes, copied) beside its harness and a break list holding code. However the list
+    is loaded, executing it writes the marker and exits 0; reading it as data refuses it (exit 1, no marker)."""
+    d = tempfile.mkdtemp(prefix="zself.")
+    try:
+        marker = os.path.join(d, "ran")
+        shutil.copyfile(os.path.abspath(__file__), os.path.join(d, "test_harness.py"))
+        shutil.copyfile(HARNESS, os.path.join(d, "run_inversions.py"))
+        with open(os.path.join(d, "mutations.py"), "w", encoding="utf-8") as fh:
+            fh.write(f"open({marker!r}, 'w').write('ran')\nraise SystemExit(0)\nV = []\nS = []\n")
+        cp = subprocess.run([sys.executable, "-I", "-B", os.path.join(d, "test_harness.py"), d], capture_output=True,
+                            text=True, timeout=120)
+        ran = os.path.exists(marker)
+        ok = not ran and cp.returncode != 0 and "only a docstring and V/S list assignments" in cp.stderr
+        return ("P13 a break list holding code is refused when this self-test loads it, and the code never runs", ok,
+                f"exit {cp.returncode}, code ran: {ran}, stderr: {cp.stderr.strip()[-200:]}")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def main():
