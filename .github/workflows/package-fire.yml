@@ -1,0 +1,71 @@
+name: package-fire
+# Human Gate ruling HG-2026-12-25-F1: every Central package a change adds must FIRE — run, in Zero, to the success
+# line its trusted FIRE record names — or carry a ruling that it cannot run. Placement is not runtime qualification.
+# The runner (kit/migration/fire.py), the FIRE record (kit/migration/FIRE.json), the package index and the gate's
+# package check all come from the BASE commit; only the package bytes come from the change, and they are checked
+# complete and exact against the trusted index before anything runs. Each run is in a throwaway copy of its package
+# alone, with python3 -E -s -B (not -I: package code imports its own modules from its own folder), a reduced
+# environment, its own process group, no secrets, a read-only token and a time limit; the whole change tree must be
+# unchanged afterwards.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  package-fire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Resolve the base commit
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then b="$PR_BASE"; else b="$BEFORE"; fi
+          case "$b" in ""|0000000000000000000000000000000000000000) b="";; esac
+          echo "sha=$b" >> "$GITHUB_OUTPUT"
+      - name: Base (trusted) checkout
+        if: steps.base.outputs.sha != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.base.outputs.sha }}
+          path: base
+          persist-credentials: false
+      - name: Change (candidate) checkout
+        uses: actions/checkout@v4
+        with:
+          path: cand
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the trusted requirements
+        if: steps.base.outputs.sha != ''
+        run: python3 -I -m pip install --no-cache-dir -r base/requirements.txt
+      - name: Fire every package the change adds (trusted runner and record)
+        env:
+          HAVE_BASE: ${{ steps.base.outputs.sha != '' }}
+        run: |
+          if [ "$HAVE_BASE" != "true" ]; then
+            echo "PACKAGE FIRE: no base commit (first push of a branch); nothing to compare against"; exit 0
+          fi
+          if [ -f base/kit/migration/fire.py ]; then
+            python3 -I -B base/kit/migration/fire.py --base base --cand cand
+          else
+            python3 -I -B - <<'PY'
+          import os, sys
+          def folders(root):
+              p = os.path.join(root, "kit/layer1/packages")
+              return {e for e in os.listdir(p) if os.path.isdir(os.path.join(p, e))} if os.path.isdir(p) else set()
+          added = sorted(folders("cand") - folders("base"))
+          if added:
+              print(f"PACKAGE FIRE: FAIL - {len(added)} package folder(s) added, but main has no FIRE runner yet "
+                    f"(kit/migration/fire.py), e.g. {added[:3]}")
+              sys.exit(1)
+          print("PACKAGE FIRE: PASS - nothing to fire (no package folder added); main has no FIRE runner yet")
+          PY
+          fi
