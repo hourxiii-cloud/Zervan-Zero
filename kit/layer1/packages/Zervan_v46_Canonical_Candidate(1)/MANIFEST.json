@@ -1,0 +1,73 @@
+{
+  "candidate": "vTemporal.46.0.0",
+  "canonical": false,
+  "files": [
+    {
+      "bytes": 1431,
+      "path": "CANONICAL_ENTRY.md",
+      "sha256": "0fc9dd0960baef2537cbc63cdd369278bf4c106117522a5c9095795a76c1a2e3",
+      "sha512": "e1fb688bed8faa5005a6ead3842588e12ec64cc348ab386d0f6daed1b8f62e38247c8adebcc48e1043d49fca3bd38e3bd040032b022b08db09b21375b0eb9223"
+    },
+    {
+      "bytes": 3515,
+      "path": "HUMAN_GATE_AND_CLEAN_ROOMS.md",
+      "sha256": "1385c3f2c974e5d713e2b546ce08b32f30893d8bf0ce1220ef263ab7eebcbb39",
+      "sha512": "80cc00aca832cb0457086adb8edec9a8a60f23c5ffdb32293198cf80789de71cfc501ab822cb05962789b146989f963cd8d90062dcfa40bcfbee1c9954065a1b"
+    },
+    {
+      "bytes": 839,
+      "path": "README.md",
+      "sha256": "b680dacecc41eefe725505527376ec4085046660bd141658d88a22bb69bffe59",
+      "sha512": "a7ac0a067886b38db2e949e9ac036a54f7f83c6a082662e0cde27a4edd8cb187658240489f8354cd9840bf1dcd82bada883ef4414ebca65e48c02ccf2803dbfb"
+    },
+    {
+      "bytes": 2541,
+      "path": "SCOPED_MATH_AND_MODULE_DISPOSITIONS.md",
+      "sha256": "66da33f4e7a4c5796dcde7741636c7d1d25a90a0c686c4a8df0f5832db63dd42",
+      "sha512": "d0fdea6626dbfd688fa0aff220322e293110208b8caeeba7058cfba7c95f6735dc59f4acb3efbab202566f82dbe8f5f34569a427cd212e5cfff3323d84b83241"
+    },
+    {
+      "bytes": 507,
+      "path": "VERSION.json",
+      "sha256": "fc4a9c52edb04f1081cd7da2e5418a3b712152dc374f577909a3d1b534bcb789",
+      "sha512": "53e631f02a135dec7490b507f56b9fd0c1de1a8365a17d42870e1fe0576844a62ab8d8c167ab0314fa686de55daec73341d61a299739c1f6cccf662d363c03c0"
+    },
+    {
+      "bytes": 1198,
+      "path": "blueprint.json",
+      "sha256": "4234ed2eb0b4bf613bb40878cc6320cb67cb350f3c84cfd78d48b1631c2cae3e",
+      "sha512": "67266a9cdba5c959fb471b0d54ed88857bf05c4f086472e74cc8dae10bc60600bdfbd9ebc2ed27d189e7d300b6d604ea910e4f83befb72083777453326eee774"
+    },
+    {
+      "bytes": 3546,
+      "path": "human_gate.py",
+      "sha256": "4396637a95e73876005f7fd40131c71fc82b2e4421bcf39b6263bdff52256412",
+      "sha512": "51c0fcfd918766069abce0aca71421206177afab3b77398313e1abea9271ba015b73315d910637691fcc93ad342fa264d9c356694c446fe3a01febbfb19dd7fa"
+    },
+    {
+      "bytes": 4688,
+      "path": "intake_utils.py",
+      "sha256": "2ec8c3ebd72910f6a18edf6276af20164077555b80167f6ff9daae38a26c63e5",
+      "sha512": "e67ed2d623d42da819c052193e8a3c9e36e034f00924aa6d8655f2d06cf4b0956e60b3cd88dab99cb6e95cc585e62f1429ee13de861965e5b7de009246261c7e"
+    },
+    {
+      "bytes": 2472,
+      "path": "source_original.zip",
+      "sha256": "3e43ffb82cc2d3777d2bb7c67cbad897f8a49faa01db1a3cb9b802376918e1a6",
+      "sha512": "45efc12cc5b8b1522bd07e842eb6ecc7414948482be9b780e744fbadfe21511e7f7941497560755342ca6121f554236a0c50d1196c084c90e7adaa6bf8044cea"
+    },
+    {
+      "bytes": 3641,
+      "path": "tests/test_candidate.py",
+      "sha256": "cceb773011a5987951cf4ad9a200bb249bba7ec007ff3daf2bd0c6e4674d59e1",
+      "sha512": "1452a098a9ce64362f234d6101f48c9171074bb65376e552c077705d53e35950caafb58a218e0ebb61cac8a91782ba4d753b1350ef03ae327f24216656305282"
+    },
+    {
+      "bytes": 1224,
+      "path": "verification/verify_package.py",
+      "sha256": "b928049fcd0d9e147d858df9bcd0ce750d129185c62e397d22c55d1974dbf1ac",
+      "sha512": "72f94e04437250a5a5428e2a6ef0143baee3c67ec42cf4b8ccd5755690197ccf7ab799cd95cb6e5181e7205551453d22344ed9ea1fb07685e9c1bbdb2c16ec1a"
+    }
+  ],
+  "schema": "zervan-candidate-manifest/v1"
+}

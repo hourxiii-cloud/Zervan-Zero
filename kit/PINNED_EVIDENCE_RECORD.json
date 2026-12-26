@@ -325,6 +325,64 @@
    "reference": "canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
    "bytes_in_tree": "Spider_R2_Full_Persona_Correction_Candidate.zip!spider_persona_r2_package/integration/canonical_overlay/canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
    "reason": "Historical pin: the record fixed this file as it was when the record was written; a later recorded step changed the file and a later record pins the current bytes."
+  },
+  {
+   "record": "packages/Zervan_v46_Canonical_Candidate(1)/QUALIFICATION_RECEIPT.json",
+   "key": "/receipt_identity/sha256",
+   "sha256": "2408916979e91b41e822ff3f19c5bddd5e568629e51e40051943f0d794aa349a",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Computed identity, not a file: SHA-256 of this receipt's own canonical JSON (sorted keys, compact separators) without receipt_identity, as its algorithm field states. Recomputed on 2026-12-26: SHA-256, SHA-512 and byte count all match."
+  },
+  {
+   "record": "packages/Zervan_v46_Current_Canon_Integration_Review/source/Zervan_v46_Qualification_Receipt.json",
+   "key": "/receipt_identity/sha256",
+   "sha256": "2408916979e91b41e822ff3f19c5bddd5e568629e51e40051943f0d794aa349a",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Computed identity, not a file: SHA-256 of this receipt's own canonical JSON (sorted keys, compact separators) without receipt_identity, as its algorithm field states. Recomputed on 2026-12-26: SHA-256, SHA-512 and byte count all match."
+  },
+  {
+   "record": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/REWRITE_RECEIPT.json",
+   "key": "/receipt_identity/sha256",
+   "sha256": "16373d92fc5521466c83a2ebe3698fb0c914b0f377b06bc71677cecff313822c",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Computed identity, not a file: SHA-256 of this receipt's own canonical JSON (sorted keys, compact separators) without receipt_identity, as its algorithm field states. Recomputed on 2026-12-26: SHA-256, SHA-512 and byte count all match."
+  },
+  {
+   "record": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/sources/Zervan_v46_Clean_Full_Freeze_Receipt(1).json",
+   "key": "/receipt_identity/sha256",
+   "sha256": "ca29e3b15a5053c7c38c6ea09475985c4f7b1fa03b32ea6dbd59518e18ceadf5",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Computed identity, not a file: SHA-256 of this receipt's own canonical JSON (sorted keys, compact separators) without receipt_identity, as its algorithm field states. Recomputed on 2026-12-26: SHA-256, SHA-512 and byte count all match."
+  },
+  {
+   "record": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/sources/Zervan_v46_Qualification_Receipt(1).json",
+   "key": "/receipt_identity/sha256",
+   "sha256": "2408916979e91b41e822ff3f19c5bddd5e568629e51e40051943f0d794aa349a",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Computed identity, not a file: SHA-256 of this receipt's own canonical JSON (sorted keys, compact separators) without receipt_identity, as its algorithm field states. Recomputed on 2026-12-26: SHA-256, SHA-512 and byte count all match."
+  },
+  {
+   "record": "packages/Zervan_v46_Current_Canon_Integration_Review/source/Zervan_v46_Qualification_Receipt.json",
+   "key": "/source_archive/sha256",
+   "sha256": "3e43ffb82cc2d3777d2bb7c67cbad897f8a49faa01db1a3cb9b802376918e1a6",
+   "state": "MISSING",
+   "reference": "source_original.zip",
+   "bytes_in_tree": "packages/Zervan_v46_Canonical_Candidate(1)/source_original.zip",
+   "reason": "Package-relative path: this is a copy of the Zervan_v46_Canonical_Candidate(1) qualification receipt, which names a file by its path inside that package. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/sources/Zervan_v46_Qualification_Receipt(1).json",
+   "key": "/source_archive/sha256",
+   "sha256": "3e43ffb82cc2d3777d2bb7c67cbad897f8a49faa01db1a3cb9b802376918e1a6",
+   "state": "MISSING",
+   "reference": "source_original.zip",
+   "bytes_in_tree": "packages/Zervan_v46_Canonical_Candidate(1)/source_original.zip",
+   "reason": "Package-relative path: this is a copy of the Zervan_v46_Canonical_Candidate(1) qualification receipt, which names a file by its path inside that package. The pinned bytes are present at the location given."
   }
  ],
  "historical_pins": "kit/historical_pins/<Central commit>/<path>: byte-exact copies of the superseded versions that 4 historical pins name, copied from the Central archive on 2026-12-19 so every pinned byte is inside Zero. Not part of the Layer 1 tree."

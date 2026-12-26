@@ -1,0 +1,12 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "human_gate": "ACTIVE",
+  "new_runtime_tool": "NOT_IMPLEMENTED",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46 Spider Interrelation Rewrite",
+  "prior_clean_freeze": "PRESERVED_AS_SOURCE",
+  "promotion": "NONE",
+  "qualification": "NOT_PERFORMED_FOR_NEW_CROSS_LAYER_MAPPING",
+  "standing": "STAGED_REWRITE_CANDIDATE"
+}
