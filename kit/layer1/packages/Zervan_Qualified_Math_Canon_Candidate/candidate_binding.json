@@ -1,0 +1,157 @@
+{
+  "record_type": "LOCAL_SCOPED_MATH_CANDIDATE_BINDING",
+  "repository": "hourxiii-cloud/Zervan-Central",
+  "candidate_branch": "candidate/qualified-math-conversion",
+  "candidate_commit": "249a62f631f661ae688fb6e21bb8302969385e4f",
+  "candidate_tree": "b274922f2018fe8b0c80999a0811bd1a963237bb",
+  "target_branch": "main",
+  "base_commit": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "scope": "Add supplied relational-flow mathematical successor and newly qualified scoped integer-state supplement; preserve original source and HOLD all unrecovered modulus/physical claims; no blanket promotion of staged packages",
+  "canonical": false,
+  "publication": "NOT PERFORMED",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "producer": "CHAT",
+  "work_id": "NONE",
+  "contract_blobs": {
+    "contracts/promotion/PROMOTION_CANDIDATE_BINDING.md": "8abeb630d12724b88628464e675c51fa21dd602e",
+    "contracts/promotion/PROMOTION_DECISION_CONTRACT.md": "3b80d45e870b78ce7f244fa31241c883ee3c4154",
+    "contracts/promotion/PRE_PROMOTION_VERIFICATION.md": "4f770225132421ce213bc0515b6d0d113a800377"
+  },
+  "preserved_predecessors": [
+    "tools/validate_world_box_v42_5_2.py",
+    "canonical/geometry/RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+    "contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md"
+  ],
+  "files": [
+    {
+      "path": "Makefile",
+      "size_bytes": 4909,
+      "sha256": "eb8a52647288ae16d73ab0429e454f3386da7e8a7348e237c94fdcc0bd0628fd",
+      "sha512": "75722e15f5292fee14c2ad90282270845b095682d58e7a8a00f52867b35b516957bb4f843fe685ee7e1eb31e0a92c41d733912b7acfc3343d664b0e2bab158c4"
+    },
+    {
+      "path": "VERSION.json",
+      "size_bytes": 1693,
+      "sha256": "66b615d42d4fc9370559d5774f2a705e183d5a90058c6de4210d86515de06723",
+      "sha512": "7388a11c1c33aa334de065430dbe27dd1d3dcb537dc1d92a51df536ef597f76c8714ab0257415288b63c3be0f39787e91037b950c61db0120f6b89088e3a1e1a"
+    },
+    {
+      "path": "VERSION_REFERENCES.json",
+      "size_bytes": 427909,
+      "sha256": "fe9b6114bc11178745122d8a140a41415b25c89257a497cd694139334b0fedae",
+      "sha512": "2a0ce02f7b7448bc5b144acd098d3ce27834317b7b410e9f3bf4f2fb7c2739c911c48191d8b99711228fba0190ad42bdcfcfab954efec22733dfbba5526381d6"
+    },
+    {
+      "path": "call/INITIATION_STATEMENT_V42_5_4.md",
+      "size_bytes": 2427,
+      "sha256": "b8171729d15082c38839cef7fbaf372475e059c8f0d4cdc4b1d9f63baa03353d",
+      "sha512": "51ca67a59e61f1bc8f2cb89eec87ee0b45d89128225e54bb907207b8304f92b69eab75b23d47779f46d746e48dbaaa6c1dd3e6ddba21a6da42b8cdeba4732a5a"
+    },
+    {
+      "path": "canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md",
+      "size_bytes": 4514,
+      "sha256": "247d0bd896ee1510bb4b82533498b8fe7e625745a2015235be45a0cfb5cacf0d",
+      "sha512": "b8236c2a28d5071f946671c4e8efd721aad7498dd2705c78afc31626a6f2a3edaefe2d3e27fba22506964c4c65fe8d8fac70353d2956f4f14ce0da7b2b8f4980"
+    },
+    {
+      "path": "canonical/geometry/FLOW_MATH_ADMISSION.json",
+      "size_bytes": 1860,
+      "sha256": "c6e6df5c83cd1b6ef5135a763ad83bce496be4857c09a6c4a8730aaa2dddbd80",
+      "sha512": "007c7593bbbaf06af5187b540858f40e7aa388329e893a21e65fa4643d07b78e011483d8f4bf8177077aba11997cc5f60b37f3b2fe62a2550fd85fec67992886"
+    },
+    {
+      "path": "canonical/geometry/RELATIONAL_FLOW_MATHEMATICS.md",
+      "size_bytes": 12074,
+      "sha256": "9681ea1cb2aa589a50953ae58cf28884da33d3ba66554af1c14225bcf8965df4",
+      "sha512": "a7cab7aa769900eec7c279ecdbd62a61a969e450f49eecc71bf5058d7fca207305b429c87dc17f09aca2895c802f73289186314729f6607164e228c627eb5536"
+    },
+    {
+      "path": "canonical/geometry/SCOPED_STATE_ADMISSION.json",
+      "size_bytes": 4522,
+      "sha256": "54fc4555fdda889c1f35ca64c07717141cbc9e001e1858f4522d0c3d4fc306e8",
+      "sha512": "5071de9e006d7559406728d6bfa0dc86eb7e4a4dfd882fa888adbeeadae406b76752584319b831c8083ab7c47e465d5232547af51f1684d3e3e25a48572a664f"
+    },
+    {
+      "path": "canonical/geometry/SCOPED_STATE_MATHEMATICS.md",
+      "size_bytes": 8760,
+      "sha256": "b1c6b5a04fd2d9c9fefddcbb706907214b51f7f1a4a5a4ac268b25d677f516ed",
+      "sha512": "a164cee3dd3a69884594a080776aded96e26afedb782d5c700bc0878d6535252108e65110c94d18fa6101e46f5731fe9d7990249461d00571a2e75c8012168e7"
+    },
+    {
+      "path": "change_requests/source/TEMPORAL_RESONANCE_EQUATIONS_2026_10_09.md",
+      "size_bytes": 10097,
+      "sha256": "5bb08373181cc4f34b6bdcb02f98bfd1ab2b5ce0dbfe07170a1a9bd0edb6cbff",
+      "sha512": "374bef8ecd9b6669c3490856a27d6b35ac20730801a57dd535bdc63ff1d07e0ead40b1ca5c32ac9dcca552a752ede6693d15f6dbae7b6a138da9aa1260d1639d"
+    },
+    {
+      "path": "tests/test_flow_math_admission.py",
+      "size_bytes": 2069,
+      "sha256": "3a075c72ec196a08f6ae72c9d90798c52f96aa4df5130073846c2271917ee525",
+      "sha512": "6bcea4fed6b7167213de915412f8cddc61cee8df8eff99be0c48aa748b922477de43104034134cde7175351ad7858856fe5ebf6264122bc15d8e9e0ed41da6a3"
+    },
+    {
+      "path": "tests/test_relational_flow_math.py",
+      "size_bytes": 3750,
+      "sha256": "f8d3fb1813e149d8e8399f489b439939b4f381e2e2604c569369d0c891626dd9",
+      "sha512": "e20f0df4ad6537a3b2c5d7f191291194c5cf09096c0a90b966ccfb9f88381d020d7b31e9002cea170d19d7dc68840768efad88a5450f38f62e959e387cecbf03"
+    },
+    {
+      "path": "tests/test_scoped_state_admission.py",
+      "size_bytes": 2311,
+      "sha256": "39a929215008641c45ac534e1cf71b0366741e1c5ef89fb2ef5c871d0deee8b9",
+      "sha512": "ed934d234ed71523df50e309b88d7209a56b88fb7fa02af8ca82891f92bccbf53109f296ac24c2f339948d31d9bcdddbff91e5481c5199a4dff9d7df49e4cfe8"
+    },
+    {
+      "path": "tests/test_scoped_state_math.py",
+      "size_bytes": 4639,
+      "sha256": "8e0a98e3330d17178cc6cf4afa3d175c3e0b6d9ec2a97db0e388ce386d4d9a48",
+      "sha512": "523caea7b4cab30886c5b11aad417fb9d74a0eb3a4be87cf37faff21c50b7948df1320b2ad756137b23151b6f7aa7dbcb12568f80be9d720a230c9accf1bbd25"
+    },
+    {
+      "path": "tools/relational_flow_math.py",
+      "size_bytes": 3990,
+      "sha256": "caf1fde4caf65e72f11d6f883a18222e376d0c82eb9c8b5876e7f3aece07ed4f",
+      "sha512": "af5d65b97bcb8ab866a5f98fc29b1c2392566e1a15dc6c7d90f4379182079752173654e3a9044aa21ada2650115f1e5f8d92495c28ba3c1998ef1153d2530d9f"
+    },
+    {
+      "path": "tools/scoped_state_math.py",
+      "size_bytes": 4165,
+      "sha256": "8912df9add75ab6044984245870612d8fb8a5761725f48cf8b14f6d469953bb9",
+      "sha512": "80992d8cba6a71b702034544db983669a4e085d1542615a5ef2aac2a6374795d8b1555cb1006b90d53cefcb8a79e15f9c221ddb8984d3753c2cbc844f5439d38"
+    },
+    {
+      "path": "tools/validate_flow_math_admission.py",
+      "size_bytes": 1856,
+      "sha256": "1227886c69773565fc8fb1ce9edc9cdcfa5cd5cb289bba4df4492c08a9c98bca",
+      "sha512": "5a61808908f6592b6e6614fe1b45a1088cfca3c0a23794dacc01de0d0209b29a330b4e5e3e68ec416b78675b7d9c4b74c32780c354a5b4161541883727fd839b"
+    },
+    {
+      "path": "tools/validate_scoped_state_admission.py",
+      "size_bytes": 2965,
+      "sha256": "fd97f9d900db829ed4a8c2e9904744d4a1ae8c12dbb18c6f000bb4ba575e251e",
+      "sha512": "3a5aa0dd7f4c2f0331520d4b58e474709619df0209f48d80cb91864ad0b4d0a50054b42897f10804ea459afe08f6259b7cb34f6ea39794dfe4881865f08c49fa"
+    },
+    {
+      "path": "verification/geometry/FLOW_MATH_QUALIFICATION_RECEIPT.md",
+      "size_bytes": 3398,
+      "sha256": "d6ba401110c97e7a8444e56ff9a9a4d19d4e5f2e87a4b7f1e9c43b652cb518b4",
+      "sha512": "9baf7792c927d553adc16702c13e56c50a7a3b22efa2e32fe7d15bccc95750d22e08e270760245914002d04857db39f7947dbf71ead8cbe2d1e82ccb7da4bddd"
+    },
+    {
+      "path": "verification/geometry/SCOPED_STATE_QUALIFICATION_RECEIPT.md",
+      "size_bytes": 5294,
+      "sha256": "f5adb3a2bb9533570ea228d5095ee035e3e9c814ffe9b253d9bcc3e99570d0b2",
+      "sha512": "31d2f837c6606930bce8c219d704a844143445ad11ddf572071b73d03f18729c55bcb9cceff6fe66569303d0120fafd9087a12ef0ba31cee5b80929005570b14"
+    },
+    {
+      "path": "verification/geometry/SCOPED_STATE_SOURCE_PACKAGE_INDEX.json",
+      "size_bytes": 5057,
+      "sha256": "e76d406c965ff421315459c2bc969e6f555ebc97064465628843dd981b3237e6",
+      "sha512": "fe38674e900318d615dff4cea406d3f8c9110d1b8e9ff369d1474b4786680a63f86542022110d97f1f990bd388114ab84f0f0b99796348968d57dcb4018b97ff"
+    }
+  ],
+  "binding_serialization": "UTF-8 JSON sorted keys compact separators excluding binding_sha256/binding_sha512",
+  "binding_sha256": "9fce49d1ec74f7ab16d7b521600cfcd6458be4675aa3fa051d4c5aafd60540bd",
+  "binding_sha512": "c610cac0e5746e1eaa0895606911ef50e5c11fb0c00c90cb08e6c7cb5ec21462c3a719ac982667d83e6dfea7861ee41f06001e1e78a14b483b281bfe5e2bda4f"
+}

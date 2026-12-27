@@ -1,0 +1,23 @@
+{
+  "files": [
+    {
+      "bytes": 444,
+      "path": "FREEZE_RECORD.json",
+      "sha256": "d98d899cc24aec591bd78be8e40a865bf94df4c1807195905584715842c8157a",
+      "sha512": "59a88f222403879351d44a820838532eed3ddc560d2c7b0fc7a94c4c1a49d278e9059b39d7686b0c1d103fd611f61495978dbaecfee3b22db9e88e5b9960d4aa"
+    },
+    {
+      "bytes": 784494,
+      "path": "Zervan_v46_1_No_Compression_Out_Immutable_Handoff.zip",
+      "sha256": "9ee0242c2dd43a0bab499be70de4ad5827183b8f7cbd065c23cfe13e6c4f687a",
+      "sha512": "510a5189a8db04b4a27b8e3e67f3ea3176d4923cd893b2ff912915e94b1d332fd5bbd20afb3422cf6951a73763ecef3ebb9e3d5248cda404e3f39e4cf95e69cc"
+    },
+    {
+      "bytes": 741,
+      "path": "verify_freeze.py",
+      "sha256": "ec53b84b465e2cfe496989f913d231670a7384ebb1b013deb48da011ff9b248f",
+      "sha512": "72f271789b74d64112b32139152d9cad26fe137d57093bcba216196c828ec53e7aa31152e539f45416110a25167e24480ec1a9e7ce68265b8ff0c2451fc87c91"
+    }
+  ],
+  "schema": "zervan-file-manifest/v1"
+}

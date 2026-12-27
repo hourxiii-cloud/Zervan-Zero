@@ -1,0 +1,12 @@
+{
+  "altered_handoff": "PASS_REJECTED",
+  "archive_unchanged_during_two_bypass_reproductions": true,
+  "detached_copy_isolation": "PASS",
+  "ordinary_top_level_and_nested_mutation": "PASS_BLOCKED",
+  "os_sandbox_execution": "NOT_RUN",
+  "prior_archive_sha256": "d765e9fa20cba520b22739a6551fb4dd2f9cf55b2b9f974945bc589477058be5",
+  "rehashed_semantic_forgery": "PASS_REJECTED",
+  "same_process_object_setattr_bypass": "REPRODUCED_TWICE",
+  "scope": "v46.1 object and serialized handoff only; not OS confinement",
+  "security_conclusion": "Python object and hash-checked handoff are not a hostile-code isolation boundary."
+}

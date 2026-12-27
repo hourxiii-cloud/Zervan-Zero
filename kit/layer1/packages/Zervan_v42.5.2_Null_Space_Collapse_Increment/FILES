@@ -1,0 +1,11 @@
+call/NULL_SPACE_COLLAPSE_V42_5_2.md
+change_requests/CR_NULL_SPACE_COLLAPSE_V42_5_2_FINAL_CANDIDATE.md
+change_requests/CR_NULL_SPACE_COLLAPSE_V42_5_2_PROMOTION_SOURCE.md
+contracts/question/NULL_SPACE_COLLAPSE_V42_5_2.md
+tests/test_null_collapse_v42_5_2.py
+tools/validate_null_collapse_v42_5_2.py
+verification/v42.5.2/NULL_COLLAPSE_COMPOSITION_EXAMPLE.json
+verification/v42.5.2/NULL_COLLAPSE_IMPLEMENTATION_RECEIPT.md
+verification/v42.5.2/NULL_COLLAPSE_SOURCE_RECEIPT.json
+verification/v42.5.2/NULL_COLLAPSE_TEST_RUN.txt
+verification/v42.5.2/NULL_COLLAPSE_TEST_TRACEABILITY.csv

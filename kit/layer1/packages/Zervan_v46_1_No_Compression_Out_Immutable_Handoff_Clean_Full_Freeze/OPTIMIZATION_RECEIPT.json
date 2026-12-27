@@ -1,0 +1,59 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "human_gate": "ACTIVE",
+  "interface_change": "Return container is immutable Mapping; use to_dict() for detached mutable JSON-ready dict. All previous fields are preserved.",
+  "issued_utc": "2026-10-10T15:15:30Z",
+  "manifest_sha256": "14b0789a4a373dfc223e21a0a679b163823cdd4fe0a76a7dfe76eb5da0646ffe",
+  "no_compression_out": true,
+  "object": "Zervan v46.1 immutable submask return and validated handoff",
+  "performance": {
+    "compiled_seconds": [
+      0.3239487029999999,
+      0.3485438409999999,
+      0.323055906,
+      0.32535910899999987,
+      0.32464350500000005
+    ],
+    "median_compiled_seconds": 0.32464350500000005,
+    "median_reference_seconds": 0.5893523699999998,
+    "median_speedup": 1.8153832155058816,
+    "reference_seconds": [
+      0.642473016,
+      0.6007802499999999,
+      0.5792894500000001,
+      0.580528062,
+      0.5893523699999998
+    ],
+    "scope_limit": "Local microbenchmark only; handoff serialization excluded; not end-to-end or production performance evidence.",
+    "workload": "65,536 raw values; 16-bit synthetic layout; complete immutable return built each call; handoff serialization excluded; process CPU time"
+  },
+  "promotion": "NONE",
+  "qualification": {
+    "detached_copy_isolation": "PASS",
+    "duplicate_and_malformed_envelope_checks": "PASS",
+    "envelope_dual_digest_check": "PASS",
+    "exhaustive_states_compared": 65536,
+    "full_return_sha256": "2618af22922874e4630057c251ccbb78d827960d7c68992061b2502ab9e94406",
+    "immutability_checks": "PASS",
+    "raw_124": {
+      "X": 7,
+      "exposed_upper_eight": 0,
+      "reconstructed_raw": 124,
+      "removed_low_quartet": 12
+    },
+    "recomputed_digest_semantic_tamper_check": "PASS",
+    "reference_equals_optimized": true,
+    "unit_tests_failed": 0,
+    "unit_tests_passed": 13
+  },
+  "receipt_identity": {
+    "bytes": 2113,
+    "sha256": "c91c5b46ab14d394cb5f7578c5709d5f524b3b9351dec4a84dcbcadef9c86a36",
+    "sha512": "faa11719ed1cd630f872f7112e5e796c4046006725c8c1637c1fc677d8595e738cabac9cbd9b5755b3652352a09fb3d84f30e212355d9523cd063515f4624d54"
+  },
+  "schema": "zervan-code-optimization-receipt/v2",
+  "scope_limit": "This package contains a bounded submask implementation, not a self-mutating Zervan runtime or a Clean Room runtime. It does not establish native modulus, sensor/Drone encoding, or canon promotion.",
+  "security_boundary": "SHA-256/SHA-512 are unkeyed integrity digests, not sender authentication. A verifier must retain expected digests independently or use a signature for authentication.",
+  "standing": "DEVELOPMENTAL_OPTIMIZATION_VERIFIED_WITH_IMMUTABLE_RETURN_BOUNDARY"
+}

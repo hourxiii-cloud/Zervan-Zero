@@ -1,0 +1,186 @@
+{
+  "package": "v42.5 FINAL CLOSURE PACKAGE",
+  "frozen_object": "CR-v42.5 — PRESERVED ANALYTICAL ORIENTATION / NATIVE EXTERNAL MANEUVER / OPERATION-BOUND ACCESS",
+  "parent_identity": "vTemporal.42.4.0",
+  "parent_commit": "b080ffeea6d590765acdb14a82124e511e57afd0",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "REQUIRED / ACTIVE",
+  "files": [
+    {
+      "path": "CATCH_AND_INGEST_V42_5.sh",
+      "sha512": "4f8ca3b593fc339a94a96531661ede5d95f4e76c2a370357e0ce6d7b2a39a053c3f06c936fa53498da5b64f9c87cae82c5f1cdcc43f0e3e9966466957e389778",
+      "bytes": 2033
+    },
+    {
+      "path": "README_DEPLOYMENT.md",
+      "sha512": "1194d5cbfae446cd41069f212375ff5a1638890328e127fddb7464379000844f154c5ba8ab14ee3e7304f7e7ba6c1536122941c8958b0caa428f9d501ee021b5",
+      "bytes": 1085
+    },
+    {
+      "path": "VERSION.candidate",
+      "sha512": "30d391a2f4448db6fdddbf4683e61a9a0a1087e58349062f793d512330491a57dd2c696fd3f52ad553ce8aff6bac10f36c708fcb59362c2563b098c860cfaf70",
+      "bytes": 17
+    },
+    {
+      "path": "VERSION.json.candidate",
+      "sha512": "d7d1da0dc87f0f9b9b78aa5f6d3796960d589d6d9f71da9ed5fec7e6c363447e83746fb41dc971718b8ac5fb7b1d3cd62db1a6a56063bf80aa3e63ec85b5c24d",
+      "bytes": 1155
+    },
+    {
+      "path": "VERSION_AUTHORITY_APPEND_v42_5.md",
+      "sha512": "0163ad7fe991f3b23033e309b2075defb0629e763fb21958429882cb535f5c7a35318f2ccb675a71acc3e6aaf91448c029491a93b27161c79b1b114d6dce1f17",
+      "bytes": 762
+    },
+    {
+      "path": "call/INITIATION_STATEMENT_V42_5_0.md",
+      "sha512": "be7f4453ffb924bcd3edf96f218110b4208eb6afba9e3449da55237c9f20dc351152a4d531543a5bc55174f48bd893b1a7f92d19e0b90102d8db0f56fde920fb",
+      "bytes": 970
+    },
+    {
+      "path": "candidate/v42.5/CAPTURED_DEVELOPMENT_REGISTER.md",
+      "sha512": "35eb572ea8c5660ec161af9d1f1e0402361911bea57cf2b1829c8743ec7af98fb8a7e3395a634b5f86acb9f55c5c7cecc1a5dfb655bf86b1e79586485a682cf7",
+      "bytes": 2353
+    },
+    {
+      "path": "candidate/v42.5/PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS_IMPLEMENTATION.md",
+      "sha512": "e36f38a55fefc2dc0b1c07dc9e29ea6a844988631c6e3d7f72be0fd9665a504123e8afe4517cda0ee2f481f5ef7f5244ae38a26c7a109d14c04c727f13fe72b5",
+      "bytes": 14783
+    },
+    {
+      "path": "canonical/ZERVAN_v42_5_0_CANONICAL_ENTRY.md",
+      "sha512": "b9f62c01618a04e8505b3433c309fd2678e85b7e96cc2634e57e2f891aecd4548eb3c6f6a9a2ae45afbfd5fa153489ada06936ec02cef07aa4d689dba0433fe1",
+      "bytes": 2381
+    },
+    {
+      "path": "change_requests/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md",
+      "sha512": "9b43f069d6a051e405c6e1ad6c99092b4c5a580a862f3dfd70b5af68cf5aa778f1aa0e1394f373a529c6948022cb596036d75666ff253d284f71328030b3782c",
+      "bytes": 31971
+    },
+    {
+      "path": "scripts/DEPLOY_V42_5_QUALIFIED.sh",
+      "sha512": "7324efa49f7f256b80a6ac8549de10e455ce031b128f34cfeeb42dbdaf4bc46a71731b2cb456ee8ef3b4c10c6b560fc26715eaba58e45efa80198fdc31f14981",
+      "bytes": 3329
+    },
+    {
+      "path": "scripts/PROMOTE_V42_5_0.sh",
+      "sha512": "4cae6e9d188769acb4216c4efd709e02d5dde2f0edecf29f5479c8198f30ce2cb2b120cba9450faea61875f3e216d050074838d277c43db638244d2606ffa2de",
+      "bytes": 2902
+    },
+    {
+      "path": "verification/v42.5/V01_OBSERVATION_EXISTENCE_STANDING_BOUNDARY.md",
+      "sha512": "78163b22ea2b60aacdf866c98ee5d428fd7913c79cb389ec6fbc13e47c49fae3c1f8e9f0251f5f39edaf15854eadc808188615bd876eb6a165f38302708b3e2a",
+      "bytes": 946
+    },
+    {
+      "path": "verification/v42.5/V02_COMPLETE_POSSIBILITY_PRE-EXISTING_BOX_NULL_COMPATIBILITY.md",
+      "sha512": "94f9aee940cf080959cefae6fc80cc856d2ea68e04f03e4d9723b8c3925cbffadff05da39e948f3aa663009ad1f1e811627fe441237dd3e1ef5584c5d0aac20e",
+      "bytes": 865
+    },
+    {
+      "path": "verification/v42.5/V03_PMC_CONSIDERATION_MC_SELECTABLE_COLLAPSE.md",
+      "sha512": "33dc101a594adfb326120a0118146c4e62a95d596b76218c7e952044061a4e8782bc91db29c3b7fb1a3475cbbb7758c6557e4c6a294bc5040504615aa0181599",
+      "bytes": 827
+    },
+    {
+      "path": "verification/v42.5/V04_ANALYTICAL_FIELD_BOX_BOUNDARY_CAPABILITY.md",
+      "sha512": "68f35be4c61baf2bbe8c86d63eaf3946965d34ef4a26ee96126e41080a5531783856ad818565f02ae6ed0752f074cb1776e11fbc53d58a98fc95188850104041",
+      "bytes": 717
+    },
+    {
+      "path": "verification/v42.5/V05_TEMPORAL_PERSISTENCE_ACTUALIZATION_REVALIDATION.md",
+      "sha512": "58061a495e93263edf3c1eaa537ef84880d320cde9e743365c0cc506f9dffec8b7b9981f85c4594e3c711f098ee39551672b08b6696c6527695f58d70b3afd21",
+      "bytes": 753
+    },
+    {
+      "path": "verification/v42.5/V06_NATIVE_PUBLIC_OBSERVATION_ECOLOGY.md",
+      "sha512": "b4a9d2da2eb3f49ddc1c97ccdd1f68a3b08e44349e7219e85c6ae00f5a762c41f864cda23008a05d80fa67e43e38e7032cf3bef8b3cbd160e8386b7f55eac121",
+      "bytes": 838
+    },
+    {
+      "path": "verification/v42.5/V07_SENSOR_COVERAGE_BLIND-SPOT_STANDING.md",
+      "sha512": "833543f8a7f25423720e7336be7396f5d061a85c4affe995da0684e2c98619227b132d9da76707071889353222c0bee675f22867e916448d4181d661012a65a2",
+      "bytes": 729
+    },
+    {
+      "path": "verification/v42.5/V08_OFF-BOARD_SENSOR_EXTENSION_GOVERNANCE_RETENTION.md",
+      "sha512": "b002d482239f806206571b629854357f595d662a657cce00046c4922896ca8c655a0db1fd54ec250c01398a9bc312840b6993cedb045f3db3819c093b5b4829f",
+      "bytes": 800
+    },
+    {
+      "path": "verification/v42.5/V09_PUBLIC_REPRESENTATION_SURFACE_EARNED_ATTRIBUTION.md",
+      "sha512": "934152aebd9df2f400f1245252d7645dd2aa9604fad6d9b542feb7d54ae40772bdc0ab265c6b38577711bef4d5f3888a038f5dd1e3d4f0835dfaf553274f3b61",
+      "bytes": 771
+    },
+    {
+      "path": "verification/v42.5/V10_CONTINUOUS_MULTI-GEOMETRY_ORIENTATION_DEPENDENCY_GEOMETRY.md",
+      "sha512": "72ee9fc7503b92c79b4cee44429a1ecbc2f50c534c201205a4d1c26f71b3d234c533ac2ed9ba87dec4f1c5501eb198c3eab2e550bff7034abf95d1888f2a59e8",
+      "bytes": 749
+    },
+    {
+      "path": "verification/v42.5/V11_SUNDIAL_NULL-SPACE_BOX_COMPOSITION.md",
+      "sha512": "6b621998792c5ba7fac321b5fab6306e85c931943e6e7844a3df5fd61c5f01768932319a2fe7c1b9cacb011c7bd5d6f1e46041555650725902f8af878cd0054e",
+      "bytes": 821
+    },
+    {
+      "path": "verification/v42.5/V12_ANIMALKINGDOM_MISMATCH_PRESSURE_STILLNESS.md",
+      "sha512": "05e050c4dd63d9bc920361f1b864962e2ae49f02c454b8850d44325a26476c970a8ab4bd138327a782c3725db061d8091c2b73641c18c81bf2d4702f2747df03",
+      "bytes": 734
+    },
+    {
+      "path": "verification/v42.5/V13_NATIVE_OSINT_ORIGINATION_CORRECTION-LINEAGE.md",
+      "sha512": "a2c0c2727159437d1018547b563af26d5592f108e4bfe29299b3e629e5dd86813b36ad4c68b1d15c247eb6685c24e46ee7468fa2c67e02e50984d2ddf79a9885",
+      "bytes": 796
+    },
+    {
+      "path": "verification/v42.5/V14_OSPREY_MINIMUM-SUFFICIENT_EXTERNAL_MOTION.md",
+      "sha512": "62b9fbbd60c65c5a2bb54ceeb100e77ad03d1ef83429ad9ff79841ceeb57b043d77c1d3253dd64eafece2553745e32e20dcf9480ea9ea4e8a602015fdfdf1cbb",
+      "bytes": 746
+    },
+    {
+      "path": "verification/v42.5/V15_OSPREY_EXTREME_MANEUVER_SPACE_FASTEST_WARRANTED_DROP.md",
+      "sha512": "64a089f59ba75ac968480fec3ee43538ff0da0188ca388ee8f6c20b40a4e91736d1780901363c1dd647a92aafa77c5b15ee6652d6fcb6bffd57f1283b54133cb",
+      "bytes": 757
+    },
+    {
+      "path": "verification/v42.5/V16_OSPREY_NATIVE_CALL_SELECTION.md",
+      "sha512": "64fe6f7ab18f8eb333a76f2a484a6de2df3a92d4ab1961ebe145db5c6e71ea744a15eb8c45917cf646eca8c26e5eca8539ee78e8d3fb49f91239f788c436539e",
+      "bytes": 866
+    },
+    {
+      "path": "verification/v42.5/V17_OSPREY_ACCESS_INHERITANCE_MANEUVER_NON-INHERITANCE.md",
+      "sha512": "66bda5a28a98c28bac9953beba8e969804f61a7fe396eb2fac5119b32501ad0eb33081a923d31bd8fcbd6840219d452791b5364ea2201d86a36e4c0daa21f6b4",
+      "bytes": 853
+    },
+    {
+      "path": "verification/v42.5/V18_CORRECTION_RADIUS_ORIGINATING-DATA_PRESERVATION.md",
+      "sha512": "ac9d0cc819c1647ca0707f36dc1d13541c3eb37d9cbbda710b831426f781792a86e97f6df6c6c4b7a0a7e5f80bfa007897afe80c7816375b79e3bc11aff5c4a7",
+      "bytes": 760
+    },
+    {
+      "path": "verification/v42.5/V19_AUTHORITY_HUMAN_GATE_EXTERNAL_RUNTIME_BOUNDARY.md",
+      "sha512": "9af6f35d50f33d061affa71bdabc6ff251c569d7079b2c08a6acf69c6e06d939b9e25f522b790745a99a5d1807c1e3010215c52649df8ca28d8b1f7ea925c06a",
+      "bytes": 857
+    },
+    {
+      "path": "verification/v42.5/V42_5_AGGREGATE_VALIDATION.md",
+      "sha512": "c59aec58b9f821847530aadd7153789770a227929c87b16ed9b76c631012e8a0cf3334209d4e2c2ecadd9f4e72a2e890a41b9e06566f9b2813e251cbc4ba82fe",
+      "bytes": 1040
+    },
+    {
+      "path": "verification/v42.5/V42_5_HOSTILE_VALIDATION.md",
+      "sha512": "73b9f71a1fa493d2705628ef36b1493e30cb44452fb65909bd2b51d8313c56d2301494ac68de71fb1798e702ab7e1defb59425209f53adbebbe0ea35941da713",
+      "bytes": 2999
+    },
+    {
+      "path": "verification/v42.5/V42_5_IMPLEMENTATION_REVISION_LOG.md",
+      "sha512": "7fcda129944b22a528c17864c0dfb48c5493d7896d76b7ef31afd6cc174951296ac470ff47f7dee383b346adbc173870712e76aa80e14b6606594222063efe32",
+      "bytes": 1985
+    },
+    {
+      "path": "verification/v42.5/V42_5_QUALIFICATION_DISPOSITION.md",
+      "sha512": "bb062db56828b9d17f1b4fbe4128c698e8422b59d911b337f9083823e36a35fb0ff62f8b40c82d721317519f1b47ae7ecd290541c74fbb6b0e0b8f3849998375",
+      "bytes": 693
+    }
+  ]
+}

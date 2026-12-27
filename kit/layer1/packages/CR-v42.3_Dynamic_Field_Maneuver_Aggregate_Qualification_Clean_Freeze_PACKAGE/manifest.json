@@ -1,0 +1,16 @@
+{
+  "package": "CR-v42.3_Dynamic_Field_Maneuver_Aggregate_Qualification_Clean_Freeze_PACKAGE.zip",
+  "object": "CR-v42.3 — DYNAMIC-FIELD MANEUVER / ECOLOGICAL ENGAGEMENT",
+  "artifact_role": "Aggregate Qualification / Clean Freeze Receipt",
+  "status": "FROZEN",
+  "qualification": "PASS — CLEAN FREEZE",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "repository_mutation": "NONE",
+  "originating_evidence": "UNCHANGED",
+  "constituent_clean_freezes": "PRESERVED",
+  "mutation_state": "FROZEN pending explicit reopening"
+}

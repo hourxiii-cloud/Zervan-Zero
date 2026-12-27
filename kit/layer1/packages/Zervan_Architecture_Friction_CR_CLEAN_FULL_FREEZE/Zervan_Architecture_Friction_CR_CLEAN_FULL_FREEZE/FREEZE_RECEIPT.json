@@ -1,0 +1,48 @@
+{
+  "schema": "zervan.clean_full_freeze_receipt.v1",
+  "object": "CR-v48.1.3-ARCHITECTURE-FRICTION-QUALIFIED-001",
+  "freeze_type": "CR_STAGE_DOCUMENTARY_CLEAN_FULL_FREEZE",
+  "source_standing": "CR_STAGE_QUALIFIED",
+  "result": "PASS_DOCUMENTARY_FREEZE",
+  "standing": "COMPLETE_CLEAN_FROZEN_CR_STAGE",
+  "immutable": true,
+  "canonical": false,
+  "promotion": "NONE",
+  "implementation_qualified": false,
+  "runtime_validation": "NOT_PERFORMED",
+  "integration_validation": "NOT_PERFORMED",
+  "repository_write": "NONE",
+  "source_baseline": "vTemporal.48.1.3",
+  "source_main_commit_observed": "8c6716035b6acb37e712b2600ef499368df774f7",
+  "v48_5_3_identity": "UNRESOLVED",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "qualification": {
+    "source_manifest_files": 5,
+    "source_manifest_integrity": "PASS",
+    "cr_scope_items": [
+      "AF-01",
+      "AF-02",
+      "AF-03",
+      "AF-04"
+    ],
+    "content_mutation": "NONE",
+    "hash_verified_source_zip": "d4449ea06a8baa9c3cbade4e0ceaf637aa6c023ad93175e9ea8f9d6e2b81e72c"
+  },
+  "preserved_distinctions": [
+    "unassigned occupancy != reachable availability",
+    "64 inventoried pipe units != 64 processor threads",
+    "744 replicated snapshot identity representations != 744 concurrent workers",
+    "logical M\u00f6bius verification != arbitrary external evidence reversibility",
+    "logical PASS != runtime/integration/security validation"
+  ],
+  "unresolved": [
+    "v48.5.3 identity not established",
+    "slides 1-5 vector source files not verified",
+    "64-unit ID/role bindings",
+    "reachability fixtures and qualification",
+    "runtime/integration/security validation"
+  ],
+  "freeze_scope_note": "Freezes the CR-stage documents and qualification record only. It does not claim the proposed implementation has been built or tested."
+}

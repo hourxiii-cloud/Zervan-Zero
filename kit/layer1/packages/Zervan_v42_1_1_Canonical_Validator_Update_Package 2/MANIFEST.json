@@ -1,0 +1,11 @@
+{
+  "package": "Zervan_v42_1_1_Canonical_Validator_Update_Package",
+  "target_version": "vTemporal.42.1.1",
+  "base_main_commit": "8534421c35f5b52e261d4e63d6d806e12f9f1e83",
+  "purpose": "apply v42.1.1 root integration and carry the SHA-512 canonical validator transition",
+  "validator_object": "Zervan_v42_1_1_ROOT_OVERLAY.zip",
+  "validator_sha512": "6afece609499659896025e755d6fe21136566269871fe5c262deb720f2deb14d67d3a2d6bbbb701116c1da280e848ca53bc1dbd9e9097b5849dc040a585d6ba8",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "deployment": "copy repo_overlay contents to repository root"
+}

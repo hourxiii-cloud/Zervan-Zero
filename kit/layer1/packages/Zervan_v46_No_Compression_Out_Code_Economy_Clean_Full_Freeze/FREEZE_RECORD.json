@@ -1,0 +1,26 @@
+{
+  "archive_method": "ZIP_STORED",
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "mutation_policy": "Frozen payload is immutable; any change requires a separately identified successor.",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46 No Compression Out Code Economy successor",
+  "optimization_receipt": {
+    "bytes": 3101,
+    "path": "Zervan_v46_No_Compression_Out_Code_Economy_Receipt.json",
+    "sha256": "b9a62b1d820e2927cba9cd4394b9f4ae27f1f52b91ea17d3aa8eb61ace2fe417",
+    "sha512": "86723e9b321779f4d090d99f4ba695619210f2a3f101b1cdcb869a42d8d5ba087462b99974625022701688cfe38b341b4275092bf2f64ab0d90bc598ce9ca6c4"
+  },
+  "payload_standing": "DEVELOPMENTAL_OPTIMIZATION_VERIFIED_WITHIN_BOUNDED_SCOPE",
+  "promotion": "NONE",
+  "schema": "zervan-clean-full-freeze/v1",
+  "scope_boundary": "Preserves the complete code-economy package and its bounded equivalence/benchmark evidence. Does not qualify or implement the native modulus, full Spider interrelation, sensor-to-fluid mapping, or production performance.",
+  "source_package": {
+    "bytes": 770724,
+    "path": "Zervan_v46_No_Compression_Out_Code_Economy.zip",
+    "sha256": "1d84c7b6fcf482f1a69631968c9a66b16f01c9137306309eddb46dfb81f6c334",
+    "sha512": "c64261b5703cc571445689bcc3d20228be70e28538953da379bdf3149780ad7711d9f0ad973f7f042891556402aa6e48b8feee82fd489a92cbdfd4b3cdd6b447"
+  }
+}

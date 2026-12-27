@@ -1,0 +1,15 @@
+{
+  "object": "CR-2026-10-15-v4813-GOLD",
+  "baseline": "vTemporal.48.1.3",
+  "reference_commit_user_supplied": "8c6716035b6acb37e712b2600ef499368df774f7",
+  "standing": "CLEAN_FULL_FREEZE_PORTABLE_RECORD_NO_CANON_PROMOTION",
+  "human_gate": "ACTIVE",
+  "authority": "NONE",
+  "no_compression_out": "ACTIVE",
+  "file": "FREEZE_RECORD.md",
+  "bytes": 4500,
+  "sha256": "d802d97f53cd55c03fc942b214c8c908ea013e06d10238346b1506623051d9b2",
+  "sha512": "2eeb7cef62bb012d5287a98cb5abea86fc069d558c27640fc14c6b91a5c3af67bd6ff45573afce1f8a633acd6665a3b3918b5a9ae22b83fe9627afc980401a91",
+  "source_fidelity": "structured qualification record, not verbatim source transcript",
+  "git_writes": 0
+}

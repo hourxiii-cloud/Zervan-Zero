@@ -1,0 +1,11 @@
+Inner package test results:
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+13 passed; 0 failed.
+
+PYTHONDONTWRITEBYTECODE=1 python3 verify_equivalence.py
+65,536 raw states; all return fields equal the preserved reference.
+Full return SHA-256: 2618af22922874e4630057c251ccbb78d827960d7c68992061b2502ab9e94406
+
+PYTHONDONTWRITEBYTECODE=1 python3 benchmark.py
+Median reference: 0.594024192 s; optimized: 0.348563495 s; speedup 1.7042065521x.
+Synthetic 16-bit workload only; complete immutable result per input; serialization excluded.

@@ -1,0 +1,76 @@
+{
+  "receipt_type": "CLEAN_FULL_FREEZE",
+  "standing": "COMPLETE \u2014 CLEAN FULL FROZEN DEVELOPMENTAL PACKAGE",
+  "authorization": "Full FREEZE!",
+  "frozen_at": "2026-10-06T00:09:34.834678-04:00",
+  "scope": "Full Box arithmetic accounting proposal, qualification report, synthetic input, test code, initial and corrected results, provenance receipt, and prior portable package.",
+  "objects": [
+    {
+      "path": "CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md",
+      "bytes": 12245,
+      "sha256": "c6d8ebc03180bf5662332eefc044e4485cd8f324053934a9673c1ec1243080b3",
+      "sha512": "6b19cdd4c59e7917e8d29d17fabfbc8ad98d1ef4542e1dbd70ab2c3aefc2991823ba5efa5ca482d644e48de85e1a5cf6470f0b0dfaf181ad5ff42c18381da263"
+    },
+    {
+      "path": "test_accounting.py",
+      "bytes": 8979,
+      "sha256": "7c7241fc054a422866c68cc7565a6cabed22825260aa39a9d70c0b69b9b5762e",
+      "sha512": "e6a7f97fb30d12c86ce53d38c2c3e37029fab78ba586d142c4935109ae70fe3bbbcd0d919f008419940e734526d83873fe4fd34cdaf5fe83b40ad1aa1ca4bf56"
+    },
+    {
+      "path": "synthetic_input.json",
+      "bytes": 1225989,
+      "sha256": "725c252241a5679ad24f429c88c14bf2d49ab56e353f68d877047f38ca3e93e5",
+      "sha512": "0bbb3509e5f4e361082ea088eba54fa598497090a71773e868391c4ea25a738d08364d5046435db993476c4e9a056dde26056cff553b973e32b9349f9a8bd8cf"
+    },
+    {
+      "path": "initial_results.json",
+      "bytes": 982950,
+      "sha256": "186aacccd66f25ed2a4e485afe2a4db981e8f6ab1f8618cc7256a6b6c442229c",
+      "sha512": "4e1ca88411f50afca5be0bdd027119351ef78a9cadd7f6e08857b02e0732c202456f8e249d58116ba572647cf88c693d3d5df72a71b608c56f8bba29b1f1f25b"
+    },
+    {
+      "path": "results.json",
+      "bytes": 982947,
+      "sha256": "9b7fb51fd9a875bcba53fb7317beb9b08b1c981e916cdf38101a2a4d261ab539",
+      "sha512": "7ccae456abc8d1c47403087f0b6c9508ee09496493f8083562ced2bfa4079b12671162b4e40bd35de73fbc53d7bbb3160f7b414eb00db83e058698e8a62559fe"
+    },
+    {
+      "path": "Qualification_and_Harder_Test_Return.md",
+      "bytes": 6081,
+      "sha256": "7336609d9a98a0cee25db68e6f3734c3910dff881a1a03c206a948dc00c1759d",
+      "sha512": "bb33476846d91a14af1f6b5d2c555d8eef3ee2cfa973f56e956604ae0077b4d3833d43bb1224a2ad489f472edea49137e8783fa8e7430210ba4f9044e4510f58"
+    },
+    {
+      "path": "Receipt.json",
+      "bytes": 2461,
+      "sha256": "4f10a3c3e4db1d4c76359f5e5b64521ddde3ee974d0863d89ba7ca77f3024005",
+      "sha512": "9e76a892982500fed180ee44ce9ac2d107a3f457a8207e4947299d28ddb10369d6776e92ecd0f626e0ce84fd6b819e270ec89fba2ecf7bba6e04df1aef64ec8c"
+    },
+    {
+      "path": "Box_Arithmetic_Qualified_Harder_Test.zip",
+      "bytes": 260900,
+      "sha256": "a360da430eeb49ceebe61d54207d8997c92334b5b50be1050f421953c479b5a3",
+      "sha512": "e0b2326fe2831c9ed6be22951d4f9dbba3826a951f5593d5539e5840d94979af192aa01f748b9721be89e1513afb7c6ddaf5f63a92bd5bf5622a03b69e5ba15c"
+    }
+  ],
+  "qualification": "Existing document-level stage qualification and bounded synthetic test results retained. No qualification expansion or test replay.",
+  "material_findings": {
+    "initial_failed_checks": 3,
+    "correction": "Explicit JSON Box-key encoding; integer/string type boundary preserved in the test report.",
+    "final_checks": 6095,
+    "final_failed_checks": 0,
+    "limit": "Arithmetic alone misses equal-count identity substitutions and compensating errors; combined identity/accounting checks were exercised."
+  },
+  "unresolved_surface": "Native integration, full audit schema, arbitrary transforms, external reference retrieval, numerical calibration, scheduler/cycle semantics, empirical truth, production authorization, reset/state destruction and canonical integration remain unverified as recorded in the full report.",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "originating_data_mutation": "DISALLOWED",
+  "preservation": "All listed objects retained byte-identically. Historical source headers preserved; freeze standing recorded by this separate receipt.",
+  "change_rule": "Future changes require an identified successor with separate qualification.",
+  "execution": "Package and integrity verification only; no new runtime tests, reset, deployment or repository mutation.",
+  "hash_scope": "Exact listed object bytes. This receipt is outside those bytes."
+}

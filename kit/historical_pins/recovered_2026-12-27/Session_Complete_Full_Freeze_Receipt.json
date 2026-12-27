@@ -1,0 +1,206 @@
+{
+  "receipt_type": "SESSION_CLEAN_FULL_FREEZE",
+  "standing": "COMPLETE \u2014 CLEAN FULL FROZEN CONSOLIDATED DEVELOPMENTAL RETURN",
+  "authorization": "Clean and Full Freeze. Everything. Anything left.",
+  "frozen_at": "2026-10-06T00:46:21.027157-04:00",
+  "objects": [
+    {
+      "path": "Box_Arithmetic_Full_Freeze_Receipt.json",
+      "bytes": 4375,
+      "sha256": "067619ef051072098cb352eb6fb7db4a745eadd269bfe4a82d559b59c7cb97fd",
+      "sha512": "d118511be992d64b3617a71b63d26a0a0f4ab17868c87bddee5ac5e24ebd31e43a558f23b4ef0acbb7a11a800bb7a864c8200114e1804d5a752b2f447e4f30b2"
+    },
+    {
+      "path": "Box_Arithmetic_Qualified_Full_Freeze.zip",
+      "bytes": 491100,
+      "sha256": "9e8099cef6caed701f5e67cdb2626655a00816e1036febc80f778e98e44a9a04",
+      "sha512": "66b3be89381632571a1ea8014abb092752f32b9266490f3dc3578bb14ae9bd58d6b6358f75b944cd3aa790468f320de2425a72edffd1b27e30565c77b5d4b7a4"
+    },
+    {
+      "path": "Box_Arithmetic_Qualified_Harder_Test.zip",
+      "bytes": 260900,
+      "sha256": "a360da430eeb49ceebe61d54207d8997c92334b5b50be1050f421953c479b5a3",
+      "sha512": "e0b2326fe2831c9ed6be22951d4f9dbba3826a951f5593d5539e5840d94979af192aa01f748b9721be89e1513afb7c6ddaf5f63a92bd5bf5622a03b69e5ba15c"
+    },
+    {
+      "path": "CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md",
+      "bytes": 12245,
+      "sha256": "c6d8ebc03180bf5662332eefc044e4485cd8f324053934a9673c1ec1243080b3",
+      "sha512": "6b19cdd4c59e7917e8d29d17fabfbc8ad98d1ef4542e1dbd70ab2c3aefc2991823ba5efa5ca482d644e48de85e1a5cf6470f0b0dfaf181ad5ff42c18381da263"
+    },
+    {
+      "path": "CR_Two_Plus_Mathematical_References_Qualified_Stage.md",
+      "bytes": 15802,
+      "sha256": "b46df046b1c6b9b22dc685501157a649353d01cec87390b752714912daa46e07",
+      "sha512": "6029fe7185cfae0e627425c1a833f0f75f5a6b424fdb410f46f8cd1061403daf45e6eeae2aa1ef35c29db0e5bb09ff5b83dac5775a31b14f0b0cb8574f84b4f3"
+    },
+    {
+      "path": "Flow_Math_Validated_Patch.zip",
+      "bytes": 18807,
+      "sha256": "c9f339ea8702c7677615383c43ab129ad9c5bc0a8d7efd230491456ec7cab837",
+      "sha512": "38e81445d5551af723eeece14c53d8928edfe1d16351aecbfbfbcb83f880bd7a4dc454a57168d005e61d146ffa2d902d98ccfad941f680a8fcf086ce94ea141c"
+    },
+    {
+      "path": "Net_Flow_Composition_Clean_Freeze.md",
+      "bytes": 6504,
+      "sha256": "46e79620cf71b59a22b803e8d552fc2712418cb9da04db7517b165203971a160",
+      "sha512": "5d0c5001861e4fa805f3520ffef30017c9036d59857a2a8e818011e6fec8aec9b048f1c4a5a922df226561f006cb95ebef413f76d79707253dd911e769c80ae1"
+    },
+    {
+      "path": "Net_Flow_Composition_Clean_Freeze.zip",
+      "bytes": 3900,
+      "sha256": "b6170d63076083b879283bfd9782e59457949880a461c9e84b99837943a4ff5b",
+      "sha512": "9d8477ce5ec4380ba0eaef1420919a62983e92bbe1d5d4c1dfb118368feb6d8a851ee30a6f38727130bd127cd8dfe7561022e6c9e91aa76daa55b58f3e45fbc2"
+    },
+    {
+      "path": "Session_Remaining_Findings_and_Standing.md",
+      "bytes": 8257,
+      "sha256": "f4c3777371b915d467e800d65c46a37b80615dee932aceba2b05f92666615174",
+      "sha512": "d25086a4d3567f1b22e4daae7136e7348a4bccba723b18e6ddd7fa79cabf9f149e3bde58fdc31a8aec6bd7b93e96d8edc9e40e7a37a283085db57604ac11372a"
+    },
+    {
+      "path": "Two_Plus_Mathematical_References_Clean_Freeze.zip",
+      "bytes": 8961,
+      "sha256": "66f1599d17bcd2b5c4d20c3e129798242adda17cadfae2cffde674aee23a3360",
+      "sha512": "1935d1bddb610a30c331bd9173cc6013623f83b094e4949a7373c352ab6fc921c5a0e3e629806625d3c60c482f20733d4e32151ae28342710dc06af90290f2ab"
+    },
+    {
+      "path": "Two_Plus_Mathematical_References_Clean_Freeze_Receipt.json",
+      "bytes": 1918,
+      "sha256": "491eb458f110a41354e20332da8cc1bd2641e72d65166373e69e569dd15de60d",
+      "sha512": "db029c989ef676f3ba8aecfdbce9446a39b2beac9c125c76bc6ae145ad344868af02386d0c3b0bfc5b75135af7c3deac0bd5f2eafb25d0bc65e3a59972505a0a"
+    },
+    {
+      "path": "Two_Plus_Mathematical_References_Full_Freeze.zip",
+      "bytes": 27438,
+      "sha256": "da695eef96356eec22435c1e0c361402ba09b564b61753fdd8ede73b8b23437f",
+      "sha512": "05c6513e88af70c589fb094bb75c1b8e7c824fb08e881ac5369e315b24285e67cdb7410c1730f2bcc1ff541f775c39c9dd9ad1a603f1b1cb637bc7e3b8879fb0"
+    },
+    {
+      "path": "Two_Plus_Mathematical_References_Full_Freeze_Receipt.json",
+      "bytes": 3430,
+      "sha256": "b4f45cd6be62746759ddad6d28908380074b5987152a83768e4e61a90f11efe6",
+      "sha512": "5f29411e3bf371618b31650c498c500e205eeb912a70673115cf22d94f502e872e4eae53bf23688ea483d9d4b72403605736900cf333be49b48d3668a68461c9"
+    },
+    {
+      "path": "Two_Plus_Mathematical_References_Qualified_Stage.zip",
+      "bytes": 7680,
+      "sha256": "fed1c703a8f7243d89efd295067ee5160aa32af333da5981c818eb7106160b99",
+      "sha512": "85c114ec25d6c3fe765dc2f4a4bb6d11b859fa4d52f9dbb43fe86fea09903ba4418e91a11990201cc3328d615788851792f9d023604439b9b18a3430a474bda2"
+    },
+    {
+      "path": "Two_Plus_Mathematical_References_Stage_Receipt.json",
+      "bytes": 1780,
+      "sha256": "ceda285dd8a9b0e3d3b713553034ad5184bef88d99644c74d9f55acfbe394ac5",
+      "sha512": "57074138fc9a7c53ac24730e5d12dca8752a67a4e29665bf928c6066665947e14c43b174be43ffb5458bbb19544fef535a416183ce5d456004ea1a87f0e78a50"
+    },
+    {
+      "path": "box_accounting_review/Qualification_and_Harder_Test_Return.md",
+      "bytes": 6081,
+      "sha256": "7336609d9a98a0cee25db68e6f3734c3910dff881a1a03c206a948dc00c1759d",
+      "sha512": "bb33476846d91a14af1f6b5d2c555d8eef3ee2cfa973f56e956604ae0077b4d3833d43bb1224a2ad489f472edea49137e8783fa8e7430210ba4f9044e4510f58"
+    },
+    {
+      "path": "box_accounting_review/Receipt.json",
+      "bytes": 2461,
+      "sha256": "4f10a3c3e4db1d4c76359f5e5b64521ddde3ee974d0863d89ba7ca77f3024005",
+      "sha512": "9e76a892982500fed180ee44ce9ac2d107a3f457a8207e4947299d28ddb10369d6776e92ecd0f626e0ce84fd6b819e270ec89fba2ecf7bba6e04df1aef64ec8c"
+    },
+    {
+      "path": "box_accounting_review/initial_results.json",
+      "bytes": 982950,
+      "sha256": "186aacccd66f25ed2a4e485afe2a4db981e8f6ab1f8618cc7256a6b6c442229c",
+      "sha512": "4e1ca88411f50afca5be0bdd027119351ef78a9cadd7f6e08857b02e0732c202456f8e249d58116ba572647cf88c693d3d5df72a71b608c56f8bba29b1f1f25b"
+    },
+    {
+      "path": "box_accounting_review/results.json",
+      "bytes": 982947,
+      "sha256": "9b7fb51fd9a875bcba53fb7317beb9b08b1c981e916cdf38101a2a4d261ab539",
+      "sha512": "7ccae456abc8d1c47403087f0b6c9508ee09496493f8083562ced2bfa4079b12671162b4e40bd35de73fbc53d7bbb3160f7b414eb00db83e058698e8a62559fe"
+    },
+    {
+      "path": "box_accounting_review/synthetic_input.json",
+      "bytes": 1225989,
+      "sha256": "725c252241a5679ad24f429c88c14bf2d49ab56e353f68d877047f38ca3e93e5",
+      "sha512": "0bbb3509e5f4e361082ea088eba54fa598497090a71773e868391c4ea25a738d08364d5046435db993476c4e9a056dde26056cff553b973e32b9349f9a8bd8cf"
+    },
+    {
+      "path": "box_accounting_review/test_accounting.py",
+      "bytes": 8979,
+      "sha256": "7c7241fc054a422866c68cc7565a6cabed22825260aa39a9d70c0b69b9b5762e",
+      "sha512": "e6a7f97fb30d12c86ce53d38c2c3e37029fab78ba586d142c4935109ae70fe3bbbcd0d919f008419940e734526d83873fe4fd34cdaf5fe83b40ad1aa1ca4bf56"
+    },
+    {
+      "path": "canon/Zervan-Central-main (5).zip",
+      "bytes": 4318930,
+      "sha256": "09f76d9f0bdece137982bb9bf149aa0a516f97e1f2a709be58a497f9b3a4beb8",
+      "sha512": "3930778be117e4e08e3f73093e4dd4daaaf3264a0b259c0fd3c0badf35c223e3f0b7f177296a2e5bb6c075551f5a19ea4fbd19daa47cde2555b8d80ad1a57f04"
+    },
+    {
+      "path": "current-tree.json",
+      "bytes": 301815,
+      "sha256": "4060c958c490e40c6d874d945f54dd50e59aaf283023b34586021423d4e468c7",
+      "sha512": "1b3efee1d8944041415c88f2acf4920344be8409f6429a5cae609aab3d686c57672f6a25ffd8d65074b01b9d8ca85a4f4365b136b219bb3d786d440be9447e17"
+    },
+    {
+      "path": "delivery/README.md",
+      "bytes": 2074,
+      "sha256": "393a7c1a6ec783229c056ff0dc148fd09392f52232f33fcd8b7ec8c1ac499529",
+      "sha512": "b67e9bec70cc6f373c95c341835e3b8ccdb879fdd10899fd40dbce94594de865da7de9845e71cade85bb1677db752eba6674cee108da64f4f7142a19b84a288a"
+    },
+    {
+      "path": "delivery/flow-math.patch",
+      "bytes": 37742,
+      "sha256": "9efae484da77cf8d08e6c326cd11a47770bfd036fa8d399a7a123e865b3b872b",
+      "sha512": "41c9a15de2fa2652ea0088014a596deff02837ad0f2962a30822b342445f9a3f7abc02ad5c4d78f17e31058a7b045080040e60a47a4bb072cb3d306b2dd04a1a"
+    },
+    {
+      "path": "delivery/manifest.json",
+      "bytes": 5050,
+      "sha256": "cc1ede25c203c620fd8967bd78cc3754eabeae04134facf429c4fb0f2387c69f",
+      "sha512": "aa828ef0f2564dbf03ecac85aaca8917238a93857cc2d235cd1d59039bbef4163c9abe7b1ba428f7e3c09ff083bf349a944e444c5cdeaea7c01d9996dfc24a60"
+    },
+    {
+      "path": "delivery/validation.log",
+      "bytes": 12487,
+      "sha256": "34e0c37d0c968ecf9edd5076f7a9218738913284f52f91e83c5e1b158137017d",
+      "sha512": "526a57e1c0a23d444f50c034434af8fffbb6a2c82959ef1dc6fa91661b6cc04f2b8f7f6179ec2b64f7611ede9dfad64918fe56215692797e19c6b24b594d53be"
+    },
+    {
+      "path": "math-check.log",
+      "bytes": 12487,
+      "sha256": "34e0c37d0c968ecf9edd5076f7a9218738913284f52f91e83c5e1b158137017d",
+      "sha512": "526a57e1c0a23d444f50c034434af8fffbb6a2c82959ef1dc6fa91661b6cc04f2b8f7f6179ec2b64f7611ede9dfad64918fe56215692797e19c6b24b594d53be"
+    },
+    {
+      "path": "math-new-check.log",
+      "bytes": 2559,
+      "sha256": "4405f8852fc37ee94f7510557910244a5f363790c612352d0180682eee2d3e05",
+      "sha512": "8b84d4bde60b528c11be763837f4400f3031f835cc6a1fe9bd08174a23469891751c95e1ec5c08507bcafe5e721dd4603ed8ec5e61299323c06dde54183c215c"
+    },
+    {
+      "path": "missing.json",
+      "bytes": 17928,
+      "sha256": "e80bc7158e3a920b3a317ee71a1ef114836771147ede4eba2e0b38bb7ec3e583",
+      "sha512": "592a076979aae9727faf12d72e0dceaed44bacf628c87c7c21239d0fd02fd4d3c120b99142b7fed66e3ea3a2ea205910910908c37f06c8eda4ad09f8c868d346"
+    },
+    {
+      "path": "waiting/Zervan_Data_Space_Net_R5_Clean_Full_Freeze.zip",
+      "bytes": 975627,
+      "sha256": "58a629a3b942bac5d9c79b2724992193bd66f13d2d9031a573bd55f41d6d61fc",
+      "sha512": "b423950f471bb4ba2858ff1d9b44345aee856b677ac97ff900ddbb92ef5fc6afefd1ee3d56a4db30609584038e2f9ac3f75ae7cc13a5ca2306d6229b2786e769"
+    }
+  ],
+  "scope": "All selected available session deliverables, verification records, prior freezes and referenced source archives, plus the identified remaining-findings return. Not a verbatim conversation export, entire repository backup, fresh canon admission, or certification of missing execution records.",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "freeze_qualification": "Packaging completeness for enumerated artifacts and byte preservation verified; previous substantive qualifications retain their exact scope. Later findings are preserved as developmental observations/hypotheses with explicit unresolved surface.",
+  "preserved_distinctions": "Source/candidate/frozen standing; initial failure/corrected results; mathematical consistency/physical truth; artifact/producer continuity; hypothesis/backend evidence.",
+  "unresolved_record": "Session_Remaining_Findings_and_Standing.md",
+  "change_rule": "Listed bytes remain frozen. Amendments require identified successor and separate qualification.",
+  "execution": "Consolidation and integrity verification only. No tests replayed, reset, repository mutation, publication or deployment.",
+  "hash_scope": "Exact enumerated file bytes; this receipt is outside those bytes."
+}

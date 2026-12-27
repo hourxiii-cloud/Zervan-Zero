@@ -1,0 +1,12 @@
+{
+  "authority": "NONE",
+  "baseline_commit": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "manifest_sha256": "6d6f69836a07aaa28ae933eae5e369554d7a4f91a08f304677446f854837d230",
+  "promotion": "NONE",
+  "qualification": "NOT_QUALIFIED",
+  "receipt_identity_sha256": "191b32a1c10637d6826d90267fa2e2064aadb4404681226b85fa4264f8463a2b",
+  "schema": "zervan-clean-room-execution-boundary-freeze-receipt/v1"
+}

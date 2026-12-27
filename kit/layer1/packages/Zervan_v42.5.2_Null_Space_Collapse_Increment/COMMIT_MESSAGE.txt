@@ -1,0 +1,8 @@
+feat(v42.5.2): integrate Null-Space collapse and observation-analysis separation
+
+Preserve the full final candidate and supplied promotion record, including QN-01 and QN-02.
+Compose qualified availability with existing Box Question Return and World records.
+Separate observation noting, frame qualification, possibility and prediction warrant, and subsequent actualization.
+Propagate requalification through material dependencies while retaining prior standing and correction history.
+Preserve observation-induced change attribution and independent force/compute judgments.
+Add the native analytical call profile, T1-T16 test mapping, composed example, and validation receipt.

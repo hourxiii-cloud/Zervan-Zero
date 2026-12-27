@@ -1,0 +1,20 @@
+{
+  "authority": "NONE",
+  "baseline": {
+    "canonical_commit": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+    "version": "vTemporal.42.5.4"
+  },
+  "canon_files_modified": false,
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "git_commit_created": false,
+  "human_gate": "ACTIVE",
+  "included_prior_v46_1_zip_sha256": "d765e9fa20cba520b22739a6551fb4dd2f9cf55b2b9f974945bc589477058be5",
+  "no_compression_out": "ACTIVE",
+  "object": "Hostile-code Clean Room execution boundary v1 candidate",
+  "promotion": "NONE",
+  "qualification": "NOT_QUALIFIED",
+  "qualification_reason": "bubblewrap network namespace setup denied by host; no isolated worker run",
+  "remote_push_performed": false,
+  "schema": "zervan-clean-room-execution-boundary-freeze-record/v1"
+}

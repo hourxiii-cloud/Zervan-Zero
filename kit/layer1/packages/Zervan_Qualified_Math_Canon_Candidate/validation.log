@@ -1,0 +1,173 @@
+R1-B VERSION IDENTITY VALIDATION: PASS
+Version: vTemporal.42.5.4
+Promotion State: CANONICAL
+Canonical: TRUE
+Mixed-Version Identity: NONE DETECTED
+candidate v42 generated artifacts verified: 27
+candidate v42 validation: PASS
+SPIDER PERSONA ADMISSION: PASS (R1/R2 files, standing, and SHA-256 bindings)
+Deployed runtime and independent component credentials: NOT VALIDATED
+OBSERVER CAPABILITY VALIDATION: PASS
+PRIMARY:                    7/7 PASS
+CONTROLLED SUB:             3/3 PASS
+TOTAL:                     10/10 PASS
+OWL_HOOT PRIMARY:           PASS
+OPERATING LEVELS:           PASS
+AUTHORITY NONE:            10/10 PASS
+HUMAN GATE ACTIVE:         10/10 PASS
+READ-ONLY POSTURE:         10/10 PASS
+INDEPENDENT PURPOSES:      10/10 PASS
+INDEPENDENT INVARIANTS:    10/10 PASS
+INDEPENDENT SIGNAL SETS:   10/10 PASS
+INDEPENDENT OUTPUT SETS:   10/10 PASS
+OWNED SIGNALS:             10/10 PASS
+OWNED OUTPUTS:             10/10 PASS
+CAPABILITY HASHES:         10/10 PASS
+OR-3 HASH BINDING:         10/10 PASS
+NO COMPRESSION:             PASS
+MIDDLEWARE ADMISSION: PASS (payload, source, frozen dependencies, receipt, entry)
+Live host enforcement and component credentials: NOT VALIDATED
+FLOW MATH ADMISSION: PASS — frozen parent, full supplement, code, tests, required loading
+Physical applicability and deployed independent runtime: NOT VALIDATED
+SCOPED STATE ADMISSION: PASS — full source, predecessors, successor, code/tests and load routes
+Original four-out/eight-in modulus and physical runtime: NOT VALIDATED
+test_active_entry_surfaces (tests.test_native_v42_entry.NativeV42EntryTests.test_active_entry_surfaces) ... ok
+test_active_version (tests.test_native_v42_entry.NativeV42EntryTests.test_active_version) ... ok
+test_four_stage_identity (tests.test_native_v42_entry.NativeV42EntryTests.test_four_stage_identity) ... ok
+test_historical_v41_preserved (tests.test_native_v42_entry.NativeV42EntryTests.test_historical_v41_preserved) ... ok
+test_human_gate_and_authority (tests.test_native_v42_entry.NativeV42EntryTests.test_human_gate_and_authority) ... ok
+test_machine_identity (tests.test_native_v42_entry.NativeV42EntryTests.test_machine_identity) ... ok
+test_promotion_receipt (tests.test_native_v42_entry.NativeV42EntryTests.test_promotion_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.004s
+
+OK
+test_candidate_is_not_canonical (tests.test_version_identity.VersionIdentityTests.test_candidate_is_not_canonical) ... ok
+test_repository_version_identity (tests.test_version_identity.VersionIdentityTests.test_repository_version_identity) ... ok
+test_version_disagreement_is_detectable (tests.test_version_identity.VersionIdentityTests.test_version_disagreement_is_detectable) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.447s
+
+OK
+test_all_24_unresolved_questions_preserved (tests.test_world_box_v42_5_2.WorldBoxTests.test_all_24_unresolved_questions_preserved) ... ok
+test_all_50_source_sections_preserved (tests.test_world_box_v42_5_2.WorldBoxTests.test_all_50_source_sections_preserved) ... ok
+test_analysis_cannot_enter_box_content (tests.test_world_box_v42_5_2.WorldBoxTests.test_analysis_cannot_enter_box_content) ... ok
+test_ceiling_blocks_establishment (tests.test_world_box_v42_5_2.WorldBoxTests.test_ceiling_blocks_establishment) ... ok
+test_compatibility_without_discrimination_does_not_raise_standing (tests.test_world_box_v42_5_2.WorldBoxTests.test_compatibility_without_discrimination_does_not_raise_standing) ... ok
+test_composition_detects_question_drift (tests.test_world_box_v42_5_2.WorldBoxTests.test_composition_detects_question_drift) ... ok
+test_composition_invokes_return_validator (tests.test_world_box_v42_5_2.WorldBoxTests.test_composition_invokes_return_validator) ... ok
+test_composition_malformed_earlier_input_fails_closed (tests.test_world_box_v42_5_2.WorldBoxTests.test_composition_malformed_earlier_input_fails_closed) ... ok
+test_composition_with_first_increment (tests.test_world_box_v42_5_2.WorldBoxTests.test_composition_with_first_increment) ... ok
+test_function_cannot_return_object_as_question (tests.test_world_box_v42_5_2.WorldBoxTests.test_function_cannot_return_object_as_question) ... ok
+test_future_parents_and_duplicate_ids_blocked (tests.test_world_box_v42_5_2.WorldBoxTests.test_future_parents_and_duplicate_ids_blocked) ... ok
+test_history_rewrite_detected_against_previous (tests.test_world_box_v42_5_2.WorldBoxTests.test_history_rewrite_detected_against_previous) ... ok
+test_imported_mechanism_blocked (tests.test_world_box_v42_5_2.WorldBoxTests.test_imported_mechanism_blocked) ... ok
+test_later_standing_does_not_rewrite_history (tests.test_world_box_v42_5_2.WorldBoxTests.test_later_standing_does_not_rewrite_history) ... ok
+test_malformed_json_shapes_fail_closed (tests.test_world_box_v42_5_2.WorldBoxTests.test_malformed_json_shapes_fail_closed) ... ok
+test_missing_frame_reference_blocked (tests.test_world_box_v42_5_2.WorldBoxTests.test_missing_frame_reference_blocked) ... ok
+test_missing_function_warrant_blocks_before_execution (tests.test_world_box_v42_5_2.WorldBoxTests.test_missing_function_warrant_blocks_before_execution) ... ok
+test_need_reference_required (tests.test_world_box_v42_5_2.WorldBoxTests.test_need_reference_required) ... ok
+test_no_collapse_or_world_creation_operations (tests.test_world_box_v42_5_2.WorldBoxTests.test_no_collapse_or_world_creation_operations) ... ok
+test_no_representation_required_after_observation (tests.test_world_box_v42_5_2.WorldBoxTests.test_no_representation_required_after_observation) ... ok
+test_observation_cause_field_rejected (tests.test_world_box_v42_5_2.WorldBoxTests.test_observation_cause_field_rejected) ... ok
+test_observation_does_not_promote_representation (tests.test_world_box_v42_5_2.WorldBoxTests.test_observation_does_not_promote_representation) ... ok
+test_observations_not_erased_by_meta_representation (tests.test_world_box_v42_5_2.WorldBoxTests.test_observations_not_erased_by_meta_representation) ... ok
+test_origin_mutation_against_previous_blocked (tests.test_world_box_v42_5_2.WorldBoxTests.test_origin_mutation_against_previous_blocked) ... ok
+test_plural_representations_one_referent (tests.test_world_box_v42_5_2.WorldBoxTests.test_plural_representations_one_referent) ... ok
+test_primitive_without_enumeration (tests.test_world_box_v42_5_2.WorldBoxTests.test_primitive_without_enumeration) ... ok
+test_profile_preserves_unknown_mechanism (tests.test_world_box_v42_5_2.WorldBoxTests.test_profile_preserves_unknown_mechanism) ... ok
+test_qualification_does_not_make_reality (tests.test_world_box_v42_5_2.WorldBoxTests.test_qualification_does_not_make_reality) ... ok
+test_referent_substitution_blocked (tests.test_world_box_v42_5_2.WorldBoxTests.test_referent_substitution_blocked) ... ok
+test_rejection_retains_original_representation (tests.test_world_box_v42_5_2.WorldBoxTests.test_rejection_retains_original_representation) ... ok
+test_representations_not_accepted_as_observations (tests.test_world_box_v42_5_2.WorldBoxTests.test_representations_not_accepted_as_observations) ... ok
+test_unknown_not_immune_to_future_qualification (tests.test_world_box_v42_5_2.WorldBoxTests.test_unknown_not_immune_to_future_qualification) ... ok
+test_unresolved_surface_cannot_be_silently_closed (tests.test_world_box_v42_5_2.WorldBoxTests.test_unresolved_surface_cannot_be_silently_closed) ... ok
+test_warranted_function_executes_without_mutating_origin (tests.test_world_box_v42_5_2.WorldBoxTests.test_warranted_function_executes_without_mutating_origin) ... ok
+test_world_box_transform_not_silently_equated (tests.test_world_box_v42_5_2.WorldBoxTests.test_world_box_transform_not_silently_equated) ... ok
+test_claimed_traversal_needs_a_real_representation (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_claimed_traversal_needs_a_real_representation) ... ok
+test_global_question_cannot_be_silently_answered_locally (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_global_question_cannot_be_silently_answered_locally) ... ok
+test_global_question_survives_bounded_local_result (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_global_question_survives_bounded_local_result) ... ok
+test_local_collapse_cannot_erase_unactualized_representation (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_local_collapse_cannot_erase_unactualized_representation) ... ok
+test_original_source_is_not_mutated_by_validation (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_original_source_is_not_mutated_by_validation) ... ok
+test_plural_representation_cannot_mutate_governed_question (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_plural_representation_cannot_mutate_governed_question) ... ok
+test_possible_state_does_not_gain_observation_from_representation (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_possible_state_does_not_gain_observation_from_representation) ... ok
+test_return_is_not_validation (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_return_is_not_validation) ... ok
+test_shrunk_question_is_blocked_even_when_result_is_plausible (tests.test_box_question_return_v42_5_2.BoxReturnTests.test_shrunk_question_is_blocked_even_when_result_is_plausible) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.188s
+
+OK
+animal_kingdom: 12/12 PASS
+armadillo: 12/12 PASS
+duck: 12/12 PASS
+eagle: 12/12 PASS
+mockingbird: 12/12 PASS
+mole: 12/12 PASS
+osprey: 12/12 PASS
+owl_hoot: 12/12 PASS
+platypus: 12/12 PASS
+wildflower: 12/12 PASS
+
+OR-10 FUNCTIONAL TESTS: 120/120 PASS
+OBSERVER SUITES: 10/10 PASS
+test_changed_payload_rejected (tests.test_middleware_admission.MiddlewareAdmissionTests.test_changed_payload_rejected) ... ok
+test_frozen_mutation_rejected (tests.test_middleware_admission.MiddlewareAdmissionTests.test_frozen_mutation_rejected) ... ok
+test_missing_entry_route_rejected (tests.test_middleware_admission.MiddlewareAdmissionTests.test_missing_entry_route_rejected) ... ok
+test_valid_bound_tree (tests.test_middleware_admission.MiddlewareAdmissionTests.test_valid_bound_tree) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.057s
+
+OK
+test_blocked_pipe_is_not_backflow (tests.test_relational_flow_math.FlowMathTests.test_blocked_pipe_is_not_backflow) ... ok
+test_circulation_without_accumulation (tests.test_relational_flow_math.FlowMathTests.test_circulation_without_accumulation) ... ok
+test_copy_requires_transformation (tests.test_relational_flow_math.FlowMathTests.test_copy_requires_transformation) ... ok
+test_cycle_is_not_vortex_or_item_identity (tests.test_relational_flow_math.FlowMathTests.test_cycle_is_not_vortex_or_item_identity) ... ok
+test_interval_conservation_and_drain (tests.test_relational_flow_math.FlowMathTests.test_interval_conservation_and_drain) ... ok
+test_invalid_measurements (tests.test_relational_flow_math.FlowMathTests.test_invalid_measurements) ... ok
+test_lineage_cannot_be_omitted (tests.test_relational_flow_math.FlowMathTests.test_lineage_cannot_be_omitted) ... ok
+test_missing_stock_rejected (tests.test_relational_flow_math.FlowMathTests.test_missing_stock_rejected) ... ok
+test_negative_orientation_cycle (tests.test_relational_flow_math.FlowMathTests.test_negative_orientation_cycle) ... ok
+test_no_inevitable_pressure_rise (tests.test_relational_flow_math.FlowMathTests.test_no_inevitable_pressure_rise) ... ok
+test_open_path_is_not_cycle (tests.test_relational_flow_math.FlowMathTests.test_open_path_is_not_cycle) ... ok
+test_path_change_with_same_potential (tests.test_relational_flow_math.FlowMathTests.test_path_change_with_same_potential) ... ok
+test_pressure_accumulates_without_new_forcing (tests.test_relational_flow_math.FlowMathTests.test_pressure_accumulates_without_new_forcing) ... ok
+test_reversed_gradient (tests.test_relational_flow_math.FlowMathTests.test_reversed_gradient) ... ok
+test_uncertain_sign_is_not_negative (tests.test_relational_flow_math.FlowMathTests.test_uncertain_sign_is_not_negative) ... ok
+test_actual_admission (tests.test_flow_math_admission.AdmissionTests.test_actual_admission) ... ok
+test_frozen_parent_edit_rejected (tests.test_flow_math_admission.AdmissionTests.test_frozen_parent_edit_rejected) ... ok
+test_removed_load_dependency_rejected (tests.test_flow_math_admission.AdmissionTests.test_removed_load_dependency_rejected) ... ok
+test_tampered_math_rejected (tests.test_flow_math_admission.AdmissionTests.test_tampered_math_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.015s
+
+OK
+test_173_cannot_validate_174 (tests.test_scoped_state_math.ScopedStateTests.test_173_cannot_validate_174) ... ok
+test_duplicates_and_extra_fields_rejected (tests.test_scoped_state_math.ScopedStateTests.test_duplicates_and_extra_fields_rejected) ... ok
+test_each_scope_coordinate_blocks_unrelated_observation (tests.test_scoped_state_math.ScopedStateTests.test_each_scope_coordinate_blocks_unrelated_observation) ... ok
+test_encoding_width_is_not_new_information (tests.test_scoped_state_math.ScopedStateTests.test_encoding_width_is_not_new_information) ... ok
+test_epoch_partition_is_integer_identity (tests.test_scoped_state_math.ScopedStateTests.test_epoch_partition_is_integer_identity) ... ok
+test_every_observation_against_all_byte_states (tests.test_scoped_state_math.ScopedStateTests.test_every_observation_against_all_byte_states) ... ok
+test_inputs_and_alternatives_preserved (tests.test_scoped_state_math.ScopedStateTests.test_inputs_and_alternatives_preserved) ... ok
+test_invalid_arithmetic_rejected (tests.test_scoped_state_math.ScopedStateTests.test_invalid_arithmetic_rejected) ... ok
+test_invalid_observation_values_rejected (tests.test_scoped_state_math.ScopedStateTests.test_invalid_observation_values_rejected) ... ok
+test_lattice_arithmetic (tests.test_scoped_state_math.ScopedStateTests.test_lattice_arithmetic) ... ok
+test_overflow_and_bad_bits_rejected (tests.test_scoped_state_math.ScopedStateTests.test_overflow_and_bad_bits_rejected) ... ok
+test_register_roundtrip_every_byte (tests.test_scoped_state_math.ScopedStateTests.test_register_roundtrip_every_byte) ... ok
+test_source_reference_required (tests.test_scoped_state_math.ScopedStateTests.test_source_reference_required) ... ok
+test_unknown_candidate_is_not_zero (tests.test_scoped_state_math.ScopedStateTests.test_unknown_candidate_is_not_zero) ... ok
+test_unknown_observation_preserves_all_states (tests.test_scoped_state_math.ScopedStateTests.test_unknown_observation_preserves_all_states) ... ok
+test_actual_candidate (tests.test_scoped_state_admission.ScopedAdmissionTests.test_actual_candidate) ... ok
+test_changed_source_or_predecessor_or_checker_rejected (tests.test_scoped_state_admission.ScopedAdmissionTests.test_changed_source_or_predecessor_or_checker_rejected) ... ok
+test_false_recovery_claim_rejected (tests.test_scoped_state_admission.ScopedAdmissionTests.test_false_recovery_claim_rejected) ... ok
+test_missing_load_rejected (tests.test_scoped_state_admission.ScopedAdmissionTests.test_missing_load_rejected) ... ok
+test_removed_binding_rejected (tests.test_scoped_state_admission.ScopedAdmissionTests.test_removed_binding_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.631s
+
+OK

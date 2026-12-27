@@ -1,0 +1,13 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "issued_utc": "2026-10-10T15:15:30Z",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46.1 124 Submask Immutable Return Boundary",
+  "payload_standing": "DEVELOPMENTAL_ONLY",
+  "promotion": "NONE",
+  "schema": "zervan-clean-full-freeze/v2",
+  "scope": "Preserves original v46 source archives, integrates immutable return records and semantically validated dual-digest handoff, and includes exhaustive comparison evidence."
+}

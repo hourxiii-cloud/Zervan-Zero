@@ -1,0 +1,39 @@
+{
+  "commit": "54462e5727b71657ed106dbce2ef714fb90cd14c",
+  "base": "249a62f631f661ae688fb6e21bb8302969385e4f",
+  "branch": "development/submask-124",
+  "canonical": false,
+  "original_modulus_recovered": false,
+  "files": [
+    {
+      "path": "tools/submask_candidate.py",
+      "size_bytes": 2502,
+      "sha256": "1b36ec255af365fc35cb45aa4179972ac10703f243e73916818c28a5491c5c45",
+      "sha512": "6588b2b9f210a0c7c8c5207841e42315a26c116f621143249516ae061b7613251a07f433a3b16d8310c7eb415932914f5d92bf9ef645bb553c6aa07edee79bf2"
+    },
+    {
+      "path": "tests/test_submask_candidate.py",
+      "size_bytes": 2358,
+      "sha256": "9ab9363cb1cb3e1223e0465467e589e2c206e7705f936a854c3084cf992d772d",
+      "sha512": "19961e924a3a779417e1fa57436542d394fa873f4f597c2913d6d15968e00e8abcfb60b7c6e4e728ab7bf9e28ae14042872ca7c4bc1d78a8fa668091a235a2f0"
+    },
+    {
+      "path": "change_requests/SUBMASK_124_MINUS4_PLUS8_CANDIDATE.md",
+      "size_bytes": 2201,
+      "sha256": "413d7a2cceec404a205a61f3dcd6b2d991b37f3b465f463632e98813283509a4",
+      "sha512": "ffed93f5660dc507b9c55c0219dcd86829b9ea19ba2e44bea38e88546e5ef41bc7988fdef87cc0f110534ec886ab7558eec516c650bc97a78eba0f0a254cf64d"
+    },
+    {
+      "path": "verification/geometry/SUBMASK_124_DEVELOPMENT_RECEIPT.json",
+      "size_bytes": 1055,
+      "sha256": "34f1c3d0f08cee406d1804079e932f143fc9d934dbb853a1e889cda6082db22c",
+      "sha512": "b25fbf73c3fc581d46067e977d0662d5c265b8c8e33478eeabe1567467ec4bc2cbd0c9d998869ae9978255cb23c942f712c96bad6caebfb8a289ab7a8cf51f66"
+    },
+    {
+      "path": "VERSION_REFERENCES.json",
+      "size_bytes": 427909,
+      "sha256": "fe9b6114bc11178745122d8a140a41415b25c89257a497cd694139334b0fedae",
+      "sha512": "2a0ce02f7b7448bc5b144acd098d3ce27834317b7b410e9f3bf4f2fb7c2739c911c48191d8b99711228fba0190ad42bdcfcfab954efec22733dfbba5526381d6"
+    }
+  ]
+}

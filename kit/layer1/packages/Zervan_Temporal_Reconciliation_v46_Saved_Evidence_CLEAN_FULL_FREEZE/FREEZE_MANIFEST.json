@@ -1,0 +1,32 @@
+{
+  "schema": "zervan-freeze-manifest/v1",
+  "archive_method": "ZIP_STORED",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "objects": [
+    {
+      "path": "FREEZE_RECORD.json",
+      "bytes": 1056,
+      "sha256": "8274988b02fbbad5b06ed417b0bf2091cfcc16e0e535cfa72a4bbeeb00da6c21",
+      "sha512": "4bae2752a507a22b2dcff4c8c4f213cddbf7a16005457b164e01b836efcbc4a09931205890a5ba694556a0848eb7c08cf97300829117be1fba988a1127895977"
+    },
+    {
+      "path": "frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip",
+      "bytes": 3865717,
+      "sha256": "20e4966d1d4b4db2da4980e7cc25bbaeda0fe7c4d40e3685ed628a2b454e9547",
+      "sha512": "6a87bdc5077bc16fefca6911c8d6af20d6a70f2ffec49abccdd0b60bd6c0535ec36518443f12806e05a715cc816212d9412c275116e79dfff3864b2d58988dc8"
+    },
+    {
+      "path": "frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json",
+      "bytes": 3558,
+      "sha256": "393ef471c53b4fa0dd54580fc6050f9b544c846108363c5b6de7161c98baaf02",
+      "sha512": "d91197a8b66ab3c64a0475865ffbb595b8b57e3b97718f75f2db1a67625bd7dee3b331ae51ca0d89ebe496400b348b61ec1ee6afa53f92e4618001de206fe708"
+    },
+    {
+      "path": "frozen/Temporal_Reconciliation_v2.md",
+      "bytes": 4977,
+      "sha256": "d0ec147ade50e47a89cc0509dd782765a5125b2bd0c1d6c4fce57bd6576018a2",
+      "sha512": "0b0c8389d589363e6bde3daade71bf092b7a2eba1b7c1c57fee18eccd2df8dd0fab127c3079db0ecb79f131629d2eb70ba5774432f6e8cd82ba1a9993a9e93f3"
+    }
+  ]
+}

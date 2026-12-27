@@ -1,0 +1,39 @@
+{
+  "package_name": "Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE",
+  "target": "vTemporal.42.5.2",
+  "canonical": false,
+  "promotion": "NOT PERFORMED",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE / REQUIRED",
+  "qualification": "PASS — MATERIAL INTEGRATION",
+  "room": "TERMINATED / BURNED",
+  "repository_mutation": "NONE by package creation",
+  "files": [
+    {
+      "path": "change_requests/CR_v42_5_2_IDENTIFIABLE_EDGE_NON_RESOLVABLE_INTERMEDIATE_QUALIFIED_OUTPUT_INTEGRATION.md",
+      "sha256": "9ddd41b646ef198d55ad3d432d4f62ea43729a1d16f627a7a73e5379a25c5161",
+      "bytes": 9091
+    },
+    {
+      "path": "package/DEVELOPMENT_ROOM_TERMINATION_RECEIPT.md",
+      "sha256": "2b6380fd1d99b790a01c129beb3698b13eb9e6bf050f0bcc10606250e32ba240",
+      "bytes": 606
+    },
+    {
+      "path": "package/PROPOSED_COMMIT_STATEMENT.md",
+      "sha256": "bb6196412da530a88caae61f257c44d5d60c25824d9bc4167b0defdf56699ff1",
+      "bytes": 1053
+    },
+    {
+      "path": "package/ZIP_UPLOAD_NOTES.md",
+      "sha256": "8c294d107e5d0940b9ef793a32bd438c82d170485eb337ba03e4112d00e53f22",
+      "bytes": 1944
+    },
+    {
+      "path": "verification/v42.5.2/IDENTIFIABLE_EDGE_INTEGRATION_QUALIFICATION.md",
+      "sha256": "2f8643899eeb1305ac17852b8e4a393f9b52b391f5cecda7669c897691bd210b",
+      "bytes": 1637
+    }
+  ]
+}

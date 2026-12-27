@@ -1,0 +1,76 @@
+{
+  "added_api": [
+    "compile_layout",
+    "SubmaskLayout.apply",
+    "iter_remask"
+  ],
+  "authority": "NONE",
+  "benchmark": {
+    "compiled_seconds": [
+      0.3107458620000001,
+      0.3104550480000001,
+      0.320253331,
+      0.31573827199999993,
+      0.39319087600000024
+    ],
+    "median_compiled_seconds": 0.31573827199999993,
+    "median_reference_seconds": 1.5103095399999997,
+    "median_speedup": 4.783422454405527,
+    "reference_seconds": [
+      1.496454296,
+      1.355195555,
+      1.5103095399999997,
+      1.5902774270000002,
+      1.716640257
+    ],
+    "scope_limit": "Local synthetic microbenchmark only; no end-to-end, deployment, or production performance claim.",
+    "workload": "65,536 raw values; 16-bit synthetic layout; complete return dict built each call; process CPU time"
+  },
+  "canonical": false,
+  "human_gate": "ACTIVE",
+  "issued_at_utc": "2026-10-10T03:59:26+00:00",
+  "limits": [
+    "Local microbenchmark; not production or whole-system speed evidence.",
+    "No recovered native modulus or padding definition.",
+    "No raw bits created; exposed positions are existing raw input.",
+    "Sensor/Drone-to-new-fluid mapping and Spider interrelation functions are not implemented or qualified.",
+    "Prior test reports remain source evidence; this package reruns only its stated bounded tests."
+  ],
+  "manifest_sha256": "695c8040d03709a5d1350e32f10b93c217210f7ca97dc5f86165fd3075420664",
+  "no_compression_out": true,
+  "object": "Zervan v46 submask processing code economy successor",
+  "preserved_api": [
+    "indices",
+    "selected_value",
+    "remask"
+  ],
+  "promotion": "NONE",
+  "publication": "NOT_PERFORMED",
+  "receipt_identity": {
+    "algorithm": "sha256+sha512 over canonical JSON excluding receipt_identity",
+    "bytes": 2399,
+    "sha256": "70f757e996f6f597a3ee5e99c045bc88b4178aaea4df878aec22889d38c0de3c",
+    "sha512": "2058d40e55a536ea637d9ccdc76b6fbe4ab8f927ecd16fecb3057d8755c209668213f93b57f94aa04772c0dc6ec7fb8e4f9936097f5de4a87e5695eda68b1a28"
+  },
+  "schema": "zervan-code-optimization-receipt/v1",
+  "scope": "Supplied synthetic 16-bit four-out/eight-exposed submask processing path; complete return behavior only.",
+  "source_artifacts_preserved": [
+    "Zervan_Math_Submask_Qualified_Stage(2).zip",
+    "Zervan_Submask_124_Development(1).zip",
+    "Zervan_v46_Canonical_Candidate(1).zip",
+    "Zervan_v46_Spider_Interrelation_Clean_Full_Freeze(1).zip",
+    "Zervan_v46_Spider_Interrelation_Clean_Full_Freeze_Receipt(1).json",
+    "Zervan_v46_Spider_Interrelation_Rewrite_Receipt(1).json",
+    "Zervan_v46_Spider_Interrelation_Rewrite_Stage(1).zip"
+  ],
+  "standing": "DEVELOPMENTAL_OPTIMIZATION_VERIFIED_WITHIN_BOUNDED_SCOPE",
+  "verification": {
+    "every_full_return_field_equal_to_reference": true,
+    "exhaustive_states": 65536,
+    "manifest_file_count": 23,
+    "manifest_sha256": "695c8040d03709a5d1350e32f10b93c217210f7ca97dc5f86165fd3075420664",
+    "serialized_return_stream_sha256": "2618af22922874e4630057c251ccbb78d827960d7c68992061b2502ab9e94406",
+    "unit_tests_failed": 0,
+    "unit_tests_passed": 8
+  }
+}

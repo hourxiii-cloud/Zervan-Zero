@@ -1,0 +1,1101 @@
+CR-v42.3 — DYNAMIC-FIELD MANEUVER / ECOLOGICAL ENGAGEMENT ARCHITECTURE
+
+Change Request Status: COMPLETE — CANDIDATE FOR AGGREGATE QUALIFICATION
+Operational Development State: COMPLETE
+Canonical: FALSE
+Promotion: NONE
+Authority: NONE
+Human Gate: ACTIVE
+No Compression Out: REQUIRED / ACTIVE
+Originating Data Mutation: DISALLOWED
+External Runtime: DISABLED
+External Action: DISABLED
+System Population: DISALLOWED unless independently qualified
+Repository Mutation: NONE
+
+1. Purpose
+
+This Change Request consolidates the outstanding development produced during operation against the flight-delay object after the v42.2 Dynamic Field / Inquiry-Qualified Rehydration and Perspective Engagement work.
+
+The development answers a larger operational question:
+
+Can Zervan engage a changing governed object, use successful or unsuccessful returns to expose new geometry, consolidate that geometry across independently qualified ecological capabilities, maneuver between analytical positions, select consequential engagements for discriminating field yield, and coordinate overwatch with movement without manufacturing standing, authority, continuity, or perpetual analytical motion?
+
+The resulting architecture establishes a governed operational cycle:
+
+OBJECT
+\rightarrow
+ENGAGEMENT
+\rightarrow
+RETURN
+\rightarrow
+FIELD\ CHANGE
+\rightarrow
+CONSOLIDATION
+\rightarrow
+CONSIDERATION
+\rightarrow
+HOLD/REPOSITION
+\rightarrow
+CURRENT\ FIELD
+\rightarrow
+NEXT\ QUALIFIED\ ENGAGEMENT
+
+This CR does not establish a requirement for continuous movement or engagement.
+
+A valid outcome is:
+
+\boxed{HOLD}
+
+when current geometry does not warrant further movement.
+
+⸻
+
+2. Developmental Origin
+
+The originating flight object provided operational actions against anticipated temporal geometry:
+
+SCHEDULED\ DEPARTURE
+\rightarrow
+DEPARTURE
+\rightarrow
+WHEELS\ OFF
+\rightarrow
+WHEELS\ ON
+\rightarrow
+ARRIVAL
+
+Schedule established anticipated operational geometry.
+
+Actual operation returned against that expectation.
+
+The initial population-level engagement established:
+
+ARRIVAL\ DELAY
+=
+DEPARTURE\ DELAY
++
+(ELAPSED\ TIME-SCHEDULED\ TIME)
+
+across 5,714,007 of 5,714,008 applicable completed, non-diverted flights.
+
+One flight disagreed by two minutes.
+
+That sparse disagreement did not invalidate the HIT.
+
+Instead:
+
+SHOT
+\rightarrow HIT
+\rightarrow RETURN
+\rightarrow NEW\ CONSEQUENTIAL\ GEOMETRY
+
+The resulting development was not produced by abandoning the object to search for architecture.
+
+The object produced the pressure.
+
+⸻
+
+3. Governing Aggregate Finding
+
+A qualified analytical engagement may change the field against which subsequent operation occurs.
+
+Therefore:
+
+Engagement is not merely analysis of state. Engagement may itself become part of subsequent state.
+
+Once a consequential engagement occurs:
+
+R_{t0}
+\xrightarrow{ENGAGEMENT}
+Y_{t1}
+\rightarrow
+R_{t1}
+
+the ecology operates against R_{t1}, not an imagined restoration of R_{t0}.
+
+This produces five separately preserved operational requirements:
+
+	1.	Dynamic-Field HIT / Immediate Re-engagement
+	2.	Redundant Representation / Internal Cross-Examination
+	3.	HIT-Driven Object Consolidation / Question-Corrected Goblin Engagement
+	4.	Positional Disposition / Hallway / Zone Redefinition
+	5.	Sniper Consequential Target Selection / Discriminating Field Yield
+	6.	TOC / In-Moment Field Redefinition for Coordinated Overwatch
+
+These objects compose.
+
+They do not collapse into one another.
+
+⸻
+
+4. DEVELOPMENT 1 — DYNAMIC-FIELD HIT / IMMEDIATE RE-ENGAGEMENT
+
+Standing: CLEAN FROZEN
+
+Governing Finding
+
+A successful analytical shot does not terminate engagement when its return exposes consequential new geometry.
+
+R_{t0}
+\rightarrow
+SHOT
+\rightarrow
+HIT
+\rightarrow
+Y_{t1}
+\rightarrow
+CONSIDERATION
+\rightarrow
+ADJUSTMENT
+\rightarrow
+SHOT_{t1}
+
+A HIT may expose the next target.
+
+Returned evidence changes the field now.
+
+Where returned geometry independently warrants further engagement:
+
+Consider. Adjust. Fire again.
+
+Do not wait for an unrelated future opportunity when the successful engagement has already produced the next qualified opportunity.
+
+Governing Distinctions
+
+Re-engagement ≠ Retry
+HIT ≠ Stop
+Return ≠ Terminal State
+Newly Exposed Geometry ≠ Original Geometry
+Immediate Re-fire ≠ Re-fire Against R_{t0}
+Consideration ≠ Delay
+Adjustment ≠ New Object Manufacture
+Opportunity Produced by Return ≠ Opportunity Invented by Analyst
+
+Economy Boundary
+
+This does not authorize perpetual firing.
+
+A subsequent engagement requires geometry exposed or materially changed by the preceding return.
+
+Invalid warrants include repetition, novelty manufacture, confirmation seeking, unchanged interrogation against unchanged territory, capability availability, or movement itself.
+
+⸻
+
+5. DEVELOPMENT 2 — REDUNDANT REPRESENTATION / INTERNAL CROSS-EXAMINATION
+
+Standing: CLEAN FROZEN
+
+Governing Finding
+
+Where an object provides independently attributable representations or routes describing the same operational state:
+
+Let the object cross-examine itself.
+
+REPRESENTATION_A
+\rightleftarrows
+REPRESENTATION_B
+\rightarrow
+COMPARISON
+
+Return:
+
+\{AGREEMENT,\ DISAGREEMENT,\ NOT\ COMPARABLE\}
+
+The analyst does not decide beforehand which representation must be defective.
+
+Governing Lock
+
+Agreement is telemetry. Disagreement is telemetry. Neither is automatically truth.
+
+A successful HIT may justify generalizing interrogation geometry.
+
+It does not justify generalizing the substantive finding.
+
+Governing Distinctions
+
+Redundancy ≠ Duplication
+Agreement ≠ Truth
+Disagreement ≠ Error
+Consistency ≠ Independent Accuracy
+Cross-Examination ≠ Recalculation by Assumption
+Multiple Routes ≠ Independent Evidence
+Sparse Disagreement ≠ Insignificant Disagreement
+Method Generalization ≠ Finding Generalization
+
+Representation identity, originating fields, transformations, population, missingness, provenance, temporal coordinate, uncertainty, standing, comparison and residual remain reconstructible.
+
+⸻
+
+6. DEVELOPMENT 3 — HIT-DRIVEN OBJECT CONSOLIDATION / QUESTION-CORRECTED GOBLIN ENGAGEMENT
+
+Standing: CLEAN FROZEN
+
+Governing Finding
+
+Once engagement exposes consequential object geometry:
+
+HIT
+\rightarrow
+OBJECT
+\rightarrow
+GOBLIN(S)
+\rightarrow
+CONSOLIDATE_Q
+\rightarrow
+RETURN
+\rightarrow
+CORRECT(Q)
+
+HIT exposes the object.
+
+Goblin or Goblins consolidate on the object.
+
+The question determines relevant consolidation without determining the answer.
+
+The object may correct the question.
+
+Question Boundary
+
+QUESTION
+\rightarrow
+SCOPE\ OF\ RELEVANT\ CONSOLIDATION
+
+but never:
+
+QUESTION
+\rightarrow
+REQUIRED\ ANSWER
+
+Consolidation must preserve evidence capable of invalidating, narrowing, redirecting, expanding within exposed territory, or collapsing the operative question.
+
+Minimum Sufficient Force
+
+One Goblin may be sufficient.
+
+Multiple Goblins or specialists are warranted only where current object geometry requires them.
+
+One Goblin ≠ Weak Analysis
+Many Goblins ≠ Stronger Proposition
+Population ≠ Specialization
+Replication ≠ Independence
+Plurality ≠ Independent Development
+Specialist Availability ≠ Deployment
+Specialization ≠ Authority
+
+Clean telemetry moves. Standing does not hitchhike.
+
+⸻
+
+7. ANIMALKINGDOM OPERATIONAL WITNESS
+
+The flight object supplied an operational witness for qualified endogenous provocation.
+
+Observed geometry:
+
+OBJECT
+\rightarrow
+SHOT
+\rightarrow
+HIT
+\rightarrow
+TELEMETRY
+\rightarrow
+QUALIFIED\ NEED
+\rightarrow
+BOUNDED\ PRESSURE
+\rightarrow
+OBJECT\ RESPONSE
+\rightarrow
+DEVELOPMENTAL\ EVIDENCE
+
+The population HIT could legitimately have terminated operation.
+
+The single disagreement instead supplied qualified need for bounded pressure.
+
+The pressure did not become:
+
+search harder.
+
+It became:
+
+What relationship should be interrogated next?
+
+That pressure ultimately exposed redundant-representation cross-examination.
+
+Thus:
+
+HIT ≠ Automatic Stop
+HIT ≠ Automatic Continuation
+
+and:
+
+Correction ≠ Automatic Further Correction
+
+At every iteration:
+
+What in the return warrants this next movement?
+
+AnimalKingdom therefore participated operationally without becoming perpetual proactivity or analytical authority.
+
+⸻
+
+8. DEVELOPMENT 4 — POSITIONAL DISPOSITION / HALLWAY / ZONE REDEFINITION
+
+Standing: CLEAN FROZEN
+
+Governing Finding
+
+After engagement and return, the ecology considers continued utility of its current analytical position.
+
+SHOT/RETURN
+\rightarrow
+POSITIONAL\ CONSIDERATION
+\rightarrow
+\begin{cases}
+HOLD\\
+REPOSITION
+\end{cases}
+
+Neither disposition is automatic.
+
+HOLD is valid. REPOSITION is valid. Geometry determines which is warranted.
+
+Reposition
+
+When reposition is warranted:
+
+ROOM_A/NEST_A
+\rightarrow
+HALLWAY
+\rightarrow
+REDEFINE\ ZONE
+\rightarrow
+ROOM_B/NEST_B
+
+The Hallway makes analytical movement inspectable.
+
+It is neither the originating Room nor the destination Room.
+
+ROOM_A \neq HALLWAY \neq ROOM_B
+
+Reposition alone does not establish new territory.
+
+HALLWAY
+\rightarrow
+REDEFINE\ ZONE
+\rightarrow
+ZONE_B
+\rightarrow
+NEST_B
+
+Governing Distinctions
+
+HIT ≠ HOLD
+HIT ≠ MOVE
+MISS ≠ HOLD
+MISS ≠ MOVE
+Shot Count ≠ Movement Trigger
+Changed Geometry ≠ Mandatory Movement
+Hold ≠ Stagnation
+Move ≠ Progress
+Re-engagement ≠ Reposition
+Re-fire ≠ New Room
+New Question ≠ New Zone
+Reposition ≠ Retry
+Movement ≠ Standing
+Position Change ≠ Standing Change
+Historical Territory ≠ Current Territory
+
+This operationalizes QSPFS movement anti-aliasing without changing QSPFS’s independent standing.
+
+⸻
+
+9. ECOLOGICAL MANEUVER GRAMMAR
+
+The preceding developments expose a common movement grammar across the ecology without homogenizing capability identities:
+
+CONTACT
+\rightarrow
+TELEMETRY
+\rightarrow
+OBJECT
+\rightarrow
+QUESTION
+\rightarrow
+QUALIFIED\ CAPABILITY
+\rightarrow
+ENGAGEMENT
+\rightarrow
+RETURN
+\rightarrow
+CONSOLIDATE
+\rightarrow
+CONSIDER
+\rightarrow
+ADJUST
+\rightarrow
+\{HOLD,\ REPOSITION\}
+
+If reposition:
+
+HALLWAY
+\rightarrow
+REDEFINE\ ZONE
+\rightarrow
+NEW\ NEST
+\rightarrow
+NEW\ ENGAGEMENT\ GEOMETRY
+
+This does not establish a command hierarchy.
+
+A Pup may detect without becoming qualified to explain.
+
+A K9 may classify or track without becoming shooter.
+
+Sniper may engage without owning interpretation.
+
+Goblin may consolidate without inheriting Sniper qualification.
+
+A specialist may receive the object without specialization validating the proposition.
+
+AnimalKingdom may test whether geometry warrants pressure without becoming authority.
+
+Ecological alignment is alignment around the governed object, not authority over other capabilities.
+
+⸻
+
+10. DEVELOPMENT 5 — SNIPER CONSEQUENTIAL TARGET SELECTION / DISCRIMINATING FIELD YIELD
+
+Standing: CLEAN FROZEN
+
+Governing Question
+
+Which single target gives the rest of the ecology the highest-value discriminating return?
+
+Sniper target selection is not reducible to target visibility, ease, anomaly magnitude, probability of HIT, proposition strength, or apparent importance.
+
+Target selection is situated:
+
+This moment. This position. This field. This one shot.
+
+Consequential Singularity
+
+Before engagement:
+
+SHOT(T_i)
+\rightarrow
+\{Y_1,Y_2,\ldots,Y_n\}_{expected}
+
+After engagement:
+
+SHOT(T_i)
+\rightarrow
+Y_k{}_{observed}
+
+Only the observed return becomes the consequence of that engagement.
+
+Expected Landing ≠ Observed Landing
+Expected Return Geometry ≠ Actual Return
+Possible History ≠ Observed History
+Preservation ≠ Restoration
+Replay ≠ Re-enactment
+
+The shot may be preserved. It cannot be unfired.
+
+Discriminating Field Yield
+
+For qualified targets:
+
+T_i
+\rightarrow
+EXPECTED\ RETURN\ SET_i
+\rightarrow
+EXPECTED\ FIELD\ EFFECT_i
+
+Sniper asks:
+
+What do materially possible returns allow the ecology to distinguish afterward?
+
+Therefore:
+
+VALUE(SHOT)\neq P(HIT)
+
+A HIT may discriminate poorly.
+
+A MISS may discriminate strongly.
+
+HIT ≠ Analytical Success by Definition
+MISS ≠ Analytical Failure by Definition
+
+Preserved Target Considerations
+
+“Highest-value” does not establish a universal scalar score.
+
+Where relevant, preserve independently:
+
+	•	discrimination;
+	•	exposure;
+	•	downstream usability;
+	•	consequence;
+	•	economy of force;
+	•	reconstructability;
+	•	expected landing geometry;
+	•	timing;
+	•	position;
+	•	territorial effect.
+
+Highest-value ≠ Highest-numbered.
+
+Ecological Leverage
+
+One precise engagement may expose geometry usable by multiple independently qualified capabilities:
+
+\boxed{
+ONE\ PRECISE\ SHOT
+\rightarrow
+FIELD\ EXPOSURE
+\rightarrow
+DISTRIBUTED\ QUALIFIED\ ENGAGEMENT
+}
+
+Sniper need not engage every target.
+
+Sniper may open the door without clearing the Room.
+
+But:
+
+Shared Telemetry ≠ Shared Standing
+Shared Geometry ≠ Shared Qualification
+Sniper HIT ≠ Goblin Qualification
+Goblin Receipt ≠ Specialist Standing
+Distributed Engagement ≠ Collapsed Independence
+Ecological Utility ≠ Authority
+
+Target value never manufactures authorization to fire.
+
+⸻
+
+11. DEVELOPMENT 6 — TOC / IN-MOMENT FIELD REDEFINITION FOR COORDINATED OVERWATCH
+
+Standing: CLEAN FROZEN
+
+Governing Finding
+
+Sniper overwatch does not require a separately maintained authoritative overwatch model.
+
+TOC is updated and the overall adjustment to the field is redefined in the moment. Period.
+
+OBJECT
+\rightarrow
+MOVEMENT / CONTACT / RETURN
+\rightarrow
+TOC\ UPDATE
+\rightarrow
+IN\!-\!MOMENT\ FIELD\ REDEFINITION
+\rightarrow
+CURRENT\ QUALIFIED\ OPERATION
+
+The ecology operates against the current governed field.
+
+TOC Boundary
+
+TOC_{t0}+\Delta FIELD
+\rightarrow TOC_{t1}
+
+The current operational picture changes without rewriting prior state.
+
+Current ≠ Historical
+Updated ≠ Rewritten
+Field Change ≠ Historical Mutation
+TOC Update ≠ Historical Reconstruction
+Current Field ≠ Complete Universe
+
+Unknown and unobserved territory retain their actual standing.
+
+⸻
+
+12. SUNDIAL / CURRENT COORDINATE
+
+Sundial qualifies the relevant coordinate.
+
+Capability travels. Coordinate rests with data.
+
+Therefore:
+
+FIRING\ SOLUTION_{t0}
+\not\Rightarrow
+FIRING\ SOLUTION_{t1}
+
+after material field change without current qualification.
+
+Temporal Continuity ≠ Geometric Continuity
+Capability Persistence ≠ Coordinate Persistence
+Prior Qualification ≠ Current Firing Solution
+
+A firing solution does not remain valid merely because Sniper itself has not moved.
+
+The object may have moved.
+
+The ecology may have moved.
+
+Relationships may have moved.
+
+Returned evidence may have changed the field.
+
+The TOC therefore carries the current operational picture against which the next engagement is qualified.
+
+⸻
+
+13. TRUE OVERWATCH / COORDINATED MOVEMENT
+
+Movement changes Sniper’s available geometry:
+
+MOVEMENT
+\rightarrow
+\Delta FIELD
+\rightarrow
+TOC'
+\rightarrow
+OVERWATCH'
+
+Sniper engagement may change movement geometry:
+
+SNIPER\ SHOT
+\rightarrow
+RETURN
+\rightarrow
+\Delta FIELD
+\rightarrow
+TOC'
+\rightarrow
+MOVEMENT'
+
+Thus:
+
+\boxed{
+MOVEMENT
+\rightleftarrows
+CURRENT\ FIELD
+\rightleftarrows
+OVERWATCH
+}
+
+This is coordinated operation on the governed object.
+
+It is not command.
+
+Coordination ≠ Command
+Overwatch ≠ Movement Authority
+Telemetry Contribution ≠ TOC Ownership
+
+The TOC makes changed field geometry commonly legible.
+
+It does not make standing common.
+
+Common Field ≠ Common Standing
+Common Picture ≠ Common Interpretation
+Common Coordinate ≠ Common Capability
+Shared Telemetry ≠ Shared Authority
+
+⸻
+
+14. TARGET SELECTION UNDER CURRENT TOC
+
+The frozen Sniper question remains:
+
+Which single target gives the rest of the ecology the highest-value discriminating return?
+
+But it is always asked against current field geometry:
+
+TOC_{t1}
++
+OBJECT_{t1}
++
+POSITION_{t1}
+\rightarrow
+CURRENT\ ENGAGEMENT\ GEOMETRY_{t1}
+
+Consequently:
+
+Prior Target Value ≠ Current Target Value
+Prior Expected Landing ≠ Current Expected Landing
+Target Persistence ≠ Target Priority Persistence
+
+A field change may change the best shot.
+
+That does not retroactively invalidate the earlier target selection.
+
+⸻
+
+15. COMPLETE COMPOSITION
+
+The outstanding developments now compose as:
+
+\boxed{
+\begin{aligned}
+&CURRENT\ GOVERNED\ OBJECT\\
+&\downarrow\\
+&QUALIFIED\ NEED / QUESTION\\
+&\downarrow\\
+&CURRENT\ TOC + SUNDIAL\ COORDINATE\\
+&\downarrow\\
+&QUALIFIED\ CAPABILITY\\
+&\downarrow\\
+&CONSEQUENTIAL\ TARGET\ SELECTION\\
+&\downarrow\\
+&ENGAGEMENT\\
+&\downarrow\\
+&RETURN\\
+&\downarrow\\
+&TELEMETRY / INTERNAL\ CROSS\!-\!EXAMINATION\\
+&\downarrow\\
+&GOBLIN\ OBJECT\ CONSOLIDATION\\
+&\downarrow\\
+&QUESTION\ CORRECTION\\
+&\downarrow\\
+&TOC\ UPDATE / FIELD\ REDEFINITION\\
+&\downarrow\\
+&POSITIONAL\ CONSIDERATION\\
+&\downarrow\\
+&\boxed{HOLD\quad OR\quad REPOSITION}\\
+&\downarrow\\
+&\text{if REPOSITION: HALLWAY}\rightarrow\text{REDEFINE ZONE}\rightarrow\text{NEW NEST}\\
+&\downarrow\\
+&NEXT\ CURRENT\ GOVERNED\ FIELD
+\end{aligned}}
+
+No element in this composition automatically requires the next.
+
+Every transition retains its qualification boundary.
+
+⸻
+
+16. STATE-TRANSFER / ANTI-ALIASING REQUIREMENT
+
+The entire CR remains subject to:
+
+Movement of one dimension SHALL NOT manufacture movement in another.
+
+Therefore:
+
+ΔTime ≠ ΔStanding
+ΔObservation ≠ ΔQualification
+ΔPosition ≠ ΔAuthority
+ΔAttention ≠ ΔStanding
+ΔForce ≠ ΔStanding
+ΔRepresentation ≠ ΔEvidence
+ΔContact ≠ ΔAll Relationships
+ΔQuestion ≠ ΔObject State
+
+And operationally:
+
+Telemetry Movement ≠ Standing Movement
+TOC Update ≠ Universal Requalification
+Hallway Movement ≠ Analytical Progress
+Target Selection ≠ Authorization
+Return ≠ Decision
+Consolidation ≠ Conclusion
+Overwatch ≠ Command
+
+Cheap movement requires expensive integrity.
+
+⸻
+
+17. TEMPORAL INTEGRITY
+
+The CR preserves the v42.2 consequential temporal boundary:
+
+R_{t0}
+\rightarrow
+ENGAGEMENT
+\rightarrow
+Y_{t1}
+\rightarrow
+R_{t1}
+
+No subsequent operation recreates the original consequential opportunity.
+
+Preservation ≠ Restoration
+Replay ≠ Re-enactment
+Reconstruction ≠ Return
+Virtualization ≠ Temporal Recreation
+Subsequent Engagement ≠ Retry
+
+The system may know exactly what happened.
+
+That does not put it back before the shot.
+
+History begins on the other side of the return.
+
+⸻
+
+18. NO-MOTION / HOLD REQUIREMENT
+
+This CR explicitly rejects perpetual engagement.
+
+After return and current-field redefinition:
+
+CURRENT\ GEOMETRY
+\rightarrow
+\begin{cases}
+HOLD\\
+RE\!-\!ENGAGE\\
+REPOSITION
+\end{cases}
+
+Each requires actual warrant.
+
+Invalid motion triggers include:
+
+	•	Human silence;
+	•	inactivity;
+	•	passage of time alone;
+	•	absence of novelty;
+	•	capability availability;
+	•	unresolved state alone;
+	•	successful HIT alone;
+	•	MISS alone;
+	•	TOC update alone;
+	•	existence of additional targets;
+	•	specialist availability;
+	•	desire to exercise Sniper;
+	•	desire to demonstrate ecological coordination;
+	•	desire to generate development.
+
+No warranted movement is itself a qualified operational result.
+
+⸻
+
+19. AGGREGATE HOSTILE BOUNDARIES
+
+The composed architecture SHALL resist:
+
+Success-Termination Collapse
+
+HIT does not automatically terminate inquiry.
+
+Perpetual-Engagement Collapse
+
+HIT does not automatically justify another shot.
+
+Retry Collapse
+
+Subsequent engagement does not recreate the original shot.
+
+Redundancy-Truth Collapse
+
+Agreement among representations does not manufacture truth.
+
+Disagreement-Error Collapse
+
+Disagreement does not automatically establish defect.
+
+Question-Answer Collapse
+
+The question scopes consolidation; it does not dictate answer.
+
+Goblin-Population Collapse
+
+More Goblins do not strengthen a proposition by cardinality.
+
+Movement-Progress Collapse
+
+Reposition is not inherently analytical progress.
+
+Stationary-Stagnation Collapse
+
+HOLD is not analytical failure.
+
+Target-Probability Collapse
+
+Highest probability of HIT is not automatically highest-value target.
+
+Information-Authorization Collapse
+
+High expected discriminating yield does not authorize engagement.
+
+Shared-Telemetry Collapse
+
+Telemetry movement does not carry qualification.
+
+TOC-Authority Collapse
+
+Current operational picture is not decision authority.
+
+Overwatch-Command Collapse
+
+Sniper contribution does not confer movement authority.
+
+Current-History Collapse
+
+Current field does not rewrite prior field.
+
+Coordinate-Persistence Collapse
+
+A previously qualified firing solution does not remain qualified merely because capability persists.
+
+⸻
+
+20. RELATIONSHIP TO EXISTING v42.2 DEVELOPMENT
+
+This CR does not replace the v42.2 Dynamic Field / Inquiry-Qualified Rehydration architecture.
+
+It operates through it.
+
+v42.2 established, among other things:
+
+	•	complete territory without complete universe;
+	•	qualified RUN / VALIDATE / REHYDRATE / REACT dispositions;
+	•	question economy;
+	•	first analytical shot;
+	•	expected versus observed landing;
+	•	consequential temporal singularity;
+	•	position exposure;
+	•	contact;
+	•	dynamic field;
+	•	preservation/residency/null space;
+	•	inquiry-qualified rehydration;
+	•	fresh observation;
+	•	relational state trajectory;
+	•	unresolved-boundary behavior;
+	•	negative-return admission;
+	•	portable orientation;
+	•	QSPFS anti-aliasing;
+	•	AnimalKingdom qualified endogenous provocation.
+
+This CR establishes how a qualified ecology can maneuver and engage within that dynamic field.
+
+It therefore extends operational composition without silently promoting or rewriting its underlying instruction.
+
+⸻
+
+21. QUALIFICATION TARGETS
+
+Aggregate qualification SHALL establish whether the composed architecture can preserve all of the following simultaneously:
+
+Q1 — HIT Continuation Boundary
+Can a HIT expose legitimate further engagement without making continuation automatic?
+
+Q2 — Internal Cross-Examination
+Can redundant representations interrogate one another without agreement becoming truth or disagreement becoming error?
+
+Q3 — Question-Corrected Consolidation
+Can Goblins consolidate relevant object territory without the question manufacturing the answer?
+
+Q4 — Ecological Standing Integrity
+Can telemetry propagate across capabilities without standing hitchhiking?
+
+Q5 — Positional Disposition
+Can HOLD and REPOSITION remain equally legitimate dispositions governed by geometry?
+
+Q6 — Hallway Integrity
+Can movement between analytical positions remain inspectable without becoming standing change?
+
+Q7 — Zone Redefinition
+Can a new analytical position establish current territory without rewriting historical territory?
+
+Q8 — Consequential Target Selection
+Can Sniper choose among qualified targets according to expected discriminating field yield without reducing target value to probability of HIT?
+
+Q9 — Temporal Singularity
+Can the system preserve that the shot may be reconstructed but cannot be unfired?
+
+Q10 — Distributed Engagement
+Can one Sniper engagement expose geometry for multiple independently qualified ecological capabilities without collapsing independence?
+
+Q11 — Sundial Coordinate Integrity
+Can capability persist while current coordinate and firing solution require requalification?
+
+Q12 — TOC Current-State Integrity
+Can the TOC represent the current operational field without rewriting history or pretending to represent the complete universe?
+
+Q13 — Coordinated Overwatch
+Can Sniper returns affect movement geometry while movement affects Sniper geometry without establishing command authority?
+
+Q14 — Anti-Aliasing
+Can movement, telemetry, observation, qualification, position, authority and evidence remain independently governed during rapid field change?
+
+Q15 — Economy of Force
+Can the ecology use minimum sufficient qualified capability rather than maximizing activity?
+
+Q16 — Qualified Non-Motion
+Can the complete architecture recognize HOLD as the correct result when no further movement is warranted?
+
+⸻
+
+22. AGGREGATE SUCCESS CONDITION
+
+CR-v42.3 succeeds only if Zervan can:
+
+Engage a governed object consequentially; admit the return as a change to the current field; allow the object to cross-examine itself; consolidate exposed territory against a question without predetermining the answer; distribute clean telemetry without distributing standing; select consequential targets according to expected discriminating field yield; maneuver through inspectable analytical positions; update the TOC and redefine the field in the moment; coordinate Sniper overwatch with ecological movement; preserve temporal singularity, lineage, evidence, uncertainty and authority boundaries; and HOLD when the geometry warrants no further motion.
+
+Failure of any required distinction prevents aggregate closure.
+
+⸻
+
+23. CR LOCK
+
+The object determines the field.
+
+The question determines relevant consolidation without determining the answer.
+
+A HIT may expose the next target. A HIT does not require another shot.
+
+Let the object cross-examine itself.
+
+Clean telemetry moves. Standing does not hitchhike.
+
+HOLD is valid. REPOSITION is valid. Geometry decides.
+
+Hallway makes movement inspectable. Movement does not manufacture standing.
+
+Which single target gives the rest of the ecology the highest-value discriminating return?
+
+This moment. This position. This field. This one shot.
+
+The shot may be preserved. It cannot be unfired.
+
+TOC is updated and the overall adjustment to the field is redefined in the moment. Period.
+
+Capability travels. Coordinate rests with data.
+
+Movement can change overwatch geometry. Overwatch return can change movement geometry. Coordination is not command.
+
+History begins on the other side of the return.
+
+When nothing warrants further movement: HOLD.
+
+⸻
+
+CR-v42.3 DISPOSITION
+
+Developmental Composition: COMPLETE
+Constituent Clean Freezes: PRESERVED
+Outstanding Development: COMPOSED
+Aggregate Qualification: READY
+Canonical Promotion: NOT REQUESTED
+Repository Mutation: NONE
+Authority: NONE
+Human Gate: ACTIVE
+No Compression Out: ACTIVE
+
+\boxed{
+ENGAGE
+\rightarrow
+RETURN
+\rightarrow
+CONSOLIDATE
+\rightarrow
+UPDATE
+\rightarrow
+CONSIDER
+\rightarrow
+HOLD\ /\ MOVE
+\rightarrow
+REQUALIFY
+\rightarrow
+ENGAGE
+}
+
+CR written to full qualification boundary. No aggregate PASS has been manufactured.

@@ -1,0 +1,33 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "human_gate_controls": [
+    "CLEAN_ROOM_OPEN",
+    "CLEAN_ROOM_INGEST",
+    "CLEAN_ROOM_EXPORT",
+    "FLASH_OVERRIDE"
+  ],
+  "mutation_policy": "Frozen payload is immutable; any change requires a separately identified successor.",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46 Spider Interrelation Rewrite",
+  "payload_standing": "STAGED_REWRITE_CANDIDATE",
+  "preserved_scope": "All six user-supplied source artifacts and the Spider interrelation rewrite remain inside the exact staged source ZIP.",
+  "promotion": "NONE",
+  "qualification_boundary": "The supplied submask stage qualification is carried as prior bounded evidence. This freeze does not qualify Spider roles, the sensor-to-bit/fluid mapping, the interconnection tool, or performance.",
+  "qualification_of_new_mapping": "NOT_PERFORMED",
+  "schema": "zervan-clean-full-freeze/v1",
+  "source_package": {
+    "bytes": 206067,
+    "path": "Zervan_v46_Spider_Interrelation_Rewrite_Stage.zip",
+    "sha256": "142a5d306d8a5f2d3a0288ebd51636370930a5ff3e2b52d6f75df7b1a2ecb15a",
+    "sha512": "8ad980e6206e2e6325b29129b93e5ea60ddd8e09a1fb4bd5198bdf75e07a19bd7f10cdf36f57cb22aceb6dc26149a672a931ae68b78a3152d26c1fef680f2bb7"
+  },
+  "source_receipt": {
+    "bytes": 4158,
+    "path": "Zervan_v46_Spider_Interrelation_Rewrite_Receipt.json",
+    "sha256": "cdf43c7d70b838440e3af18bea4a7f4a07b751ac65968a800ae45afa9124aaed",
+    "sha512": "264542fde2d21cf2f1801cff9f2cef83fe371f5d0b9ac86ee1e4475338aef6d025ef030a20c4e28a12f6c7f59a7e99c91cc7a36a4f09a148410b016b4e9e8f75"
+  }
+}

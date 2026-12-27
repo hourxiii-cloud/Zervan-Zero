@@ -1,0 +1,7 @@
+Fixture: raw=124, width=16, active=0..7, remove=0..3, expose=8..15 (LSB-indexed)
+X = raw >> 4 = 7
+removed quartet = raw & 15 = 12
+exposed upper eight = raw >> 8 = 0
+reconstruction = (7 << 4) | 12 = 124
+created raw bits = 0
+record immutability, detached copy, digest tamper, recomputed-digest semantic tamper: PASS

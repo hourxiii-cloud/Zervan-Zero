@@ -1,0 +1,21 @@
+{
+  "compiled_seconds": [
+    0.3107458620000001,
+    0.3104550480000001,
+    0.320253331,
+    0.31573827199999993,
+    0.39319087600000024
+  ],
+  "median_compiled_seconds": 0.31573827199999993,
+  "median_reference_seconds": 1.5103095399999997,
+  "median_speedup": 4.783422454405527,
+  "reference_seconds": [
+    1.496454296,
+    1.355195555,
+    1.5103095399999997,
+    1.5902774270000002,
+    1.716640257
+  ],
+  "scope_limit": "Local synthetic microbenchmark only; no end-to-end, deployment, or production performance claim.",
+  "workload": "65,536 raw values; 16-bit synthetic layout; complete return dict built each call; process CPU time"
+}

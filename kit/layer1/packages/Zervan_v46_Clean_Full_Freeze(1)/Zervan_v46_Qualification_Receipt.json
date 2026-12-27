@@ -1,0 +1,60 @@
+{
+  "candidate": "vTemporal.46.0.0",
+  "candidate_status": "CANDIDATE_NOT_CANON",
+  "checks": {
+    "manifest_file_count": 11,
+    "manifest_sha256": "b2a2fdb7e3101915b47f0826298d59cdeacdff2ed777bbbfb0946148bd23f97f",
+    "source_zip_integrity": "PASS",
+    "source_zip_sha256": "3e43ffb82cc2d3777d2bb7c67cbad897f8a49faa01db1a3cb9b802376918e1a6",
+    "unit_tests": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v",
+      "failed": 0,
+      "passed": 9
+    }
+  },
+  "corrections": [
+    "124^3 = 1,906,624",
+    "1,906,624 divided by 365 = 5,223 remainder 229",
+    "229 is an arithmetic remainder only; no real-world coordinate or physical meaning is established",
+    "124 requires 7 bits of unsigned representation; offsets and masks need a separately defined encoding contract"
+  ],
+  "human_gate": {
+    "authorization": "No action is approved by this receipt.",
+    "controls": [
+      "CLEAN_ROOM_OPEN",
+      "CLEAN_ROOM_INGEST",
+      "CLEAN_ROOM_EXPORT",
+      "FLASH_OVERRIDE"
+    ],
+    "status": "ACTIVE"
+  },
+  "issued_at_utc": "2026-10-10T03:28:30+00:00",
+  "limitations": [
+    "The source ZIP contains only three files and no prior gate record, operational tests, or canonical approval evidence.",
+    "Tests validate local decision-record semantics only; actor identity, signatures, replay storage across deployments, host isolation, and operation execution are not established.",
+    "Promoting or publishing this candidate requires review against freshly verified canonical main and a separately recorded Human Gate decision scoped to the exact candidate digest."
+  ],
+  "manifest_sha256": "b2a2fdb7e3101915b47f0826298d59cdeacdff2ed777bbbfb0946148bd23f97f",
+  "publication": "NOT_PERFORMED",
+  "qualification_scope": [
+    "standalone source intake",
+    "dual-digest pre-yield verification",
+    "immutable control inputs",
+    "scoped Human Gate decision validation",
+    "arithmetic and source claim disposition",
+    "package manifest and archive integrity"
+  ],
+  "receipt_identity": {
+    "algorithm": "sha256+sha512 over canonical JSON excluding receipt_identity",
+    "bytes": 2114,
+    "sha256": "2408916979e91b41e822ff3f19c5bddd5e568629e51e40051943f0d794aa349a",
+    "sha512": "f6dafd9a2769b47fecf3dd9d7dcde6f6fc6daf905a1cd562655e70adb0fe4506df3e7bd1ee6628aaa1ed502ed984e8f7b6b8c96abba3f2e2c1833e115b353edf"
+  },
+  "schema": "zervan-qualification-receipt/v1",
+  "source_archive": {
+    "bytes": 2472,
+    "path": "source_original.zip",
+    "sha256": "3e43ffb82cc2d3777d2bb7c67cbad897f8a49faa01db1a3cb9b802376918e1a6",
+    "sha512": "45efc12cc5b8b1522bd07e842eb6ecc7414948482be9b780e744fbadfe21511e7f7941497560755342ca6121f554236a0c50d1196c084c90e7adaa6bf8044cea"
+  }
+}

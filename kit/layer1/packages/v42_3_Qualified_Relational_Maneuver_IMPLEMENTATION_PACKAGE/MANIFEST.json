@@ -1,0 +1,33 @@
+{
+  "package": "v42.3 Qualified Relational Maneuver / Consequential State Economy",
+  "target": "vTemporal.42.3.0",
+  "branch_guard": "development/v42.3",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "validation": "NOT YET PERFORMED",
+  "repository_mutation_by_installer": "FILES STAGED ONLY; NO COMMIT",
+  "files": [
+    {
+      "path": "INSTALL_V42_3_IMPLEMENTATION.py",
+      "sha256": "d6bd31076b000c94c1abaf97cc66ecb157215eef59d18c78e5a8b35d4bd81a41"
+    },
+    {
+      "path": "payload/IMPLEMENTATION_CONTRACT.md",
+      "sha256": "dd401c214eed76e352ed4374b3c7c3364fb98ea17e19aca68a776082757b850a"
+    },
+    {
+      "path": "payload/VALIDATION_HANDOFF.md",
+      "sha256": "a49a5d3a8ff24a77fc1174bfa191a2933bfbdcd4d0b1777a52354e9e3f22d0c2"
+    },
+    {
+      "path": "payload/relational_maneuver.py",
+      "sha256": "6b225cf76f9fdd787030ab2e09b584da12b7262343c6694f61f3ba929ee879b0"
+    },
+    {
+      "path": "payload/test_relational_maneuver.py",
+      "sha256": "a5defe14cb9150c3bb494a373537288d12e45729d41f46e22e934b818f21b784"
+    }
+  ]
+}

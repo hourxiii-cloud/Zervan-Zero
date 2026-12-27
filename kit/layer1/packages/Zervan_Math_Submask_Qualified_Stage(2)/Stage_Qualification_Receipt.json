@@ -1,0 +1,87 @@
+{
+  "record_type": "QUALIFY_TO_STAGE_RECEIPT",
+  "producer": "CHAT",
+  "work_id": "NONE",
+  "independent_component_execution": false,
+  "created_at": "2026-10-10T02:50:58.476842+00:00",
+  "human_instruction": "Qualify. To. Stage.",
+  "standing": "QUALIFIED_TO_STAGE",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "input_objects": [
+    {
+      "path": "objects/Zervan_Qualified_Math_Canon_Candidate.zip",
+      "size_bytes": 99316,
+      "sha256": "25a0090863ab2cfb0359c240b5cf1ed8db19dcea6042061266e36c37a1154d62",
+      "sha512": "f4efa23ab57e31fdf1b90bd9007b0853930c078cb5b608ff7f41b1803f98385d0f066d5f7c7e5aa55d6c7a94563e23508ba03252122edc17c56fc476c99fd0cb"
+    },
+    {
+      "path": "objects/Zervan_Submask_124_Development.zip",
+      "size_bytes": 28943,
+      "sha256": "ea2b03fcc56943607878bf51d59a110e7a4a103aeb0b9f7529e99aff6c787931",
+      "sha512": "d270e6ba674cc8b65fb9a076a754a6de8375b8799b1251a337d779fa9ead8fd8d46022ac3085e6ca7e322ff9048b861bc34d5a049ebc828cbf296aa04a008daa"
+    }
+  ],
+  "candidate_commit": "249a62f631f661ae688fb6e21bb8302969385e4f",
+  "submask_commit": "54462e5727b71657ed106dbce2ef714fb90cd14c",
+  "parent_child_verified": true,
+  "qualification_result": "PASS within declared bounded implementation and documentary scope",
+  "qualification_scope": [
+    "Integer lattice/Euclidean partition and unsigned scalar encoding",
+    "Exact typed-scope candidate/observation comparison",
+    "Declared four-removed/eight-exposed bit-selection branch; baseline 124 units",
+    "Source/parent preservation, input/archive bindings, repository load integration"
+  ],
+  "integrity": {
+    "archive_checks": "PASS for both",
+    "changed_file_bindings": "21/21 candidate; 5/5 submask including unchanged reference inventory",
+    "hashes": "SHA-256 and SHA-512",
+    "uploaded_bytes_match_prior_returns": true
+  },
+  "test_evidence": {
+    "origin": "Earlier actual runs in this channel, preserved by exact-upload identity; NOT replayed for Stage",
+    "required_check": "make -B check exit 0",
+    "scoped_successor": "20/20 tests, including 65,536 nested scalar comparisons",
+    "flow": "19/19 tests",
+    "submask": "4/4 tests, including all 65,536 16-bit raw states",
+    "full_historical_suite": "NOT RUN"
+  },
+  "material_findings": [
+    "Observed scalar 173 contradicts candidate 174 in new scoped checker",
+    "Submask changes active width from eight to twelve while baseline remains 124 units",
+    "Exposed original bits distinguish some old-mask collisions",
+    "Removing four original bits can introduce new-projection collisions; preserve raw input and quartet",
+    "Raw input reconstructs for all specified synthetic layout states"
+  ],
+  "preserved_distinctions": [
+    "Source and new development",
+    "124 lattice units and register width",
+    "Bit projection and original unretrieved modulus",
+    "Encoding and information",
+    "Retained alternatives and physical superposition",
+    "Observation comparison and physical truth",
+    "Stage qualification and canonical publication"
+  ],
+  "unresolved": [
+    "Original native four-out/eight-in implementation and earlier run receipts",
+    "Meaning and actual mapping of removed/exposed bits; padding is not established",
+    "Whole five-module composition, units, vector operators and probability model",
+    "Optical/RF/tempo/altitude/phase mechanisms and real-world applicability",
+    "Runtime overhead, processing halt cause and any native performance benefit"
+  ],
+  "excluded_claims": [
+    "No inference that this chat executes a foreign modulus",
+    "No converter or secret processing mechanism is asserted",
+    "No live deployment, independent persona execution, new raw-bit creation, or blanket staged-package promotion"
+  ],
+  "source_preservation": "Original input ZIPs copied byte-for-byte; internal historical standing not edited",
+  "final_disposition": "Both bounded implementations QUALIFIED_TO_STAGE; whole unrecovered/physical composition remains PROVISIONAL with HOLDs; no main mutation",
+  "receipt_identity": {
+    "serialization": "UTF-8 sorted compact JSON of all fields except receipt_identity",
+    "sha256": "2510d65f96fc87bfa5d52e40e16d05ff5c3e21988ca7247e824222fb829bd05e",
+    "sha512": "cf0350b4e3655604aa6f6ecf497e53451e8724645dc87d53369843e9fe41558f40d81cba5e75fa01ab9e42b0be60b65d9e9beff7531442a26f7114ced27ea908"
+  }
+}

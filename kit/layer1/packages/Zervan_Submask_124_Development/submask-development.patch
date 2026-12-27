@@ -1,0 +1,186 @@
+diff --git a/change_requests/SUBMASK_124_MINUS4_PLUS8_CANDIDATE.md b/change_requests/SUBMASK_124_MINUS4_PLUS8_CANDIDATE.md
+new file mode 100644
+index 0000000..043b2ea
+--- /dev/null
++++ b/change_requests/SUBMASK_124_MINUS4_PLUS8_CANDIDATE.md
+@@ -0,0 +1,35 @@
++# 124-unit baseline / four removed / eight exposed — candidate branch
++
++Producer CHAT / Codex; WORK_ID NONE. Authority NONE; Human Gate ACTIVE.
++Standing DEVELOPMENTAL; Canonical FALSE. New implementation, not recovered history.
++
++Human steering: “at 124 units. -4, +8 native bits as a new sub mask?” and
++“That's the power!!!! We must GO!” The original bit mapping remains unretrieved.
++This branch tests one explicit interpretation rather than assigning it to that
++missing implementation. It is not admitted by SCOPED_STATE_ADMISSION.json.
++
++Let raw x be an unsigned W-bit word, and A its currently active bit positions.
++Choose R subset A, |R|=4, and E subset {0..W-1} minus A, |E|=8.
++Define A'=(A minus R) union E. Then |A'|=|A|+4. Position indices are LSB-based;
++projection packs ascending source positions into ascending output positions.
++The 124-unit lattice baseline is unchanged and is not a register bit width.
++Exposed bits come from retained raw x; no unknown or absent raw bits are generated.
++
++The complete return preserves raw input, source reference, W, old/new masks,
++removed/exposed bit identities and values, projections and width changes.
++No encoding-size, speed, entropy or compression improvement is implied.
++Removed positions are not assumed to be padding. Discarding them can lose
++information; the raw input and removed values must remain available for replay.
++
++Synthetic test layout: W=16; A=0..7; R=0..3; E=8..15; A'=4..15.
++Eight-bit old projection x & 255 becomes twelve-bit projection x >> 4.
++Raw reconstruction is (new_projection << 4) | removed_quartet.
++All 65,536 raw states are tested against these identities. Old-mask collisions
++can be separated by exposed bits; new-mask collisions can be caused by removing
++the quartet. This is an information-selection tradeoff with lossless retained
++receipts, not proof of universally better discrimination.
++
++Next qualification requires the actual bit-layout mapping, origin and meaning
++of all four removed/eight exposed positions, original modulus and inverse/loss
++rules, plus an identified downstream observation mission. No physical mechanism,
++native performance or full five-module composition is established by this branch.
+diff --git a/tests/test_submask_candidate.py b/tests/test_submask_candidate.py
+new file mode 100644
+index 0000000..06fd01f
+--- /dev/null
++++ b/tests/test_submask_candidate.py
+@@ -0,0 +1,48 @@
++import unittest
++from tools.submask_candidate import remask, selected_value
++
++
++class SubmaskCandidateTests(unittest.TestCase):
++    def run_branch(self, raw):
++        return remask(raw,16,list(range(8)),list(range(4)),list(range(8,16)),
++                      'synthetic:16-bit-register')
++
++    def test_all_65536_raw_states(self):
++        for raw in range(65536):
++            r=self.run_branch(raw)
++            self.assertEqual(r['raw'],raw)
++            self.assertEqual(r['baseline_units'],124)
++            self.assertEqual((r['old_active_width'],r['new_active_width']), (8,12))
++            self.assertEqual(r['active_width_change'],4)
++            self.assertEqual(r['old_selected'],raw & 255)
++            self.assertEqual(r['new_selected'],raw >> 4)
++            self.assertEqual(r['removed_value'],raw & 15)
++            self.assertEqual(r['exposed_value'],raw >> 8)
++            # All 16 original bits reconstruct from new projection plus removed quartet.
++            self.assertEqual((r['new_selected'] << 4)|r['removed_value'],raw)
++            self.assertEqual(selected_value(r['raw'],r['old_positions']),r['old_selected'])
++            self.assertEqual(r['created_raw_bits'],0)
++
++    def test_eight_exposed_bits_discriminate_old_projection_collision(self):
++        a,b=self.run_branch(0x00AB),self.run_branch(0xFFAB)
++        self.assertEqual(a['old_selected'],b['old_selected'])
++        self.assertNotEqual(a['new_selected'],b['new_selected'])
++
++    def test_removed_bits_can_collide_in_new_projection(self):
++        a,b=self.run_branch(0xABC0),self.run_branch(0xABCF)
++        self.assertEqual(a['new_selected'],b['new_selected'])
++        self.assertNotEqual(a['removed_value'],b['removed_value'])
++
++    def test_invalid_mask_and_missing_source_rejected(self):
++        args=dict(raw=0,width=16,active=list(range(8)),remove=list(range(4)),
++                  expose=list(range(8,16)),source_ref='synthetic')
++        changes=[dict(remove=[0,1,2]),dict(expose=list(range(7,15))),
++                 dict(remove=[0,1,2,9]),dict(expose=list(range(9,17))),
++                 dict(source_ref=''),dict(baseline=128),dict(width=8),
++                 dict(raw=True),dict(expose=[8]*8)]
++        for change in changes:
++            with self.subTest(change=change),self.assertRaises(ValueError):
++                remask(**(args|change))
++
++
++if __name__ == '__main__':unittest.main()
+diff --git a/tools/submask_candidate.py b/tools/submask_candidate.py
+new file mode 100644
+index 0000000..4c317a9
+--- /dev/null
++++ b/tools/submask_candidate.py
+@@ -0,0 +1,51 @@
++"""Developmental remasking branch; not the recovered native modulus.
++
++124 is a declared lattice baseline, not register width. Added mask positions
++expose bits already present in supplied raw input. Raw input is retained.
++"""
++from tools.scoped_state_math import unsigned, encode_unsigned
++
++
++def indices(values, width):
++    if type(values) not in (list, tuple):
++        raise ValueError('explicit bit positions required')
++    if any(type(i) is not int or i < 0 or i >= width for i in values):
++        raise ValueError('position outside raw input')
++    if len(set(values)) != len(values):
++        raise ValueError('duplicate bit position')
++    return set(values)
++
++
++def selected_value(raw, positions):
++    # LSB-indexed source positions; pack ascending positions into output LSBs.
++    return sum(((raw >> source) & 1) << output
++               for output, source in enumerate(sorted(positions)))
++
++
++def remask(raw, width, active, remove, expose, source_ref, baseline=124):
++    if type(baseline) is not int or baseline != 124:
++        raise ValueError('this developmental branch fixes baseline at 124 units')
++    raw, width = unsigned(raw), unsigned(width)
++    encode_unsigned(raw, width)
++    active, remove, expose = [indices(x, width) for x in (active, remove, expose)]
++    if len(remove) != 4 or len(expose) != 8:
++        raise ValueError('exactly four removed and eight exposed positions required')
++    if not remove <= active:
++        raise ValueError('removed positions must currently be active')
++    if expose & active:
++        raise ValueError('exposed positions must currently be masked out')
++    if type(source_ref) is not str or not source_ref.strip():
++        raise ValueError('raw source attribution required')
++    new = (active - remove) | expose
++    return dict(standing='DEVELOPMENTAL_BRANCH_ONLY', baseline_units=baseline,
++                source_ref=source_ref, raw=raw, raw_width=width,
++                old_positions=sorted(active), removed_positions=sorted(remove),
++                exposed_positions=sorted(expose), new_positions=sorted(new),
++                old_selected=selected_value(raw, active),
++                new_selected=selected_value(raw, new),
++                old_active_width=len(active), new_active_width=len(new),
++                active_width_change=len(new)-len(active),
++                removed_value=selected_value(raw, remove),
++                exposed_value=selected_value(raw, expose),
++                created_raw_bits=0,
++                recovered_original_modulus=False)
+diff --git a/verification/geometry/SUBMASK_124_DEVELOPMENT_RECEIPT.json b/verification/geometry/SUBMASK_124_DEVELOPMENT_RECEIPT.json
+new file mode 100644
+index 0000000..6ef7eb2
+--- /dev/null
++++ b/verification/geometry/SUBMASK_124_DEVELOPMENT_RECEIPT.json
+@@ -0,0 +1,28 @@
++{
++  "producer": "CHAT",
++  "work_id": "NONE",
++  "standing": "DEVELOPMENTAL TESTED BRANCH; NOT CANONICALLY ADMITTED",
++  "authority": "NONE",
++  "human_gate": "ACTIVE",
++  "parent_candidate": "249a62f631f661ae688fb6e21bb8302969385e4f",
++  "interpretation": "remove four active mask positions; expose eight original masked raw positions; 124 is lattice baseline",
++  "test_command": "python3 -m unittest tests.test_submask_candidate -v",
++  "tests_passed": 4,
++  "tests_failed": 0,
++  "exhaustive_raw_states": 65536,
++  "input_width": 16,
++  "old_active_width": 8,
++  "new_active_width": 12,
++  "created_raw_bits": 0,
++  "original_modulus_recovered": false,
++  "findings": [
++    "All raw values reconstruct using new projection and retained removed quartet",
++    "Exposed bits separate an old-projection collision",
++    "Removed quartet can create a new-projection collision; retain raw input and receipt"
++  ],
++  "limits": [
++    "Synthetic specified layout only",
++    "No bit positions declared padding",
++    "No native performance or whole-module mechanism tested"
++  ]
++}
