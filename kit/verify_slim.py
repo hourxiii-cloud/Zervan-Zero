@@ -29,7 +29,8 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
      Compiled files count as files everywhere here: one that is not in SLIM_SHA256SUMS.txt fails step 1. So does
      anything that is not a regular file or a folder, such as a symbolic link.
 Every path this verifier trusts by name (its own location, layer1/, kit/, core/, the candidates, each checksum list and
-every file named in one) must be a real file or folder, reached through real folders only. It is checked with lstat before use.
+every file named in one) must be a real file or folder, reached through real folders only. It is checked with lstat before
+anything is listed or read: a link is refused without touching what it points to.
 The PQC R8 and Genesis Transport R3 candidates are qualified by their own run_qualification.py
 (see .github/workflows/); they are frozen units and are checked here only for SHA256SUMS integrity.
 """
@@ -117,7 +118,9 @@ sys.exit(1 if bad else 0)
 
 
 def sha256(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    """Hash a file. The open itself refuses a link, so one swapped in after the lstat check is not read either."""
+    with open(os.open(p, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
 
 
 def fail(msg: str) -> None:
@@ -161,13 +164,31 @@ def require(p: Path, kind: str = "file") -> None:
 def require_own_location(script: str) -> None:
     """Fail when kit/ or this script is a link: REPO would then be the link's target, not the repository named."""
     named = Path(os.path.abspath(script))
-    if stat.S_ISLNK(named.lstat().st_mode) or stat.S_ISLNK(named.parent.lstat().st_mode):
+    if stat.S_ISLNK(named.parent.lstat().st_mode) or stat.S_ISLNK(named.lstat().st_mode):
         fail(f"the verifier is reached through a link: {named}")
+
+
+def require_roots() -> None:
+    """Every folder this verifier starts from, proven real before anything at all is read."""
+    for folder in (LAYER, KIT, CORE, *CANDIDATES):
+        require(folder, "folder")
+
+
+def walk(root: Path) -> list[Path]:
+    """root and everything under it. The only place a folder is listed: root is proven real first, and rglob does not
+    enter linked folders."""
+    if root.is_relative_to(REPO):
+        require(root, "folder")
+    else:  # the assembled copy, in a temporary folder of its own
+        for p in (root.parent, root):
+            if not os.path.lexists(p) or not stat.S_ISDIR(p.lstat().st_mode):
+                fail(f"not a real folder: {p.name}")
+    return [root, *root.rglob("*")]
 
 
 def tree_files(base: Path) -> list[str]:
     """Everything under base that is not a real folder, links and special files included."""
-    return sorted(p.relative_to(REPO).as_posix() for p in base.rglob("*") if not stat.S_ISDIR(p.lstat().st_mode))
+    return sorted(p.relative_to(REPO).as_posix() for p in walk(base) if not stat.S_ISDIR(p.lstat().st_mode))
 
 
 def identity(p: Path) -> str:
@@ -187,7 +208,7 @@ def identity(p: Path) -> str:
 
 def bytecode(root: Path) -> dict[str, str]:
     """Identity of root, of every compiled Python file under it, and of every __pycache__ folder and all it holds."""
-    return {p.relative_to(root).as_posix(): identity(p) for p in [root, *root.rglob("*")]
+    return {p.relative_to(root).as_posix(): identity(p) for p in walk(root)
             if p == root or p.suffix in (".pyc", ".pyo") or "__pycache__" in p.relative_to(root).parts}
 
 
@@ -198,14 +219,12 @@ def changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
 
 def check_sums(listfile: Path, root: Path, scope: list[Path]) -> int:
     require(listfile)
-    for s in scope:
-        require(s, "folder")
+    have = [f for s in scope for f in tree_files(s)]
     want = {}
     for line in listfile.read_text(encoding="utf-8").splitlines():
         if line.strip():
             h, rel = line.split("  ", 1)
             want[rel] = h
-    have = [f for s in scope for f in tree_files(s)]
     have = [f for f in have if (REPO / f) != listfile]
     extra = sorted(set(have) - set(want))
     missing = sorted(set(want) - set(have))
@@ -235,7 +254,6 @@ def check_candidate(c: Path) -> int:
 
 def check_core() -> int:
     require(KIT / "CORE_R8_PIN.txt")
-    require(CORE, "folder")
     pins = [l.split("  ", 1) for l in (KIT / "CORE_R8_PIN.txt").read_text(encoding="utf-8").splitlines()
             if l.strip() and not l.startswith("#")]
     core_have = set(tree_files(CORE.parent))
@@ -252,7 +270,7 @@ def check_core() -> int:
 def snapshot() -> dict[str, str]:
     """Identity of every file and folder of the repository's payload."""
     return {p.relative_to(REPO).as_posix(): identity(p) for s in (LAYER, KIT, CORE.parent)
-            for p in [s, *s.rglob("*")]}
+            for p in walk(s)}
 
 
 def main() -> int:
@@ -262,8 +280,7 @@ def main() -> int:
         stress = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 else 1000
 
     require_own_location(__file__)
-    for folder in (LAYER, KIT, CORE):
-        require(folder, "folder")
+    require_roots()
     before = snapshot()
     n = check_sums(KIT / "SLIM_SHA256SUMS.txt", REPO, [LAYER, KIT])
     ok("slim integrity", f"{n} files under layer1/ and kit/ match SLIM_SHA256SUMS.txt; none unlisted")
@@ -273,9 +290,9 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as td:
         work = Path(td) / "zervan"
-        shutil.copytree(LAYER, work, symlinks=False)
+        shutil.copytree(LAYER, work, symlinks=True)  # step 1 refused every link; none is ever followed
         clashes = []
-        for p in sorted(KIT_LAYER.rglob("*")):
+        for p in sorted(walk(KIT_LAYER)):
             if p.is_file():
                 rel = p.relative_to(KIT_LAYER)
                 dst = work / rel

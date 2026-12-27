@@ -4,7 +4,9 @@
     python3 -I -B kit/tools/test_slim_bytecode.py
 
 A package may ship compiled Python files (zervan-core-main_5_6_bridge_patched does). They must be accepted when they are
-unchanged and listed, and every other compiled file must still fail. Unchanged means same type, permissions and content."""
+unchanged and listed, and every other compiled file must still fail. Unchanged means same type, permissions and content.
+A link must be refused before anything behind it is listed or read. An audit hook records every folder listed and every
+file opened, so that is measured, not assumed."""
 import contextlib
 import importlib.util
 import io
@@ -17,6 +19,19 @@ spec = importlib.util.spec_from_file_location("slim_under_test", Path(__file__).
 S = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(S)
 results = []
+opened = None
+
+
+def record(event, args):
+    """Python audit hook: the real location of every file opened and folder listed while `opened` is a list."""
+    global opened
+    if opened is not None and event in ("open", "os.listdir", "os.scandir") and isinstance(args[0], (str, os.PathLike)):
+        keep, opened = opened, None
+        keep.append(os.path.realpath(args[0]))
+        opened = keep
+
+
+sys.addaudithook(record)
 os.umask(0o022)
 
 
@@ -123,12 +138,26 @@ with tempfile.TemporaryDirectory() as TMP:
 
     def relink(p):
         """Move a file or folder away and leave a link to it in its place: same names, same bytes."""
-        keep = Path(tempfile.mkdtemp(dir=TMP)) / p.name
+        keep = Path(tempfile.mkdtemp(dir=TMP, prefix="behind-a-link-")) / p.name
         p.rename(keep)
         p.symlink_to(keep)
 
+    def watched(call):
+        """(accepted, number of files and folders behind a link that were opened or listed)."""
+        global opened
+        opened = seen = []
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                call()
+            accepted = True
+        except SystemExit:
+            accepted = False
+        finally:
+            opened = None
+        return accepted, sum("behind-a-link-" in x for x in seen)
+
     def verdict(call, mutate=lambda root: None):
-        """True when one of the verifier's checks accepts a small repository after mutate."""
+        """watched() for one of the verifier's checks, over a small repository after mutate."""
         files = {"layer1/d/a.txt": b"a", "kit/b.txt": b"b", "core/v/c.txt": b"c", "candidates/q/s/e.txt": b"e"}
         root = tree(files)
         line = lambda k, cut="": f"{S.hashlib.sha256(files[k]).hexdigest()}  {k[len(cut):]}\n"
@@ -137,48 +166,81 @@ with tempfile.TemporaryDirectory() as TMP:
         (root / "kit/SUMS.txt").write_text(line("layer1/d/a.txt") + line("kit/b.txt")
                                            + f"{S.sha256(root / 'kit/CORE_R8_PIN.txt')}  kit/CORE_R8_PIN.txt\n")
         mutate(root)
-        keep = S.REPO, S.LAYER, S.KIT, S.CORE
+        keep = S.REPO, S.LAYER, S.KIT, S.CORE, S.CANDIDATES
         S.REPO, S.LAYER, S.KIT, S.CORE = root, root / "layer1", root / "kit", root / "core" / "v"
+        S.CANDIDATES = [root / "candidates/q"]
         try:
-            with contextlib.redirect_stdout(io.StringIO()):
-                call(root)
-            return True
-        except SystemExit:
-            return False
+            return watched(lambda: call(root))
         finally:
-            S.REPO, S.LAYER, S.KIT, S.CORE = keep
+            S.REPO, S.LAYER, S.KIT, S.CORE, S.CANDIDATES = keep
+
+    def accepts(call, mutate=lambda root: None):
+        return verdict(call, mutate)[0]
+
+    def refuses(call, mutate):
+        """Refused, with nothing behind a link opened or listed first."""
+        return verdict(call, mutate) == (False, 0)
 
     slim = lambda r: S.check_sums(r / "kit/SUMS.txt", r, [r / "layer1", r / "kit"])
     cand = lambda r: S.check_candidate(r / "candidates/q")
     core = lambda r: S.check_core()
+    snaps = lambda r: S.snapshot()
     own = lambda r: S.require_own_location(str(r / "kit/b.txt"))
-    check("BC21 sums, candidate, core and own-location checks accept an untouched repository",
-          all(verdict(c) for c in (slim, cand, core, own)))
-    check("BC22 a checksum list that is a link is refused (Seat B, PR-21 R2)", not verdict(slim, lambda r: relink(r / "kit/SUMS.txt")))
-    check("BC23 a scope folder that is a link is refused (Seat B, PR-21 R2)",
-          not verdict(slim, lambda r: relink(r / "layer1")) and not verdict(slim, lambda r: relink(r / "kit")))
-    check("BC24 a link at any level of a candidate is refused", not any(
-        verdict(cand, lambda r, x=x: relink(r / x)) for x in
+    check("BC21 sums, candidate, core, own-location and snapshot checks accept an untouched repository",
+          all(accepts(c) for c in (slim, cand, core, own, snaps)))
+    check("BC22 a checksum list that is a link is refused (Seat B, PR-21 R2)", refuses(slim, lambda r: relink(r / "kit/SUMS.txt")))
+    check("BC23 a scope folder, or anything in it, that is a link is refused (Seat B, PR-21 R2)",
+          all(refuses(slim, lambda r, x=x: relink(r / x)) for x in ("layer1", "kit", "layer1/d", "layer1/d/a.txt")))
+    check("BC24 a link at any level of a candidate is refused", all(
+        refuses(cand, lambda r, x=x: relink(r / x)) for x in
         ("candidates", "candidates/q", "candidates/q/SHA256SUMS.txt", "candidates/q/s", "candidates/q/s/e.txt")))
-    check("BC25 a link at any level of the core, or as its pin list, is refused", not any(
-        verdict(core, lambda r, x=x: relink(r / x)) for x in ("core", "core/v", "core/v/c.txt", "kit/CORE_R8_PIN.txt")))
+    check("BC25 a link at any level of the core, or as its pin list, is refused", all(
+        refuses(core, lambda r, x=x: relink(r / x)) for x in ("core", "core/v", "core/v/c.txt", "kit/CORE_R8_PIN.txt")))
     check("BC26 the verifier refuses to run when kit/ or the script is a link",
-          not verdict(own, lambda r: relink(r / "kit")) and not verdict(own, lambda r: relink(r / "kit/b.txt")))
-    check("BC27 a checksum list that points outside its folder is refused", not verdict(cand, lambda r: (
+          refuses(own, lambda r: relink(r / "kit")) and refuses(own, lambda r: relink(r / "kit/b.txt")))
+    check("BC27 a checksum list that points outside its folder is refused", refuses(cand, lambda r: (
         (r / "candidates/q/SHA256SUMS.txt").write_text(f"{S.sha256(r / 'kit/b.txt')}  ../../kit/b.txt\n"))))
-    check("BC28 a missing checksum list is refused", not verdict(slim, lambda r: (r / "kit/SUMS.txt").unlink()))
+    check("BC28 a missing checksum list is refused", refuses(slim, lambda r: (r / "kit/SUMS.txt").unlink()))
     check("BC30 a checksum list outside the repository is refused",
-          not verdict(lambda r: S.check_sums(Path(TMP) / "outside.txt", r, [r / "kit"]),
+          refuses(lambda r: S.check_sums(Path(TMP) / "outside.txt", r, [r / "kit"]),
                       lambda r: (Path(TMP) / "outside.txt").write_text("")))
     empty = lambda r: S.check_sums(r / "kit/SUMS.txt", r, [r / "layer1", r / "kit", r / "none"])
     check("BC31 a linked scope folder is refused even when none of its files are listed",
-          verdict(empty, lambda r: (r / "none").mkdir())
-          and not verdict(empty, lambda r: ((r / "none").mkdir(), relink(r / "none"))))
-    root = tree({"w/pkg/a.pyc": b"s"}) / "w"
-    seen = S.bytecode(root)
-    relink(root)
-    check("BC29 the assembled folder replaced by a link during the run is caught",
-          S.changes(seen, S.bytecode(root)) == ["changed: ."])
+          accepts(empty, lambda r: (r / "none").mkdir())
+          and refuses(empty, lambda r: ((r / "none").mkdir(), relink(r / "none"))))
+    def assembled(mutate):
+        root = tree({"t/w/pkg/a.pyc": b"s", "t/w/pkg/__pycache__/b.pyc": b"s"}) / "t" / "w"
+        mutate(root)
+        return watched(lambda: S.bytecode(root))
+
+    check("BC29 the assembled folder, or the folder holding it, replaced by a link is refused before it is listed or read "
+          "(Seat B, PR-21 R3)", assembled(lambda w: None) == (True, 0) and assembled(relink) == (False, 0)
+          and assembled(lambda w: relink(w.parent)) == (False, 0))
+    check("BC32 a snapshot root replaced by a link is refused before it is listed or read (Seat B, PR-21 R3)",
+          all(refuses(snaps, lambda r, x=x: relink(r / x)) for x in ("layer1", "kit", "core")))
+    check("BC33 a linked folder deeper down is recorded as a link and never entered",
+          verdict(snaps, lambda r: relink(r / "layer1/d")) == (True, 0)
+          and assembled(lambda w: relink(w / "pkg/__pycache__")) == (True, 0))
+    roots = lambda r: S.require_roots()
+    check("BC37 the up-front check covers layer1/, kit/, the core and the candidates",
+          accepts(roots) and all(refuses(roots, lambda r, x=x: relink(r / x))
+                                 for x in ("layer1", "kit", "core", "core/v", "candidates", "candidates/q")))
+    held = tree({"w/a.pyc": b"s"}) / "w"
+    seen = S.bytecode(held)
+    held.chmod(0o700)
+    check("BC36 a permission change on the assembled folder itself is caught", S.changes(seen, S.bytecode(held)) == ["changed: ."])
+    link = tree({"real": b"x"}) / "link"
+    link.symlink_to("real")
+    try:
+        S.sha256(link)
+        followed = True
+    except OSError:
+        followed = False
+    check("BC34 the hash function itself refuses to open a link", not followed)
+    probe = tree({"d/f": b"x"})
+    relink(probe / "d")
+    check("BC35 the recorder works: listing and reading through a link are both counted",
+          watched(lambda: (os.listdir(probe / "d"), (probe / "d/f").read_bytes()))[1] == 2)
 
 print(f"{sum(results)}/{len(results)} self-tests passed")
 sys.exit(0 if all(results) else 1)
