@@ -62,6 +62,33 @@ class SlimZeroCorrectionTests(unittest.TestCase):
         self.assertEqual(module.classify("v9999", version, None), "FUTURE_VERSION_REFERENCE")
         self.assertTrue(module.classify("v1", version, None).startswith("HISTORICAL_"))
 
+    def _scan_copy(self, change=None, extra=None):
+        """Classifications found in a small repository holding only the ruled file."""
+        import subprocess
+        import tempfile
+        (rel, token), = module.NOT_A_VERSION
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name, data in {rel: (ROOT / rel).read_bytes() + (change or b""), **(extra or {})}.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes(data)
+            for args in (["init", "-q"], ["add", "-A", "-f"]):
+                subprocess.run(["git", "-C", folder, *args], check=True, capture_output=True)
+            version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+            return [(e["path"] == rel, e["token"], e["classification"]) for e in module.scan(root, version)
+                    if e["token"] in (token, "v99")]
+
+    def test_ruled_token_is_exempt_in_its_file(self):
+        self.assertEqual(self._scan_copy(), [(True, "v461", "RULED_NOT_A_VERSION")] * 3)
+
+    def test_ruled_token_is_not_exempt_when_the_file_changes(self):
+        self.assertEqual(self._scan_copy(change=b"#"), [(True, "v461", "FUTURE_VERSION_REFERENCE")] * 3)
+
+    def test_ruled_token_is_not_exempt_in_another_file(self):
+        found = self._scan_copy(extra={"other.md": b"v461 v99"})
+        self.assertEqual([x for x in found if not x[0]],
+                         [(False, "v461", "FUTURE_VERSION_REFERENCE"), (False, "v99", "FUTURE_VERSION_REFERENCE")])
+
     def test_check_mode_is_read_only(self):
         import subprocess
         import sys

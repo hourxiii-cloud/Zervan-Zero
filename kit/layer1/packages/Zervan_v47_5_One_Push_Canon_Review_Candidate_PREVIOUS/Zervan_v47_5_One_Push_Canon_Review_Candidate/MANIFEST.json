@@ -1,0 +1,95 @@
+{
+  "schema": "zervan-one-push-canon-review-manifest/v1",
+  "package": "Zervan_v47_5_One_Push_Canon_Review_Candidate",
+  "created_utc": "2026-10-11T00:00:00Z",
+  "standing": "STAGED_REVIEW_BUNDLE_WITH_OPEN_BINDINGS",
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "repository_write": "NONE",
+  "push": "NOT_PERFORMED",
+  "supersedes": [
+    "single +32 dictionary-as-bitrate interpretation",
+    "mixed +24 accounting of unlike quantities"
+  ],
+  "evidence": [
+    {
+      "path": "EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip",
+      "bytes": 56292750,
+      "sha256": "c5757a3da3cc7f7d3905e1c1cad2a6270b6e3b200d79ccc84981bb3ec88562f8",
+      "sha512": "0ca0bc3ece6965d68fefac7d0a6f2c6362675f5832e08b17115c6963e4688e14bb4d13316319686e87eb9dc839778b3bc38295d9c976ee24b49ad4f2bb2e09ff"
+    },
+    {
+      "path": "EVIDENCE/Zervan_v47_4_Canon_Stage_Patch.zip",
+      "bytes": 2741,
+      "sha256": "bd2d6567bfdfed9f7beb15fdf2e40691727ac817e1974a47e34a42fe6cc4815e",
+      "sha512": "6be42e327da4794d8ac163bc6e1acd84285a2c2d0bf9b88f07d3af7577929b486dc192721e231aab5bb8a4a8bf3a1b45471cf35c0665e2fcee5954c6019e95a3"
+    }
+  ],
+  "members": [
+    {
+      "path": "MAPS/pipe-cavern-v47_3.html",
+      "bytes": 8152,
+      "sha256": "5b2cdfec2013f39566fe4dfcdee9e67bd01506e7040b80868becc749539a6111",
+      "sha512": "86934024ff2de993b48223669c86cbbd860d806ad6e8212396039a9b2fa349cd545dbb6b8deb2fd098f0ac16819473bc0ec193d8e1622ae603da7d3d83fb5471"
+    },
+    {
+      "path": "STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "bytes": 3455,
+      "sha256": "5a95c76467cb50dad67ff3a3cbef193ef5b38dc1be942a74c93d465470922a6c",
+      "sha512": "ac85397ff540af0da7ebb9a9fb564851dc3a9e4452a19bad44274a52137738843e052bc8af5c05d7530fed5a5f73a9a4a550dc47132b4abba88beff834962d3d"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+      "bytes": 2472,
+      "sha256": "2a03f82c1d9dfb2191b840da2f3aacd9f00cb0f099fdadd3511695f743fc75c7",
+      "sha512": "0eb0938e3ac0367d1935ac0451d4ae3f980e9c5734fc0864cf78d3ab02928c276a100b989ae927b85d5f73681c1b6092725b6170d718114b53bed326a066564c"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "bytes": 2362,
+      "sha256": "d4d60db9efb059026f7562fff4bc936317c3d1a39f63e557a54530d398acd624",
+      "sha512": "cc02491b96bd86a6315ec365c6507d33e2f2443742d8fce908cccafff67395b5e88230c805774741b6556790fb6034e452973365d9e3fafa59103ca1828674a4"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "bytes": 5973,
+      "sha256": "7c23d541f0e291d8de9f4f80cd0929f0286cb98b81b5d3976dc429fb7eb52f7a",
+      "sha512": "89341399c2deca5d75c1dacf3ecb4708c6a11861a13e543320d58d676b8dfb4dec60fe559e987afdd3653330abc96d73aa09a6f849b546b4b082773f18f6e6a0"
+    },
+    {
+      "path": "STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "bytes": 1448,
+      "sha256": "e9aad9ce35668eeefea20e1e6cfa979cc913da7f592fbfab201bf19ef503e657",
+      "sha512": "eb4c00295c3dda0eb54176196dad9d19d22ae8a0492797fee047e2fbac0d8650218131cce35dc561ea91f24e5e170ccef9596a9778491e167fe11cdfdd2f2ad5"
+    },
+    {
+      "path": "VALIDATION.json",
+      "bytes": 1046,
+      "sha256": "a3bfc92f785f0f915a1722cb0c2654afcf071918da4db569a896a0d01f4a6c39",
+      "sha512": "c20c0101f9f1616c68c80211c9162ebf2f2514c9c9680840385b63a1afda0b7bc67f3c8eb2f9a09a7d07a0feebbfa9071b6893389551f9359a5fce51c08306d0"
+    },
+    {
+      "path": "verification/validate_package.py",
+      "bytes": 1202,
+      "sha256": "c020e84e30c90d367a28b24ee13cf907675c4f2f7c99db40fe5974a8ec7dee14",
+      "sha512": "2ccd7bdf6d9f7f4fb885283192fb74a0d0ee8415c82bc5ef6b0025bb6d1e5fac71c7c9c6e5dc39652923a31ad284d549be0e398a58aaddc014b1678d29428705"
+    },
+    {
+      "path": "verification/verify_rotating_budget.py",
+      "bytes": 1160,
+      "sha256": "542fb544612bfcdd32705286b6b47e3bc86accfcfb6e385c3c706f7ec8ef9cac",
+      "sha512": "8f93ee88815386a90c70a020c8c43a30d67c03384eb5e6e25275e903ecb7ea2d4ea27c0a9fb37bcb24da9168081885f6b02df2e9aa1755ef4ac48a3542c57a7d"
+    }
+  ],
+  "review_blockers": [
+    "bind all 64 unit IDs, roles, and coordinates",
+    "resolve stale 32-per-flank caption versus two four-unit swarms",
+    "bind 16 subnet bits to concrete fields",
+    "benchmark hash/ECC reuse and changed-input invalidation",
+    "define and measure pipe/cavern acoustic coordinates and range",
+    "refresh current Canon and run Codespaces/Bash integration checks"
+  ]
+}

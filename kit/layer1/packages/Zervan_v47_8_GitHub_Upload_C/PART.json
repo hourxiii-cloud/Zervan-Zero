@@ -1,0 +1,10 @@
+{
+  "schema": "zervan-abcd-upload-part/v1",
+  "job": "C",
+  "order": 3,
+  "total_jobs": 4,
+  "payload_member": "Zervan_v47_8_FREEZE.part.C",
+  "payload_bytes": 14116240,
+  "payload_sha256": "a8e05f50eff919f2a79491a98b6c8926df917af8f82c7838a3cb87c8e0bb6694",
+  "next_job": "D"
+}

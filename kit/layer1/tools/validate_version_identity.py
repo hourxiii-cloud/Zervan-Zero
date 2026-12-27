@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -20,6 +21,15 @@ SCAN_EXCLUDE = {
     "tools/validate_version_identity.py",
     "tools/regenerate_version_references.py",
     "tests/test_version_identity.py",
+}
+
+
+# Tokens the Human Gate ruled are not version references. An entry holds for one token in one file with exactly these bytes;
+# the token stays in the inventory under its own classification.
+NOT_A_VERSION = {
+    # HG-2026-12-27-V1: a Python variable name in a frozen package script.
+    ("packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/verification/verify_preflight_package.py",
+     "v461"): "f0067f75e105121a48079a739a654cf9c04e242dd6906e13a1aa25863f8f2b0b",
 }
 
 
@@ -98,11 +108,13 @@ def scan(root, native_version, parent_version=None):
         for line_no, line in enumerate(text.splitlines(), start=1):
             for match in TOKEN_RE.finditer(line):
                 token = match.group(0)
+                ruled = NOT_A_VERSION.get((rel, token))
+                exempt = ruled is not None and hashlib.sha256(path.read_bytes()).hexdigest() == ruled
                 entries.append({
                     "path": rel,
                     "line": line_no,
                     "token": token,
-                    "classification": classify(token, native_version, parent_version),
+                    "classification": "RULED_NOT_A_VERSION" if exempt else classify(token, native_version, parent_version),
                 })
     return sorted(entries, key=lambda x: (x["path"], x["line"], x["token"]))
 

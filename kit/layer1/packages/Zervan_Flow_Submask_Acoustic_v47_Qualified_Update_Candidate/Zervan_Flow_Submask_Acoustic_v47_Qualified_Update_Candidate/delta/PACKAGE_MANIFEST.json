@@ -1,0 +1,31 @@
+{
+  "schema": "zervan-additive-ship-update-manifest/v1",
+  "package": "Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate",
+  "standing": "QUALIFIED_STAGED_DELTA_WITH_OPEN_LEDGER_CONFLICT",
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "parent_archive": "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip",
+  "parent_archive_sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+  "included_delta_files": {
+    "README.md": {
+      "sha256": "db0a934675fe1403dffecd6aeb631a004416ffc142131feb6b4e905530fd7f7b",
+      "bytes": 573
+    },
+    "QUALIFICATION.md": {
+      "sha256": "55283dfc186b3885ab0fa7507e1aef30ca264991a68ab6efd1261fa7f48d81ae",
+      "bytes": 4190
+    },
+    "acoustic-pipe-cavern-v47.html": {
+      "sha256": "70757ed669a5e7a1a5efc46b45f66ef5b2f1622b2653a03cd7c0b73c48d50295",
+      "bytes": 9784
+    },
+    "VALIDATION.json": {
+      "sha256": "3e42d993380e562e5e323899767eda205053cd984a105064eda8b60c227141ed",
+      "bytes": 983
+    }
+  },
+  "qualification_scope": "Acoustic geometry/coding change, arithmetic consistency, and package integrity only; physical performance not established."
+}

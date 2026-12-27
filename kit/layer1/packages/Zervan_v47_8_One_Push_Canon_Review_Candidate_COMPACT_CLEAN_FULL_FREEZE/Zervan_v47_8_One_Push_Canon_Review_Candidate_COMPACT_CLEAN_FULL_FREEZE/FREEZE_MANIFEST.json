@@ -1,0 +1,39 @@
+{
+  "schema": "zervan-clean-full-freeze-manifest/v1",
+  "freeze_name": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE",
+  "standing": "CLEAN_FULL_FREEZE_OF_STAGED_REVIEW_CANDIDATE",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "canon_mutation": "NONE",
+  "repository_write": "NONE",
+  "push": "NOT_PERFORMED",
+  "members": [
+    {
+      "path": "FREEZE_RECORD.json",
+      "bytes": 1373,
+      "sha256": "a2b859b475b1c0d8d601e925451c2fe7caff9199941f87c384d2329af61a6ea1",
+      "sha512": "1d52f3f8f7b8c580420c9b13577e04621ff0592066be9ed2d1d36b98cadc971d4c35b933aaa1dd94a3678f810805711e8f915394267a31ffb2e03e739cb01bac"
+    },
+    {
+      "path": "frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip",
+      "bytes": 56447466,
+      "sha256": "8c95aabc88e7b069b79768a72471bc82de734654bbdac3e537139be61383b3d8",
+      "sha512": "b6f5e26933bbba79d58e2468d6e6b0168ad2c198bc8c94e6cc65cdeef6864c9243346dae7111c78645b6e127564719c575f1477eec8ec9e952eec71e42da52a0"
+    },
+    {
+      "path": "frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
+      "bytes": 1276,
+      "sha256": "b411da8da703a4e979807f7c581197dba42585e35462c306c5394ef39ff2241a",
+      "sha512": "8c3ae089469c75b67e12e20dd2b120183410d24a2927413ca4690384a98bc7b7c6dd3e5dfaeb4caa1c9da360b2c03e6da3793276e78e2e8cefac6fde838af94e"
+    },
+    {
+      "path": "verify_freeze.py",
+      "bytes": 554,
+      "sha256": "7a72c89c24632759fcf289dc036cce1dbdb338105b440d77bb26dc771d0968dc",
+      "sha512": "4ba118904b47bfe7c6a5d55edb9b47f94e17e0abfe2d75b26309c0a082933a7029547b1af234c25195479bc8a663045d997cc864bc5f33a0c28dd3be7aea13e9"
+    }
+  ]
+}

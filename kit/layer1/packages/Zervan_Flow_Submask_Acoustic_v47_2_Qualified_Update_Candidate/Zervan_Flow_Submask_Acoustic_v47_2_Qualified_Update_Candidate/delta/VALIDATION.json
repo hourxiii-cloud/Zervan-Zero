@@ -1,0 +1,29 @@
+{
+  "schema": "zervan-v47.2-qualification-validation/v1",
+  "status": "QUALIFIED_STAGED_DELTA_WITH_OPEN_INVENTORY_COLLISION",
+  "scope": ["integer arithmetic", "stated geometry", "archive integrity"],
+  "checks": {
+    "lattice_capacity": {"expression": "124^3", "result": 1906624, "pass": true},
+    "source_plus_vacant": {"expression": "1306824 + 599800", "result": 1906624, "capacity": 1906624, "pass": true},
+    "inclusive_domain_count": {"expression": "1906624 - 0 + 1", "result": 1906625, "pass": true, "meaning": "count only; no external execution evidence"},
+    "expanded_span_m": {"expression": "91.5 + 30", "result": 121.5, "pass": true},
+    "compressed_span_m": {"expression": "91.5 - 30", "result": 61.5, "pass": true},
+    "swarm_allocations": {"expression": "32 * 2", "result": 64, "pass": true},
+    "all_units_if_cardinal_units_are_distinct": {"expression": "32 * 2 + 4", "result": 68, "pass": true, "reconciled_with_stated_64_total": false}
+  },
+  "interpretation": {
+    "pipe": "C/C2 constrained piston mode; no free-space wavelength assumption",
+    "left_flank": "clockwise / OUT",
+    "right_flank": "counter-clockwise / IN",
+    "pair_offset_degrees": 180,
+    "cavern_axes": ["OUT", "IN", "UP", "DOWN"],
+    "four_cardinal_units": "existing N/S/E/W assets reporting to C/C1; not added",
+    "dictionary_delta_plus_32": "dictionary update only; not bitrate",
+    "submask_plus_8_bits": "field-width label only; not throughput",
+    "minus_25_km": "source/model label only; not qualified measured range"
+  },
+  "unresolved": ["Whether four cardinal assets overlap, time-share, or are included within the two 32-unit flank allocations; IDs and allocation rule not supplied."],
+  "physical_sensor_test": "NOT RUN",
+  "canon_promotion": "NONE",
+  "human_gate": "ACTIVE"
+}

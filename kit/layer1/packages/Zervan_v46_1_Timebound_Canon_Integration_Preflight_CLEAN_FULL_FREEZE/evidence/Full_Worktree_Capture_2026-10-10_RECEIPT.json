@@ -1,0 +1,48 @@
+{
+  "archive": "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip",
+  "archive_bytes": 48946971,
+  "archive_sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+  "archive_sha512": "d6fe0a24ae1f2c882e28854d2690029bfa82bc640e588b9a7ca5da7ec9ba1cd8e2685cdbd30989f1e8e07577535fe6b3a8b43f4fd9b96a6debb4df0193b8c966",
+  "authority": "NONE",
+  "canonical": false,
+  "captured_main": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "local_commit_refs": {
+    "candidate/qualified-math-conversion": "249a62f631f661ae688fb6e21bb8302969385e4f",
+    "development/submask-124": "54462e5727b71657ed106dbce2ef714fb90cd14c"
+  },
+  "manifest_sha256": "5829ac46922c3af6079c6120ae1284eed3cca580dc4786e5db1233650357eaac",
+  "mirror_clone_verification": "PASS",
+  "object": "Zervan Flow Math and 124 Submask Local Worktree Capture",
+  "payload_file_count": 3947,
+  "promotion": "NONE",
+  "publication": "NOT_PERFORMED",
+  "repository_mutation": "NONE",
+  "schema": "zervan-freeze-archive-receipt/v1",
+  "shallow_boundary": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "standing": "LOCAL_DEVELOPMENT_CAPTURE",
+  "tests": [
+    {
+      "count": 43,
+      "includes_exhaustive_submask_states": 65536,
+      "result": "PASS",
+      "scope": "candidate/development branch tests"
+    },
+    {
+      "admission_validator": "PASS",
+      "count": 19,
+      "result": "PASS",
+      "scope": "captured uncommitted flow-math worktree"
+    },
+    {
+      "reason": "jsonschema missing; observer capability validation stops first",
+      "result": "BLOCKED_BEFORE_FLOW_MATH_TARGET",
+      "scope": "full current-canon make target"
+    }
+  ],
+  "uncommitted_paths": 12,
+  "uncommitted_worktree_base": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "unreachable_objects": "NONE_REPORTED",
+  "zip_method": "ZIP_STORED"
+}

@@ -1,0 +1,83 @@
+<div id="acoustic-pipe-cavern-v47" class="apc47">
+<style>
+#apc47x{display:none}
+#acoustic-pipe-cavern-v47{max-width:1040px;margin:0 auto;color:#e6f5ff;background:#06101c;border:1px solid #1c465e;border-radius:16px;overflow:hidden;font:500 14px/1.35 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 16px 48px #02081280}
+#acoustic-pipe-cavern-v47 *{box-sizing:border-box}
+#acoustic-pipe-cavern-v47 header{padding:17px 21px 12px;background:linear-gradient(110deg,#0b2031,#071321 70%);border-bottom:1px solid #1b3d52}
+#acoustic-pipe-cavern-v47 .tag{font-size:12px;color:#69dcff;letter-spacing:.14em;text-transform:uppercase}
+#acoustic-pipe-cavern-v47 h2{margin:5px 0 3px;font-size:22px;line-height:1.2;color:#f2f9ff}
+#acoustic-pipe-cavern-v47 .deck{font-size:13px;color:#a9c2d1}
+#acoustic-pipe-cavern-v47 .pad{padding:10px}
+#acoustic-pipe-cavern-v47 svg{display:block;width:100%;height:auto}
+#acoustic-pipe-cavern-v47 footer{padding:10px 17px;background:#091522;border-top:1px solid #1c3d53;color:#bad0dd;font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px}
+#acoustic-pipe-cavern-v47 footer strong{color:#f3faff;font-weight:600}
+@media(max-width:620px){#acoustic-pipe-cavern-v47 header{padding:14px 15px 10px}#acoustic-pipe-cavern-v47 h2{font-size:19px}#acoustic-pipe-cavern-v47 .pad{padding:5px}}
+</style>
+<header><div class="tag">Zervan · acoustic model · v47 candidate</div><h2>Constricted pipe → cavern field</h2><div class="deck">Different geometries, different motion: piston exchange in-pipe; four-axis expansion in the cavern</div></header>
+<div class="pad">
+<svg viewBox="0 0 1200 710" role="img" aria-labelledby="pc-title pc-desc">
+<title id="pc-title">Acoustic flow from C/C2 pipe into the cavern</title>
+<desc id="pc-desc">The constrained pipe contains C/C2 with two four-unit cyclonic swarms flanking a piston; the swarms rotate oppositely and operate in OUT and IN phases. The cavern is represented separately as an open volume with returns moving inward, outward, upward and downward. The visualization does not impose free-space wavelength behavior on the constricted pipe. Full return, an eight-bit submask and dictionary update plus 32 are retained as processing labels.</desc>
+<defs>
+ <linearGradient id="pc-pipe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#35d6ff" stop-opacity=".24"/><stop offset=".48" stop-color="#0e77a5" stop-opacity=".13"/><stop offset="1" stop-color="#35d6ff" stop-opacity=".25"/></linearGradient>
+ <linearGradient id="pc-cave" x1="0" x2="1"><stop stop-color="#0a2031"/><stop offset=".55" stop-color="#12334a"/><stop offset="1" stop-color="#091724"/></linearGradient>
+ <marker id="pc-cyan" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5 0 9Z" fill="#4ddfff"/></marker>
+ <marker id="pc-white" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5 0 9Z" fill="#e6fbff"/></marker>
+ <marker id="pc-both" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4 0 8Z" fill="#52dcff"/></marker>
+ <filter id="pc-glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="1" y="1" width="1198" height="708" rx="12" fill="#071321" stroke="#173b52"/>
+<!-- Pipe model -->
+<text x="28" y="34" fill="#72dfff" font-size="15" letter-spacing="1.4">01 / CONSTRICTED PIPE · C / C2</text>
+<text x="28" y="57" fill="#a8c2d2" font-size="13">Two four-unit cyclonic swarms flank one piston · not an outside wavelength model</text>
+<rect x="35" y="76" width="1119" height="219" rx="105" fill="url(#pc-pipe)" stroke="#38c4ee" stroke-width="2"/>
+<ellipse cx="59" cy="185" rx="24" ry="107" fill="#091a29" stroke="#66ddff" stroke-width="2"/>
+<ellipse cx="1131" cy="185" rx="24" ry="107" fill="#091a29" stroke="#66ddff" stroke-width="2"/>
+<!-- C/C2 reference, central piston, and two opposing four-unit swarms -->
+<path d="M78 185H1112" stroke="#24475d" stroke-width="1" stroke-dasharray="6 7"/>
+<rect x="579" y="101" width="30" height="168" rx="5" fill="#15364a" stroke="#66ddff" stroke-width="2"/>
+<path d="M585 111V259M594 111V259M603 111V259" stroke="#61c9e8" stroke-opacity=".55"/>
+<text x="565" y="291" fill="#eaf8ff" font-size="13">PISTON</text>
+<circle cx="594" cy="185" r="22" fill="#071523" stroke="#c1f5ff" stroke-width="2"/><text x="577" y="190" fill="#f1fdff" font-size="12">C/C2</text>
+<!-- left swarm: four units, cyclonic rotation, outward phase -->
+<circle cx="405" cy="185" r="62" fill="#071c2a" fill-opacity=".45" stroke="#2788a9" stroke-width="1.5" stroke-dasharray="4 5"/>
+<g fill="#c8f7ff" stroke="#42d8ff" stroke-width="2" filter="url(#pc-glow)"><circle cx="405" cy="132" r="8"/><circle cx="458" cy="185" r="8"/><circle cx="405" cy="238" r="8"/><circle cx="352" cy="185" r="8"/></g>
+<path d="M444 140A55 55 0 0 0 366 140" fill="none" stroke="#4bdcff" stroke-width="3" marker-end="url(#pc-cyan)"/>
+<text x="335" y="270" fill="#bceeff" font-size="12">SWARM A · 4</text><text x="333" y="287" fill="#69dfff" font-size="12">+ω · OUT</text>
+<!-- right swarm: four units, counter-rotation, inward phase -->
+<circle cx="783" cy="185" r="62" fill="#071c2a" fill-opacity=".45" stroke="#2788a9" stroke-width="1.5" stroke-dasharray="4 5"/>
+<g fill="#e3faff" stroke="#72cfff" stroke-width="2" filter="url(#pc-glow)"><circle cx="783" cy="132" r="8"/><circle cx="836" cy="185" r="8"/><circle cx="783" cy="238" r="8"/><circle cx="730" cy="185" r="8"/></g>
+<path d="M744 140A55 55 0 0 1 822 140" fill="none" stroke="#e5faff" stroke-width="3" marker-end="url(#pc-white)"/>
+<text x="755" y="270" fill="#e5f4fc" font-size="12">SWARM B · 4</text><text x="751" y="287" fill="#c9edff" font-size="12">−ω · IN</text>
+<!-- opposed axial phases: out from piston on left, in toward piston on right -->
+<path d="M568 165H490" stroke="#4bdcff" stroke-width="3" marker-end="url(#pc-cyan)"/><path d="M860 205H626" stroke="#e5faff" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#pc-white)"/>
+<text x="484" y="151" fill="#70e2ff" font-size="12">OUT</text><text x="852" y="228" fill="#e5faff" font-size="12">IN</text>
+<text x="66" y="319" fill="#dcecf5" font-size="13">Two cyclonic 4-unit swarms flank the piston: opposite rotation, opposite axial phase (OUT / IN).</text>
+<text x="66" y="341" fill="#8eaabd" font-size="12">32:1 conduit reference retained · full echo return · +8-bit submask · shared dictionary +32</text>
+<!-- transition -->
+<path d="M594 353V389" stroke="#53dcff" stroke-width="3" marker-end="url(#pc-cyan)"/>
+<text x="618" y="376" fill="#a8c2d2" font-size="12">PIPE → CAVERN</text>
+<!-- Cavern field -->
+<path d="M26 401H1174" stroke="#1c4058"/>
+<text x="28" y="431" fill="#72dfff" font-size="15" letter-spacing="1.4">02 / CAVERN · OPEN VOLUME MAP</text>
+<text x="28" y="454" fill="#a8c2d2" font-size="13">Returns resolve across four axes: out / in / up / down</text>
+<!-- cavern silhouette -->
+<path d="M52 490L121 477 187 485 253 470 324 485 390 468 464 480 532 462 608 479 680 463 756 481 824 467 896 480 968 466 1044 482 1148 470V631H52Z" fill="url(#pc-cave)" stroke="#31536a" stroke-width="2"/>
+<path d="M52 490L121 477 187 485 253 470 324 485 390 468 464 480 532 462 608 479 680 463 756 481 824 467 896 480 968 466 1044 482 1148 470" fill="none" stroke="#527389" stroke-width="2"/>
+<!-- central cave observer and four axis paths -->
+<circle cx="600" cy="550" r="36" fill="#0b1d2b" stroke="#5edcff" stroke-width="2"/><circle cx="600" cy="550" r="23" fill="none" stroke="#b9f4ff" stroke-opacity=".7" stroke-width="2"/><circle cx="600" cy="550" r="5" fill="#effdff"/>
+<text x="565" y="602" fill="#e7f6fc" font-size="13">RETURN FIELD CENTER</text>
+<path d="M560 550H238" stroke="#42d9ff" stroke-width="3" marker-end="url(#pc-cyan)"/><path d="M640 550H968" stroke="#e5faff" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#pc-white)"/>
+<path d="M600 510V477" stroke="#42d9ff" stroke-width="3" marker-end="url(#pc-cyan)"/><path d="M600 590V630" stroke="#e5faff" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#pc-white)"/>
+<text x="286" y="537" fill="#65e1ff" font-size="13">IN</text><text x="902" y="537" fill="#e5faff" font-size="13">OUT</text><text x="615" y="486" fill="#65e1ff" font-size="13">UP</text><text x="615" y="627" fill="#e5faff" font-size="13">DOWN</text>
+<!-- return echoes -->
+<path d="M176 579C278 615 385 614 487 576" fill="none" stroke="#53c9ff" stroke-width="2" stroke-dasharray="5 6" marker-end="url(#pc-cyan)"/>
+<path d="M714 576C817 613 932 613 1030 579" fill="none" stroke="#c9edff" stroke-width="2" stroke-dasharray="5 6" marker-end="url(#pc-white)"/>
+<g fill="#a8f2ff" opacity=".9"><circle cx="185" cy="540" r="3"/><circle cx="216" cy="565" r="3"/><circle cx="264" cy="589" r="3"/><circle cx="321" cy="599" r="3"/><circle cx="380" cy="596" r="3"/><circle cx="821" cy="596" r="3"/><circle cx="877" cy="599" r="3"/><circle cx="933" cy="589" r="3"/><circle cx="982" cy="565" r="3"/><circle cx="1014" cy="540" r="3"/></g>
+<text x="54" y="662" fill="#a8c2d2" font-size="12">Cavern mapping keeps vertical return structure (up/down) alongside radial exchange (out/in); it is not the pipe geometry.</text>
+<!-- foot integrity -->
+<rect x="26" y="675" width="1148" height="21" rx="5" fill="#101d29"/><text x="39" y="691" fill="#8daabd" font-size="11">MODEL SHAPE: CONSTRAINED PISTON CYCLE IN PIPE → MULTI-AXIS RETURN FIELD IN CAVERN · visual is schematic, not measured telemetry</text>
+</svg>
+</div>
+<footer><span><strong>Pipe:</strong> C/C2 · two 4-unit swarms · opposite rotation · OUT / IN</span><span><strong>Cavern:</strong> separate field · out/in/up/down</span><span>Candidate · Human Gate active</span></footer>
+</div>

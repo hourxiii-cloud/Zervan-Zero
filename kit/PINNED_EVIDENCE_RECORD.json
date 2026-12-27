@@ -1378,8 +1378,8 @@
    "sha256": "c5757a3da3cc7f7d3905e1c1cad2a6270b6e3b200d79ccc84981bb3ec88562f8",
    "state": "MISSING",
    "reference": "Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip",
-   "bytes_in_archive_repository": "Zervan-Central 488bbf9:staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip!/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip!/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip!/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip!/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip!/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip",
-   "reason": "The pinned bytes are not in this tree yet. They are in Zervan-Central main at the location given, inside a package that a later drop brings."
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given.",
+   "bytes_in_tree": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip"
   },
   {
    "record": "packages/skyfall_buffer_leap_clean_frozen_v48_1_3/skyfall_buffer_leap_clean_frozen_v48_1_3/buffer_leap_config.json",
@@ -2679,6 +2679,564 @@
    "reference": "canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
    "bytes_in_tree": "candidate/SpiderPersonaR2/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
    "reason": "The record names this file by its path in the package or session it was written in. A different file has that name here; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+   "key": "/direct_parent_sha256",
+   "sha256": "e5ead11dd086bb48f265ccfd68489506aa0b86272e9947b7e4c138bb70447be5",
+   "state": "MISSING",
+   "reference": "Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate.zip",
+   "bytes_in_tree": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/parent/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+   "key": "/parent_archive_sha256",
+   "sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+   "state": "MISSING",
+   "reference": "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip",
+   "bytes_in_tree": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/parent/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Full_Worktree_Capture_2026-10-10_RECEIPT.json",
+   "key": "/archive_sha256",
+   "sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+   "state": "MISSING",
+   "reference": "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip",
+   "bytes_in_tree": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/parent/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Hostile_Code_Clean_Room_Boundary_v1_RECEIPT.json",
+   "key": "/artifact/sha256",
+   "sha256": "17f01c1a7e0594f4201815a5019aed8d968c7a92615ea5e48d93f88cec92292c",
+   "state": "MISSING",
+   "reference": "Zervan_Hostile_Code_Clean_Room_Boundary_v1_Clean_Full_Freeze.zip",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED/clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Clean_Full_Freeze.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Hostile_Code_Clean_Room_Boundary_v1_RECEIPT.json",
+   "key": "/receipt_identity_sha256",
+   "sha256": "3ab127bc802d2ec399ec4f89d08b6e37c2d52fe3c5a7c91004f44ba8b5d96bc0",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Computed identity, not a file: SHA-256 of this record's own compact JSON (sorted keys) without receipt_identity_sha256. Recomputed on 2026-12-27: equal."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/archive_sha256",
+   "sha256": "807ada17c796d131bd42fac53f8f4ca29a2905ecf71b17389eec04c7639f7809",
+   "state": "MISSING",
+   "reference": "Zervan_Temporal_CR_Freeze_Crosswalk_CLEAN_FULL_FREEZE.zip",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/objects[0]/sha256",
+   "sha256": "8feebeae1a274d37de6f4e88ecf8f6b24d4b4e69b3f1759ef97e8c6a86f02500",
+   "state": "MISMATCH",
+   "reference": "FREEZE_RECORD.json",
+   "bytes_in_tree": "packages/Temporal_CR_Freeze_Crosswalk/FREEZE_RECORD.json",
+   "reason": "The record names this file by its path in the package or session it was written in. A different file has that name here; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/objects[1]/sha256",
+   "sha256": "a4aea00e02e0825490ab46bffe13d5cce1deaf8978219097074395b98e68d0d3",
+   "state": "MISSING",
+   "reference": "Temporal_Validation_Crosswalk.md",
+   "bytes_in_tree": "packages/Temporal_CR_Freeze_Crosswalk/Temporal_Validation_Crosswalk.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/objects[2]/sha256",
+   "sha256": "0d7885d9d58d8a58773ef45fe1622fe20e801e71b05002537c805141ce6b9a79",
+   "state": "MISSING",
+   "reference": "predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip",
+   "bytes_in_tree": "packages/Temporal_CR_Freeze_Crosswalk/predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/objects[3]/sha256",
+   "sha256": "632af2b85b2971ccefbf2c77ee04fce8faaee2466b68a954e0566773412d0b3a",
+   "state": "MISSING",
+   "reference": "predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json",
+   "bytes_in_tree": "packages/Temporal_CR_Freeze_Crosswalk/predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/objects[4]/sha256",
+   "sha256": "69c533428d8960bd3898b6e294e3219d1ed2fdf1b08baba7291a228d3e26d620",
+   "state": "MISSING",
+   "reference": "crs/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md",
+   "bytes_in_tree": "change_requests/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/objects[5]/sha256",
+   "sha256": "30fe901bad50fd22bbc16c2d18aa7bb59407be7ffad965c80a6f033ab3e325c1",
+   "state": "MISSING",
+   "reference": "crs/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md",
+   "bytes_in_tree": "change_requests/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/objects[6]/sha256",
+   "sha256": "314ed4c7d9c33e13543b29da261c0d52bb7f49985a1598b21752e5dd3191899f",
+   "state": "MISSING",
+   "reference": "crs/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md",
+   "bytes_in_tree": "change_requests/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "key": "/objects[7]/sha256",
+   "sha256": "ea85537bd9aeaa673292b1dacdaee26a72616bd9c7c1e315b88a54fcbd9c0a64",
+   "state": "MISSING",
+   "reference": "crs/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+   "bytes_in_tree": "change_requests/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json",
+   "key": "/archive_sha256",
+   "sha256": "0d7885d9d58d8a58773ef45fe1622fe20e801e71b05002537c805141ce6b9a79",
+   "state": "MISSING",
+   "reference": "Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip",
+   "bytes_in_tree": "packages/Temporal_CR_Freeze_Crosswalk/predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json",
+   "key": "/objects[0]/sha256",
+   "sha256": "8274988b02fbbad5b06ed417b0bf2091cfcc16e0e535cfa72a4bbeeb00da6c21",
+   "state": "MISMATCH",
+   "reference": "FREEZE_RECORD.json",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+   "reason": "The record names this file by its path in the package or session it was written in. A different file has that name here; the pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json",
+   "key": "/objects[1]/sha256",
+   "sha256": "20e4966d1d4b4db2da4980e7cc25bbaeda0fe7c4d40e3685ed628a2b454e9547",
+   "state": "MISSING",
+   "reference": "frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE/frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json",
+   "key": "/objects[2]/sha256",
+   "sha256": "393ef471c53b4fa0dd54580fc6050f9b544c846108363c5b6de7161c98baaf02",
+   "state": "MISSING",
+   "reference": "frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE/frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json",
+   "key": "/objects[3]/sha256",
+   "sha256": "d0ec147ade50e47a89cc0509dd782765a5125b2bd0c1d6c4fce57bd6576018a2",
+   "state": "MISSING",
+   "reference": "frozen/Temporal_Reconciliation_v2.md",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED/Temporal_Reconciliation_v2.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_124_Submask_Return_Clean_Full_Freeze_RECEIPT.json",
+   "key": "/archive_sha256",
+   "sha256": "ffe388e324fe52a1d06eaa5e05ea35c42f6c1a04ce1783edd79c9d71bd773ed2",
+   "state": "MISSING",
+   "reference": "Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip",
+   "bytes_in_tree": "packages/Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json",
+   "key": "/artifact/sha256",
+   "sha256": "d765e9fa20cba520b22739a6551fb4dd2f9cf55b2b9f974945bc589477058be5",
+   "state": "MISSING",
+   "reference": "Zervan_v46_1_124_Submask_Return_Immutable_Handoff_Clean_Full_Freeze.zip",
+   "bytes_in_tree": "packages/Hostile_Code_Clean_Room_Boundary_v1_Freeze/evidence/v46_1_submask_freeze.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json",
+   "key": "/inner_freeze/sha256",
+   "sha256": "e68525f026d0d9f7df5519ced5d8149e0128f257feba13c222c070f29d9fdae7",
+   "state": "MISSING",
+   "reference": "Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze.zip",
+   "bytes_in_tree": "packages/v46_1_submask_freeze/sources/Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json",
+   "key": "/qualification/full_return_sha256",
+   "sha256": "2618af22922874e4630057c251ccbb78d827960d7c68992061b2502ab9e94406",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "recomputed_by": "packages/Zervan_v46_1_No_Compression_Out_Immutable_Handoff/verify_equivalence.py",
+   "reason": "Computed result, not a file: hash of the full return stream over all 65,536 submask states. The script given recomputes it; run on 2026-12-27: equal."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json",
+   "key": "/receipt_identity/sha256",
+   "sha256": "622099f4e427b1897f2bb5bf7920044648aeb4986cb3544912727d3269a7ed35",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Computed identity, not a file: SHA-256 of this record's own compact JSON (sorted keys) without receipt_identity. Recomputed on 2026-12-27: equal."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_Current_Canon_Integration_Review_RECEIPT.json",
+   "key": "/archive_sha256",
+   "sha256": "254dcc1e15f87b78fc540e8a21e22116ec7ee5b30a9fc4e7fd89ead25c402184",
+   "state": "MISSING",
+   "reference": "Zervan_v46_Current_Canon_Integration_Review.zip",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED/v46/Zervan_v46_Current_Canon_Integration_Review.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_Current_Canon_Integration_Review_RECEIPT.json",
+   "key": "/receipt_identity/sha256",
+   "sha256": "a349ce742c64d16931f9b047e19eeea060e47cacba7e604388605b8ed04e703d",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "reason": "Computed identity, not a file: SHA-256 of this record's own compact JSON (sorted keys) without receipt_identity. Recomputed on 2026-12-27: equal."
+  },
+  {
+   "record": "packages/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json",
+   "key": "/source_package_sha256",
+   "sha256": "937842db473dfc5a11b66bbb417a70bf166c627f7d8ebb59768e408c5db0655c",
+   "state": "MISSING",
+   "reference": "Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate.zip",
+   "bytes_in_tree": "packages/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json",
+   "key": "/source_receipt_sha256",
+   "sha256": "a0d702440e597c88e52a7ce41444f7635ac326cacbc10d875a2ecc207a485bfb",
+   "state": "MISSING",
+   "reference": "Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[0]/sha256",
+   "sha256": "bf1d460ced90266f455f4065876ddbfe218b154b111b11ab4a74e6e6752689e8",
+   "state": "MISSING",
+   "reference": "INTEGRATION_PREFLIGHT.md",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[1]/sha256",
+   "sha256": "ca7d922d96f712ccb5d4813c282d5f23f41a12f0cd984307c4987d9a9ee24d6d",
+   "state": "MISSING",
+   "reference": "STAGING_DELTA/CR_CARDINAL_OPEN_SPACE_FOUR_INVENTORIED_UNITS.md",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/STAGING_DELTA/CR_CARDINAL_OPEN_SPACE_FOUR_INVENTORIED_UNITS.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[2]/sha256",
+   "sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+   "state": "MISSING",
+   "reference": "evidence/Full_Worktree_Capture_2026-10-10.zip",
+   "bytes_in_tree": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/parent/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[3]/sha256",
+   "sha256": "62c739db16e8a5938fa788a2f0542d33873ca295279cf2da694c40ab0d94d5cb",
+   "state": "MISSING",
+   "reference": "evidence/Full_Worktree_Capture_2026-10-10_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Full_Worktree_Capture_2026-10-10_RECEIPT.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[4]/sha256",
+   "sha256": "17f01c1a7e0594f4201815a5019aed8d968c7a92615ea5e48d93f88cec92292c",
+   "state": "MISSING",
+   "reference": "evidence/Hostile_Code_Clean_Room_Boundary_v1_Freeze.zip",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED/clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Clean_Full_Freeze.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[5]/sha256",
+   "sha256": "41ee87a1ef2fc6c611a09f7eeaf6ccdf426a4061146f744f904d529588d5bc51",
+   "state": "MISSING",
+   "reference": "evidence/Hostile_Code_Clean_Room_Boundary_v1_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED/clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Freeze_Receipt.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[6]/sha256",
+   "sha256": "807ada17c796d131bd42fac53f8f4ca29a2905ecf71b17389eec04c7639f7809",
+   "state": "MISSING",
+   "reference": "evidence/Temporal_CR_Freeze_Crosswalk.zip",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[7]/sha256",
+   "sha256": "9dfc2e67a87075dbebc0fa63c268497573b985fbb13c6156bba39d89d7035f90",
+   "state": "MISSING",
+   "reference": "evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[8]/sha256",
+   "sha256": "0d7885d9d58d8a58773ef45fe1622fe20e801e71b05002537c805141ce6b9a79",
+   "state": "MISSING",
+   "reference": "evidence/Temporal_Reconciliation_v46_Saved_Evidence.zip",
+   "bytes_in_tree": "packages/Temporal_CR_Freeze_Crosswalk/predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[9]/sha256",
+   "sha256": "632af2b85b2971ccefbf2c77ee04fce8faaee2466b68a954e0566773412d0b3a",
+   "state": "MISSING",
+   "reference": "evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json",
+   "bytes_in_tree": "packages/Temporal_CR_Freeze_Crosswalk/predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[10]/sha256",
+   "sha256": "ffe388e324fe52a1d06eaa5e05ea35c42f6c1a04ce1783edd79c9d71bd773ed2",
+   "state": "MISSING",
+   "reference": "evidence/v46_124_Submask_Return_Clean_Full_Freeze.zip",
+   "bytes_in_tree": "packages/Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/lineage/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[11]/sha256",
+   "sha256": "2de42987242c2b8cfcc33e95203ac9398dd464c005097d0718e567217a9c264e",
+   "state": "MISSING",
+   "reference": "evidence/v46_124_Submask_Return_Clean_Full_Freeze_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED/v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze_Receipt.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[12]/sha256",
+   "sha256": "d765e9fa20cba520b22739a6551fb4dd2f9cf55b2b9f974945bc589477058be5",
+   "state": "MISSING",
+   "reference": "evidence/v46_1_124_Submask_Immutable_Handoff_Full_Freeze.zip",
+   "bytes_in_tree": "packages/Hostile_Code_Clean_Room_Boundary_v1_Freeze/evidence/v46_1_submask_freeze.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[13]/sha256",
+   "sha256": "cdef39d8f1f1e8e822d1b5b186ff90b84267d6c54f6d7e36372ddd61913bae86",
+   "state": "MISSING",
+   "reference": "evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json",
+   "bytes_in_tree": "packages/Hostile_Code_Clean_Room_Boundary_v1_Freeze/evidence/v46_1_freeze_receipt.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[14]/sha256",
+   "sha256": "254dcc1e15f87b78fc540e8a21e22116ec7ee5b30a9fc4e7fd89ead25c402184",
+   "state": "MISSING",
+   "reference": "evidence/v46_Current_Canon_Integration_Review.zip",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED/v46/Zervan_v46_Current_Canon_Integration_Review.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[15]/sha256",
+   "sha256": "bb44264054cf7f3be0a2c1181552d782c192ef6750b2aba02fb1eb1ce67aa988",
+   "state": "MISSING",
+   "reference": "evidence/v46_Current_Canon_Integration_Review_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED/v46/Zervan_v46_Current_Canon_Integration_Review_Receipt.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[16]/sha256",
+   "sha256": "fdde3fb353ca9e6a6b79315fac7d046c7ccd3ff79288e1e4f368102515e1c0e7",
+   "state": "MISSING",
+   "reference": "verification/RETEST_RESULT.md",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/verification/RETEST_RESULT.md",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[17]/sha256",
+   "sha256": "0f277aa13539ee743ac276727a97b85e438b975883a3d3f0592b3404702592b4",
+   "state": "MISSING",
+   "reference": "verification/retest_temporal_map_readonly.sh",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/verification/retest_temporal_map_readonly.sh",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[19]/sha256",
+   "sha256": "f0067f75e105121a48079a739a654cf9c04e242dd6906e13a1aa25863f8f2b0b",
+   "state": "MISSING",
+   "reference": "verification/verify_preflight_package.py",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/verification/verify_preflight_package.py",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[20]/sha256",
+   "sha256": "0a4fdc46ee3f99914337a3e3f46b007a128a84623ca44d2c014c5521632c18c0",
+   "state": "MISSING",
+   "reference": "FREEZE_MANIFEST.json",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+   "key": "/objects[21]/sha256",
+   "sha256": "8bab164502a8ea624c6b88ced538b87708938628f1ce27983ed26abe1edb4cf9",
+   "state": "MISSING",
+   "reference": "FREEZE_RECORD.json",
+   "bytes_in_tree": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/MANIFEST.json",
+   "key": "/supersedes_candidate/sha256",
+   "sha256": "19ca55c9200666f744f0e083dd1590a2502076a57ec1bd52c48f2a388b17844f",
+   "state": "MISSING",
+   "reference": "Zervan_v47_5_One_Push_Canon_Review_Candidate.zip",
+   "bytes_in_tree": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/MANIFEST.json",
+   "key": "/supersedes_candidate/sha256",
+   "sha256": "41ec0b04fb2971b626dc012e05be891c6dd5242ccbd701c06f01e05e3ec6540f",
+   "state": "MISSING",
+   "reference": "Zervan_v47_6_One_Push_Canon_Review_Candidate.zip",
+   "bytes_in_tree": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_6_One_Push_Canon_Review_Candidate.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_FREEZE_RECORD.json",
+   "key": "/source_package_sha256",
+   "sha256": "937842db473dfc5a11b66bbb417a70bf166c627f7d8ebb59768e408c5db0655c",
+   "state": "MISSING",
+   "reference": "Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate.zip",
+   "bytes_in_tree": "packages/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_FREEZE_RECORD.json",
+   "key": "/source_receipt_sha256",
+   "sha256": "a0d702440e597c88e52a7ce41444f7635ac326cacbc10d875a2ecc207a485bfb",
+   "state": "MISSING",
+   "reference": "Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_8_GitHub_Upload_A/ASSEMBLY_MANIFEST.json",
+   "key": "/final_sha256",
+   "sha256": "d1e695fe054e13a072fbe49b05b32bc982aa1add9de38b5c079424e00bb52768",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "recomputed_by": "packages/Zervan_v47_8_GitHub_Upload_A/assemble_abcd.py",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "reason": "The archive itself is not in this tree, but its four parts are, in packages Zervan_v47_8_GitHub_Upload_A to _D. Joined in order on 2026-12-27: equal."
+  },
+  {
+   "record": "packages/Zervan_v47_8_GitHub_Upload_A/ASSEMBLY_MANIFEST.json",
+   "key": "/parts[1]/sha256",
+   "sha256": "041f8afd8bae0ebe4f22bc05957608ff14831806a6b86b9a0780f3713eb99ef5",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_GitHub_Upload_B.zip",
+   "bytes_in_tree": "packages/Zervan_v47_8_GitHub_Upload_B/Zervan_v47_8_FREEZE.part.B",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_8_GitHub_Upload_A/ASSEMBLY_MANIFEST.json",
+   "key": "/parts[2]/sha256",
+   "sha256": "a8e05f50eff919f2a79491a98b6c8926df917af8f82c7838a3cb87c8e0bb6694",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_GitHub_Upload_C.zip",
+   "bytes_in_tree": "packages/Zervan_v47_8_GitHub_Upload_C/Zervan_v47_8_FREEZE.part.C",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_8_GitHub_Upload_A/ASSEMBLY_MANIFEST.json",
+   "key": "/parts[3]/sha256",
+   "sha256": "171e017fa055569f4bae98c2c04edffdf09ba84a2b91391164803b38fc9ba232",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_GitHub_Upload_D.zip",
+   "bytes_in_tree": "packages/Zervan_v47_8_GitHub_Upload_D/Zervan_v47_8_FREEZE.part.D",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_8_GitHub_Upload_A/FREEZE_RECEIPT.json",
+   "key": "/sha256",
+   "sha256": "d1e695fe054e13a072fbe49b05b32bc982aa1add9de38b5c079424e00bb52768",
+   "state": "MISSING",
+   "reference": "zervan-clean-full-freeze-receipt/v1",
+   "recomputed_by": "packages/Zervan_v47_8_GitHub_Upload_A/assemble_abcd.py",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "reason": "The archive itself is not in this tree, but its four parts are, in packages Zervan_v47_8_GitHub_Upload_A to _D. Joined in order on 2026-12-27: equal."
+  },
+  {
+   "record": "packages/Zervan_v47_8_GitHub_Upload_A/FREEZE_RECEIPT.json",
+   "key": "/archive_sha256",
+   "sha256": "d1e695fe054e13a072fbe49b05b32bc982aa1add9de38b5c079424e00bb52768",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "recomputed_by": "packages/Zervan_v47_8_GitHub_Upload_A/assemble_abcd.py",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "reason": "The archive itself is not in this tree, but its four parts are, in packages Zervan_v47_8_GitHub_Upload_A to _D. Joined in order on 2026-12-27: equal."
+  },
+  {
+   "record": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/MANIFEST.json",
+   "key": "/supersedes_candidate/sha256",
+   "sha256": "ca7758b5ac5d0a34edbd17f5726998fdb8dc8ec97675ec83f77cf9141b7df1a4",
+   "state": "MISSING",
+   "reference": "Zervan_v47_7_One_Push_Canon_Review_Candidate.zip",
+   "bytes_in_tree": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+   "key": "/candidate_sha256",
+   "sha256": "8c95aabc88e7b069b79768a72471bc82de734654bbdac3e537139be61383b3d8",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip",
+   "bytes_in_tree": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+   "key": "/candidate_receipt_sha256",
+   "sha256": "b411da8da703a4e979807f7c581197dba42585e35462c306c5394ef39ff2241a",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
+   "bytes_in_tree": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
+   "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
   }
  ],
  "historical_pins": "kit/historical_pins/<Central commit>/<path>: byte-exact copies of the superseded versions that 4 historical pins name, copied from the Central archive on 2026-12-19 so every pinned byte is inside Zero. Not part of the Layer 1 tree.",
