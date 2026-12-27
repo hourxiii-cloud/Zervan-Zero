@@ -135,7 +135,7 @@
   ],
   "date": "2026-12-23",
   "sha256": "8bd6ca4767d1e23791f3f4af5e73b37de59d23f87180511d43591449f360adcc",
-  "text": "Human Gate ruling HG-2026-12-23-V1 (AJ, 2026-12-23): authorized Central versions for modules that were version-ambiguous at Central's history frontier: benchmark.py = v46.1 (No_Compression_Out_Immutable_Handoff; file 1375f86f\u2026); tests/test_submask_candidate.py = v46.1 (No_Compression_Out_Immutable_Handoff; file 0d311a45\u2026); tests/test_124_return.py = the version Zero carries (v46.1 submask freeze; file 69243dbf\u2026); intake_utils.py = the version Zero carries (v46 Canonical Candidate; file 2ec8c3eb\u2026). Each listed unit's authorized version is its body in that file. Superseded units, excluded from the migration count because they exist only in the version not chosen: tests/test_124_return.py::test_frozen_124_return. Central's versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json; nothing is deleted.",
+  "text": "Human Gate ruling HG-2026-12-23-V1 (AJ, 2026-12-23): authorized Central versions for modules that were version-ambiguous at Central's history frontier: benchmark.py = v46.1 (No_Compression_Out_Immutable_Handoff; file 1375f86f…); tests/test_submask_candidate.py = v46.1 (No_Compression_Out_Immutable_Handoff; file 0d311a45…); tests/test_124_return.py = the version Zero carries (v46.1 submask freeze; file 69243dbf…); intake_utils.py = the version Zero carries (v46 Canonical Candidate; file 2ec8c3eb…). Each listed unit's authorized version is its body in that file. Superseded units, excluded from the migration count because they exist only in the version not chosen: tests/test_124_return.py::test_frozen_124_return. Central's versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json; nothing is deleted.",
   "versions": {
    "benchmark.py::<module>": "03f85d123e3a0862bc097f99ec73888bce81c035989be8f828d80ee064a9e0fc",
    "intake_utils.py::<module>": "6e9d64adaad698bc3eacd614d848449c460d688dc92e6fe33158aeacab22521a",
@@ -208,5 +208,23 @@
   "covers": [],
   "date": "2026-12-25",
   "text": "Human Gate ruling HG-2026-12-25-P2 (AJ, 2026-12-25; PR-12 independent qualification X1, option A): a package drop can never remove a flat copy that is on main. A package copy only ever adds a placement; it never stands in for a flat copy that Zero's own code may use (the qualifier's example: deleting layer1/stage/azimuth_osprey/bridge/reciprocal.py, imported by Zero's kit/layer1/stage/azimuth_osprey/tests/test_reciprocal.py, while adding its package passed as 'lowered by 19'). In a NORMAL PR, every flat placement (a required path under a placement root) that is a file on current main must still be one in the candidate, or the ratchet fails the PR. Removing a flat copy needs its own Human Gate ruling."
+ },
+ "HG-2026-12-26-F2": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-26",
+  "text": "Human Gate ruling HG-2026-12-26-F2 (AJ, 2026-12-26; Seat C proposal, option A; classification corrected after Seat B finding B-18-01): a component must be able to be called, and must work, when its contract calls for it; it does not have to be called every time. For a package that carries no Python or shell script: where it records checksums of its own files, in any format, checking them is its FIRE run and the record says integrity only; where it records none, it is not_runnable under this ruling. Not runnable under this ruling: CR-v42.2_Dynamic_Field_Inquiry_Qualified_Rehydration_PACKAGE; ZERVAN_v42_CANONICAL_PROMOTION_PACKAGE; Zervan_v42_1_1_ROOT_OVERLAY."
+ },
+ "HG-2026-12-26-F3": {
+  "approved_by": "Human Gate, by the merge of the PR that adds this ruling",
+  "covers": [],
+  "date": "2026-12-26",
+  "text": "Proposed ruling HG-2026-12-26-F3 (Seat C, 2026-12-26, rewritten to Seat B's objection), in force only by the Human Gate's merge. For a package whose code cannot run alone, three things are kept apart: (1) integrity: where the package records checksums of its own files, that check is run and enforced like any other FIRE run; (2) dependency-bound function: what it needs, and whether it was fired with it, is written in the entry as evidence and is not represented as a CI requirement; (3) deployment function (installers, exporters, deploy and promote scripts): recorded as not run. Only a package with no standalone run of any kind is not_runnable under this ruling: Zervan_Current_Canon_Makefile_Update; Zervan_Main_Canon_Checks_v42_5_4; Zervan_v42.5.1_Transfer_Package."
+ },
+ "HG-2026-12-26-F4": {
+  "approved_by": "Human Gate, by the merge of the PR that adds this ruling",
+  "covers": [],
+  "date": "2026-12-26",
+  "text": "Proposed ruling HG-2026-12-26-F4 (Seat C, 2026-12-26; Seat B finding B-18-02), in force only by the Human Gate's merge: disposition of two known defects in Zervan_v47_8_Flow_Math_Port. Its tests test_actual_admission and test_removed_load_dependency_rejected fail as shipped, alone and over Central v47.8. The first test fails because the shipped canonical entry omits the required frozen-parent load reference. The installer does not correct that omission. The second hard-codes the v42.5.4 canonical entry. The package lands byte-exact with both defects recorded; its FIRE entry covers only its 15 relational math tests and does not qualify its admission tests. The operative admission check in Zero is the later corrected test, kit/layer1/tests/test_flow_math_admission.py, whose four tests are in kit/QUALIFIED_TESTS.json and run in the required check verify."
  }
 }

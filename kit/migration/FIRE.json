@@ -1,5 +1,53 @@
 {
  "packages": {
+  "AZIMUTH_CR001_CLEAN_FULL_FREEZE": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "AZIMUTH_CR001_FULL_FREEZE.md: OK",
+     "source": "SHA256SUMS (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "AZIMUTH_CR001_REV2_CLEAN_FULL_FREEZE": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "MANIFEST.sha256"
+     ],
+     "cwd": "AZIMUTH_CR001_REV2",
+     "expect_exit": 0,
+     "expect_line": "REVISION_RECEIPT.json: OK",
+     "source": "MANIFEST.sha256 (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "AZIMUTH_CR001_REV3_CANDIDATE": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "MANIFEST.sha256"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "REV2_FROZEN_REFERENCE.md: OK",
+     "source": "MANIFEST.sha256 (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
   "AZIMUTH_OSPREY_RECIPROCAL_STAGE": {
    "runs": [
     {
@@ -34,6 +82,760 @@
     }
    ]
   },
+  "CR-2R_v42.3_development_package": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "CR-2R_v42.3",
+     "expect_exit": 0,
+     "expect_line": "scripts/install_cr2r_on_v42_3_development_branch.sh: OK",
+     "source": "SHA256SUMS.txt (integrity only; its installer needs a Central development branch and is not run)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "CR-3_Harmony_Temporal_Mobius_Composition_Collapse_Review": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "CR-3_Harmony_Temporal_Mobius_Composition_Collapse_Review",
+     "expect_exit": 0,
+     "expect_line": "README.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "CR-3_Harmony_Temporal_Mobius_Composition_Collapse_Review_EXACT": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "CR-3_Harmony_Temporal_Mobius_Composition_Collapse_Review.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "CR-v42.2_Dynamic_Field_Inquiry_Qualified_Rehydration_PACKAGE": {
+   "not_runnable": {
+    "reason": "No Python or shell script, and no recorded hash of any of its own files in any format found (sha256sum or sha512sum list, or JSON). Its bytes are checked against main's package index.",
+    "ruling": "HG-2026-12-26-F2"
+   }
+  },
+  "CR-v42.3_Dynamic_Field_Maneuver_Aggregate_Qualification_Clean_Freeze_PACKAGE": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "manifest.json: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "CR-v42.3_Dynamic_Field_Maneuver_Ecological_Engagement_Architecture_PACKAGE": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "MANIFEST.sha256"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "CR-v42.3_DYNAMIC_FIELD_MANEUVER_ECOLOGICAL_ENGAGEMENT_ARCHITECTURE.txt: OK",
+     "source": "MANIFEST.sha256 (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "CR-v42.3_Dynamic_Field_Maneuver_Embedded_Ecological_Engagement_FULL_FREEZE_PACKAGE": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "manifest.json: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "CR1_Harmony_Temporal_Contraction_Restriction": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "CR1_Harmony_Temporal_Contraction_Restriction",
+     "expect_exit": 0,
+     "expect_line": "CR1_HARMONY_TEMPORAL_CONTRACTION_RESTRICTION.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "CR2R_Harmony_Mobius_Root_Cause_Qualification": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "CR2R_Harmony_Mobius_Root_Cause_Qualification",
+     "expect_exit": 0,
+     "expect_line": "MANIFEST.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Full_Worktree_Capture_2026-10-10": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/verify_freeze.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 3947 payload files match SHA-256/SHA-512",
+     "source": "Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/verify_freeze.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Hostile_Code_Clean_Room_Boundary_v1_Freeze": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verify_freeze.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: payload hashes, receipt binding, and noncanonical qualification state",
+     "source": "verify_freeze.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "SPIDER_R1_CLEAN_FULL_FROZEN_STAGE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "candidate/Spider/PACKAGE_MANIFEST.json",
+      "[[[\"initializer_sha256\"],\"candidate/Spider/ONE_RUN_SPIDER_INITIALIZATION_R1.txt\"],[[\"payloads\",0,\"sha256\"],\"candidate/Spider/CR_SPIDER_R1_CLEAN_FULL_FROZEN.md\"],[[\"payloads\",1,\"sha256\"],\"candidate/Spider/FREEZE_RECEIPT.md\"],[[\"payloads\",2,\"sha256\"],\"candidate/Spider/ONE_RUN_SPIDER_INITIALIZATION_R1.txt\"],[[\"payloads\",3,\"sha256\"],\"candidate/Spider/README.md\"],[[\"payloads\",4,\"sha256\"],\"candidate/Spider/history/CR_SPIDER_CONTEXT_PRESERVING_ARTIFACT_ANALYSIS.md\"],[[\"payloads\",5,\"sha256\"],\"candidate/Spider/history/CR_SPIDER_R1_FULL_CORRECTED_STAGED.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 7 recorded hashes match in candidate/Spider/PACKAGE_MANIFEST.json",
+     "source": "candidate/Spider/PACKAGE_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Spider_R2_Full_Persona_Correction_Candidate": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "spider_persona_r2_package/verification/validate_package.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "Standing: candidate specification only; no runtime validation or canonical publication asserted",
+     "source": "spider_persona_r2_package/verification/validate_package.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Temporal_CR_Freeze_Crosswalk": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "FREEZE_MANIFEST.json",
+      "[[[\"objects\",0,\"sha256\"],\"FREEZE_RECORD.json\"],[[\"objects\",0,\"sha512\"],\"FREEZE_RECORD.json\"],[[\"objects\",1,\"sha256\"],\"Temporal_Validation_Crosswalk.md\"],[[\"objects\",1,\"sha512\"],\"Temporal_Validation_Crosswalk.md\"],[[\"objects\",2,\"sha256\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip\"],[[\"objects\",2,\"sha512\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip\"],[[\"objects\",3,\"sha256\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json\"],[[\"objects\",3,\"sha512\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json\"],[[\"objects\",4,\"sha256\"],\"crs/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md\"],[[\"objects\",4,\"sha512\"],\"crs/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md\"],[[\"objects\",5,\"sha256\"],\"crs/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md\"],[[\"objects\",5,\"sha512\"],\"crs/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md\"],[[\"objects\",6,\"sha256\"],\"crs/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md\"],[[\"objects\",6,\"sha512\"],\"crs/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md\"],[[\"objects\",7,\"sha256\"],\"crs/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md\"],[[\"objects\",7,\"sha512\"],\"crs/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 16 recorded hashes match in FREEZE_MANIFEST.json",
+     "source": "FREEZE_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "FREEZE_RECEIPT.json",
+      "[[[\"manifest_sha256\"],\"FREEZE_MANIFEST.json\"],[[\"freeze_record_sha256\"],\"FREEZE_RECORD.json\"],[[\"objects\",0,\"sha256\"],\"FREEZE_RECORD.json\"],[[\"objects\",0,\"sha512\"],\"FREEZE_RECORD.json\"],[[\"objects\",1,\"sha256\"],\"Temporal_Validation_Crosswalk.md\"],[[\"objects\",1,\"sha512\"],\"Temporal_Validation_Crosswalk.md\"],[[\"objects\",2,\"sha256\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip\"],[[\"objects\",2,\"sha512\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip\"],[[\"objects\",3,\"sha256\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json\"],[[\"objects\",3,\"sha512\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json\"],[[\"objects\",4,\"sha256\"],\"crs/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md\"],[[\"objects\",4,\"sha512\"],\"crs/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md\"],[[\"objects\",5,\"sha256\"],\"crs/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md\"],[[\"objects\",5,\"sha512\"],\"crs/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md\"],[[\"objects\",6,\"sha256\"],\"crs/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md\"],[[\"objects\",6,\"sha512\"],\"crs/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md\"],[[\"objects\",7,\"sha256\"],\"crs/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md\"],[[\"objects\",7,\"sha512\"],\"crs/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 18 recorded hashes match in FREEZE_RECEIPT.json",
+     "source": "FREEZE_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json",
+      "[[[\"archive_sha256\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip\"],[[\"archive_sha512\"],\"predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json",
+     "source": "predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 10 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "ZERVAN_CR_2026_10_15_v4813_GOLD_CLEAN_FULL_FREEZE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "VALIDATION_RECEIPT.json",
+      "[[[\"sha256\"],\"FREEZE_RECORD.md\"],[[\"sha512\"],\"FREEZE_RECORD.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in VALIDATION_RECEIPT.json",
+     "source": "VALIDATION_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION",
+     "expect_exit": 0,
+     "expect_line": "MANIFEST.json: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "ZERVAN_v42_CANDIDATE_IMPLEMENTATION_PACKAGE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "candidate/v42/tools/validate_v42.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "candidate v42 validation: PASS",
+     "source": "candidate/v42/tools/validate_v42.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "ZERVAN_v42_CANONICAL_PROMOTION_PACKAGE": {
+   "not_runnable": {
+    "reason": "No Python or shell script, and no recorded hash of any of its own files in any format found (sha256sum or sha512sum list, or JSON). Its bytes are checked against main's package index.",
+    "ruling": "HG-2026-12-26-F2"
+   }
+  },
+  "Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS"
+     ],
+     "cwd": "Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE",
+     "expect_exit": 0,
+     "expect_line": "frozen/Zervan_Architecture_Friction_CR_Stage_Qualified.zip: OK",
+     "source": "SHA256SUMS (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Architecture_Friction_CR_Stage_Qualified": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_Architecture_Friction_CR_Stage_Qualified/MANIFEST.json",
+      "[[[\"files\",0,\"sha256\"],\"Zervan_Architecture_Friction_CR_Stage_Qualified/README.md\"],[[\"files\",1,\"sha256\"],\"Zervan_Architecture_Friction_CR_Stage_Qualified/cr/CR-v48.1.3-ARCHITECTURE-FRICTION-QUALIFIED-001.md\"],[[\"files\",2,\"sha256\"],\"Zervan_Architecture_Friction_CR_Stage_Qualified/source/COMPARATIVE_CORRECTION_CANDIDATE.md\"],[[\"files\",3,\"sha256\"],\"Zervan_Architecture_Friction_CR_Stage_Qualified/source/SOURCE_MANIFEST.json\"],[[\"files\",4,\"sha256\"],\"Zervan_Architecture_Friction_CR_Stage_Qualified/verification/CR_STAGE_QUALIFICATION_RECEIPT.json\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 5 recorded hashes match in Zervan_Architecture_Friction_CR_Stage_Qualified/MANIFEST.json",
+     "source": "Zervan_Architecture_Friction_CR_Stage_Qualified/MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_Architecture_Friction_CR_Stage_Qualified/source/SOURCE_MANIFEST.json",
+      "[[[\"files\",0,\"sha256\"],\"Zervan_Architecture_Friction_CR_Stage_Qualified/source/COMPARATIVE_CORRECTION_CANDIDATE.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 1 recorded hashes match in Zervan_Architecture_Friction_CR_Stage_Qualified/source/SOURCE_MANIFEST.json",
+     "source": "Zervan_Architecture_Friction_CR_Stage_Qualified/source/SOURCE_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_CR_Qualified_Relational_Continuity_Clean_Full_Freeze": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "MANIFEST.sha256"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "INTEGRATION_RECEIPT_TEMPLATE.md: OK",
+     "source": "MANIFEST.sha256 (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_CR_Retrieved_Geometry_Family": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "Zervan_CR_Retrieved_Geometry_Family",
+     "expect_exit": 0,
+     "expect_line": "SOURCE_STAGE_OBJECT.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "package/SHA256SUMS.txt"
+     ],
+     "cwd": "Zervan_CR_v42.5.2_Identifiable_Edge_Integration_PACKAGE",
+     "expect_exit": 0,
+     "expect_line": "verification/v42.5.2/IDENTIFIABLE_EDGE_INTEGRATION_QUALIFICATION.md: OK",
+     "source": "package/SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Clean_Room_Canon_Update_v42.5.2": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "Zervan_Clean_Room_Canon_Update_v42.5.2",
+     "expect_exit": 0,
+     "expect_line": "verification/CLEAN_FREEZE_RECEIPT.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Current_Canon_Makefile_Update": {
+   "not_runnable": {
+    "reason": "Not alone: it checks a Central v42.5.4 tree, not its own files. Fired over Central fd9c7a45: SPIDER PERSONA ADMISSION: PASS. It records no hash of its own files. The composed result is evidence only, not enforced by CI.",
+    "ruling": "HG-2026-12-26-F3"
+   }
+  },
+  "Zervan_Defensible_Malware_Vulnerability_Package_v3_3": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_vulnerability_package_manifest_v3_3.json",
+      "[[[\"files\",0,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/DATASET_SOURCE_NOTE.md\"],[[\"files\",1,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/Zervan_Defensible_Malware_Vulnerability_Package_v3_3.html\"],[[\"files\",2,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/Zervan_Defensible_Malware_Vulnerability_Package_v3_3.md\"],[[\"files\",3,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/Zervan_Defensible_Malware_Vulnerability_Package_v3_3.pdf\"],[[\"files\",4,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_counterfactual_to_malware_median.csv\"],[[\"files\",5,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_exact_value_mix.csv\"],[[\"files\",6,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_feature_context.csv\"],[[\"files\",7,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_probability_smoothing_scar.md\"],[[\"files\",8,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/row4247_split_exposed_analytical_closure.md\"],[[\"files\",9,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_edge_vs_central_reporting_report.md\"],[[\"files\",10,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_edge_vs_central_summary.csv\"],[[\"files\",11,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_false_negative_deep_dive.csv\"],[[\"files\",12,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_false_negative_priority_section.md\"],[[\"files\",13,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_iforest_anomaly_clusters.csv\"],[[\"files\",14,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_iforest_anomaly_review.csv\"],[[\"files\",15,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_iforest_feature_separation.csv\"],[[\"files\",16,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_rf_mismatch_vs_iforest_edges.csv\"],[[\"files\",17,\"sha512\"],\"Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_vulnerability_package_artifact_index_v3_3.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 18 recorded hashes match in Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_vulnerability_package_manifest_v3_3.json",
+     "source": "Zervan_Defensible_Malware_Vulnerability_Package_v3_3/zervan_vulnerability_package_manifest_v3_3.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+      "[[[\"direct_parent_sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/parent/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate.zip\"],[[\"delta_files\",0,\"sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/README.md\"],[[\"delta_files\",1,\"sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md\"],[[\"delta_files\",2,\"sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/VALIDATION.json\"],[[\"delta_files\",3,\"sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/acoustic-pipe-cavern-v47-2.html\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 5 recorded hashes match in Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+     "source": "Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 1 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+      "[[[\"parent_archive_sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/parent/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10.zip\"],[[\"included_delta_files\",\"README.md\",\"sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/README.md\"],[[\"included_delta_files\",\"QUALIFICATION.md\",\"sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md\"],[[\"included_delta_files\",\"acoustic-pipe-cavern-v47.html\",\"sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/acoustic-pipe-cavern-v47.html\"],[[\"included_delta_files\",\"VALIDATION.json\",\"sha256\"],\"Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/VALIDATION.json\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 5 recorded hashes match in Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+     "source": "Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Incident_Response_CR_Package_v42.5.2": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "Zervan_Incident_Response_CR_Package",
+     "expect_exit": 0,
+     "expect_line": "verification/INCIDENT_RESPONSE_QUALIFICATION_RECEIPT.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Main_Canon_Checks_v42_5_4": {
+   "not_runnable": {
+    "reason": "Not alone: it checks a Central v42.5.4 tree. Fired over Central fd9c7a45: persona check PASS; version check PASS after the package's own regenerate_version_references.py. It records no hash of its own files. The composed result is evidence only, not enforced by CI.",
+    "ruling": "HG-2026-12-26-F3"
+   }
+  },
+  "Zervan_Math_Submask_Qualified_Stage(2)": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Stage_Qualification_Receipt.json",
+      "[[[\"input_objects\",0,\"sha256\"],\"objects/Zervan_Qualified_Math_Canon_Candidate.zip\"],[[\"input_objects\",0,\"sha512\"],\"objects/Zervan_Qualified_Math_Canon_Candidate.zip\"],[[\"input_objects\",1,\"sha256\"],\"objects/Zervan_Submask_124_Development.zip\"],[[\"input_objects\",1,\"sha512\"],\"objects/Zervan_Submask_124_Development.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 4 recorded hashes match in Stage_Qualification_Receipt.json",
+     "source": "Stage_Qualification_Receipt.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 2 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Middleware_Canon_Push": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "MANIFEST.json",
+      "[[[\"correction.bundle\"],\"correction.bundle\"],[[\"apply_to_main.sh\"],\"apply_to_main.sh\"],[[\"README.txt\"],\"README.txt\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 3 recorded hashes match in MANIFEST.json",
+     "source": "MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote); apply_to_main.sh is an installer and has NOT been run",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Qualified_Math_Canon_Candidate": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "tests.test_relational_flow_math",
+      "tests.test_scoped_state_math"
+     ],
+     "cwd": "candidate",
+     "expect_exit": 0,
+     "expect_line": "OK",
+     "source": "the package's own tests that need no Central file (30); its admission tests need Central",
+     "stream": "stderr"
+    }
+   ]
+  },
+  "Zervan_Submask_124_Development": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "binding.json",
+      "[[[\"files\",0,\"sha256\"],\"tools/submask_candidate.py\"],[[\"files\",0,\"sha512\"],\"tools/submask_candidate.py\"],[[\"files\",1,\"sha256\"],\"tests/test_submask_candidate.py\"],[[\"files\",1,\"sha512\"],\"tests/test_submask_candidate.py\"],[[\"files\",2,\"sha256\"],\"change_requests/SUBMASK_124_MINUS4_PLUS8_CANDIDATE.md\"],[[\"files\",2,\"sha512\"],\"change_requests/SUBMASK_124_MINUS4_PLUS8_CANDIDATE.md\"],[[\"files\",3,\"sha256\"],\"verification/geometry/SUBMASK_124_DEVELOPMENT_RECEIPT.json\"],[[\"files\",3,\"sha512\"],\"verification/geometry/SUBMASK_124_DEVELOPMENT_RECEIPT.json\"],[[\"files\",4,\"sha256\"],\"VERSION_REFERENCES.json\"],[[\"files\",4,\"sha512\"],\"VERSION_REFERENCES.json\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 10 recorded hashes match in binding.json",
+     "source": "binding.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote); function is dependency-bound: 4/4 tests passed over Central main with Zervan_Qualified_Math_Canon_Candidate laid first; evidence only, not enforced by CI",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "BUNDLE_RECEIPT.json",
+      "[[[\"objects\",0,\"sha256\"],\"Temporal_Reconciliation_v2.md\"],[[\"objects\",1,\"sha256\"],\"prior_reconciliation/Temporal_Reconciliation.md\"],[[\"objects\",2,\"sha256\"],\"prior_reconciliation/Receipt.json\"],[[\"objects\",3,\"sha256\"],\"box_accounting/CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md\"],[[\"objects\",4,\"sha256\"],\"box_accounting/Box_Arithmetic_Full_Freeze_Receipt.json\"],[[\"objects\",5,\"sha256\"],\"box_accounting/Qualification_and_Harder_Test_Return.md\"],[[\"objects\",6,\"sha256\"],\"box_accounting/initial_results.json\"],[[\"objects\",7,\"sha256\"],\"box_accounting/results.json\"],[[\"objects\",8,\"sha256\"],\"v46/Zervan_v46_Current_Canon_Integration_Review.zip\"],[[\"objects\",9,\"sha256\"],\"v46/Zervan_v46_Current_Canon_Integration_Review_Receipt.json\"],[[\"objects\",10,\"sha256\"],\"v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip\"],[[\"objects\",11,\"sha256\"],\"v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze_Receipt.json\"],[[\"objects\",12,\"sha256\"],\"v46/Zervan_v46_No_Compression_Out_Code_Economy.zip\"],[[\"objects\",13,\"sha256\"],\"clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Clean_Full_Freeze.zip\"],[[\"objects\",14,\"sha256\"],\"clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Freeze_Receipt.json\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 15 recorded hashes match in BUNDLE_RECEIPT.json",
+     "source": "BUNDLE_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "box_accounting/Box_Arithmetic_Full_Freeze_Receipt.json",
+      "[[[\"objects\",0,\"sha256\"],\"box_accounting/CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md\"],[[\"objects\",0,\"sha512\"],\"box_accounting/CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md\"],[[\"objects\",3,\"sha256\"],\"box_accounting/initial_results.json\"],[[\"objects\",3,\"sha512\"],\"box_accounting/initial_results.json\"],[[\"objects\",4,\"sha256\"],\"box_accounting/results.json\"],[[\"objects\",4,\"sha512\"],\"box_accounting/results.json\"],[[\"objects\",5,\"sha256\"],\"box_accounting/Qualification_and_Harder_Test_Return.md\"],[[\"objects\",5,\"sha512\"],\"box_accounting/Qualification_and_Harder_Test_Return.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 8 recorded hashes match in box_accounting/Box_Arithmetic_Full_Freeze_Receipt.json",
+     "source": "box_accounting/Box_Arithmetic_Full_Freeze_Receipt.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 8 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Freeze_Receipt.json",
+      "[[[\"artifact\",\"sha256\"],\"clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Clean_Full_Freeze.zip\"],[[\"artifact\",\"sha512\"],\"clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Clean_Full_Freeze.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Freeze_Receipt.json",
+     "source": "clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Freeze_Receipt.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 1 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "prior_reconciliation/Receipt.json",
+      "[[[\"objects\",0,\"sha256\"],\"prior_reconciliation/Temporal_Reconciliation.md\"],[[\"objects\",0,\"sha512\"],\"prior_reconciliation/Temporal_Reconciliation.md\"],[[\"objects\",1,\"sha256\"],\"box_accounting/CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md\"],[[\"objects\",1,\"sha512\"],\"box_accounting/CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md\"],[[\"objects\",2,\"sha256\"],\"box_accounting/Box_Arithmetic_Full_Freeze_Receipt.json\"],[[\"objects\",2,\"sha512\"],\"box_accounting/Box_Arithmetic_Full_Freeze_Receipt.json\"],[[\"objects\",4,\"sha256\"],\"box_accounting/Qualification_and_Harder_Test_Return.md\"],[[\"objects\",4,\"sha512\"],\"box_accounting/Qualification_and_Harder_Test_Return.md\"],[[\"objects\",6,\"sha256\"],\"box_accounting/initial_results.json\"],[[\"objects\",6,\"sha512\"],\"box_accounting/initial_results.json\"],[[\"objects\",7,\"sha256\"],\"box_accounting/results.json\"],[[\"objects\",7,\"sha512\"],\"box_accounting/results.json\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 12 recorded hashes match in prior_reconciliation/Receipt.json",
+     "source": "prior_reconciliation/Receipt.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 12 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze_Receipt.json",
+      "[[[\"archive_sha256\"],\"v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip\"],[[\"archive_sha512\"],\"v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze_Receipt.json",
+     "source": "v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze_Receipt.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 2 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "v46/Zervan_v46_Current_Canon_Integration_Review_Receipt.json",
+      "[[[\"archive_sha256\"],\"v46/Zervan_v46_Current_Canon_Integration_Review.zip\"],[[\"archive_sha512\"],\"v46/Zervan_v46_Current_Canon_Integration_Review.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in v46/Zervan_v46_Current_Canon_Integration_Review_Receipt.json",
+     "source": "v46/Zervan_v46_Current_Canon_Integration_Review_Receipt.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 4 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "FREEZE_MANIFEST.json",
+      "[[[\"objects\",0,\"sha256\"],\"FREEZE_RECORD.json\"],[[\"objects\",0,\"sha512\"],\"FREEZE_RECORD.json\"],[[\"objects\",1,\"sha256\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip\"],[[\"objects\",1,\"sha512\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip\"],[[\"objects\",2,\"sha256\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json\"],[[\"objects\",2,\"sha512\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json\"],[[\"objects\",3,\"sha256\"],\"frozen/Temporal_Reconciliation_v2.md\"],[[\"objects\",3,\"sha512\"],\"frozen/Temporal_Reconciliation_v2.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 8 recorded hashes match in FREEZE_MANIFEST.json",
+     "source": "FREEZE_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "FREEZE_RECEIPT.json",
+      "[[[\"freeze_record_sha256\"],\"FREEZE_RECORD.json\"],[[\"manifest_sha256\"],\"FREEZE_MANIFEST.json\"],[[\"objects\",0,\"sha256\"],\"FREEZE_RECORD.json\"],[[\"objects\",0,\"sha512\"],\"FREEZE_RECORD.json\"],[[\"objects\",1,\"sha256\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip\"],[[\"objects\",1,\"sha512\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip\"],[[\"objects\",2,\"sha256\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json\"],[[\"objects\",2,\"sha512\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json\"],[[\"objects\",3,\"sha256\"],\"frozen/Temporal_Reconciliation_v2.md\"],[[\"objects\",3,\"sha512\"],\"frozen/Temporal_Reconciliation_v2.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 10 recorded hashes match in FREEZE_RECEIPT.json",
+     "source": "FREEZE_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "FREEZE_RECORD.json",
+      "[[[\"source_archive_sha256\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 1 recorded hashes match in FREEZE_RECORD.json",
+     "source": "FREEZE_RECORD.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json",
+      "[[[\"archive_sha256\"],\"frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip\"],[[\"objects\",0,\"sha256\"],\"frozen/Temporal_Reconciliation_v2.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json",
+     "source": "frozen/Zervan_Temporal_Reconciliation_v2_Saved_Evidence_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 14 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42.5.1_Object_Time_Relational_Trajectory_Addition": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "SHA256SUMS.json",
+      "[[[\"COMMIT_MESSAGE.txt\"],\"COMMIT_MESSAGE.txt\"],[[\"COMMIT_NOTES.txt\"],\"COMMIT_NOTES.txt\"],[[\"INTEGRATION_NOTES.md\"],\"INTEGRATION_NOTES.md\"],[[\"candidate/v42.5.1/OBJECT_TIME_RELATIONAL_ORIENTATION_QUALIFIED_TRAJECTORY_WARRANTED_NEXT_STATE_OUTPUT.md\"],\"candidate/v42.5.1/OBJECT_TIME_RELATIONAL_ORIENTATION_QUALIFIED_TRAJECTORY_WARRANTED_NEXT_STATE_OUTPUT.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 4 recorded hashes match in SHA256SUMS.json",
+     "source": "SHA256SUMS.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42.5.1_PreExisting_Possibility_Temporal_Rotation_Addition": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "SHA256SUMS.json",
+      "[[[\"COMMIT_MESSAGE.txt\"],\"COMMIT_MESSAGE.txt\"],[[\"COMMIT_NOTES.txt\"],\"COMMIT_NOTES.txt\"],[[\"INTEGRATION_NOTES.md\"],\"INTEGRATION_NOTES.md\"],[[\"candidate/v42.5.1/PRE_EXISTING_POSSIBILITY_GEOMETRY_QUESTION_LOCAL_POSITION_INDEPENDENT_TEMPORAL_CONTROL_PMC_MC_ROTATION.md\"],\"candidate/v42.5.1/PRE_EXISTING_POSSIBILITY_GEOMETRY_QUESTION_LOCAL_POSITION_INDEPENDENT_TEMPORAL_CONTROL_PMC_MC_ROTATION.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 4 recorded hashes match in SHA256SUMS.json",
+     "source": "SHA256SUMS.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42.5.1_Transfer_Package": {
+   "not_runnable": {
+    "reason": "Exporter for a live Codespaces checkout. Not run. It records no hash of its own files.",
+    "ruling": "HG-2026-12-26-F3"
+   }
+  },
   "Zervan_v42.5.2_Box_Question_Return_Increment": {
    "runs": [
     {
@@ -61,6 +863,206 @@
      "expect_line": "OK",
      "source": "README.md: 'python3 -m unittest tests/test_box_question_return_v42_5_2.py -v' (after the installer copies payload/ into a Central checkout)",
      "stream": "stderr"
+    }
+   ]
+  },
+  "Zervan_v42.5.2_Null_Space_Collapse_Increment": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "payload/verification/v42.5.2/NULL_COLLAPSE_TEST_TRACEABILITY.csv: OK",
+     "source": "SHA256SUMS (integrity only; its tests need the Box and World increments and Central; fired 24/24 over Central main in that order)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42.5.2_World_Box_Increment": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "payload/verification/v42.5.2/WORLD_UNRESOLVED_REGISTER.json: OK",
+     "source": "SHA256SUMS (integrity only; its tests need the Box Question Return increment and Central; fired 35/35 over Central main in that order)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42_1_1_Canonical_Integration_Package": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "Zervan_v42_1_1_Canonical_Integration_Package",
+     "expect_exit": 0,
+     "expect_line": "repo_overlay/canonical/sundial/SUNDIAL_DETACHED_RELATIONAL_OBSERVATION_V42_1_1.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42_1_1_Canonical_Validator_Update_Package 2": {
+   "runs": [
+    {
+     "argv": [
+      "sha512sum",
+      "-c",
+      "SHA512SUMS.txt"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "repo_overlay/verification/V42_1_1_CANONICAL_VALIDATOR_TRANSITION.json: OK",
+     "source": "SHA512SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42_1_1_ROOT_OVERLAY": {
+   "not_runnable": {
+    "reason": "No Python or shell script, and no recorded hash of any of its own files in any format found (sha256sum or sha512sum list, or JSON). Its bytes are checked against main's package index.",
+    "ruling": "HG-2026-12-26-F2"
+   }
+  },
+  "Zervan_v42_1_Staged_Patch": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": "Zervan_v42_1_Staged_Patch",
+     "expect_exit": 0,
+     "expect_line": "candidate/v42_1/V42_1_STAGED_PATCH_SURFACE.md: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v42_1_Sundial_Staged_Implementation_Package": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "SHA256SUMS.txt"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "candidate/v42_1/SUNDIAL_MANIFEST.json: OK",
+     "source": "SHA256SUMS.txt (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v46_124_Submask_Return_Clean_Full_Freeze": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verify_freeze.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 11 frozen payload files match SHA-256/SHA-512",
+     "source": "verify_freeze.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "tests/test_124_return.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: X=7; removed=12; exposed=0; reconstruction=124",
+     "source": "tests/test_124_return.py (runs as a script)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v46_1_No_Compression_Out_Immutable_Handoff": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "OK",
+     "source": "unittest discover tests",
+     "stream": "stderr"
+    },
+    {
+     "argv": [
+      "{python}",
+      "verify_equivalence.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "{\"full_return_sha256\": \"2618af22922874e4630057c251ccbb78d827960d7c68992061b2502ab9e94406\", \"reference_equals_optimized\":",
+     "source": "verify_equivalence.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "verify_package.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 23 files; content and receipt verified",
+     "source": "verify_package.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verify_freeze.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 3 freeze payloads verified",
+     "source": "verify_freeze.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verification/verify_cardinal_inventory.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "LIMIT: symbolic slots only; no real unit IDs, geometry, movement, or runtime routing tested",
+     "source": "verification/verify_cardinal_inventory.py",
+     "stream": "stdout"
     }
    ]
   },
@@ -95,6 +1097,21 @@
     }
    ]
   },
+  "Zervan_v46_Clean_Full_Freeze(1)": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verify_freeze.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 4 frozen files; manifest and receipt verified",
+     "source": "verify_freeze.py",
+     "stream": "stdout"
+    }
+   ]
+  },
   "Zervan_v46_Current_Canon_Integration_Review": {
    "runs": [
     {
@@ -110,6 +1127,78 @@
     }
    ]
   },
+  "Zervan_v46_No_Compression_Out_Code_Economy": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "OK",
+     "source": "unittest discover tests",
+     "stream": "stderr"
+    },
+    {
+     "argv": [
+      "{python}",
+      "verify_equivalence.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "{\"full_return_sha256\": \"2618af22922874e4630057c251ccbb78d827960d7c68992061b2502ab9e94406\", \"reference_equals_optimized\":",
+     "source": "verify_equivalence.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "verify_package.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 23 files; manifest and receipt verified",
+     "source": "verify_package.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v46_No_Compression_Out_Code_Economy_Clean_Full_Freeze": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verify_freeze.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 4 frozen files; identities verified",
+     "source": "verify_freeze.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v46_Spider_Interrelation_Clean_Full_Freeze(1)": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "verify_freeze.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 4 frozen files; manifest and receipt verified",
+     "source": "verify_freeze.py",
+     "stream": "stdout"
+    }
+   ]
+  },
   "Zervan_v46_Spider_Interrelation_Rewrite_Stage": {
    "runs": [
     {
@@ -121,6 +1210,566 @@
      "expect_exit": 0,
      "expect_line": "PASS: 11 files",
      "source": "verify_rewrite.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json",
+      "[[[\"source_package_sha256\"],\"Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate.zip\"],[[\"source_package_sha512\"],\"Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate.zip\"],[[\"source_receipt_sha256\"],\"Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 3 recorded hashes match in Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json",
+     "source": "Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 2 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json",
+      "[[[\"package_sha256\"],\"Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate.zip\"],[[\"package_sha512\"],\"Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json",
+     "source": "Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 3 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_3_One_Push_Review_Handoff_Candidate": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+      "[[[\"archive_sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip\"],[[\"archive_sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+     "source": "Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 46 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json",
+      "[[[\"archive_sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze.zip\"],[[\"archive_sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 2 recorded hashes match in Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json",
+     "source": "Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 4 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_v47_3_One_Push_Review_Handoff_Candidate/MANIFEST.json",
+      "[[[\"evidence_members\",0,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip\"],[[\"evidence_members\",0,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip\"],[[\"evidence_members\",1,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json\"],[[\"evidence_members\",1,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json\"],[[\"evidence_members\",2,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze.zip\"],[[\"evidence_members\",2,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze.zip\"],[[\"evidence_members\",3,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json\"],[[\"evidence_members\",3,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json\"],[[\"staging_files\",0,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/CR_ADVISORY_PERSON_RELATION_ANALYSIS_V1.md\"],[[\"staging_files\",0,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/CR_ADVISORY_PERSON_RELATION_ANALYSIS_V1.md\"],[[\"staging_files\",1,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md\"],[[\"staging_files\",1,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md\"],[[\"staging_files\",2,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md\"],[[\"staging_files\",2,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md\"],[[\"staging_files\",3,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/MAPS/pipe-cavern-v47_3.html\"],[[\"staging_files\",3,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/MAPS/pipe-cavern-v47_3.html\"],[[\"staging_files\",4,\"sha256\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/VALIDATION.json\"],[[\"staging_files\",4,\"sha512\"],\"Zervan_v47_3_One_Push_Review_Handoff_Candidate/VALIDATION.json\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 18 recorded hashes match in Zervan_v47_3_One_Push_Review_Handoff_Candidate/MANIFEST.json",
+     "source": "Zervan_v47_3_One_Push_Review_Handoff_Candidate/MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_4_Canon_Stage_Patch": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "PATCH_MANIFEST.json",
+      "[[[\"members\",0,\"sha256\"],\"STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md\"],[[\"members\",0,\"sha512\"],\"STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md\"],[[\"members\",1,\"sha256\"],\"PATCH_README.md\"],[[\"members\",1,\"sha512\"],\"PATCH_README.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 4 recorded hashes match in PATCH_MANIFEST.json",
+     "source": "PATCH_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 1 other hashes in it name things that are not files of this package)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_5_One_Push_Canon_Review_Candidate/verification/verify_rotating_budget.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: independent subnet reserve remains 16.",
+     "source": "Zervan_v47_5_One_Push_Canon_Review_Candidate/verification/verify_rotating_budget.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_6_One_Push_Canon_Review_Candidate": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_6_One_Push_Canon_Review_Candidate/verification/verify_range_cap.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "LIMIT: arithmetic only; no runtime, physical, cube-map, or variance test.",
+     "source": "Zervan_v47_6_One_Push_Canon_Review_Candidate/verification/verify_range_cap.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_6_One_Push_Canon_Review_Candidate/verification/verify_rotating_budget.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: independent subnet reserve remains 16.",
+     "source": "Zervan_v47_6_One_Push_Canon_Review_Candidate/verification/verify_rotating_budget.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_7_One_Push_Canon_Review_Candidate": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_core_counts.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "LIMIT: the identity check does not qualify spatial placement or physical telemetry.",
+     "source": "Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_core_counts.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_range_cap.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "LIMIT: arithmetic only; no runtime, physical, cube-map, or variance test.",
+     "source": "Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_range_cap.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_rotating_budget.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: independent subnet reserve remains 16.",
+     "source": "Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_rotating_budget.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_v47_2_provenance.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: nested archive bytes match the v47.2 detached freeze receipt.",
+     "source": "Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_v47_2_provenance.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_8_Flow_Math_Port": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "tests.test_relational_flow_math"
+     ],
+     "cwd": "payload",
+     "expect_exit": 0,
+     "expect_line": "OK",
+     "source": "the package's own relational math tests (15). Its admission tests are NOT qualified: two fail as shipped (ruling HG-2026-12-26-F4)",
+     "stream": "stderr"
+    }
+   ]
+  },
+  "Zervan_v47_8_GitHub_Upload_A": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "ASSEMBLY_MANIFEST.json",
+      "[[[\"parts\",0,\"sha256\"],\"Zervan_v47_8_FREEZE.part.A\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 1 recorded hashes match in ASSEMBLY_MANIFEST.json",
+     "source": "ASSEMBLY_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 5 other hashes in it name things that are not files of this package); assemble_abcd.py is dependency-bound: passed with the four upload ZIPs A to D; evidence only, not enforced by CI",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "PART.json",
+      "[[[\"payload_sha256\"],\"Zervan_v47_8_FREEZE.part.A\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 1 recorded hashes match in PART.json",
+     "source": "PART.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote); assemble_abcd.py is dependency-bound: passed with the four upload ZIPs A to D; evidence only, not enforced by CI",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_8_GitHub_Upload_B": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "PART.json",
+      "[[[\"payload_sha256\"],\"Zervan_v47_8_FREEZE.part.B\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 1 recorded hashes match in PART.json",
+     "source": "PART.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_8_GitHub_Upload_C": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "PART.json",
+      "[[[\"payload_sha256\"],\"Zervan_v47_8_FREEZE.part.C\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 1 recorded hashes match in PART.json",
+     "source": "PART.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_8_GitHub_Upload_D": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "PART.json",
+      "[[[\"payload_sha256\"],\"Zervan_v47_8_FREEZE.part.D\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 1 recorded hashes match in PART.json",
+     "source": "PART.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_core_counts.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "LIMIT: the identity check does not qualify spatial placement or physical telemetry.",
+     "source": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_core_counts.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_jumping_spider_contract.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "LIMIT: contract text checks only; no runtime spider, route, map, or sensor is exercised.",
+     "source": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_jumping_spider_contract.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_range_cap.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "LIMIT: arithmetic only; no runtime, physical, cube-map, or variance test.",
+     "source": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_range_cap.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_rotating_budget.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: independent subnet reserve remains 16.",
+     "source": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_rotating_budget.py",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: original v47.2 freeze bytes match the detached receipt through nested ancestry.",
+     "source": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json",
+      "[[[\"members\",0,\"sha256\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json\"],[[\"members\",0,\"sha512\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json\"],[[\"members\",1,\"sha256\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip\"],[[\"members\",1,\"sha512\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip\"],[[\"members\",2,\"sha256\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json\"],[[\"members\",2,\"sha512\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json\"],[[\"members\",3,\"sha256\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/verify_freeze.py\"],[[\"members\",3,\"sha512\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/verify_freeze.py\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 8 recorded hashes match in Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json",
+     "source": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote); verify_freeze.py is dependency-bound: passed beside the package's outer ZIP; evidence only, not enforced by CI",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+      "[[[\"candidate_sha256\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip\"],[[\"candidate_sha512\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip\"],[[\"candidate_receipt_sha256\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 3 recorded hashes match in Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+     "source": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote); verify_freeze.py is dependency-bound: passed beside the package's outer ZIP; evidence only, not enforced by CI",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
+      "[[[\"sha256\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip\"],[[\"sha512\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip\"],[[\"archive_sha256\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip\"],[[\"archive_sha512\"],\"Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 4 recorded hashes match in Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
+     "source": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote; 1 other hashes in it name things that are not files of this package); verify_freeze.py is dependency-bound: passed beside the package's outer ZIP; evidence only, not enforced by CI",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "skyfall_buffer_leap_clean_frozen_v48_1_3": {
+   "runs": [
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "DIRECTORY_RECEIPT.sha256"
+     ],
+     "cwd": "skyfall_buffer_leap_clean_frozen_v48_1_3",
+     "expect_exit": 0,
+     "expect_line": "MANIFEST.sha256: OK",
+     "source": "DIRECTORY_RECEIPT.sha256",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "sha256sum",
+      "-c",
+      "MANIFEST.sha256"
+     ],
+     "cwd": "skyfall_buffer_leap_clean_frozen_v48_1_3",
+     "expect_exit": 0,
+     "expect_line": "validation_output.json: OK",
+     "source": "MANIFEST.sha256",
+     "stream": "stdout"
+    },
+    {
+     "argv": [
+      "{python}",
+      "validate_buffer_leap.py"
+     ],
+     "cwd": "skyfall_buffer_leap_clean_frozen_v48_1_3",
+     "expect_exit": 0,
+     "expect_line": "}",
+     "source": "validate_buffer_leap.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "source_original": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import intake_utils as u; o=u.IntakeObject.from_bytes(b'zervan',display_name='call'); c=o.verified_stream(); s=c.__enter__(); assert s.read()==b'zervan' and o.object_id=='sha256:'+o.sha256_hex; c.__exit__(None,None,None); print('PASS: intake_utils callable')"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: intake_utils callable",
+     "source": "call check written by Seat C: the package carries no test",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "v42.4_FINAL_CLOSURE_PACKAGE": {
+   "runs": [
+    {
+     "argv": [
+      "sha512sum",
+      "-c",
+      "SHA512SUMS"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "README.md: OK",
+     "source": "SHA512SUMS (integrity only; the installer is not run)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "v42.4_NULL_SPACE_THOUGHT_FULL_CR": {
+   "runs": [
+    {
+     "argv": [
+      "sha512sum",
+      "-c",
+      "SHA512SUMS"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "CR_NULL_SPACE_THOUGHT_OBJECT_WITHOUT_MANUFACTURE_ARCHITECTURE.md: OK",
+     "source": "SHA512SUMS (integrity only)",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "v42.5_FINAL_CLOSURE_PACKAGE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import hashlib,json,sys\nm=json.load(open(sys.argv[1],encoding='utf-8'));P=json.loads(sys.argv[2]);assert P\nfor keys,path in P:\n    v=m\n    for k in keys: v=v[k]\n    b=open(path,'rb').read();assert v in (hashlib.sha256(b).hexdigest(),hashlib.sha512(b).hexdigest()),'MISMATCH: '+path\nprint('PASS:',len(P),'recorded hashes match in',sys.argv[1])",
+      "v42.5_FINAL_CLOSURE_PACKAGE/PACKAGE_MANIFEST.json",
+      "[[[\"files\",0,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/CATCH_AND_INGEST_V42_5.sh\"],[[\"files\",1,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/README_DEPLOYMENT.md\"],[[\"files\",2,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/VERSION.candidate\"],[[\"files\",3,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/VERSION.json.candidate\"],[[\"files\",4,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/VERSION_AUTHORITY_APPEND_v42_5.md\"],[[\"files\",5,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/call/INITIATION_STATEMENT_V42_5_0.md\"],[[\"files\",6,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/candidate/v42.5/CAPTURED_DEVELOPMENT_REGISTER.md\"],[[\"files\",7,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/candidate/v42.5/PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS_IMPLEMENTATION.md\"],[[\"files\",8,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/canonical/ZERVAN_v42_5_0_CANONICAL_ENTRY.md\"],[[\"files\",9,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/change_requests/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md\"],[[\"files\",10,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/scripts/DEPLOY_V42_5_QUALIFIED.sh\"],[[\"files\",11,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/scripts/PROMOTE_V42_5_0.sh\"],[[\"files\",12,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V01_OBSERVATION_EXISTENCE_STANDING_BOUNDARY.md\"],[[\"files\",13,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V02_COMPLETE_POSSIBILITY_PRE-EXISTING_BOX_NULL_COMPATIBILITY.md\"],[[\"files\",14,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V03_PMC_CONSIDERATION_MC_SELECTABLE_COLLAPSE.md\"],[[\"files\",15,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V04_ANALYTICAL_FIELD_BOX_BOUNDARY_CAPABILITY.md\"],[[\"files\",16,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V05_TEMPORAL_PERSISTENCE_ACTUALIZATION_REVALIDATION.md\"],[[\"files\",17,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V06_NATIVE_PUBLIC_OBSERVATION_ECOLOGY.md\"],[[\"files\",18,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V07_SENSOR_COVERAGE_BLIND-SPOT_STANDING.md\"],[[\"files\",19,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V08_OFF-BOARD_SENSOR_EXTENSION_GOVERNANCE_RETENTION.md\"],[[\"files\",20,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V09_PUBLIC_REPRESENTATION_SURFACE_EARNED_ATTRIBUTION.md\"],[[\"files\",21,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V10_CONTINUOUS_MULTI-GEOMETRY_ORIENTATION_DEPENDENCY_GEOMETRY.md\"],[[\"files\",22,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V11_SUNDIAL_NULL-SPACE_BOX_COMPOSITION.md\"],[[\"files\",23,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V12_ANIMALKINGDOM_MISMATCH_PRESSURE_STILLNESS.md\"],[[\"files\",24,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V13_NATIVE_OSINT_ORIGINATION_CORRECTION-LINEAGE.md\"],[[\"files\",25,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V14_OSPREY_MINIMUM-SUFFICIENT_EXTERNAL_MOTION.md\"],[[\"files\",26,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V15_OSPREY_EXTREME_MANEUVER_SPACE_FASTEST_WARRANTED_DROP.md\"],[[\"files\",27,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V16_OSPREY_NATIVE_CALL_SELECTION.md\"],[[\"files\",28,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V17_OSPREY_ACCESS_INHERITANCE_MANEUVER_NON-INHERITANCE.md\"],[[\"files\",29,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V18_CORRECTION_RADIUS_ORIGINATING-DATA_PRESERVATION.md\"],[[\"files\",30,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V19_AUTHORITY_HUMAN_GATE_EXTERNAL_RUNTIME_BOUNDARY.md\"],[[\"files\",31,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V42_5_AGGREGATE_VALIDATION.md\"],[[\"files\",32,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V42_5_HOSTILE_VALIDATION.md\"],[[\"files\",33,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V42_5_IMPLEMENTATION_REVISION_LOG.md\"],[[\"files\",34,\"sha512\"],\"v42.5_FINAL_CLOSURE_PACKAGE/verification/v42.5/V42_5_QUALIFICATION_DISPOSITION.md\"]]"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 35 recorded hashes match in v42.5_FINAL_CLOSURE_PACKAGE/PACKAGE_MANIFEST.json",
+     "source": "v42.5_FINAL_CLOSURE_PACKAGE/PACKAGE_MANIFEST.json (integrity only: the package's own recorded hashes, read by a checker Seat C wrote); its three deploy and promote scripts have NOT been run",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "v42_3_Qualified_Relational_Maneuver_IMPLEMENTATION_PACKAGE": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-c",
+      "import test_relational_maneuver as t; f=[n for n in sorted(vars(t)) if n.startswith('test_')]; [getattr(t,n)() for n in f]; print('PASS:',len(f),'tests')"
+     ],
+     "cwd": "payload",
+     "expect_exit": 0,
+     "expect_line": "PASS: 7 tests",
+     "source": "the package's own pytest-style tests, called directly because pytest is not a Zero requirement",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "v46_1_submask_freeze": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "OK",
+     "source": "unittest discover tests",
+     "stream": "stderr"
+    },
+    {
+     "argv": [
+      "{python}",
+      "verify_freeze.py"
+     ],
+     "cwd": ".",
+     "expect_exit": 0,
+     "expect_line": "PASS: 14 outer freeze payloads verified",
+     "source": "verify_freeze.py",
+     "stream": "stdout"
+    }
+   ]
+  },
+  "zervan-core-main_5_6_bridge_patched": {
+   "runs": [
+    {
+     "argv": [
+      "{python}",
+      "tools/validate_zervan_5_6_bridge.py"
+     ],
+     "cwd": "zervan-core-main",
+     "expect_exit": 0,
+     "expect_line": "}",
+     "source": "tools/validate_zervan_5_6_bridge.py",
      "stream": "stdout"
     }
    ]
