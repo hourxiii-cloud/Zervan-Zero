@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test of verify_slim.py's compiled-file handling. Runs in temporary folders; the repository is not touched.
+"""Self-test of verify_slim.py's compiled-file and link handling. Runs in temporary folders; the repository is not touched.
 
     python3 -I -B kit/tools/test_slim_bytecode.py
 
@@ -120,6 +120,65 @@ with tempfile.TemporaryDirectory() as TMP:
     check("BC19 a listed file replaced by a link to the same bytes fails the sums check",
           not sums(both, both, lambda r: ((r / "kit/a.py").rename(r / "a"), (r / "kit/a.py").symlink_to(r / "a"))))
     check("BC20 an unlisted broken link fails the sums check", not sums(both, both, lambda r: (r / "kit/x").symlink_to("nowhere")))
+
+    def relink(p):
+        """Move a file or folder away and leave a link to it in its place: same names, same bytes."""
+        keep = Path(tempfile.mkdtemp(dir=TMP)) / p.name
+        p.rename(keep)
+        p.symlink_to(keep)
+
+    def verdict(call, mutate=lambda root: None):
+        """True when one of the verifier's checks accepts a small repository after mutate."""
+        files = {"layer1/d/a.txt": b"a", "kit/b.txt": b"b", "core/v/c.txt": b"c", "candidates/q/s/e.txt": b"e"}
+        root = tree(files)
+        line = lambda k, cut="": f"{S.hashlib.sha256(files[k]).hexdigest()}  {k[len(cut):]}\n"
+        (root / "candidates/q/SHA256SUMS.txt").write_text(line("candidates/q/s/e.txt", "candidates/q/"))
+        (root / "kit/CORE_R8_PIN.txt").write_text(line("core/v/c.txt"))
+        (root / "kit/SUMS.txt").write_text(line("layer1/d/a.txt") + line("kit/b.txt")
+                                           + f"{S.sha256(root / 'kit/CORE_R8_PIN.txt')}  kit/CORE_R8_PIN.txt\n")
+        mutate(root)
+        keep = S.REPO, S.LAYER, S.KIT, S.CORE
+        S.REPO, S.LAYER, S.KIT, S.CORE = root, root / "layer1", root / "kit", root / "core" / "v"
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                call(root)
+            return True
+        except SystemExit:
+            return False
+        finally:
+            S.REPO, S.LAYER, S.KIT, S.CORE = keep
+
+    slim = lambda r: S.check_sums(r / "kit/SUMS.txt", r, [r / "layer1", r / "kit"])
+    cand = lambda r: S.check_candidate(r / "candidates/q")
+    core = lambda r: S.check_core()
+    own = lambda r: S.require_own_location(str(r / "kit/b.txt"))
+    check("BC21 sums, candidate, core and own-location checks accept an untouched repository",
+          all(verdict(c) for c in (slim, cand, core, own)))
+    check("BC22 a checksum list that is a link is refused (Seat B, PR-21 R2)", not verdict(slim, lambda r: relink(r / "kit/SUMS.txt")))
+    check("BC23 a scope folder that is a link is refused (Seat B, PR-21 R2)",
+          not verdict(slim, lambda r: relink(r / "layer1")) and not verdict(slim, lambda r: relink(r / "kit")))
+    check("BC24 a link at any level of a candidate is refused", not any(
+        verdict(cand, lambda r, x=x: relink(r / x)) for x in
+        ("candidates", "candidates/q", "candidates/q/SHA256SUMS.txt", "candidates/q/s", "candidates/q/s/e.txt")))
+    check("BC25 a link at any level of the core, or as its pin list, is refused", not any(
+        verdict(core, lambda r, x=x: relink(r / x)) for x in ("core", "core/v", "core/v/c.txt", "kit/CORE_R8_PIN.txt")))
+    check("BC26 the verifier refuses to run when kit/ or the script is a link",
+          not verdict(own, lambda r: relink(r / "kit")) and not verdict(own, lambda r: relink(r / "kit/b.txt")))
+    check("BC27 a checksum list that points outside its folder is refused", not verdict(cand, lambda r: (
+        (r / "candidates/q/SHA256SUMS.txt").write_text(f"{S.sha256(r / 'kit/b.txt')}  ../../kit/b.txt\n"))))
+    check("BC28 a missing checksum list is refused", not verdict(slim, lambda r: (r / "kit/SUMS.txt").unlink()))
+    check("BC30 a checksum list outside the repository is refused",
+          not verdict(lambda r: S.check_sums(Path(TMP) / "outside.txt", r, [r / "kit"]),
+                      lambda r: (Path(TMP) / "outside.txt").write_text("")))
+    empty = lambda r: S.check_sums(r / "kit/SUMS.txt", r, [r / "layer1", r / "kit", r / "none"])
+    check("BC31 a linked scope folder is refused even when none of its files are listed",
+          verdict(empty, lambda r: (r / "none").mkdir())
+          and not verdict(empty, lambda r: ((r / "none").mkdir(), relink(r / "none"))))
+    root = tree({"w/pkg/a.pyc": b"s"}) / "w"
+    seen = S.bytecode(root)
+    relink(root)
+    check("BC29 the assembled folder replaced by a link during the run is caught",
+          S.changes(seen, S.bytecode(root)) == ["changed: ."])
 
 print(f"{sum(results)}/{len(results)} self-tests passed")
 sys.exit(0 if all(results) else 1)

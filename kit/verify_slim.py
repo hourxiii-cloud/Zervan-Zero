@@ -28,6 +28,8 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
      cover each entry's type, permissions and content, and never follow symbolic links.
      Compiled files count as files everywhere here: one that is not in SLIM_SHA256SUMS.txt fails step 1. So does
      anything that is not a regular file or a folder, such as a symbolic link.
+Every path this verifier trusts by name (its own location, layer1/, kit/, core/, the candidates, each checksum list and
+every file named in one) must be a real file or folder, reached through real folders only. It is checked with lstat before use.
 The PQC R8 and Genesis Transport R3 candidates are qualified by their own run_qualification.py
 (see .github/workflows/); they are frozen units and are checked here only for SHA256SUMS integrity.
 """
@@ -139,6 +141,30 @@ def run(cmd, cwd, timeout=1800):
     return subprocess.run(cmd, cwd=cwd, env=env(), text=True, capture_output=True, timeout=timeout)
 
 
+def require(p: Path, kind: str = "file") -> None:
+    """Fail unless p is a real file (or folder) reached from REPO through real folders only. Never follows a link."""
+    if not p.is_relative_to(REPO):
+        fail(f"outside the repository: {p}")
+    parts = p.relative_to(REPO).parts
+    here = REPO
+    for i, part in enumerate(parts):
+        here = here / part
+        want = "file" if kind == "file" and i == len(parts) - 1 else "folder"
+        try:
+            mode = here.lstat().st_mode
+        except (FileNotFoundError, NotADirectoryError):
+            fail(f"missing {want}: {'/'.join(parts[:i + 1])}")
+        if part == ".." or not (stat.S_ISREG(mode) if want == "file" else stat.S_ISDIR(mode)):
+            fail(f"not a real {want}: {'/'.join(parts[:i + 1])}")
+
+
+def require_own_location(script: str) -> None:
+    """Fail when kit/ or this script is a link: REPO would then be the link's target, not the repository named."""
+    named = Path(os.path.abspath(script))
+    if stat.S_ISLNK(named.lstat().st_mode) or stat.S_ISLNK(named.parent.lstat().st_mode):
+        fail(f"the verifier is reached through a link: {named}")
+
+
 def tree_files(base: Path) -> list[str]:
     """Everything under base that is not a real folder, links and special files included."""
     return sorted(p.relative_to(REPO).as_posix() for p in base.rglob("*") if not stat.S_ISDIR(p.lstat().st_mode))
@@ -160,9 +186,9 @@ def identity(p: Path) -> str:
 
 
 def bytecode(root: Path) -> dict[str, str]:
-    """Identity of every compiled Python file under root, and of every __pycache__ folder and all it holds."""
-    return {p.relative_to(root).as_posix(): identity(p) for p in root.rglob("*")
-            if p.suffix in (".pyc", ".pyo") or "__pycache__" in p.relative_to(root).parts}
+    """Identity of root, of every compiled Python file under it, and of every __pycache__ folder and all it holds."""
+    return {p.relative_to(root).as_posix(): identity(p) for p in [root, *root.rglob("*")]
+            if p == root or p.suffix in (".pyc", ".pyo") or "__pycache__" in p.relative_to(root).parts}
 
 
 def changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
@@ -171,6 +197,9 @@ def changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
 
 
 def check_sums(listfile: Path, root: Path, scope: list[Path]) -> int:
+    require(listfile)
+    for s in scope:
+        require(s, "folder")
     want = {}
     for line in listfile.read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -185,11 +214,39 @@ def check_sums(listfile: Path, root: Path, scope: list[Path]) -> int:
     if missing:
         fail(f"{len(missing)} listed file(s) missing, e.g. {missing[0]}")
     for rel, h in want.items():
-        if not stat.S_ISREG((root / rel).lstat().st_mode):
-            fail(f"not a regular file: {rel}")
+        require(root / rel)
         if sha256(root / rel) != h:
             fail(f"hash mismatch: {rel}")
     return len(want)
+
+
+def check_candidate(c: Path) -> int:
+    require(c / "SHA256SUMS.txt")
+    m = 0
+    for line in (c / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            h, rel = line.split("  ", 1)
+            require(c / rel)
+            if sha256(c / rel) != h:
+                fail(f"{c.name}: hash mismatch {rel}")
+            m += 1
+    return m
+
+
+def check_core() -> int:
+    require(KIT / "CORE_R8_PIN.txt")
+    require(CORE, "folder")
+    pins = [l.split("  ", 1) for l in (KIT / "CORE_R8_PIN.txt").read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.startswith("#")]
+    core_have = set(tree_files(CORE.parent))
+    if core_have != {rel for _, rel in pins}:
+        fail(f"core file set differs from CORE_R8_PIN.txt: extra {sorted(core_have - {r for _, r in pins})[:3]}, "
+             f"missing {sorted({r for _, r in pins} - core_have)[:3]}")
+    for h, rel in pins:
+        require(REPO / rel)
+        if sha256(REPO / rel) != h:
+            fail(f"core file differs from the R8-pinned archive member: {rel}")
+    return len(pins)
 
 
 def snapshot() -> dict[str, str]:
@@ -204,17 +261,14 @@ def main() -> int:
         i = sys.argv.index("--stress")
         stress = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 else 1000
 
+    require_own_location(__file__)
+    for folder in (LAYER, KIT, CORE):
+        require(folder, "folder")
     before = snapshot()
     n = check_sums(KIT / "SLIM_SHA256SUMS.txt", REPO, [LAYER, KIT])
     ok("slim integrity", f"{n} files under layer1/ and kit/ match SLIM_SHA256SUMS.txt; none unlisted")
     for c in CANDIDATES:
-        m = 0
-        for line in (c / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                h, rel = line.split("  ", 1)
-                if sha256(c / rel) != h:
-                    fail(f"{c.name}: hash mismatch {rel}")
-                m += 1
+        m = check_candidate(c)
         ok(f"candidate {c.name} integrity", f"{m} files match its SHA256SUMS.txt")
 
     with tempfile.TemporaryDirectory() as td:
@@ -298,6 +352,8 @@ def main() -> int:
         shipped = sum(v.startswith("file ") for v in compiled.values())
         ok("no bytecode written or changed during the run", f"{shipped} compiled file(s) shipped by packages, unchanged")
 
+    n = check_core()  # before the core package's own verifier is run
+    ok("core matches the R8-pinned Zero R1 archive", f"{n} files byte-for-byte (kit/CORE_R8_PIN.txt)")
     cp = run([sys.executable, "-I", "-B", "verify_zero.py"], CORE, timeout=900)
     tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
     if cp.returncode != 0:
@@ -305,16 +361,6 @@ def main() -> int:
         fail(f"core verifier exit {cp.returncode}")
     ok("core package verifier", tail[-1][:110] if tail else "exit 0")
 
-    pins = [l.split("  ", 1) for l in (KIT / "CORE_R8_PIN.txt").read_text(encoding="utf-8").splitlines()
-            if l.strip() and not l.startswith("#")]
-    core_have = set(tree_files(CORE.parent))
-    if core_have != {rel for _, rel in pins}:
-        fail(f"core file set differs from CORE_R8_PIN.txt: extra {sorted(core_have - {r for _, r in pins})[:3]}, "
-             f"missing {sorted({r for _, r in pins} - core_have)[:3]}")
-    for h, rel in pins:
-        if sha256(REPO / rel) != h:
-            fail(f"core file differs from the R8-pinned archive member: {rel}")
-    ok("core matches the R8-pinned Zero R1 archive", f"{len(pins)} files byte-for-byte (kit/CORE_R8_PIN.txt)")
     if "--r8-zip" in sys.argv:
         z = sys.argv[sys.argv.index("--r8-zip") + 1]
         cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "verify_zero.py"), "extract", z, str(REPO / "core")], REPO)
