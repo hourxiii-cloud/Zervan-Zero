@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zervan://schema/envelopes/hydration_receipt.schema/1.0",
+  "title": "Zervan Hydration Receipt",
+  "type": "object",
+  "additionalProperties": false,
+
+  "required": [
+    "hydration_surface_version",
+    "binding_profile_selected",
+    "no_discovery",
+    "overall_status",
+    "enumerated_uri_set",
+    "fetched_uri_set",
+    "artifacts"
+  ],
+
+  "properties": {
+    "hydration_surface_version": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "binding_profile_selected": {
+      "type": "string",
+      "enum": ["NONE", "CANONICAL"]
+    },
+
+    "authority_enabled": {
+      "type": "boolean"
+    },
+
+    "promotion_allowed": {
+      "description": "Binding profile promotion policy stamp (boolean or policy token).",
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+
+    "conflict_behavior": {
+      "type": ["string", "null"]
+    },
+
+    "no_discovery": {
+      "type": "boolean",
+      "const": true
+    },
+
+    "overall_status": {
+      "type": "string",
+      "enum": ["PASS", "HARD_HALT"]
+    },
+
+    "enumerated_uri_set": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+
+    "fetched_uri_set": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+
+    "unauthorized_fetches": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "uri",
+          "required",
+          "status",
+          "http_status",
+          "sha512",
+          "byte_length",
+          "retrieved_at"
+        ],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "uri": { "type": "string", "minLength": 1 },
+          "required": { "type": "boolean" },
+
+          "status": { "type": "string", "enum": ["PASS", "FAIL"] },
+
+          "http_status": { "type": ["integer", "null"], "minimum": 0 },
+
+          "sha512": {
+            "type": ["string", "null"],
+            "pattern": "^[A-Fa-f0-9]{128}$"
+          },
+
+          "byte_length": { "type": ["integer", "null"], "minimum": 0 },
+
+          "retrieved_at": { "type": ["string", "null"], "minLength": 1 },
+
+          "pinned_sha512": {
+            "type": ["string", "null"],
+            "pattern": "^[A-Fa-f0-9]{128}$"
+          },
+
+          "error": { "type": ["string", "null"] }
+        },
+
+        "allOf": [
+          {
+            "description": "If artifact PASS, sha512 and byte_length must exist (retrieval evidence).",
+            "if": {
+              "properties": { "status": { "const": "PASS" } },
+              "required": ["status"]
+            },
+            "then": {
+              "properties": {
+                "sha512": { "type": "string" },
+                "byte_length": { "type": "integer" },
+                "retrieved_at": { "type": "string" }
+              },
+              "required": ["sha512", "byte_length", "retrieved_at"]
+            }
+          },
+          {
+            "description": "If artifact FAIL, error must exist (fail-closed evidence).",
+            "if": {
+              "properties": { "status": { "const": "FAIL" } },
+              "required": ["status"]
+            },
+            "then": {
+              "properties": {
+                "error": { "type": "string", "minLength": 1 }
+              },
+              "required": ["error"]
+            }
+          }
+        ]
+      }
+    },
+
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "uri", "error"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "uri": { "type": "string", "minLength": 1 },
+          "error": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+
+  "allOf": [
+    {
+      "if": {
+        "properties": { "overall_status": { "const": "PASS" } },
+        "required": ["overall_status"]
+      },
+      "then": {
+        "properties": {
+          "failures": { "maxItems": 0 },
+          "unauthorized_fetches": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "overall_status": { "const": "HARD_HALT" } },
+        "required": ["overall_status"]
+      },
+      "then": {
+        "anyOf": [
+          { "required": ["failures"] },
+          { "required": ["unauthorized_fetches"] }
+        ]
+      }
+    }
+  ]
+}
