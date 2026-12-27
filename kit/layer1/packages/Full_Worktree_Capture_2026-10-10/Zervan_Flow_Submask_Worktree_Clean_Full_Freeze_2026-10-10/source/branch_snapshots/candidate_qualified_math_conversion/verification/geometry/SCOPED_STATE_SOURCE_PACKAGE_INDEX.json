@@ -1,0 +1,85 @@
+{
+  "producer": "CHAT",
+  "work_id": "NONE",
+  "authority": "NONE",
+  "purpose": "Exact input-package identities; payloads supplied separately, not all admitted by this successor",
+  "packages": [
+    {
+      "uploaded_name": "Zervan_Data_Space_Net_R5_Clean_Full_Freeze(2).zip",
+      "size_bytes": 975627,
+      "sha256": "58a629a3b942bac5d9c79b2724992193bd66f13d2d9031a573bd55f41d6d61fc",
+      "sha512": "b423950f471bb4ba2858ff1d9b44345aee856b677ac97ff900ddbb92ef5fc6afefd1ee3d56a4db30609584038e2f9ac3f75ae7cc13a5ca2306d6229b2786e769",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Zervan_Portable_Hydration_Export(2).zip",
+      "size_bytes": 6202829,
+      "sha256": "5225f447030c907745f6b3bfcfaf64e1d64dd688675aaa337e0c492c530a0334",
+      "sha512": "8d02f9967e9d1a5e6a378ec88d8354d0b71862cffc84d42effeb75a3b6672cd83e29b67f6395de090d8fca7513645984c6e97f837d0ad70b54bc7c50f208a9cd",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Two_Plus_Mathematical_References_Full_Freeze(2).zip",
+      "size_bytes": 27438,
+      "sha256": "da695eef96356eec22435c1e0c361402ba09b564b61753fdd8ede73b8b23437f",
+      "sha512": "05c6513e88af70c589fb094bb75c1b8e7c824fb08e881ac5369e315b24285e67cdb7410c1730f2bcc1ff541f775c39c9dd9ad1a603f1b1cb637bc7e3b8879fb0",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Flow_Math_Validated_Patch(3).zip",
+      "size_bytes": 18807,
+      "sha256": "c9f339ea8702c7677615383c43ab129ad9c5bc0a8d7efd230491456ec7cab837",
+      "sha512": "38e81445d5551af723eeece14c53d8928edfe1d16351aecbfbfbcb83f880bd7a4dc454a57168d005e61d146ffa2d902d98ccfad941f680a8fcf086ce94ea141c",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Zervan_Data_Space_Net_R5_Qualified_Stage_Correction(1).zip",
+      "size_bytes": 969619,
+      "sha256": "9ec8b16b514d2e2c934d7af7b77eaaf618945e9063152ad430e1061cb7bc7e4d",
+      "sha512": "ed9f00f1a1795b10d2482fd6fa35400cad44d47759f47657aba73e79530ea26b70b22b6ff3c97dab73ad23fb3389bb74b91d515badf47b3551b493137d07e19b",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Two_Plus_Mathematical_References_Clean_Freeze(1).zip",
+      "size_bytes": 8961,
+      "sha256": "66f1599d17bcd2b5c4d20c3e129798242adda17cadfae2cffde674aee23a3360",
+      "sha512": "1935d1bddb610a30c331bd9173cc6013623f83b094e4949a7373c352ab6fc921c5a0e3e629806625d3c60c482f20733d4e32151ae28342710dc06af90290f2ab",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Session_Complete_Clean_Full_Freeze(2).zip",
+      "size_bytes": 6230587,
+      "sha256": "e7e470e8c69948df78af078771301a9009e2a9d9b5b7ceed08ffd1d9e32d02fd",
+      "sha512": "1bea84f1ebab809ca927640f0ad0e4bd658708b31eba1610bd2ca480490e3b1f8ab3ccf27849c6027e81177182badbd345ae2da30c73ca0d4db5a128ada2e126",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Two_Plus_Mathematical_References_Qualified_Stage(1).zip",
+      "size_bytes": 7680,
+      "sha256": "fed1c703a8f7243d89efd295067ee5160aa32af333da5981c818eb7106160b99",
+      "sha512": "85c114ec25d6c3fe765dc2f4a4bb6d11b859fa4d52f9dbb43fe86fea09903ba4418e91a11990201cc3328d615788851792f9d023604439b9b18a3430a474bda2",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Box_Arithmetic_Qualified_Harder_Test(2).zip",
+      "size_bytes": 260900,
+      "sha256": "a360da430eeb49ceebe61d54207d8997c92334b5b50be1050f421953c479b5a3",
+      "sha512": "e0b2326fe2831c9ed6be22951d4f9dbba3826a951f5593d5539e5840d94979af192aa01f748b9721be89e1513afb7c6ddaf5f63a92bd5bf5622a03b69e5ba15c",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "Zervan_CR_FULL_CLEAN_FREEZE(1).zip",
+      "size_bytes": 596289,
+      "sha256": "6ffe772f21d0a595a2e3d8834b4ff4f5d2e361175a87b3765c8b8a54146c22fa",
+      "sha512": "60db90890a3ec95c8113fbd80cd2d7f1a40f1b90ae3de085f8f6f51cabd182a08e90e831e52534bc1954b51c89a20e40efdedf409dc1271dee28f2433c8e4322",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    },
+    {
+      "uploaded_name": "MIDDLEWARE_EXISTING_CONTROL_RECHECK_2026_10_04.json",
+      "size_bytes": 8752,
+      "sha256": "4c28e2a9cc45f57dc563a1e1d3ef5bc55b07647bb9f4a7a57f06304b1e6a6ee5",
+      "sha512": "2ec5503953598785ab3b4894ee4b415cf91578f7212b4988f920066770055efd83c8e291571a94cac404edd03c4e162dc8d3db00b27d7fcf8d12dc3ef91752a3",
+      "standing": "SOURCE ONLY; original package standing retained; no promotion by this index"
+    }
+  ]
+}
