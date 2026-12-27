@@ -80731,6 +80731,318 @@
       "classification": "HISTORICAL_V1_FAMILY"
     },
     {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Accelerator/Archive/Double_Helix_Zervan_Initialization.md",
+      "line": 1,
+      "token": "v1.2.0",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Accelerator/Archive/Double_Helix_Zervan_Initialization.md",
+      "line": 20,
+      "token": "v1.0.1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Accelerator/Archive/Double_Helix_Zervan_Initialization.md",
+      "line": 25,
+      "token": "v1.0.0",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Accelerator/Double_Helix_Zervan_Initialization_v1.2.0.md",
+      "line": 19,
+      "token": "v1.2.0",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Accelerator/HYDRATION_SURFACE.md",
+      "line": 143,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Accelerator/HYDRATION_SURFACE.md",
+      "line": 143,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Accelerator/hydration_profile.full.json",
+      "line": 235,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/LeafcutterAnt/README.md",
+      "line": 50,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/LeafcutterAnt/README.md",
+      "line": 90,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/LeafcutterAnt/README.md",
+      "line": 241,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/LeafcutterAnt/admission_declaration.schema.json",
+      "line": 4,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/README.md",
+      "line": 119,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/README.md",
+      "line": 153,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/README.md",
+      "line": 208,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/Routing.md",
+      "line": 165,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/Routing.md",
+      "line": 253,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Admission/admission_route.schema.v2.json",
+      "line": 4,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Artifact-Class_Operator_Eligibility_Matrix.md",
+      "line": 37,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Chunking/FastCDC/1/README.md",
+      "line": 1,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Chunking/FastCDC/1/README.md",
+      "line": 12,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Chunking/FastCDC/1/README.md",
+      "line": 173,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 11,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 28,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 59,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 60,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 61,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 62,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 63,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 64,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 65,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 66,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/DoctrineOps/ZERVAN_5_6_DEPLOYMENT_BRIDGE.md",
+      "line": 67,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/INVENTORY.md",
+      "line": 63,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/INVENTORY.md",
+      "line": 100,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 68,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 181,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 269,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 330,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 385,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 423,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 460,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 510,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/README.md",
+      "line": 533,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/retriever_contract.md",
+      "line": 138,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/retriever_contract.md",
+      "line": 179,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/Modules/Retriever/retriever_contract.md",
+      "line": 226,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/ZERVAN_5_6_TRANSITION_NOTE.md",
+      "line": 11,
+      "token": "v39",
+      "classification": "HISTORICAL_V39_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/compiler/zervan_compiler.py",
+      "line": 157,
+      "token": "v1.1.0",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/crypto/canonicalization/envelope_v1.md",
+      "line": 1,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/crypto/canonicalization/envelope_v1.md",
+      "line": 87,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/schema/envelopes/manifest.schema.json",
+      "line": 36,
+      "token": "v1.1.0",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/zervan-core-main_5_6_bridge_patched/zervan-core-main/schema/envelopes/run_plan.ir.schema.json",
+      "line": 59,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
       "path": "promote_jumping_spider_persona.sh",
       "line": 19,
       "token": "v47.8",
