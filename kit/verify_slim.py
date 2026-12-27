@@ -23,7 +23,9 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
   7. Core: the Zero core package's own verifier passes, and every core file equals, byte for byte, the
      member of the R8-pinned Zero R1 archive listed in kit/CORE_R8_PIN.txt. With `--r8-zip <archive>`, the
      archive itself is also checked against the frozen R8 manifest and the core tree (kit/tools/verify_zero.py).
-  8. No bytecode written; repository files unchanged after the run.
+  8. No bytecode written or changed: compiled Python files are compared before and after the run, so a package
+     that ships its own is accepted and its files stay checked. Repository files unchanged after the run.
+     Compiled files count as files everywhere here: one that is not in SLIM_SHA256SUMS.txt fails step 1.
 The PQC R8 and Genesis Transport R3 candidates are qualified by their own run_qualification.py
 (see .github/workflows/); they are frozen units and are checked here only for SHA256SUMS integrity.
 """
@@ -135,8 +137,18 @@ def run(cmd, cwd, timeout=1800):
 
 
 def tree_files(base: Path) -> list[str]:
-    return sorted(p.relative_to(REPO).as_posix() for p in base.rglob("*")
-                  if p.is_file() and "__pycache__" not in p.parts)
+    return sorted(p.relative_to(REPO).as_posix() for p in base.rglob("*") if p.is_file())
+
+
+def bytecode(root: Path) -> dict[str, str]:
+    """Every compiled Python file under root, and every __pycache__ folder, with the file's SHA-256."""
+    return {p.relative_to(root).as_posix(): sha256(p) if p.is_file() else "folder" for p in root.rglob("*")
+            if p.name == "__pycache__" or p.suffix in (".pyc", ".pyo") or "__pycache__" in p.parts}
+
+
+def bytecode_changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
+    return [f"{'written' if k not in before else 'removed' if k not in after else 'changed'}: {k}"
+            for k in sorted(set(before) | set(after)) if before.get(k) != after.get(k)]
 
 
 def check_sums(listfile: Path, root: Path, scope: list[Path]) -> int:
@@ -198,6 +210,7 @@ def main() -> int:
         if clashes:
             fail(f"layer1/ and kit/layer1/ share {len(clashes)} path(s), e.g. {clashes[0]}")
         ok("assembled layer1 + kit/layer1 in a temporary directory", "no shared paths")
+        compiled = bytecode(work)
 
         cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "check_pinned_evidence.py"), str(work),
                   str(KIT / "PINNED_EVIDENCE_RECORD.json"), str(KIT / "historical_pins")], REPO)
@@ -257,8 +270,11 @@ def main() -> int:
                 fail(f"AC-09 stress: {cp.stdout.strip()} (runs failed)")
             ok("AC-09 concurrency stress", f"runs, failures = {cp.stdout.strip()}")
 
-        if any(p.name == "__pycache__" or p.suffix == ".pyc" for p in work.rglob("*")):
-            fail("bytecode written during run")
+        changed = bytecode_changes(compiled, bytecode(work))
+        if changed:
+            fail(f"bytecode during run: {len(changed)} change(s), e.g. {changed[0]}")
+        shipped = sum(v != "folder" for v in compiled.values())
+        ok("no bytecode written or changed during the run", f"{shipped} compiled file(s) shipped by packages, unchanged")
 
     cp = run([sys.executable, "-I", "-B", "verify_zero.py"], CORE, timeout=900)
     tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
@@ -284,6 +300,13 @@ def main() -> int:
         if cp.returncode != 0:
             fail(f"R8 archive extract check exit {cp.returncode}")
         ok("R8 archive extract check", z)
+
+    cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "test_slim_bytecode.py")], REPO, timeout=300)
+    tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+    if cp.returncode != 0:
+        print("\n".join(tail[-15:]))
+        fail(f"slim verifier bytecode self-test exit {cp.returncode}")
+    ok("slim verifier bytecode self-test", tail[-1] if tail else "exit 0")
 
     # Portability rulings (Human Gate, 2026-12-23): deployment boundary and this deployment's authority record.
     cp = run([sys.executable, "-I", "-B", str(KIT / "deploy" / "test_deployment.py")], REPO, timeout=600)
