@@ -1935,6 +1935,37 @@ if os.path.exists(os.path.join(HERE, "fire.py")):
         _found = FIREMOD._live(_z.pid, _zd)
         _z.wait(); shutil.rmtree(_zd)
         check("FR21 a finished process not yet reaped (a zombie) is not counted as still running", _found == [], str(_found))
+    # PR-19 (Seat B, PR-15 evidence): one case for each of the four breaks of fire.py that survived qualification.
+    _fd = tempfile.mkdtemp(); os.makedirs(os.path.join(_fd, FIREMOD.PACKAGE_ROOT, "Pkg_A")); os.makedirs(os.path.join(_fd, "elsewhere"))
+    os.symlink(os.path.join(_fd, "elsewhere"), os.path.join(_fd, FIREMOD.PACKAGE_ROOT, "Pkg_LINK"))
+    _names = FIREMOD.folders(_fd); shutil.rmtree(_fd)
+    check("FR22 a symbolic link to a folder is not counted as a package folder (qualification FB22)", _names == {"Pkg_A"}, str(_names))
+    rc, out, _ = _fire(_SH, mutate=lambda c: build(c, {"kit/nested/.git/config": "a"}),
+                       argv_fn=_full(lambda c: f"echo x >> '{c}/kit/nested/.git/config'; echo done"))
+    check("FR23 a run that changes a .git below the top level is caught: only the top .git is left out (qualification NB11)",
+          rc == 1 and "repository changed while firing (change tree" in out, out[-200:])
+    _in = tempfile.TemporaryFile(); _in.write(b"FROM_THE_RUNNER\n"); _in.seek(0); _keep = os.dup(0)
+    try:
+        os.dup2(_in.fileno(), 0)                        # the runner's own standard input now holds a line
+        rc, out, _ = _fire({"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sh", "-c", "if read x; then echo got $x; else echo none; fi"],
+                                                "expect_exit": 0, "stream": "stdout", "expect_line": "none"}]}})
+    finally:
+        os.dup2(_keep, 0); os.close(_keep); _in.close()
+    check("FR24 a run gets an empty standard input, never the runner's own (qualification NB12)", rc == 0, out[-200:])
+    _gp = subprocess.Popen(["sleep", "31"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+    _lv, FIREMOD._live = FIREMOD._live, lambda pgid, work: []     # nothing listed: only the group kill can end it
+    try:
+        FIREMOD._kill_left(_gp.pid, tempfile.gettempdir())
+        try:
+            _end = _gp.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            _end = None
+    finally:
+        FIREMOD._live = _lv
+        if _gp.poll() is None:
+            _gp.kill(); _gp.wait()
+    check("FR25 the run's whole process group is killed, also a process the listing missed (qualification NB14)", _end == -9, str(_end))
     def _say(o, e, stream, line):
         return {"Pkg_A": {"runs": [{"cwd": ".", "argv": ["sh", "-c", f"printf '{o}'; printf '{e}' >&2"], "expect_exit": 0,
                                     "stream": stream, "expect_line": line}]}}
