@@ -1,0 +1,12 @@
+{
+  "target_version": "vTemporal.46.0.0",
+  "promotion_state": "CANDIDATE",
+  "canonical": false,
+  "canonical_branch": "main",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "baseline": "vTemporal.42.5.4; external canonical main must be freshly verified before integration",
+  "candidate_scope": "Corrected bounded intake, Human Gate control contract, Clean Room and Flash Override decision validation, and source math disposition",
+  "publication": "NOT PERFORMED"
+}

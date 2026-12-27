@@ -1,0 +1,20 @@
+{
+  "authority": "NONE",
+  "candidate": "vTemporal.46.0.0",
+  "candidate_integrity": "PASS",
+  "candidate_local_tests": "9/9 PASS",
+  "canonical": false,
+  "current_canon_check": "PASS",
+  "current_main": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "current_version": "vTemporal.42.5.4",
+  "human_gate": "ACTIVE",
+  "integration_status": "BLOCKED_FOR_DIRECT_INTEGRATION",
+  "manifest_sha256": "365e09606c10fda004ea9816249c17f342437f91b2d173f34fb597f611c125da",
+  "object": "Zervan v46 complete candidate vs current canonical main",
+  "preserved_candidate_files": 5,
+  "promotion": "NONE",
+  "publication": "NOT_PERFORMED",
+  "repository": "hourxiii-cloud/Zervan-Central",
+  "repository_mutation": "NONE",
+  "schema": "zervan-integration-review-record/v1"
+}

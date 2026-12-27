@@ -1,0 +1,35 @@
+{
+  "files": [
+    {
+      "bytes": 7374,
+      "path": "INTEGRATION_REVIEW.md",
+      "sha256": "792ab4a74f63d442af2117a2706dc11506b9b848850c0f10ae9bbfd00430fc78",
+      "sha512": "2d8312dca8b693a67e8e2bf03e0f83f381dfbf92eb10389dec1de6d8c329f5f29d76275135cfa28dec4fb8b7244010f11d61a2bf2761d4c31313190b200aa27d"
+    },
+    {
+      "bytes": 904,
+      "path": "BASELINE.json",
+      "sha256": "dcf3b0a52de5a139d5dd239162a4c9d8922e7a11ae7aa6e71a59f8b23d134b55",
+      "sha512": "6cda706dacf400651934b7cdedfdba35542383a4247f3a2d6062b684ee2b56e4e78e5de5f3ac19e446dd1ac1bc04e772ca2d314075d0708473914d6220dd9146"
+    },
+    {
+      "bytes": 21074,
+      "path": "source/Zervan_v46_Clean_Full_Freeze.zip",
+      "sha256": "6b024ad0847a165b488b8499cfa13cec2a26dfa70d217e39a38eed2e80a01666",
+      "sha512": "593693dc1497200970bfaee3058dc47b972d4ca91285439a4cb875c3be4a8ad83234fc9fc416a7fde1cf2746fdaa258b7598a4edd0360fdff83fa67b869ffcdb"
+    },
+    {
+      "bytes": 16818,
+      "path": "source/Zervan_v46_Canonical_Candidate.zip",
+      "sha256": "e4ac073af25d316dacc860784e104dc638aa16385c3ad167d48fc4db68d56f74",
+      "sha512": "5eba90b6ee583f10377436708029d4e2cd13464cb0eb6bc0b8cc0967993dfd875920b1159dfab93f97584c066821e258447d92ddb035c8f6b1961749c4e23082"
+    },
+    {
+      "bytes": 2737,
+      "path": "source/Zervan_v46_Qualification_Receipt.json",
+      "sha256": "b79d120d449c851674497a452498c9a5d8840ffa21ad8d7c7047510498b4110f",
+      "sha512": "349c174fb14cbb5d5ad44e11acaeed3e6920914ee25fe50b27258559a741395875bcd02784de6050ad3f1d40e1c5140295262248130ba59f773e8f3240628a6f"
+    }
+  ],
+  "schema": "zervan-integration-review-manifest/v1"
+}

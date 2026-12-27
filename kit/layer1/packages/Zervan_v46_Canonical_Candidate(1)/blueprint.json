@@ -1,0 +1,31 @@
+{
+  "candidate_version": "vTemporal.46.0.0",
+  "promotion_state": "CANDIDATE",
+  "canonical": false,
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "data_mutation": "DISALLOWED",
+  "architecture_metrics": {
+    "lattice": {
+      "matrix_type": "124-site-per-edge integer cube",
+      "dimensions": [124, 124, 124],
+      "total_grid_sites": 1906624,
+      "division_by_declared_365": {"quotient": 5223, "remainder": 229},
+      "remainder_physical_mapping": "UNRESOLVED"
+    },
+    "source_reported_geometry": {
+      "standing": "UNVERIFIED SOURCE CLAIMS; NOT OPERATIONAL",
+      "aerial_mesh_canopy_max_radius_km": 64.0,
+      "subterranean_acoustic_depth_floor_km": -25.0,
+      "pipeline_conduit_radius_meters": 2.5,
+      "node_drift_offset_projection": "+780.00km"
+    }
+  },
+  "coexisting_ecological_assets": [
+    {"name": "Pup", "standing": "SOURCE LABEL; FUNCTION NOT VERIFIED"},
+    {"name": "K9", "standing": "SOURCE LABEL; FUNCTION NOT VERIFIED"},
+    {"name": "Goblin", "standing": "SOURCE LABEL; FUNCTION NOT VERIFIED"},
+    {"name": "Spider R2", "standing": "SOURCE LABEL; FUNCTION NOT VERIFIED"},
+    {"name": "Raven", "standing": "SOURCE LABEL; FUNCTION NOT VERIFIED"}
+  ]
+}

@@ -13561,6 +13561,486 @@
       "classification": "HISTORICAL_V41_FAMILY"
     },
     {
+      "path": "packages/AZIMUTH_OSPREY_RECIPROCAL_STAGE/stage/azimuth_osprey/README.md",
+      "line": 5,
+      "token": "vTemporal.48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "packages/AZIMUTH_OSPREY_RECIPROCAL_STAGE/stage/azimuth_osprey/RECEIPT.json",
+      "line": 3,
+      "token": "vTemporal.48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "packages/AZIMUTH_OSPREY_RECIPROCAL_STAGE/stage/azimuth_osprey/bridge/reciprocal.py",
+      "line": 84,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/README.md",
+      "line": 1,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/README.md",
+      "line": 5,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/README.md",
+      "line": 12,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/README.md",
+      "line": 22,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/contracts/question/BOX_QUESTION_RETURN_V42_5_2.md",
+      "line": 1,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/contracts/question/BOX_QUESTION_RETURN_V42_5_2.md",
+      "line": 10,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/contracts/question/BOX_QUESTION_RETURN_V42_5_2.md",
+      "line": 13,
+      "token": "vTemporal.42.5.1",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/contracts/question/BOX_QUESTION_RETURN_V42_5_2.md",
+      "line": 26,
+      "token": "v42.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/contracts/question/BOX_QUESTION_RETURN_V42_5_2.md",
+      "line": 29,
+      "token": "v42.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/contracts/question/BOX_QUESTION_RETURN_V42_5_2.md",
+      "line": 31,
+      "token": "v42.5.1",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/contracts/question/BOX_QUESTION_RETURN_V42_5_2.md",
+      "line": 100,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/schemas/question/box_question_return_v42_5_2.schema.json",
+      "line": 4,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md",
+      "line": 1,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md",
+      "line": 4,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md",
+      "line": 12,
+      "token": "v42.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md",
+      "line": 17,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md",
+      "line": 23,
+      "token": "v42.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md",
+      "line": 25,
+      "token": "v42.5.1",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md",
+      "line": 34,
+      "token": "v42.5.1",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v42.5.2_Box_Question_Return_Increment/payload/verification/v42.5.2/BOX_QUESTION_RETURN_DEVELOPMENT_RECEIPT.md",
+      "line": 35,
+      "token": "v42.5.2",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/CANONICAL_ENTRY.md",
+      "line": 1,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/CANONICAL_ENTRY.md",
+      "line": 26,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/MANIFEST.json",
+      "line": 2,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/MANIFEST.json",
+      "line": 72,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/QUALIFICATION_RECEIPT.json",
+      "line": 2,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/QUALIFICATION_RECEIPT.json",
+      "line": 53,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/README.md",
+      "line": 1,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/README.md",
+      "line": 4,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/SCOPED_MATH_AND_MODULE_DISPOSITIONS.md",
+      "line": 1,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/VERSION.json",
+      "line": 2,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/VERSION.json",
+      "line": 9,
+      "token": "vTemporal.42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Canonical_Candidate(1)/blueprint.json",
+      "line": 2,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/BASELINE.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/BASELINE.json",
+      "line": 8,
+      "token": "vTemporal.42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/BASELINE.json",
+      "line": 9,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_RECORD.json",
+      "line": 3,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_RECORD.json",
+      "line": 9,
+      "token": "vTemporal.42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_RECORD.json",
+      "line": 13,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_RECORD.json",
+      "line": 19,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 1,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 12,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 14,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 21,
+      "token": "vTemporal.42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 22,
+      "token": "v42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 22,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 30,
+      "token": "v42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 31,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 32,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 33,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 35,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 36,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 44,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 50,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 50,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 52,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 56,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 56,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 58,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 60,
+      "token": "v42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 60,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 64,
+      "token": "v42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 65,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 68,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/INTEGRATION_REVIEW.md",
+      "line": 73,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/MANIFEST.json",
+      "line": 34,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/source/Zervan_v46_Qualification_Receipt.json",
+      "line": 2,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Current_Canon_Integration_Review/source/Zervan_v46_Qualification_Receipt.json",
+      "line": 53,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/MANIFEST.json",
+      "line": 71,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/REWRITE_RECEIPT.json",
+      "line": 10,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/REWRITE_RECEIPT.json",
+      "line": 58,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/REWRITE_RECEIPT.json",
+      "line": 75,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/REWRITE_RECONSIDERATION.md",
+      "line": 7,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/VERSION.json",
+      "line": 7,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/sources/Zervan_v46_Clean_Full_Freeze_Receipt(1).json",
+      "line": 9,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/sources/Zervan_v46_Clean_Full_Freeze_Receipt(1).json",
+      "line": 20,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/sources/Zervan_v46_Qualification_Receipt(1).json",
+      "line": 2,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_Spider_Interrelation_Rewrite_Stage/sources/Zervan_v46_Qualification_Receipt(1).json",
+      "line": 53,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
       "path": "promote_jumping_spider_persona.sh",
       "line": 19,
       "token": "v47.8",

@@ -1,0 +1,23 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "frozen_file_count": 4,
+  "human_gate": "ACTIVE",
+  "issued_at_utc": "2026-10-10T03:30:37+00:00",
+  "manifest_sha256": "e63aebc75ae4670b94a67e228e1065bbc15ce0971752a3a95d73e17963f482d2",
+  "object": "vTemporal.46.0.0 candidate package",
+  "promotion_state": "CANDIDATE_NOT_CANON",
+  "publication": "NOT_PERFORMED",
+  "qualification_receipt_sha256": "b79d120d449c851674497a452498c9a5d8840ffa21ad8d7c7047510498b4110f",
+  "qualification_status": "CARRIED_FORWARD; nine tests passed per attached qualification receipt; no tests rerun during freeze assembly",
+  "receipt_identity": {
+    "algorithm": "sha256+sha512 over canonical JSON excluding receipt_identity",
+    "bytes": 867,
+    "sha256": "ca29e3b15a5053c7c38c6ea09475985c4f7b1fa03b32ea6dbd59518e18ceadf5",
+    "sha512": "7b8765c51a06b21fb54adf90e78125552a4a2edebcbfd318395d65c63ba186e5c67a1ef5ff350ffd7af0b1577acab4ff84432e1db784129719a12e077ac13a8e"
+  },
+  "schema": "zervan-freeze-receipt/v1",
+  "source_candidate_package_sha256": "e4ac073af25d316dacc860784e104dc638aa16385c3ad167d48fc4db68d56f74",
+  "verification": "Run python3 verify_freeze.py after extraction; then use the embedded qualification receipt for candidate test details."
+}

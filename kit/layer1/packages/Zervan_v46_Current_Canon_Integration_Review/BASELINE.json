@@ -1,0 +1,19 @@
+{
+  "schema": "zervan-canon-integration-baseline/v1",
+  "repository": "hourxiii-cloud/Zervan-Central",
+  "branch": "main",
+  "fresh_github_tree_sha": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "local_head_sha": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "local_worktree": "CLEAN_AT_REVIEW_START",
+  "current_canonical_version": "vTemporal.42.5.4",
+  "candidate_version": "vTemporal.46.0.0",
+  "candidate_archive_sha256": "e4ac073af25d316dacc860784e104dc638aa16385c3ad167d48fc4db68d56f74",
+  "full_freeze_archive_sha256": "6b024ad0847a165b488b8499cfa13cec2a26dfa70d217e39a38eed2e80a01666",
+  "candidate_qualification_receipt_sha256": "b79d120d449c851674497a452498c9a5d8840ffa21ad8d7c7047510498b4110f",
+  "integration_status": "BLOCKED_FOR_DIRECT_INTEGRATION",
+  "canonical": false,
+  "repository_mutation": "NONE",
+  "publication": "NOT_PERFORMED",
+  "human_gate": "ACTIVE",
+  "authority": "NONE"
+}
