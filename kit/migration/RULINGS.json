@@ -226,5 +226,15 @@
   "covers": [],
   "date": "2026-12-26",
   "text": "Proposed ruling HG-2026-12-26-F4 (Seat C, 2026-12-26; Seat B finding B-18-02), in force only by the Human Gate's merge: disposition of two known defects in Zervan_v47_8_Flow_Math_Port. Its tests test_actual_admission and test_removed_load_dependency_rejected fail as shipped, alone and over Central v47.8. The first test fails because the shipped canonical entry omits the required frozen-parent load reference. The installer does not correct that omission. The second hard-codes the v42.5.4 canonical entry. The package lands byte-exact with both defects recorded; its FIRE entry covers only its 15 relational math tests and does not qualify its admission tests. The operative admission check in Zero is the later corrected test, kit/layer1/tests/test_flow_math_admission.py, whose four tests are in kit/QUALIFIED_TESTS.json and run in the required check verify."
+ },
+ "HG-2026-12-27-V1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-27",
+  "text": "Human Gate ruling HG-2026-12-27-V1 (AJ, 2026-12-27; Seat C proposal, option A): the token v461 in packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/verification/verify_preflight_package.py (SHA-256 f0067f75e105121a48079a739a654cf9c04e242dd6906e13a1aa25863f8f2b0b) is a Python variable name, not a version reference. The version check may exempt that token in that file with exactly those bytes, and nothing else. The package itself stays byte-exact. Gate record (PR-24): the authorized version of each listed unit is its body in the corrected kit/layer1/tools/validate_version_identity.py that lands with the package. The other units of that file are not changed and not covered.",
+  "versions": {
+   "tools/validate_version_identity.py::<module>": "ea22d7d6f501993e518e48f06534360750b225f731a48197201ea008bf588db1",
+   "tools/validate_version_identity.py::scan": "51f9c5f8128d0c6f284159ba2cc2515e6faaaeb7ccb30f9d65c01be14cd22f0b"
+  }
  }
 }
