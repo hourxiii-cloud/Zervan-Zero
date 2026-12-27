@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "object": "SPIDER-R2",
+  "target_release": "vTemporal.42.5.4",
+  "standing": "CANONICAL PERSONA SPECIFICATION",
+  "canonical": true,
+  "promotion": "CANONICAL",
+  "parent_release": "vTemporal.42.5.3",
+  "parent_commit": "bde60b3e16c978070d46047847fd00e0d7938af4",
+  "persona": "SPIDER",
+  "seat": "ANALYTICAL_PERSONA_ARTIFACT_CONTEXT_CLAIM_QUALIFICATION",
+  "load_order": [
+    "canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+    "canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+    "canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt"
+  ],
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "originating_data_mutation": "DISALLOWED",
+  "runtime_validation": "NOT PERFORMED",
+  "component_credentials_issued": false,
+  "publication": "PUBLISHED TO MAIN — verified by verification/v42.5.4/SPIDER_PERSONA_INTEGRATION_RECEIPT.json",
+  "payloads": [
+    {
+      "path": "canonical/Spider/SPIDER_R2_PERSONA_CONTRACT.md",
+      "size_bytes": 4783,
+      "sha256": "ab5a01d9c3e3e267a80b33651761a8f9f47d95f14517a72b652ff66af968ccfa"
+    },
+    {
+      "path": "canonical/Spider/SPIDER_R2_FULL_PERSONA_SPECIFICATION.md",
+      "size_bytes": 69915,
+      "sha256": "c62e21831129aebccfd397f33003db6cea8955e475a863b2f12a3dced3afcfbe"
+    },
+    {
+      "path": "canonical/Spider/ONE_RUN_SPIDER_PERSONA_INITIALIZATION_R2.txt",
+      "size_bytes": 4571,
+      "sha256": "00c0c3910431b3f42d53f5a2e1fc3d30184f5e59ff3398707de01ab1ecdf5e6a"
+    }
+  ],
+  "source_standing": "CLEAN FULL FROZEN DEVELOPMENTAL SPECIFICATION — R1",
+  "source_preserved_byte_for_byte": true,
+  "source_document_sha256": "41c238b63ca91a01b9d526fe55ac45617dbc172c8e17e1def35923ef696c0ac0"
+}
