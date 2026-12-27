@@ -4,10 +4,11 @@
     python3 -I -B kit/tools/test_slim_bytecode.py
 
 A package may ship compiled Python files (zervan-core-main_5_6_bridge_patched does). They must be accepted when they are
-unchanged and listed, and every other compiled file must still fail."""
+unchanged and listed, and every other compiled file must still fail. Unchanged means same type, permissions and content."""
 import contextlib
 import importlib.util
 import io
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -16,6 +17,7 @@ spec = importlib.util.spec_from_file_location("slim_under_test", Path(__file__).
 S = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(S)
 results = []
+os.umask(0o022)
 
 
 def check(name, good):
@@ -35,14 +37,35 @@ def run_step(mutate):
     root = tree({"pkg/a.py": b"x = 1\n", "pkg/__pycache__/a.cpython-313.pyc": b"shipped"})
     before = S.bytecode(root)
     mutate(root)
-    return S.bytecode_changes(before, S.bytecode(root))
+    return S.changes(before, S.bytecode(root))
 
 
-def sums(files, listed):
+def swap(p, make):
+    """Replace a file with another kind of entry; the original stays beside the tree for a link to point at."""
+    keep = p.parents[2].parent / (p.parents[2].name + "-original")
+    p.rename(keep)
+    make(p, keep)
+
+
+def snap(mutate):
+    """Changes that the repository snapshot reports."""
+    root = tree({"layer1/a.txt": b"a", "kit/b.txt": b"b", "core/v/c.txt": b"c"})
+    keep = S.REPO, S.LAYER, S.KIT, S.CORE
+    S.REPO, S.LAYER, S.KIT, S.CORE = root, root / "layer1", root / "kit", root / "core" / "v"
+    try:
+        before = S.snapshot()
+        mutate(root)
+        return S.changes(before, S.snapshot())
+    finally:
+        S.REPO, S.LAYER, S.KIT, S.CORE = keep
+
+
+def sums(files, listed, mutate=lambda root: None):
     """check_sums over a small repository: True when it accepts the tree."""
     root = tree({f"kit/{k}": v for k, v in files.items()})
     lst = root / "SUMS.txt"
     lst.write_text("".join(f"{S.hashlib.sha256(v).hexdigest()}  kit/{k}\n" for k, v in listed.items()))
+    mutate(root)
     keep, S.REPO = S.REPO, root
     try:
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -74,6 +97,29 @@ with tempfile.TemporaryDirectory() as TMP:
     check("BC8 a compiled file that is not listed in the sums file is caught", not sums({**src, **pyc}, src))
     check("BC9 a listed compiled file with other bytes is caught",
           not sums({**src, "__pycache__/a.cpython-313.pyc": b"other"}, {**src, **pyc}))
+    PYC = "pkg/__pycache__/a.cpython-313.pyc"
+    changed = [f"changed: {PYC}"]
+    check("BC10 a permission change is caught (Seat B, PR-21 R1)", run_step(lambda r: (r / PYC).chmod(0o755)) == changed)
+    check("BC11 a set-user-ID bit is caught", run_step(lambda r: (r / PYC).chmod(0o4644)) == changed)
+    check("BC12 a link to the same bytes in place of the file is caught (Seat B, PR-21 R1)",
+          run_step(lambda r: swap(r / PYC, lambda p, k: p.symlink_to(k))) == changed)
+    check("BC13 a folder in place of the file is caught", run_step(lambda r: swap(r / PYC, lambda p, k: p.mkdir())) == changed)
+    check("BC14 a named pipe in place of the file is caught, without reading it",
+          run_step(lambda r: swap(r / PYC, lambda p, k: os.mkfifo(p))) == changed)
+    check("BC15 a permission change on the __pycache__ folder is caught",
+          run_step(lambda r: (r / "pkg/__pycache__").chmod(0o700)) == ["changed: pkg/__pycache__"])
+    check("BC16 a broken link written during the run is caught", run_step(lambda r: (r / "d.pyc").symlink_to("nowhere"))
+          == ["written: d.pyc"])
+    check("BC17 the repository snapshot accepts an unchanged tree", snap(lambda r: None) == [])
+    check("BC18 the repository snapshot catches content, permission and type changes and a new folder",
+          snap(lambda r: (r / "kit/b.txt").write_bytes(b"x")) == ["changed: kit/b.txt"]
+          and snap(lambda r: (r / "kit/b.txt").chmod(0o755)) == ["changed: kit/b.txt"]
+          and snap(lambda r: ((r / "kit/b.txt").rename(r / "b"), (r / "kit/b.txt").symlink_to(r / "b"))) == ["changed: kit/b.txt"]
+          and snap(lambda r: (r / "layer1/new").mkdir()) == ["written: layer1/new"])
+    both = {**src, **pyc}
+    check("BC19 a listed file replaced by a link to the same bytes fails the sums check",
+          not sums(both, both, lambda r: ((r / "kit/a.py").rename(r / "a"), (r / "kit/a.py").symlink_to(r / "a"))))
+    check("BC20 an unlisted broken link fails the sums check", not sums(both, both, lambda r: (r / "kit/x").symlink_to("nowhere")))
 
 print(f"{sum(results)}/{len(results)} self-tests passed")
 sys.exit(0 if all(results) else 1)

@@ -24,8 +24,10 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
      member of the R8-pinned Zero R1 archive listed in kit/CORE_R8_PIN.txt. With `--r8-zip <archive>`, the
      archive itself is also checked against the frozen R8 manifest and the core tree (kit/tools/verify_zero.py).
   8. No bytecode written or changed: compiled Python files are compared before and after the run, so a package
-     that ships its own is accepted and its files stay checked. Repository files unchanged after the run.
-     Compiled files count as files everywhere here: one that is not in SLIM_SHA256SUMS.txt fails step 1.
+     that ships its own is accepted and its files stay checked. Repository unchanged after the run. Both comparisons
+     cover each entry's type, permissions and content, and never follow symbolic links.
+     Compiled files count as files everywhere here: one that is not in SLIM_SHA256SUMS.txt fails step 1. So does
+     anything that is not a regular file or a folder, such as a symbolic link.
 The PQC R8 and Genesis Transport R3 candidates are qualified by their own run_qualification.py
 (see .github/workflows/); they are frozen units and are checked here only for SHA256SUMS integrity.
 """
@@ -35,6 +37,7 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -137,16 +140,32 @@ def run(cmd, cwd, timeout=1800):
 
 
 def tree_files(base: Path) -> list[str]:
-    return sorted(p.relative_to(REPO).as_posix() for p in base.rglob("*") if p.is_file())
+    """Everything under base that is not a real folder, links and special files included."""
+    return sorted(p.relative_to(REPO).as_posix() for p in base.rglob("*") if not stat.S_ISDIR(p.lstat().st_mode))
+
+
+def identity(p: Path) -> str:
+    """Type, permissions and content of one entry. A symbolic link is described itself, never what it points to."""
+    st = p.lstat()
+    kind = {stat.S_IFREG: "file", stat.S_IFDIR: "folder", stat.S_IFLNK: "link"}.get(stat.S_IFMT(st.st_mode), "special")
+    content = ""
+    if kind == "link":
+        content = os.readlink(p)
+    elif kind == "file":
+        try:
+            content = sha256(p)
+        except PermissionError:
+            content = "unreadable"
+    return f"{kind} {stat.S_IFMT(st.st_mode):o} {stat.S_IMODE(st.st_mode):04o} {content}"
 
 
 def bytecode(root: Path) -> dict[str, str]:
-    """Every compiled Python file under root, and every __pycache__ folder, with the file's SHA-256."""
-    return {p.relative_to(root).as_posix(): sha256(p) if p.is_file() else "folder" for p in root.rglob("*")
-            if p.name == "__pycache__" or p.suffix in (".pyc", ".pyo") or "__pycache__" in p.parts}
+    """Identity of every compiled Python file under root, and of every __pycache__ folder and all it holds."""
+    return {p.relative_to(root).as_posix(): identity(p) for p in root.rglob("*")
+            if p.suffix in (".pyc", ".pyo") or "__pycache__" in p.relative_to(root).parts}
 
 
-def bytecode_changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
+def changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
     return [f"{'written' if k not in before else 'removed' if k not in after else 'changed'}: {k}"
             for k in sorted(set(before) | set(after)) if before.get(k) != after.get(k)]
 
@@ -166,14 +185,17 @@ def check_sums(listfile: Path, root: Path, scope: list[Path]) -> int:
     if missing:
         fail(f"{len(missing)} listed file(s) missing, e.g. {missing[0]}")
     for rel, h in want.items():
+        if not stat.S_ISREG((root / rel).lstat().st_mode):
+            fail(f"not a regular file: {rel}")
         if sha256(root / rel) != h:
             fail(f"hash mismatch: {rel}")
     return len(want)
 
 
-def snapshot() -> str:
-    lines = [f"{sha256(REPO / f)}  {f}" for s in (LAYER, KIT, CORE.parent) for f in tree_files(s)]
-    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+def snapshot() -> dict[str, str]:
+    """Identity of every file and folder of the repository's payload."""
+    return {p.relative_to(REPO).as_posix(): identity(p) for s in (LAYER, KIT, CORE.parent)
+            for p in [s, *s.rglob("*")]}
 
 
 def main() -> int:
@@ -270,10 +292,10 @@ def main() -> int:
                 fail(f"AC-09 stress: {cp.stdout.strip()} (runs failed)")
             ok("AC-09 concurrency stress", f"runs, failures = {cp.stdout.strip()}")
 
-        changed = bytecode_changes(compiled, bytecode(work))
+        changed = changes(compiled, bytecode(work))
         if changed:
             fail(f"bytecode during run: {len(changed)} change(s), e.g. {changed[0]}")
-        shipped = sum(v != "folder" for v in compiled.values())
+        shipped = sum(v.startswith("file ") for v in compiled.values())
         ok("no bytecode written or changed during the run", f"{shipped} compiled file(s) shipped by packages, unchanged")
 
     cp = run([sys.executable, "-I", "-B", "verify_zero.py"], CORE, timeout=900)
@@ -330,8 +352,9 @@ def main() -> int:
         print("      " + l)
     ok("deployment boundary and authority", tail[-1] if tail else "exit 0")
 
-    if snapshot() != before:
-        fail("repository files changed during the run")
+    changed = changes(before, snapshot())
+    if changed:
+        fail(f"repository changed during run: {len(changed)} change(s), e.g. {changed[0]}")
     ok("repository unchanged after run")
     print("SLIM ZERO: PASS")
     return 0
