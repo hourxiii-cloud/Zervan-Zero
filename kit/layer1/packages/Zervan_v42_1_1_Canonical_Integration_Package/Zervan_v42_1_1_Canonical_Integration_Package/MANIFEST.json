@@ -1,0 +1,26 @@
+{
+  "package": "Zervan_v42_1_1_Canonical_Integration_Package",
+  "target_version": "vTemporal.42.1.1",
+  "base_version": "vTemporal.42.1",
+  "integration_base_main": "a3a89bf8e75c128bd2f5f919e0d08ddd828fcf3c",
+  "standing": "STAGED_FOR_HUMAN_GATED_CANONICAL_INTEGRATION",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "canonical_promotion_implied_by_package": false,
+  "testing_boundary": "OUTSIDE_GIT",
+  "originating_data_mutation": "DISALLOWED",
+  "governing_discovery": "A candidate Sundial coordinate may already exist in the data ecology; X is not assigned, X is qualified.",
+  "canonical_rule": "Do not manufacture the yardstick. Discover the candidate relationship. Qualify whether it can measure.",
+  "compact_handle": "A thing in movement is not a clock. But it may be.",
+  "files": [
+    "INTEGRATION_CHECKLIST.md",
+    "README.md",
+    "repo_overlay/VERSION",
+    "repo_overlay/VERSION.json",
+    "repo_overlay/VERSION_AUTHORITY.md",
+    "repo_overlay/call/INITIATION_STATEMENT_V42_1_1.md",
+    "repo_overlay/candidate/v42_1_1/V42_1_1_INTEGRATION_RECEIPT.md",
+    "repo_overlay/canonical/ZERVAN_v42_1_1_CANONICAL_ENTRY.md",
+    "repo_overlay/canonical/sundial/SUNDIAL_DETACHED_RELATIONAL_OBSERVATION_V42_1_1.md"
+  ]
+}

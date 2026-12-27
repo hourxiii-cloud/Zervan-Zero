@@ -1,0 +1,94 @@
+{
+  "receipt_type": "TEMPORAL_RECONCILIATION_V2_STAGE",
+  "prepared_at": "2026-10-10T18:23:41+02:00",
+  "standing": "STAGED DEVELOPMENTAL RECONCILIATION; NOT CANONICAL",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "promotion": "NONE",
+  "archive": "Zervan_Temporal_Reconciliation_v2_Saved_Evidence_STAGED.zip",
+  "archive_bytes": 3865717,
+  "archive_sha256": "20e4966d1d4b4db2da4980e7cc25bbaeda0fe7c4d40e3685ed628a2b454e9547",
+  "objects": [
+    {
+      "path": "Temporal_Reconciliation_v2.md",
+      "bytes": 4977,
+      "sha256": "d0ec147ade50e47a89cc0509dd782765a5125b2bd0c1d6c4fce57bd6576018a2"
+    },
+    {
+      "path": "prior_reconciliation/Temporal_Reconciliation.md",
+      "bytes": 4812,
+      "sha256": "a57b7c39ea350a8baede7e5175c3451813c692b876d7a25f8eaa65d6470b8407"
+    },
+    {
+      "path": "prior_reconciliation/Receipt.json",
+      "bytes": 4566,
+      "sha256": "45b4dd8f3985a063f9ae327cebb6ad44029df9bb7849ea8c4ea7ba6792070c15"
+    },
+    {
+      "path": "box_accounting/CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md",
+      "bytes": 12245,
+      "sha256": "c6d8ebc03180bf5662332eefc044e4485cd8f324053934a9673c1ec1243080b3"
+    },
+    {
+      "path": "box_accounting/Box_Arithmetic_Full_Freeze_Receipt.json",
+      "bytes": 4375,
+      "sha256": "067619ef051072098cb352eb6fb7db4a745eadd269bfe4a82d559b59c7cb97fd"
+    },
+    {
+      "path": "box_accounting/Qualification_and_Harder_Test_Return.md",
+      "bytes": 6081,
+      "sha256": "7336609d9a98a0cee25db68e6f3734c3910dff881a1a03c206a948dc00c1759d"
+    },
+    {
+      "path": "box_accounting/initial_results.json",
+      "bytes": 982950,
+      "sha256": "186aacccd66f25ed2a4e485afe2a4db981e8f6ab1f8618cc7256a6b6c442229c"
+    },
+    {
+      "path": "box_accounting/results.json",
+      "bytes": 982947,
+      "sha256": "9b7fb51fd9a875bcba53fb7317beb9b08b1c981e916cdf38101a2a4d261ab539"
+    },
+    {
+      "path": "v46/Zervan_v46_Current_Canon_Integration_Review.zip",
+      "bytes": 53218,
+      "sha256": "254dcc1e15f87b78fc540e8a21e22116ec7ee5b30a9fc4e7fd89ead25c402184"
+    },
+    {
+      "path": "v46/Zervan_v46_Current_Canon_Integration_Review_Receipt.json",
+      "bytes": 1335,
+      "sha256": "bb44264054cf7f3be0a2c1181552d782c192ef6750b2aba02fb1eb1ce67aa988"
+    },
+    {
+      "path": "v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip",
+      "bytes": 829384,
+      "sha256": "ffe388e324fe52a1d06eaa5e05ea35c42f6c1a04ce1783edd79c9d71bd773ed2"
+    },
+    {
+      "path": "v46/Zervan_v46_124_Submask_Return_Clean_Full_Freeze_Receipt.json",
+      "bytes": 802,
+      "sha256": "2de42987242c2b8cfcc33e95203ac9398dd464c005097d0718e567217a9c264e"
+    },
+    {
+      "path": "v46/Zervan_v46_No_Compression_Out_Code_Economy.zip",
+      "bytes": 770724,
+      "sha256": "1d84c7b6fcf482f1a69631968c9a66b16f01c9137306309eddb46dfb81f6c334"
+    },
+    {
+      "path": "clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Clean_Full_Freeze.zip",
+      "bytes": 2501593,
+      "sha256": "17f01c1a7e0594f4201815a5019aed8d968c7a92615ea5e48d93f88cec92292c"
+    },
+    {
+      "path": "clean_room/Zervan_Hostile_Code_Clean_Room_Boundary_v1_Freeze_Receipt.json",
+      "bytes": 790,
+      "sha256": "41ee87a1ef2fc6c611a09f7eeaf6ccdf426a4061146f744f904d529588d5bc51"
+    }
+  ],
+  "limitations": [
+    "Does not verify the quoted v42.5.12 double-helix canon promotion.",
+    "Does not reconstruct every claimed 147+ change.",
+    "v46 submask result is limited to the declared synthetic layout.",
+    "Clean Room boundary package is explicitly NOT_QUALIFIED."
+  ]
+}

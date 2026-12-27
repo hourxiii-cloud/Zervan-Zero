@@ -1,0 +1,51 @@
+{
+  "artifact": {
+    "bytes": 2453947,
+    "name": "Zervan_v46_1_124_Submask_Return_Immutable_Handoff_Clean_Full_Freeze.zip",
+    "sha256": "d765e9fa20cba520b22739a6551fb4dd2f9cf55b2b9f974945bc589477058be5",
+    "sha512": "6877c1a77cc211dfb06184e6d22c780b8bf994e2cd09f88bfaff45b751189e29a2e8602af7eef3763e5307e7a24156bc7347b13c1340d373fa180fb279468fbc"
+  },
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "inner_freeze": {
+    "bytes": 791235,
+    "name": "Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze.zip",
+    "sha256": "e68525f026d0d9f7df5519ced5d8149e0128f257feba13c222c070f29d9fdae7",
+    "sha512": "1979b2d2e0b02dff20e2389f59d3b7d0ff18a20e2b15039949ac9edb3623fda5b37d722c2507c94b58eb7663277659be84e0855d231b05c2946886633f175956"
+  },
+  "issued_utc": "2026-10-10T15:15:30Z",
+  "limitations": [
+    "developmental only",
+    "not a self-mutating Zervan runtime",
+    "not a Clean Room runtime",
+    "native modulus not claimed",
+    "canon promotion not authorized"
+  ],
+  "manifest_sha256": "287fadc7af10fd6d7ca39acb02a5af0ea9eae9db38dd590a721f0db1ad2c3b11",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46.1 124 Submask Immutable Return Boundary",
+  "payload_standing": "DEVELOPMENTAL_ONLY",
+  "promotion": "NONE",
+  "qualification": {
+    "exhaustive_states_compared": 65536,
+    "exposed": 0,
+    "full_return_sha256": "2618af22922874e4630057c251ccbb78d827960d7c68992061b2502ab9e94406",
+    "handoff_semantic_validation": true,
+    "ordinary_mutability_blocked": true,
+    "raw_124_X": 7,
+    "reconstructed": 124,
+    "reference_equals_optimized": true,
+    "removed": 12,
+    "unit_tests_failed": 0,
+    "unit_tests_passed": 13
+  },
+  "receipt_identity": {
+    "bytes": 1722,
+    "sha256": "622099f4e427b1897f2bb5bf7920044648aeb4986cb3544912727d3269a7ed35",
+    "sha512": "765a4c8c51670b438f1f3a2f70c5342dcc2ee13cc7fd8cc01cd9f346010c4f8321b3fee5d147de725e24dac3ead949f2ce54bfaba119e062f7a24ba2584f299f"
+  },
+  "schema": "zervan-clean-full-freeze-receipt/v2",
+  "security_boundary": "Unkeyed digests are not sender authentication. Same-process hostile Python code is outside this object-level boundary."
+}

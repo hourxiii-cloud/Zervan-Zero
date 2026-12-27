@@ -1,0 +1,15 @@
+{
+  "schema": "zervan-clean-full-freeze/v1",
+  "object": "Zervan Temporal Reconciliation v2 \u2014 Saved v46 Evidence",
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "payload_standing": "STAGED_DEVELOPMENTAL_RECONCILIATION",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "scope": "Exact preservation of the corrected temporal reconciliation package, its detached stage receipt, and readable report; includes prior Box accounting evidence, v46 submask freeze, v46 canon integration review, code-economy package, and Clean Room package.",
+  "freeze_boundary": "This freeze certifies packaged bytes and member integrity only. It does not promote a candidate, certify the entire 147+ event history, extend the synthetic submask scope, or qualify the Clean Room boundary.",
+  "source_archive_sha256": "20e4966d1d4b4db2da4980e7cc25bbaeda0fe7c4d40e3685ed628a2b454e9547",
+  "mutation_policy": "Frozen payload is immutable; any correction requires a separately identified successor."
+}

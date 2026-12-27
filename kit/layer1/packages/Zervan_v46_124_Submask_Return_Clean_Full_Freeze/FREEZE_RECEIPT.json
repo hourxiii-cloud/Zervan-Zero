@@ -1,0 +1,20 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_record_sha256": "3b8ae7bd2e1711b390c6124521766a103d5ddac4ad4aed6e4a93b06c6aa53319",
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "issued_at_utc": "2026-10-10T05:28:58+00:00",
+  "manifest_sha256": "85e9e3a6fb0d95f6e402ed213b2c2f983558e584b2fa67255caad8850c3a12cf",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46 124 Submask Return",
+  "promotion": "NONE",
+  "qualification_status": "Focused raw-124 replay passed; parent package 8/8 tests passed; full return mapping matched reference for all 65,536 states.",
+  "receipt_identity": {
+    "algorithm": "sha256+sha512 over canonical JSON excluding receipt_identity",
+    "bytes": 590,
+    "sha256": "7efc6c99da95c8ec91ab1f867a38a1c146f32e9e410a3b980c3c8123b5b12dee",
+    "sha512": "3b8b70d7b1c6803e692c620cae2f2ad2902bbb25977c1470b5a9af77ca963012a9dcd993d5101dcf087261c334ef2bbdbd8308f518696e94d4d28c6eb5ad4047"
+  },
+  "schema": "zervan-freeze-receipt/v1"
+}

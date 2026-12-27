@@ -1,0 +1,56 @@
+{
+  "schema": "zervan-freeze-manifest/v1",
+  "archive_method": "ZIP_STORED",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "objects": [
+    {
+      "path": "FREEZE_RECORD.json",
+      "bytes": 990,
+      "sha256": "8feebeae1a274d37de6f4e88ecf8f6b24d4b4e69b3f1759ef97e8c6a86f02500",
+      "sha512": "8eb0d7ff30aafa57489b71a82ba60911c02f2ffaa4de487bac213fc186b411fc6e04d5dd16fbfca41dc6f9df6dba828dc54b79210231bd06761f80d3841b3191"
+    },
+    {
+      "path": "Temporal_Validation_Crosswalk.md",
+      "bytes": 6410,
+      "sha256": "a4aea00e02e0825490ab46bffe13d5cce1deaf8978219097074395b98e68d0d3",
+      "sha512": "4500a046f03d0f6e4260df022b128f6cecfbeff7c28ad4a99ee344f36c74ce284f98c82e94a2a76b65b5f8eb4a4a8cc6c9faaa8dfe333ca3921189d89c94f1cb"
+    },
+    {
+      "path": "predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE.zip",
+      "bytes": 3879681,
+      "sha256": "0d7885d9d58d8a58773ef45fe1622fe20e801e71b05002537c805141ce6b9a79",
+      "sha512": "416fe0c8dd9df33dc2d4719aab5b95bcfcb4d4343b0f5ff7a29e6bd284b8544decd9544c60a298012a2a09c5b0303c4b53878a615b95c0aed6f2f2021d645fad"
+    },
+    {
+      "path": "predecessor/Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE_RECEIPT.json",
+      "bytes": 2169,
+      "sha256": "632af2b85b2971ccefbf2c77ee04fce8faaee2466b68a954e0566773412d0b3a",
+      "sha512": "e073721ac153010674943921dbe3cc5392386f9ffafa6efd0ed54c740568ebc07583594683895c0fc1fbdbf7e7495cf09121571b3ff9188fbcb7a99fe5aa7d67"
+    },
+    {
+      "path": "crs/CR_v42_5_PRESERVED_ANALYTICAL_ORIENTATION_NATIVE_EXTERNAL_MANEUVER_OPERATION_BOUND_ACCESS.md",
+      "bytes": 31971,
+      "sha256": "69c533428d8960bd3898b6e294e3219d1ed2fdf1b08baba7291a228d3e26d620",
+      "sha512": "9b43f069d6a051e405c6e1ad6c99092b4c5a580a862f3dfd70b5af68cf5aa778f1aa0e1394f373a529c6948022cb596036d75666ff253d284f71328030b3782c"
+    },
+    {
+      "path": "crs/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md",
+      "bytes": 6177,
+      "sha256": "30fe901bad50fd22bbc16c2d18aa7bb59407be7ffad965c80a6f033ab3e325c1",
+      "sha512": "1c4e09760b65751f6845ef0aed3558bdaf0b9689fb261ced090abc89ce955b3326961e9cfce37edfbeac672796dfd7d9e1eadb86e38ecffffd5daa21a94e967b"
+    },
+    {
+      "path": "crs/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md",
+      "bytes": 35355,
+      "sha256": "314ed4c7d9c33e13543b29da261c0d52bb7f49985a1598b21752e5dd3191899f",
+      "sha512": "6f1ac79129d79353f78c115a43e8f75e23644028a51020caa981c4581bab2cb91e79d4be3de6f3a0b59fa46629978e83ecb200338ce7774ba7fc613a92d076b7"
+    },
+    {
+      "path": "crs/CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+      "bytes": 10341,
+      "sha256": "ea85537bd9aeaa673292b1dacdaee26a72616bd9c7c1e315b88a54fcbd9c0a64",
+      "sha512": "7356093ed2ddf03ca11a16f58a32225dbbfba48755ad6c57d04f51580f274ef0cc5d2ab45e98a643f60b6f490004bd2570899417ca000e4366448837069caed0"
+    }
+  ]
+}

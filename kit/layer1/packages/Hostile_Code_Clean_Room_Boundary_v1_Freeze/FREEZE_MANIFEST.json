@@ -1,0 +1,75 @@
+{
+  "files": {
+    "FREEZE_RECORD.json": {
+      "bytes": 775,
+      "sha256": "80f42e4dd0bdf4fe196db6ef41b8b9fd35c7960a997b825f8c04505e03a6e1c0",
+      "sha512": "43ac3309ee2e45d245632f8395a506cf7d96404b19e69dc3f9f61da8dc7ab79254832c9dc804b890757d1a5ba6c25569154b6967a9d0530a827bc2fdcc652d4a"
+    },
+    "README.md": {
+      "bytes": 1169,
+      "sha256": "41e916131f5729f4cbe098097fae218ab64c32b6a07b8ff0ac87b72fd330b310",
+      "sha512": "a5cd8089327273dabf4db0f6f568d469ea0a80540a51fa07355d949e6191da76a68ce678b57870289480c3ce91a3bd5065cd3bed15d737bda7dd143a1fd81d71"
+    },
+    "baseline/VERSION": {
+      "bytes": 17,
+      "sha256": "0f2ba96474bae1e7a19d07d44204f4d843d95879f43b125f80662a6f6f66010f",
+      "sha512": "3e27648d396a6df7527da7adb597c9c42107e4445c313c3e5f0347e6f0e913003c092e342067686e2c578d588e07fa0cbf31d8b41452dd104b414c185119fdd4"
+    },
+    "baseline/VERSION.json": {
+      "bytes": 1540,
+      "sha256": "6ec5fbe0ca5257f00fac1004b5b851455b9ae4e6545557137c07a64861b12960",
+      "sha512": "5885ea9e10e85582128a57a539991e61947e3d0ede0a02f043ebd13f8d352a03c828cc991063bdd6794df47735b2b1c8e8014439d9f6bb6d853483d356c1efba"
+    },
+    "baseline/VERSION_AUTHORITY.md": {
+      "bytes": 10502,
+      "sha256": "7d357feeda9dc046b855a07f0aa573633ff054bc18c8be3b795ea33bbdf9412d",
+      "sha512": "75465ab2a3ac72f228db38fe7480b53517b27da7088d3ee9a2f0532429e710deea0a90d211dd1530efb8937e5de94c4f0f8c5998dc48fbdf2799400f2a007ba2"
+    },
+    "baseline/canonical/clean_room/CLEAN_ROOM_IRREVERSIBLE_IDENTITY_DEQUALIFICATION.md": {
+      "bytes": 923,
+      "sha256": "066012c1a45a307b48048b3adbc362344cd7034353ac5b334dcfaeeef85495c8",
+      "sha512": "e0480a852a61e97bd3307bcefe5c156b4b5deceb0dba2277b9bc84d2bae51fdf3eb3ac5786280b779717dd20d5ba908f9b8bcd9f340933b4e059a75a86b4e848"
+    },
+    "baseline/contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md": {
+      "bytes": 10390,
+      "sha256": "ec9e7453cf52572f9894890529b5b896ada0cbf19b56496b02f34e5ca799a27e",
+      "sha512": "2676f5af7639e1e39b877c89d94c19535a492267e05d9fe025b58a2b0f2a7d9665717e0784a16c8fa0979567073276f53ebaf70b3516379a7b93be76cc52c3d9"
+    },
+    "candidate/change_requests/CR_HOSTILE_CODE_CLEAN_ROOM_EXECUTION_BOUNDARY_V1.md": {
+      "bytes": 6164,
+      "sha256": "35126446e60063e7508dfed78dcd62166c61c9be26f9b8723c33950cbabf22da",
+      "sha512": "497ff80d4ed372b55dc090982d5b48115b1ae7e650433ac39a4c3627781082e2d2dfaf88e4291bea74c1cdba5527b2d8589c23b597c404312e04c7d4f11058d7"
+    },
+    "candidate/clean_room/HOSTILE_CODE_EXECUTION_BOUNDARY_V1.md": {
+      "bytes": 3150,
+      "sha256": "dac3b93c1c826369afa2e25d935765906c2bcd140439f1832f6e82a110a03896",
+      "sha512": "c164fe88a0993339d3002f97d123066820ecd206d1fcdf7d43f56a57a37c6908ca92d05dacc3e26fd59c9a2c426b045a993a7c90948e830f208b1204640a14b8"
+    },
+    "candidate/verification/EXECUTION_BOUNDARY_QUALIFICATION_V1.md": {
+      "bytes": 1681,
+      "sha256": "e7c8ca2cc13645785dc60c5ca02d76a7487627af2c15ca57e3008f32fbc0ad2c",
+      "sha512": "5ba930a1fbefcfbc72be067eb677bf6dfe52414923cb1a39351e56ffbdda5f0dc46d0c5e63adb6bc1e251aaacf2acb7d9efd7fe0c50e9a51daa9b70e9334bd29"
+    },
+    "evidence/adversarial_results.json": {
+      "bytes": 623,
+      "sha256": "e73906c646a06c9880dab59cec37344b917227853ef6fbf709490897371f4b57",
+      "sha512": "dc0fc5e0b4514334c4fcb513a4d1a455205734e1abede471b5730de4321c7d9479969535a8d3d548f4653e20cedcedc461251a0c9c82577116a6520d1f62a2c2"
+    },
+    "evidence/os_sandbox_probe.txt": {
+      "bytes": 217,
+      "sha256": "3804e73d60af7659e47e1b86e35dbfacac26b98c1f1871e915360e47220155ec",
+      "sha512": "781fe4ae6176190d0e28f9221fe3d74c872cce9f7272eb8ac2f4997ee87a57f790fbbaf1510865fe10e5e96b38cef9241472c769b40a2d8097b4a5d279009c5c"
+    },
+    "evidence/v46_1_freeze_receipt.json": {
+      "bytes": 2214,
+      "sha256": "cdef39d8f1f1e8e822d1b5b186ff90b84267d6c54f6d7e36372ddd61913bae86",
+      "sha512": "a983238d9ff93814314610514b6122f5fb67bfbebf227fe11e3f3d90567723916313bce1dcfba87ef22de9aed1109eec179b913c54c22a04e49a011194cd7f7a"
+    },
+    "evidence/v46_1_submask_freeze.zip": {
+      "bytes": 2453947,
+      "sha256": "d765e9fa20cba520b22739a6551fb4dd2f9cf55b2b9f974945bc589477058be5",
+      "sha512": "6877c1a77cc211dfb06184e6d22c780b8bf994e2cd09f88bfaff45b751189e29a2e8602af7eef3763e5307e7a24156bc7347b13c1340d373fa180fb279468fbc"
+    }
+  },
+  "schema": "zervan-freeze-manifest/v1"
+}

@@ -1,0 +1,19 @@
+{
+  "package": "Zervan_CR_Retrieved_Geometry_Family",
+  "baseline": "vTemporal.42.5.2",
+  "qualification": "PASS — FULL FOR CR DEVELOPMENT",
+  "disposition": "FULL CR CREATED",
+  "cr_standing": "DEVELOPMENTAL",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "source_standing": "STAGED — RETRIEVED / NON-OPERATIONAL",
+  "material_modification_during_qualification": "NONE",
+  "files": [
+    "QUALIFICATION_RECEIPT.md",
+    "CR_RELATIONAL_FLOW_PRESSURE_VORTEX_CROSS_SCALE_GEOMETRY.md",
+    "SOURCE_STAGE_OBJECT.md"
+  ]
+}

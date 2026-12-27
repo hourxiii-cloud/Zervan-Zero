@@ -1,0 +1,30 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "human_gate_controls": [
+    "CLEAN_ROOM_OPEN",
+    "CLEAN_ROOM_INGEST",
+    "CLEAN_ROOM_EXPORT",
+    "FLASH_OVERRIDE"
+  ],
+  "mutation_policy": "Frozen payload is immutable. Any correction or promotion requires a separately identified successor package and new review.",
+  "object": "vTemporal.46.0.0 candidate package",
+  "promotion_state": "CANDIDATE_NOT_CANON",
+  "qualification_carried_forward": "Nine tests passed in the attached qualification receipt; no tests were rerun during freeze assembly.",
+  "qualification_receipt": {
+    "bytes": 2737,
+    "path": "Zervan_v46_Qualification_Receipt.json",
+    "sha256": "b79d120d449c851674497a452498c9a5d8840ffa21ad8d7c7047510498b4110f",
+    "sha512": "349c174fb14cbb5d5ad44e11acaeed3e6920914ee25fe50b27258559a741395875bcd02784de6050ad3f1d40e1c5140295262248130ba59f773e8f3240628a6f"
+  },
+  "schema": "zervan-clean-full-freeze/v1",
+  "scope_boundary": "Freeze records package identity and standing; it grants no authority, approval, execution, publication, host enforcement, actor authentication, or canonical standing.",
+  "source_candidate_package": {
+    "bytes": 16818,
+    "path": "Zervan_v46_Canonical_Candidate.zip",
+    "sha256": "e4ac073af25d316dacc860784e104dc638aa16385c3ad167d48fc4db68d56f74",
+    "sha512": "5eba90b6ee583f10377436708029d4e2cd13464cb0eb6bc0b8cc0967993dfd875920b1159dfab93f97584c066821e258447d92ddb035c8f6b1961749c4e23082"
+  }
+}

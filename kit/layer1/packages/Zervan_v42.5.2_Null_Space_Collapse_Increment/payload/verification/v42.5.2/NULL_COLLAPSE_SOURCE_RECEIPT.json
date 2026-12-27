@@ -1,0 +1,14 @@
+{
+  "source": "User-supplied final candidate and promotion record in this session",
+  "normalization": "Markdown headings, list markers, whitespace and table layout; final candidate sections 1\u201331 retained.",
+  "prior_lineage": "Earlier 22-section stage, freeze and intervening narrative remain in the originating conversation; this archive contains the final candidate and final supplied promotion, not a transcript export of all earlier revisions.",
+  "promotion_scope": "Supplied analytical-object promotion; not proof of a repository merge or new executable test run.",
+  "qualification_notes": {
+    "QN-01": "Collapse delta follows all material dependencies.",
+    "QN-02": "Measurement, intervention and unresolved attribution remain distinguishable; observation-induced change is not automatic causal proof."
+  },
+  "files": {
+    "change_requests/CR_NULL_SPACE_COLLAPSE_V42_5_2_PROMOTION_SOURCE.md": "928005b67706f9c2afd0c0e378de84e99c437d32c6876ac7f700fed26b32b8b9",
+    "change_requests/CR_NULL_SPACE_COLLAPSE_V42_5_2_FINAL_CANDIDATE.md": "46006d0ffb2570bd6431939632ddb7f10fee8f3daf0511997725339033e8d947"
+  }
+}

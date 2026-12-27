@@ -1,0 +1,89 @@
+{
+  "files": [
+    {
+      "bytes": 546,
+      "path": "FREEZE_RECORD.json",
+      "sha256": "561a94858fbdea310f3f7507883239a4b6075cc22bd9ff595371601dc847bce5",
+      "sha512": "5ad2bee5e0c1ed96ede75bfa081903f321b01b789def2ce55e59b253ed59aa92d8623a0e781abda05b8ecf40739e6fca7af9a2b5f5b0ea9e39da6a8a82c01289"
+    },
+    {
+      "bytes": 1129,
+      "path": "MUTABILITY_BOUNDARY.md",
+      "sha256": "75272d5ad7444d9b9c2e107506d505e89ac3958ce0023af93e5390f0b54c0e06",
+      "sha512": "f2ce9c7b0e9d24ca35e4f24e3f0c25b60710ec9230135444f3179c2a35673ecfb81fd9ccca80b3d915a6c4fe49cddbedcc96631e4e468fd7d32459ae6be95711"
+    },
+    {
+      "bytes": 1911,
+      "path": "OBJECT.md",
+      "sha256": "43ad83fd2ed51c52d37486332cdc96701e79fb93729af54269f18edebdd514f3",
+      "sha512": "6e85fc991f843785573fae6b7ac0c20d71b5c892f887d3274ff35088c910986b73a1ebe87bd533440bf185e15514d41cd377c5137c217b3040366f9222cf197a"
+    },
+    {
+      "bytes": 4165,
+      "path": "implementation/tools/scoped_state_math.py",
+      "sha256": "8912df9add75ab6044984245870612d8fb8a5761725f48cf8b14f6d469953bb9",
+      "sha512": "80992d8cba6a71b702034544db983669a4e085d1542615a5ef2aac2a6374795d8b1555cb1006b90d53cefcb8a79e15f9c221ddb8984d3753c2cbc844f5439d38"
+    },
+    {
+      "bytes": 13974,
+      "path": "implementation/tools/submask_candidate.py",
+      "sha256": "f3d45b02dcb8a03e0f9f65f4ce7d3bf0c7248200aed7343beff25977ff261e3e",
+      "sha512": "0260fd5c5930152baf4f907573ae96088f97a7ee273bcde49aa02c5c144b0eb7106e164b397235081c15479e351b0ec6819dbcc8e7b1a9f9ff46a53d42c8b746"
+    },
+    {
+      "bytes": 28943,
+      "path": "sources/Zervan_Submask_124_Development.zip",
+      "sha256": "ea2b03fcc56943607878bf51d59a110e7a4a103aeb0b9f7529e99aff6c787931",
+      "sha512": "d270e6ba674cc8b65fb9a076a754a6de8375b8799b1251a337d779fa9ead8fd8d46022ac3085e6ca7e322ff9048b861bc34d5a049ebc828cbf296aa04a008daa"
+    },
+    {
+      "bytes": 829384,
+      "path": "sources/Zervan_v46_124_Submask_Return_Clean_Full_Freeze_original.zip",
+      "sha256": "ffe388e324fe52a1d06eaa5e05ea35c42f6c1a04ce1783edd79c9d71bd773ed2",
+      "sha512": "a7fc55b209e90312c41be4e65af3fc57b4c7ea48561741f78851fa46b4de238e5943b6e039db5a109408a9f7620055b80a617af0c49e78015f7b5a15943957d4"
+    },
+    {
+      "bytes": 791235,
+      "path": "sources/Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze.zip",
+      "sha256": "e68525f026d0d9f7df5519ced5d8149e0128f257feba13c222c070f29d9fdae7",
+      "sha512": "1979b2d2e0b02dff20e2389f59d3b7d0ff18a20e2b15039949ac9edb3623fda5b37d722c2507c94b58eb7663277659be84e0855d231b05c2946886633f175956"
+    },
+    {
+      "bytes": 770724,
+      "path": "sources/Zervan_v46_No_Compression_Out_Code_Economy_original.zip",
+      "sha256": "1d84c7b6fcf482f1a69631968c9a66b16f01c9137306309eddb46dfb81f6c334",
+      "sha512": "c64261b5703cc571445689bcc3d20228be70e28538953da379bdf3149780ad7711d9f0ad973f7f042891556402aa6e48b8feee82fd489a92cbdfd4b3cdd6b447"
+    },
+    {
+      "bytes": 233,
+      "path": "tests/EXHAUSTIVE_EQUIVALENCE.json",
+      "sha256": "b00483d59e99e4beb4f7c6ffe2c0ee452088968006d98287d94713dec46ce043",
+      "sha512": "fac224bb0853ce89d4b01c6391f5105c9db7f3d070ecb250ca753e667049eae6512e8086c6f5ccd973feaf65de29307ce257384a24a27a52f235d511363eb702"
+    },
+    {
+      "bytes": 550,
+      "path": "tests/PARENT_TESTS.txt",
+      "sha256": "3d8e6a5990d4422c815f30e04892ea6b08c2f03a12094e98aaf13ec218bde812",
+      "sha512": "7651a91780cdf2487d5b9259acb2a930696f4592713d6ceedf4b035324ea68a9662cbf31846ee8e1e15bbaf862c6a245d5f31dd946262f39848de2e14c6c6b06"
+    },
+    {
+      "bytes": 314,
+      "path": "tests/REPLAY_RESULT.txt",
+      "sha256": "de220b57ea015aff9e7fb9c75104c91a43fad6074d2f5f41b36d8582d9d9c02b",
+      "sha512": "015fc7383ab712b2a8f196e0e28ab6ac4160a9d7f5aacb6234fe3561157439b44f84d2568cfebd63ed99d6f7b3b73d2b2a8cdd384749ed4cf9007245430b8400"
+    },
+    {
+      "bytes": 1752,
+      "path": "tests/test_124_return.py",
+      "sha256": "69243dbffd876c083e491d0467ddfa715fe9ba188d429d2880065b8acf3eb9e7",
+      "sha512": "c4a0f5f6d12154a67deb6ae6bc6f44ff7a7ddfe98310725f154c83dcafadd9339cad4a2533f2f695b4010972fd05a2eba0dd557c43c7997c28561bf66a61103f"
+    },
+    {
+      "bytes": 747,
+      "path": "verify_freeze.py",
+      "sha256": "ad15add59e8b649407091e4085ba36220d164dc7e1ea52adc952b54917c12d71",
+      "sha512": "53adc38170ca6951aad2bf348812321729b575d43d525f00b1c91d1e1469e2ae36eb3799eaaa01203baa925e9852cda8f9405973f5b9b4694a0679371563e10d"
+    }
+  ],
+  "schema": "zervan-file-manifest/v1"
+}

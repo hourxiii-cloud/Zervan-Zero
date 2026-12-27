@@ -1,0 +1,85 @@
+{
+  "receipt_type": "TEMPORAL_RECONCILIATION_STAGE",
+  "standing": "STAGED DEVELOPMENTAL RECORD \u2014 NOT CANONICAL",
+  "prepared_at": "2026-10-10T00:00:00Z",
+  "scope": "Historical v42.5.12 double-helix assistant claims reconciled against available Box arithmetic staged/qualification/freeze artifacts and checked repository snapshot.",
+  "limitations": [
+    "Not a complete 147+ change event ledger.",
+    "No v42.5.12 double-helix ZIP/receipt was present in the checked package.",
+    "No canonical promotion or live native component execution is asserted."
+  ],
+  "objects": [
+    {
+      "path": "Temporal_Reconciliation.md",
+      "bytes": 4812,
+      "sha256": "a57b7c39ea350a8baede7e5175c3451813c692b876d7a25f8eaa65d6470b8407",
+      "sha512": "073a992cea61f6bc0d32a65b835874d540aa8b7b8fd87b1110888b32f58d57ec6c15c217926d832f6bbe79496d8f93e34ecae0ecfafd41f6519c207ebd789f20"
+    },
+    {
+      "path": "evidence/CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md",
+      "bytes": 12245,
+      "sha256": "c6d8ebc03180bf5662332eefc044e4485cd8f324053934a9673c1ec1243080b3",
+      "sha512": "6b19cdd4c59e7917e8d29d17fabfbc8ad98d1ef4542e1dbd70ab2c3aefc2991823ba5efa5ca482d644e48de85e1a5cf6470f0b0dfaf181ad5ff42c18381da263"
+    },
+    {
+      "path": "evidence/Box_Arithmetic_Full_Freeze_Receipt.json",
+      "bytes": 4375,
+      "sha256": "067619ef051072098cb352eb6fb7db4a745eadd269bfe4a82d559b59c7cb97fd",
+      "sha512": "d118511be992d64b3617a71b63d26a0a0f4ab17868c87bddee5ac5e24ebd31e43a558f23b4ef0acbb7a11a800bb7a864c8200114e1804d5a752b2f447e4f30b2"
+    },
+    {
+      "path": "evidence/Session_Complete_Full_Freeze_Receipt.json",
+      "bytes": 11574,
+      "sha256": "49cbaf64a8e5663d0cd308478617805a4c0268aa3f902da30d6cf4f6ec375786",
+      "sha512": "8b98f7eb412a9456396cac46114e3925718b51cb9de3d269e8f8c146c1e2718951fd3c7fce4aadd2729acaca86b288b33e67fa1f05e84f1f2b3711a71f6f552d"
+    },
+    {
+      "path": "evidence/box_accounting_review/Qualification_and_Harder_Test_Return.md",
+      "bytes": 6081,
+      "sha256": "7336609d9a98a0cee25db68e6f3734c3910dff881a1a03c206a948dc00c1759d",
+      "sha512": "bb33476846d91a14af1f6b5d2c555d8eef3ee2cfa973f56e956604ae0077b4d3833d43bb1224a2ad489f472edea49137e8783fa8e7430210ba4f9044e4510f58"
+    },
+    {
+      "path": "evidence/box_accounting_review/Receipt.json",
+      "bytes": 2461,
+      "sha256": "4f10a3c3e4db1d4c76359f5e5b64521ddde3ee974d0863d89ba7ca77f3024005",
+      "sha512": "9e76a892982500fed180ee44ce9ac2d107a3f457a8207e4947299d28ddb10369d6776e92ecd0f626e0ce84fd6b819e270ec89fba2ecf7bba6e04df1aef64ec8c"
+    },
+    {
+      "path": "evidence/box_accounting_review/initial_results.json",
+      "bytes": 982950,
+      "sha256": "186aacccd66f25ed2a4e485afe2a4db981e8f6ab1f8618cc7256a6b6c442229c",
+      "sha512": "4e1ca88411f50afca5be0bdd027119351ef78a9cadd7f6e08857b02e0732c202456f8e249d58116ba572647cf88c693d3d5df72a71b608c56f8bba29b1f1f25b"
+    },
+    {
+      "path": "evidence/box_accounting_review/results.json",
+      "bytes": 982947,
+      "sha256": "9b7fb51fd9a875bcba53fb7317beb9b08b1c981e916cdf38101a2a4d261ab539",
+      "sha512": "7ccae456abc8d1c47403087f0b6c9508ee09496493f8083562ced2bfa4079b12671162b4e40bd35de73fbc53d7bbb3160f7b414eb00db83e058698e8a62559fe"
+    },
+    {
+      "path": "evidence/box_accounting_review/synthetic_input.json",
+      "bytes": 1225989,
+      "sha256": "725c252241a5679ad24f429c88c14bf2d49ab56e353f68d877047f38ca3e93e5",
+      "sha512": "0bbb3509e5f4e361082ea088eba54fa598497090a71773e868391c4ea25a738d08364d5046435db993476c4e9a056dde26056cff553b973e32b9349f9a8bd8cf"
+    },
+    {
+      "path": "evidence/box_accounting_review/test_accounting.py",
+      "bytes": 8979,
+      "sha256": "7c7241fc054a422866c68cc7565a6cabed22825260aa39a9d70c0b69b9b5762e",
+      "sha512": "e6a7f97fb30d12c86ce53d38c2c3e37029fab78ba586d142c4935109ae70fe3bbbcd0d919f008419940e734526d83873fe4fd34cdaf5fe83b40ad1aa1ca4bf56"
+    },
+    {
+      "path": "evidence/current-tree.json",
+      "bytes": 301815,
+      "sha256": "4060c958c490e40c6d874d945f54dd50e59aaf283023b34586021423d4e468c7",
+      "sha512": "1b3efee1d8944041415c88f2acf4920344be8409f6429a5cae609aab3d686c57672f6a25ffd8d65074b01b9d8ca85a4f4365b136b219bb3d786d440be9447e17"
+    },
+    {
+      "path": "evidence/canon/Zervan-Central-main (5).zip",
+      "bytes": 4318930,
+      "sha256": "09f76d9f0bdece137982bb9bf149aa0a516f97e1f2a709be58a497f9b3a4beb8",
+      "sha512": "3930778be117e4e08e3f73093e4dd4daaaf3264a0b259c0fd3c0badf35c223e3f0b7f177296a2e5bb6c075551f5a19ea4fbd19daa47cde2555b8d80ad1a57f04"
+    }
+  ]
+}

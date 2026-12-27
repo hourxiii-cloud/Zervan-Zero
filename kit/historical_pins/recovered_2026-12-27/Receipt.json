@@ -1,0 +1,53 @@
+{
+  "receipt_type": "STAGE_QUALIFICATION_AND_BOUNDED_TEST_PROVENANCE",
+  "created_at": "2026-10-06T00:05:47.096624-04:00",
+  "standing": "QUALIFIED_TO_STAGE",
+  "freeze": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "objects": [
+    {
+      "path": "CR_Box_Arithmetic_Accounting_Auditable_Compression_STAGED.md",
+      "bytes": 12245,
+      "sha256": "c6d8ebc03180bf5662332eefc044e4485cd8f324053934a9673c1ec1243080b3",
+      "sha512": "6b19cdd4c59e7917e8d29d17fabfbc8ad98d1ef4542e1dbd70ab2c3aefc2991823ba5efa5ca482d644e48de85e1a5cf6470f0b0dfaf181ad5ff42c18381da263"
+    },
+    {
+      "path": "test_accounting.py",
+      "bytes": 8979,
+      "sha256": "7c7241fc054a422866c68cc7565a6cabed22825260aa39a9d70c0b69b9b5762e",
+      "sha512": "e6a7f97fb30d12c86ce53d38c2c3e37029fab78ba586d142c4935109ae70fe3bbbcd0d919f008419940e734526d83873fe4fd34cdaf5fe83b40ad1aa1ca4bf56"
+    },
+    {
+      "path": "synthetic_input.json",
+      "bytes": 1225989,
+      "sha256": "725c252241a5679ad24f429c88c14bf2d49ab56e353f68d877047f38ca3e93e5",
+      "sha512": "0bbb3509e5f4e361082ea088eba54fa598497090a71773e868391c4ea25a738d08364d5046435db993476c4e9a056dde26056cff553b973e32b9349f9a8bd8cf"
+    },
+    {
+      "path": "initial_results.json",
+      "bytes": 982950,
+      "sha256": "186aacccd66f25ed2a4e485afe2a4db981e8f6ab1f8618cc7256a6b6c442229c",
+      "sha512": "4e1ca88411f50afca5be0bdd027119351ef78a9cadd7f6e08857b02e0732c202456f8e249d58116ba572647cf88c693d3d5df72a71b608c56f8bba29b1f1f25b"
+    },
+    {
+      "path": "results.json",
+      "bytes": 982947,
+      "sha256": "9b7fb51fd9a875bcba53fb7317beb9b08b1c981e916cdf38101a2a4d261ab539",
+      "sha512": "7ccae456abc8d1c47403087f0b6c9508ee09496493f8083562ced2bfa4079b12671162b4e40bd35de73fbc53d7bbb3160f7b414eb00db83e058698e8a62559fe"
+    },
+    {
+      "path": "Qualification_and_Harder_Test_Return.md",
+      "bytes": 6081,
+      "sha256": "7336609d9a98a0cee25db68e6f3734c3910dff881a1a03c206a948dc00c1759d",
+      "sha512": "bb33476846d91a14af1f6b5d2c555d8eef3ee2cfa973f56e956604ae0077b4d3833d43bb1224a2ad489f472edea49137e8783fa8e7430210ba4f9044e4510f58"
+    }
+  ],
+  "qualification_scope": "Document-level design review and selected synthetic prototype tests",
+  "initial_failures": 3,
+  "final_failed_checks": 0,
+  "final_checks": 6095,
+  "hash_scope": "Exact listed bytes; this receipt is outside those bytes. Hash equality does not certify claim truth."
+}

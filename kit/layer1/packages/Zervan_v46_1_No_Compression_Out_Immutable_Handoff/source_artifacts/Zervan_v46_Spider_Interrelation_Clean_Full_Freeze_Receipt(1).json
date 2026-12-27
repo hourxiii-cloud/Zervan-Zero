@@ -1,0 +1,26 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "issued_at_utc": "2026-10-10T03:49:55+00:00",
+  "manifest_file_count": 4,
+  "manifest_sha256": "e7282a0a77b930c4bbe2d121f6a3e44cb5f5a8471a6f2046a78db779519abf8d",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46 Spider Interrelation Rewrite",
+  "payload_standing": "STAGED_REWRITE_CANDIDATE",
+  "prior_stage_qualification": "Carried unchanged as provenance; not replayed during freeze.",
+  "promotion": "NONE",
+  "publication": "NOT_PERFORMED",
+  "qualification_of_new_mapping": "NOT_PERFORMED",
+  "receipt_identity": {
+    "algorithm": "sha256+sha512 over canonical JSON excluding receipt_identity",
+    "bytes": 839,
+    "sha256": "ddea3c035d79d12316c8040870e365fc1c0ceb6a2f33bda2b797459e8fb8374d",
+    "sha512": "20f0f852271a12bdc76d07d456ca4a81235cd35db491eedada23194947a05e87862975aa11c04ce9332cda7de85517e061c455e02932283345fb7af47c083b79"
+  },
+  "schema": "zervan-freeze-receipt/v1",
+  "source_package_sha256": "142a5d306d8a5f2d3a0288ebd51636370930a5ff3e2b52d6f75df7b1a2ecb15a",
+  "source_receipt_sha256": "cdf43c7d70b838440e3af18bea4a7f4a07b751ac65968a800ae45afa9124aaed",
+  "verification": "Extract and run python3 verify_freeze.py."
+}

@@ -1,0 +1,24 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "issued_at_utc": "2026-10-10T04:01:06+00:00",
+  "manifest_file_count": 4,
+  "manifest_sha256": "33fe5f4e9a164262d4d33e98b4dc7ba9bac0d06d04d7065b10c24f73f9d3029f",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46 No Compression Out Code Economy successor",
+  "optimization_receipt_sha256": "b9a62b1d820e2927cba9cd4394b9f4ae27f1f52b91ea17d3aa8eb61ace2fe417",
+  "payload_standing": "DEVELOPMENTAL_OPTIMIZATION_VERIFIED_WITHIN_BOUNDED_SCOPE",
+  "promotion": "NONE",
+  "publication": "NOT_PERFORMED",
+  "qualification_status": "Bounded code optimization and equivalence evidence carried forward exactly; not rerun during freeze assembly.",
+  "receipt_identity": {
+    "algorithm": "sha256+sha512 over canonical JSON excluding receipt_identity",
+    "bytes": 828,
+    "sha256": "5b6fb0ac8cd9b30f3e05cc7e5483e25e05af645b768c1110f445ff801db064d2",
+    "sha512": "b666fac39d5c3ad57196eae1a4534ff909f7a8b96d70b5712acc38fde2b3b791c9a61f60c1989dfab11b2b2248719490154394c259ff9c4024762a97ff1e08b9"
+  },
+  "schema": "zervan-freeze-receipt/v1",
+  "source_package_sha256": "1d84c7b6fcf482f1a69631968c9a66b16f01c9137306309eddb46dfb81f6c334"
+}

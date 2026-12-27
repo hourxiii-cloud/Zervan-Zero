@@ -1,0 +1,31 @@
+{
+  "schema": "zervan.cr_stage_qualification.v1",
+  "cr_id": "CR-v48.1.3-ARCHITECTURE-FRICTION-QUALIFIED-001",
+  "source_cr_id": "CR-v42.5.3_Architecture_Friction_Resolution",
+  "target_baseline": "vTemporal.48.1.3",
+  "observed_main_commit": "8c6716035b6acb37e712b2600ef499368df774f7",
+  "requested_v48_5_3": "UNRESOLVED",
+  "qualification": "PASS_CR_STAGE_ONLY",
+  "standing": "STAGED",
+  "canonical": false,
+  "promotion": "NONE",
+  "runtime_validation": "NOT_PERFORMED",
+  "schema_execution": "NOT_PERFORMED",
+  "git_mutation": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "items": {
+    "AF-01": "ADMIT_REACHABILITY_ANNOTATION",
+    "AF-02": "ADMIT_ID_BOUND_MAPPING_ONLY",
+    "AF-03": "ADMIT_FAILURE_PROVENANCE_ONLY",
+    "AF-04": "ADMIT_SCOPED_STATUS_MATRIX"
+  },
+  "unresolved": [
+    "v48.5.3 release identity",
+    "slides 1-5 raw vector sources",
+    "64-unit identity-role bindings",
+    "reachability fixtures",
+    "runtime integration"
+  ]
+}

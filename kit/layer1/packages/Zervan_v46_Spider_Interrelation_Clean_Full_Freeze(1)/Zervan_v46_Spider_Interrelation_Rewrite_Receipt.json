@@ -1,0 +1,77 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "carried_forward_evidence": {
+    "replayed": false,
+    "reported_submask_tests": "4/4, including exhaustive 65,536 states in the specified synthetic layout",
+    "source": "Zervan_Math_Submask_Qualified_Stage(2).zip",
+    "status": "QUALIFIED_TO_STAGE within declared bounded implementation/documentary scope"
+  },
+  "frozen_object_policy": "Previously issued v46 clean freeze is retained byte-identically as a source; this successor does not replace or amend it.",
+  "human_gate": "ACTIVE",
+  "inputs": [
+    {
+      "bytes": 2737,
+      "path": "sources/Zervan_v46_Qualification_Receipt(1).json",
+      "sha256": "b79d120d449c851674497a452498c9a5d8840ffa21ad8d7c7047510498b4110f",
+      "sha512": "349c174fb14cbb5d5ad44e11acaeed3e6920914ee25fe50b27258559a741395875bcd02784de6050ad3f1d40e1c5140295262248130ba59f773e8f3240628a6f"
+    },
+    {
+      "bytes": 129322,
+      "path": "sources/Zervan_Math_Submask_Qualified_Stage(2).zip",
+      "sha256": "4e9731b9507437f67023cb7cfc8a97b2cb65af43868d9f87580522c4f5c37a13",
+      "sha512": "b806c0eca152a814cf9cea1788362e22135aac2b78def136e934b14ce2566fcbc6d4f14cb6005b33cd6df3fb05af1ac38e638edc94f074bf8d8855d6286a848d"
+    },
+    {
+      "bytes": 1284,
+      "path": "sources/Zervan_v46_Clean_Full_Freeze_Receipt(1).json",
+      "sha256": "f6fee3d7316e6e1e35c66e8d223b22f7920e1c6ca8f4f3c132e1af83544f1bf1",
+      "sha512": "73aca96fdab91d913c3bd6a4aa8c120c7cbcecee2ca9d1a1117c1228ed144ed15fb43e36e6edb643aded9e7e262f159cf1ef94e459f49f14a6d84d41b435bdf4"
+    },
+    {
+      "bytes": 21074,
+      "path": "sources/Zervan_v46_Clean_Full_Freeze(1).zip",
+      "sha256": "6b024ad0847a165b488b8499cfa13cec2a26dfa70d217e39a38eed2e80a01666",
+      "sha512": "593693dc1497200970bfaee3058dc47b972d4ca91285439a4cb875c3be4a8ad83234fc9fc416a7fde1cf2746fdaa258b7598a4edd0360fdff83fa67b869ffcdb"
+    },
+    {
+      "bytes": 16818,
+      "path": "sources/Zervan_v46_Canonical_Candidate(1).zip",
+      "sha256": "e4ac073af25d316dacc860784e104dc638aa16385c3ad167d48fc4db68d56f74",
+      "sha512": "5eba90b6ee583f10377436708029d4e2cd13464cb0eb6bc0b8cc0967993dfd875920b1159dfab93f97584c066821e258447d92ddb035c8f6b1961749c4e23082"
+    },
+    {
+      "bytes": 28943,
+      "path": "sources/Zervan_Submask_124_Development(1).zip",
+      "sha256": "ea2b03fcc56943607878bf51d59a110e7a4a103aeb0b9f7529e99aff6c787931",
+      "sha512": "d270e6ba674cc8b65fb9a076a754a6de8375b8799b1251a337d779fa9ead8fd8d46022ac3085e6ca7e322ff9048b861bc34d5a049ebc828cbf296aa04a008daa"
+    }
+  ],
+  "issued_at_utc": "2026-10-10T03:48:33+00:00",
+  "manifest_file_count": 11,
+  "manifest_sha256": "0fa97dcc482a46e8c85c222dbc5e1e9766dd85f6faf881dc5b58bb7fffb58820",
+  "new_findings": [
+    "Web-coupled Spider and spatially mobile Jumping Spider are distinct functions/tools; preserve separate observations before interrelation.",
+    "The source-qualified four-bit/eight-exposed-bit branch is not equivalent to the human-described four-sensor/eight-bit-fluid cube operation absent an explicit mapping."
+  ],
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46 Spider Interrelation Rewrite",
+  "open_items": [
+    "Define sensor/Drone object identity and what removal means operationally.",
+    "Define bit-return transform, fluid type/units, and exact submask relationship.",
+    "Recover the native modulus, original bit mapping, and any padding definition.",
+    "Specify interconnection math, evidence lineage, and return-economy metric.",
+    "Implement and qualify the computational tool; do not infer runtime benefit from the synthetic branch."
+  ],
+  "promotion": "NONE",
+  "publication": "NOT_PERFORMED",
+  "qualification_of_new_mapping": "NOT_PERFORMED",
+  "receipt_identity": {
+    "algorithm": "sha256+sha512 over canonical JSON excluding receipt_identity",
+    "bytes": 3405,
+    "sha256": "16373d92fc5521466c83a2ebe3698fb0c914b0f377b06bc71677cecff313822c",
+    "sha512": "30814b390bdeb12c8032257b61ba3110a4f3a3372df0a35aa5d2e4ad3612d40b1140dbdaa67cfd045f7505a27cd3d2e5e4c110290efab1d5ca218ca31233dd83"
+  },
+  "schema": "zervan-rewrite-receipt/v1",
+  "standing": "STAGED_REWRITE_CANDIDATE"
+}

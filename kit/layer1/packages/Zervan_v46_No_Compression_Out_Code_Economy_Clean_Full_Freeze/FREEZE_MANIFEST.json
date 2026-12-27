@@ -1,0 +1,33 @@
+{
+  "archive_method": "ZIP_STORED",
+  "canonical": false,
+  "files": [
+    {
+      "bytes": 1436,
+      "path": "FREEZE_RECORD.json",
+      "sha256": "baba544ac566d27cbb84271254ee821585792acc3686f4f0a8d210e4ea01cf60",
+      "sha512": "4dedd5631db8cf5f41068abb05fcbc0dc8629bd67e99faf763fcf5f59047fc8fe9a6ad6864f6398138a82386e55c41b76f2087940ed9e5576e97f22a77a6bbbe"
+    },
+    {
+      "bytes": 770724,
+      "path": "Zervan_v46_No_Compression_Out_Code_Economy.zip",
+      "sha256": "1d84c7b6fcf482f1a69631968c9a66b16f01c9137306309eddb46dfb81f6c334",
+      "sha512": "c64261b5703cc571445689bcc3d20228be70e28538953da379bdf3149780ad7711d9f0ad973f7f042891556402aa6e48b8feee82fd489a92cbdfd4b3cdd6b447"
+    },
+    {
+      "bytes": 3101,
+      "path": "Zervan_v46_No_Compression_Out_Code_Economy_Receipt.json",
+      "sha256": "b9a62b1d820e2927cba9cd4394b9f4ae27f1f52b91ea17d3aa8eb61ace2fe417",
+      "sha512": "86723e9b321779f4d090d99f4ba695619210f2a3f101b1cdcb869a42d8d5ba087462b99974625022701688cfe38b341b4275092bf2f64ab0d90bc598ce9ca6c4"
+    },
+    {
+      "bytes": 885,
+      "path": "verify_freeze.py",
+      "sha256": "ec79ea6092d303bd64fa770781b820a5ad7f93ceb95f4b77b979eb0825112f7c",
+      "sha512": "1afdaeb344290c06a23f56e1bb262ea994762428c4bd988300d12123733d43cad14e8c576803609e95bf44c2da00cbddcf899c31bbc21df8b7135c6444d23802"
+    }
+  ],
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "payload_standing": "DEVELOPMENTAL_OPTIMIZATION_VERIFIED_WITHIN_BOUNDED_SCOPE",
+  "schema": "zervan-freeze-manifest/v1"
+}

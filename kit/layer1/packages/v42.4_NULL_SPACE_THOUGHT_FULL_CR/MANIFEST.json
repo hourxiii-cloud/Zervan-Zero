@@ -1,0 +1,21 @@
+{
+  "package_id": "v42.4-null-space-thought-full-cr",
+  "object": "CR_NULL_SPACE_THOUGHT_OBJECT_WITHOUT_MANUFACTURE_ARCHITECTURE.md",
+  "source": "Human-supplied frozen developmental object",
+  "standing": "FROZEN DEVELOPMENTAL OBJECT",
+  "freeze_state": "CLEAN / FULLY FROZEN",
+  "canonical": false,
+  "promotion": "NONE",
+  "canonical_mutation": "NONE",
+  "implementation_mutation": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "REQUIRED",
+  "parent_mutation": "PROHIBITED",
+  "implementation": "NOT DETERMINED",
+  "mutation": "PROHIBITED",
+  "sections": 42,
+  "hostile_qualification_questions": 22,
+  "hash_algorithm": "SHA-512",
+  "sha512": "6398797bbdb3be489496bcee1d5950a4dfcf4d57669e015a1e910f9f9dee4feeb9561c2567b65a3c87b0e07a080c62c13a10a426bbc84c041664fb845be4ad86"
+}

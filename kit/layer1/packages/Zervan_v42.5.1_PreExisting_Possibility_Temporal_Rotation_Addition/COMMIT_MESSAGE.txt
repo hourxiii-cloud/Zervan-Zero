@@ -1,0 +1,1 @@
+candidate(v42.5.1): add pre-existing possibility and temporal rotation development

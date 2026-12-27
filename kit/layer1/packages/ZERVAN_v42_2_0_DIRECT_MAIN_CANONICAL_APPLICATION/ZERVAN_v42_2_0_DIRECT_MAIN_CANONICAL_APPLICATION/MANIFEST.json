@@ -1,0 +1,29 @@
+{
+  "package": "ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION",
+  "operation": "DIRECT_MAIN_CANONICAL_APPLICATION",
+  "baseline": {
+    "repository": "hourxiii-cloud/Zervan-Central",
+    "branch": "main",
+    "head": "7cb608854f91ca6f70ae9430815ebf928ed3df48",
+    "version": "vTemporal.42.1.1"
+  },
+  "target": {
+    "version": "vTemporal.42.2.0",
+    "promotion_state": "CANONICAL",
+    "canonical": true,
+    "authority": "NONE",
+    "human_gate": "ACTIVE",
+    "control_state": "CONTROLLED / CANONICAL / PROMOTED / ACTIVATED"
+  },
+  "qualification": {
+    "CR-1": "PASS",
+    "CR-2R": "PASS",
+    "CR-3": "PASS \u2014 COMPOSITION WITH EMERGENT OBJECT"
+  },
+  "emergent_object": "RELATIONAL STATE TRAJECTORY",
+  "additional_candidate_cycle_required": false,
+  "additional_human_gate_required_before_this_application": false,
+  "predeclared_promotion_commit": null,
+  "originating_data_mutation": "DISALLOWED",
+  "no_compression_out": "ACTIVE"
+}

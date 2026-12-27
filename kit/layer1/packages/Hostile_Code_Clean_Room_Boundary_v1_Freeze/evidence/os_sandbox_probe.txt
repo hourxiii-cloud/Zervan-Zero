@@ -1,0 +1,1 @@
+Tool: /usr/bin/bwrap; version 0.9.0. Namespace setup failed: NETLINK_ROUTE: Operation not permitted. No isolated hostile-code worker was started; no sandbox execution was claimed. Qualification remains NOT QUALIFIED.

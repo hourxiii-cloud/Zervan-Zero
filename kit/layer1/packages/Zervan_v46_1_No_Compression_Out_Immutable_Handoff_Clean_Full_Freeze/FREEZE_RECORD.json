@@ -1,0 +1,12 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46.1 immutable return boundary",
+  "payload_standing": "DEVELOPMENTAL_ONLY",
+  "promotion": "NONE",
+  "schema": "zervan-clean-full-freeze/v2",
+  "scope": "Frozen package, immutable return mapping, semantically validated dual-digest handoff, exhaustive equivalence evidence."
+}

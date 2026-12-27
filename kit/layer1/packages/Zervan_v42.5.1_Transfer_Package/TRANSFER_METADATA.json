@@ -1,0 +1,8 @@
+{
+  "branch": "candidate/v42.5.1-temporal-compute",
+  "candidate_commit": "c1854b2",
+  "canonical_parent_identity": "vTemporal.42.5.0",
+  "canonical_parent_commit": "de79c24aef044dc57f13a980c8ca0be25e14f4b6",
+  "purpose": "Export the exact committed v42.5.1 candidate artifacts and Git patch from the user's Codespace.",
+  "canonical_promotion_included": false
+}

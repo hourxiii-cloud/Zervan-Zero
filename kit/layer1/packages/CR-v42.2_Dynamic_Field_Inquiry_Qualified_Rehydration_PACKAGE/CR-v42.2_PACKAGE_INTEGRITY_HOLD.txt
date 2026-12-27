@@ -1,0 +1,16 @@
+CR-v42.2 PACKAGE STATUS
+
+The requested source object is the full CR-v42.2 text supplied in the immediately preceding user message.
+
+IMPORTANT:
+This runtime cannot automatically ingest the chat message body into the file generator.
+Accordingly, this package has NOT substituted, summarized, or reconstructed that frozen object.
+
+No Compression Out: ACTIVE
+Canonical: FALSE
+Promotion: NONE
+Authority: NONE
+Human Gate: ACTIVE
+Repository Mutation: NONE
+
+This marker exists specifically to prevent an abbreviated or reconstructed CR from being mislabeled as the exact frozen source.

@@ -1,0 +1,21 @@
+{
+  "compiled_seconds": [
+    0.3239487029999999,
+    0.3485438409999999,
+    0.323055906,
+    0.32535910899999987,
+    0.32464350500000005
+  ],
+  "median_compiled_seconds": 0.32464350500000005,
+  "median_reference_seconds": 0.5893523699999998,
+  "median_speedup": 1.8153832155058816,
+  "reference_seconds": [
+    0.642473016,
+    0.6007802499999999,
+    0.5792894500000001,
+    0.580528062,
+    0.5893523699999998
+  ],
+  "scope_limit": "Local microbenchmark only; handoff serialization excluded; not end-to-end or production performance evidence.",
+  "workload": "65,536 raw values; 16-bit synthetic layout; complete immutable return built each call; handoff serialization excluded; process CPU time"
+}

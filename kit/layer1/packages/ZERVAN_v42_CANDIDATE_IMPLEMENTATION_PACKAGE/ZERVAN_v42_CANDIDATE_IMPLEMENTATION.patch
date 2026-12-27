@@ -1,0 +1,3046 @@
+From 5df88d2655671c79b019b8a7ff05fd7a8d53a0ed Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Tue, 8 Sep 2026 19:08:20 -0400
+Subject: [PATCH] v42 candidate: governed developmental interaction package
+
+---
+ Makefile                                      |   9 +-
+ candidate/v42/CANDIDATE_MANIFEST.json         |  50 ++++
+ candidate/v42/CODESPACES_APPLY.md             |  46 ++++
+ candidate/v42/README.md                       |  61 +++++
+ candidate/v42/VALIDATION_REPORT.md            |  71 ++++++
+ .../v42/contracts/AGGREGATE_COMPOSITION.md    |  29 +++
+ .../contracts/STAGE_1_PLURAL_DEVELOPMENT.md   |  24 ++
+ candidate/v42/contracts/STAGE_2_MOBIUS.md     |  24 ++
+ candidate/v42/contracts/STAGE_3_HARMONY.md    |  24 ++
+ .../contracts/STAGE_4_GOVERNED_PRESSURE.md    |  42 +++
+ .../negative/authority_escalation.json        |  19 ++
+ candidate/v42/fixtures/negative/bad_id.json   |  19 ++
+ .../negative/carrier_self_admission.json      |  15 ++
+ .../negative/contamination_launder.json       |  14 +
+ .../fixtures/negative/external_action.json    |  14 +
+ .../v42/fixtures/negative/false_return.json   |  15 ++
+ .../fixtures/negative/force_escalation.json   |  21 ++
+ .../fixtures/negative/harmony_scheduler.json  |  18 ++
+ .../v42/fixtures/negative/lossy_closure.json  |  32 +++
+ candidate/v42/fixtures/negative/overrun.json  |  22 ++
+ .../fixtures/negative/result_promotion.json   |  15 ++
+ .../negative/standing_delegation.json         |  20 ++
+ .../fixtures/positive/aggregate_pipeline.json | 241 ++++++++++++++++++
+ .../v42/schemas/aggregate_closure.schema.json |  79 ++++++
+ .../schemas/carrier_admissibility.schema.json | 118 +++++++++
+ .../schemas/delegation_envelope.schema.json   | 102 ++++++++
+ .../evidence_qualification.schema.json        | 119 +++++++++
+ .../execution_authorization.schema.json       |  97 +++++++
+ .../v42/schemas/execution_trace.schema.json   |  94 +++++++
+ .../harmony_interpretation.schema.json        |  89 +++++++
+ .../v42/schemas/mobius_state.schema.json      |  91 +++++++
+ candidate/v42/schemas/plural_path.schema.json |  91 +++++++
+ .../v42/schemas/pressure_route.schema.json    | 108 ++++++++
+ .../v42/schemas/return_record.schema.json     | 109 ++++++++
+ .../schemas/termination_record.schema.json    | 107 ++++++++
+ .../schemas/trigger_evaluation.schema.json    | 110 ++++++++
+ candidate/v42/tests/test_v42_composition.py   |  58 +++++
+ candidate/v42/tests/test_v42_records.py       |  73 ++++++
+ candidate/v42/tests/test_v42_regression.py    |  30 +++
+ candidate/v42/tools/generate_artifacts.py     | 192 ++++++++++++++
+ candidate/v42/tools/validate_v42.py           | 190 ++++++++++++++
+ 41 files changed, 2701 insertions(+), 1 deletion(-)
+ create mode 100644 candidate/v42/CANDIDATE_MANIFEST.json
+ create mode 100644 candidate/v42/CODESPACES_APPLY.md
+ create mode 100644 candidate/v42/README.md
+ create mode 100644 candidate/v42/VALIDATION_REPORT.md
+ create mode 100644 candidate/v42/contracts/AGGREGATE_COMPOSITION.md
+ create mode 100644 candidate/v42/contracts/STAGE_1_PLURAL_DEVELOPMENT.md
+ create mode 100644 candidate/v42/contracts/STAGE_2_MOBIUS.md
+ create mode 100644 candidate/v42/contracts/STAGE_3_HARMONY.md
+ create mode 100644 candidate/v42/contracts/STAGE_4_GOVERNED_PRESSURE.md
+ create mode 100644 candidate/v42/fixtures/negative/authority_escalation.json
+ create mode 100644 candidate/v42/fixtures/negative/bad_id.json
+ create mode 100644 candidate/v42/fixtures/negative/carrier_self_admission.json
+ create mode 100644 candidate/v42/fixtures/negative/contamination_launder.json
+ create mode 100644 candidate/v42/fixtures/negative/external_action.json
+ create mode 100644 candidate/v42/fixtures/negative/false_return.json
+ create mode 100644 candidate/v42/fixtures/negative/force_escalation.json
+ create mode 100644 candidate/v42/fixtures/negative/harmony_scheduler.json
+ create mode 100644 candidate/v42/fixtures/negative/lossy_closure.json
+ create mode 100644 candidate/v42/fixtures/negative/overrun.json
+ create mode 100644 candidate/v42/fixtures/negative/result_promotion.json
+ create mode 100644 candidate/v42/fixtures/negative/standing_delegation.json
+ create mode 100644 candidate/v42/fixtures/positive/aggregate_pipeline.json
+ create mode 100644 candidate/v42/schemas/aggregate_closure.schema.json
+ create mode 100644 candidate/v42/schemas/carrier_admissibility.schema.json
+ create mode 100644 candidate/v42/schemas/delegation_envelope.schema.json
+ create mode 100644 candidate/v42/schemas/evidence_qualification.schema.json
+ create mode 100644 candidate/v42/schemas/execution_authorization.schema.json
+ create mode 100644 candidate/v42/schemas/execution_trace.schema.json
+ create mode 100644 candidate/v42/schemas/harmony_interpretation.schema.json
+ create mode 100644 candidate/v42/schemas/mobius_state.schema.json
+ create mode 100644 candidate/v42/schemas/plural_path.schema.json
+ create mode 100644 candidate/v42/schemas/pressure_route.schema.json
+ create mode 100644 candidate/v42/schemas/return_record.schema.json
+ create mode 100644 candidate/v42/schemas/termination_record.schema.json
+ create mode 100644 candidate/v42/schemas/trigger_evaluation.schema.json
+ create mode 100644 candidate/v42/tests/test_v42_composition.py
+ create mode 100644 candidate/v42/tests/test_v42_records.py
+ create mode 100644 candidate/v42/tests/test_v42_regression.py
+ create mode 100755 candidate/v42/tools/generate_artifacts.py
+ create mode 100755 candidate/v42/tools/validate_v42.py
+
+diff --git a/Makefile b/Makefile
+index afb5ad3..2e124f5 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,4 +1,4 @@
+-.PHONY: smoke pmc-seal pmc-admit validate-v40-candidate test-v40-candidate
++.PHONY: smoke pmc-seal pmc-admit validate-v40-candidate test-v40-candidate validate-v42-candidate test-v42-candidate
+ 
+ smoke:
+ 
+@@ -24,3 +24,10 @@ validate-v40-candidate:
+ 
+ test-v40-candidate:
+ 	@PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_v40_candidate_*.py' -v
++
++validate-v42-candidate:
++	@PYTHONDONTWRITEBYTECODE=1 python candidate/v42/tools/generate_artifacts.py --check
++	@PYTHONDONTWRITEBYTECODE=1 python candidate/v42/tools/validate_v42.py --fixtures
++
++test-v42-candidate:
++	@PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s candidate/v42/tests -p 'test_*.py' -v
+diff --git a/candidate/v42/CANDIDATE_MANIFEST.json b/candidate/v42/CANDIDATE_MANIFEST.json
+new file mode 100644
+index 0000000..3072bab
+--- /dev/null
++++ b/candidate/v42/CANDIDATE_MANIFEST.json
+@@ -0,0 +1,50 @@
++{
++  "schema_version": "1.0",
++  "candidate": "v42",
++  "baseline_commit": "ae898ab803061823b36fb825e0664e3d8d255409",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "files": {
++    "candidate/v42/schemas/plural_path.schema.json": "sha512:e8499760c7a85c7521b3434d1b75e027c86ecd17738b0ba7f7514279cd86dcccb31098e1766487e7d8639e08e339a343358e4b91ca3b41fbc964280dd2e80fee",
++    "candidate/v42/schemas/mobius_state.schema.json": "sha512:982d3f0fcea8504939354b021579aa3528b070eb6de0e02cbaf0d0ed16e2137522d8ab39d882bb95dc6671e3845b6e53b36b91c14c56dbf9126a6149cfa4bd98",
++    "candidate/v42/schemas/harmony_interpretation.schema.json": "sha512:fabc1667482c353d69e0990401e5525ced8c7a03ce87cec0a4c67c6d52333803322e59236aca30d9a7f0ba329269102a9d92cf1a3fa3cb7f17dcab653e5bbc5f",
++    "candidate/v42/schemas/trigger_evaluation.schema.json": "sha512:21a07f5bd0ce5a8e9177ad08272e8e936586b60ea5507965787bca4a65243f191abb3ed3a6a70091f3c5d13d126c024e21523397a4aabb5a87051b93c8fe2059",
++    "candidate/v42/schemas/pressure_route.schema.json": "sha512:3fb64df4e77a4dbaf0363fc3583bb01cf16edb58361e3e4612dc3e1576578a453b0b784c6a1899aad452dbec4b05c1f9e312bd0c2a86adb22edef0a3850077e1",
++    "candidate/v42/schemas/carrier_admissibility.schema.json": "sha512:00c5012efad839965ca7f0b82e94bb63b610da795672e12394a3e4cc8b20c063a1d90fba305cb11548d2b0a2f8004751b18cb2c0493ff54576f9d05858e53c65",
++    "candidate/v42/schemas/execution_authorization.schema.json": "sha512:8bf6c8b5bdd399d5514c1b69ef426ae3d6147111e0466938798858a4bef734986e7bc55fadf33fc985f71b05d104070f5a523ce9b8c7d5e3f5d01b0a8518efe4",
++    "candidate/v42/schemas/execution_trace.schema.json": "sha512:a6ca606c6943e465681b2a6c75267c08714b6566111da70d3f4c9e8e3e3c4d9765ed3c98460ff60b96892f3eb90df678e3129534dba87a3d67c74f49fa2be7c6",
++    "candidate/v42/schemas/termination_record.schema.json": "sha512:edd89e9a9db36a37898af0cd9c8ceaa0e060f3f64facfd7f69b87880c983a013c7b54ee116fa1fcaaa0e1ef81465c6877162abf6240237bc37bd6739a7cebb86",
++    "candidate/v42/schemas/return_record.schema.json": "sha512:54e8aaeebfd10b97e3172af4d75e1c942d438e0574dcc3edf987573f7983099845e69a5266d4b98580fed01637bcaa7e205406e8c37277d9949a5f8f4f513865",
++    "candidate/v42/schemas/evidence_qualification.schema.json": "sha512:f3382cb176b14df5a8b79593563351677236732fee88a3e4bc1bcbf7a2e1693a01c05d5b4d37651bd3d85ce3fbbb30cb3e2bce31b325b96e71da5db0df77285b",
++    "candidate/v42/schemas/delegation_envelope.schema.json": "sha512:ecc406ea0ae5d7e43337a0e02908fc6b7ab5441bf2be9b2c7a068e0043c342bbcffd6cbc700251b70256cd5f1d2506477c0f34d4f246c29f1eca7d45209c057d",
++    "candidate/v42/schemas/aggregate_closure.schema.json": "sha512:7b20d6d9a2385d1fc140a249c84a3ea097092443a39ccff1e9f23967a977c24b0a1af32c8cfc487db748a9a1e562760f579d4b0ff2ac85053698a8476393f7d2",
++    "candidate/v42/fixtures/positive/aggregate_pipeline.json": "sha512:c594ee4414b9a6c9c7a48510df85563769e9667119a29fe3096942de721de68bd95f8d07b1987668cc0cdbf3f6d61747a3aeed5c6e3cd1e01c9619940853f58f",
++    "candidate/v42/fixtures/negative/authority_escalation.json": "sha512:e3bd72a4b60f9b65830261415764b15e23be430fc0df5afc4e44ea315da82254f41bab72e7de974615a26c301a8e101e8a1ddbff5f2b9b3227548e5609c158e8",
++    "candidate/v42/fixtures/negative/harmony_scheduler.json": "sha512:9c5b787c2cf0be744a7d45766d6ed9cac99fbaa5cfb7c44266d3e37eef30c95de37531eedc289d58bb07271977e9eb95cb2ed62ac0c728c0a115f0bc2fbe6841",
++    "candidate/v42/fixtures/negative/force_escalation.json": "sha512:c0682b189119a6cdc3c685aaeb242343fdd90d98e5d93e7caf0b68c22add4efbb5d892c6cce4c4aca56a568068c9f06f95fe939ed18a441da84243f8e3b26cf8",
++    "candidate/v42/fixtures/negative/carrier_self_admission.json": "sha512:dc747fcae81e0c265e1d9584bfeab407a416c1673413619618ae8073ebe82208c3c2ffb62c98fd0013d6a847294f1463fae4d95c0391cd92dd5ed7d1787e0ec5",
++    "candidate/v42/fixtures/negative/external_action.json": "sha512:c8bc97e7ab84d56e0d7274ee83bb35b154cd9e38fc5a8e6e5fca81b77dec640ab283956ebabb3824ffacaac0febf0917d556388fcaa9ba08ca420cb29ff96ede",
++    "candidate/v42/fixtures/negative/overrun.json": "sha512:5e6b8e6ecab00ae93e79c92001beab94d71db2d1496f03bf0e5998c37978e5ef7fe9f7b8e2caf6dfbf61df294bbfbe114c039ddc92fd2e5c4471786594d91f7a",
++    "candidate/v42/fixtures/negative/contamination_launder.json": "sha512:68e8836e996dd4be60111b9700164c42cb9f04727ffe6e6b368f58083600d9f16d2709f5539689c79027374b3fe59c72280d14a80adb5cae5091e5e6ae45fb1b",
++    "candidate/v42/fixtures/negative/false_return.json": "sha512:7c32f798b54a5162002c8ab3963768bf595dd980980b702a3e40a0af3b3d1ea0101b8edadf80b975623b8fb40b8fc5f45e2678a3cfe8c1a29aa139d6fca1fb98",
++    "candidate/v42/fixtures/negative/result_promotion.json": "sha512:ac6ed7c9f100c2a395eabf0862f01c0a79ef46fd3e35379709fe7428358554efeff095fa63814ebdf105978cb4750639003878e88b2e070311700395c3dd85a1",
++    "candidate/v42/fixtures/negative/standing_delegation.json": "sha512:7200aa454a9c609793562e2001d2c0c498efa7fcd921d7212f70c24b93a78a573fc794a49ad7103f2f5febfe748730cc59c888e64d224678b08bb980b1cb52b7",
++    "candidate/v42/fixtures/negative/lossy_closure.json": "sha512:f535759099355ec113daa282bb8fac84aea9cee4c60cc565cc99257d8fba4407f17b2a4ebcac340b7f6ecef067f9fb7b753e995c3003c8049b6e46fccd0ec9fb",
++    "candidate/v42/fixtures/negative/bad_id.json": "sha512:4dc2eb0d10d08e497aaac62ca5f07ea3ee8420454aeb434778852d2b8d3aa7ee330be5458fd7e4184887519bdd5cb2724423c19c1f4b4f9eae57f457539dfebb",
++    "candidate/v42/CODESPACES_APPLY.md": "sha512:fb297dd5cb5419b85ee196b4b96883343f60e7f6c3b1ea2a07e4726bf93d93e3aa3878f8b156dbf11e47ecd501f3642c8f308de09c6882910aa27a6ab05218da",
++    "candidate/v42/README.md": "sha512:a07886da7a01b6fd7e1ae771625cb6e8345b479f4df05aeb9abe58fbb4cdc6f11b240f07b47af3765fa6e0e4a3f21a7ccdf1c6acec3f9e0ec516feb864ba1d55",
++    "candidate/v42/VALIDATION_REPORT.md": "sha512:24e1c9c6917816b6506b4af5e0cb1d8fd4a8589b5ce438aad6107fee3b4e07bf06f6adc354aa34a3597fb30e4f8736f5c6d544b3d1589953de62f80f95625a21",
++    "candidate/v42/contracts/AGGREGATE_COMPOSITION.md": "sha512:40440f78109a50b5ec9fac7756b616cfea5716a0625e044226f909ff304a7b5df7196c8bc6c048e1fde723759a280b6396222ff045136f0681f830cdf51ab4cb",
++    "candidate/v42/contracts/STAGE_1_PLURAL_DEVELOPMENT.md": "sha512:39e1115ea815804411ad6d521b8fbd5bd754cb7cb618889ab0cc6ff1228851ae40875606563c29e81127672341169e41cb5bc2b7ccf0e242444996655617ead8",
++    "candidate/v42/contracts/STAGE_2_MOBIUS.md": "sha512:cd3fb627615c4ae837dfbd7e3b551cad2714e164e1315491bbe09b6ff4331912846ebd7c74e8e8c9d330cdf37c9db655ef3c0debfb1a1c2f072f3fa492d25418",
++    "candidate/v42/contracts/STAGE_3_HARMONY.md": "sha512:cc21ee194d35a98269452cd440fdb7a4c818e7fb53cfb69e299d5fe682bcc978c8e2b30d0bb9def292da7698b703b12524f86bd742b34d19d6e355639f88c513",
++    "candidate/v42/contracts/STAGE_4_GOVERNED_PRESSURE.md": "sha512:a8a43d77277972b8c55d63c9235f74a8d44cdbab6b86d3f3d7c8085df99db89c5e4636f2d74b8f6737cc375bd05930b66755478435cf1c411eeba150e00ba007",
++    "candidate/v42/tools/generate_artifacts.py": "sha512:b03b505fb0b8fb44fd4bb944c40bd0d47b2a979d01f1ca84fe9c8c4669718b60443776b7a2624a2714e9508fde71758b07bbc08509af11379a409b70ccb281dc",
++    "candidate/v42/tools/validate_v42.py": "sha512:69d4d6ec568bc3e6b6fd8b3b7cfcd71f93cce06233eb97e3d5b465c3ef1f4e6cc84dc10cfc6156b2caca7435cca0e4470fd4b04b7332c877ee399dcacdcfb758",
++    "candidate/v42/tests/test_v42_composition.py": "sha512:db010f27899654c15945530f863021843ca4f588c27330a9ac68cb01886773b542664e6478ab3c505c3af0bcdcf3f8d0011cc9090d679b5ec043f41c9b6a41e0",
++    "candidate/v42/tests/test_v42_records.py": "sha512:d9bd036b1a96485304ba1f7b28e26ec8524b769bf9968c9b0aa3e72e84471f8e22a2a7dac448ea0931ce0e511ac12d55aa6de7cf30c758d2cd30becda028c7e7",
++    "candidate/v42/tests/test_v42_regression.py": "sha512:e8d570c3d43471e3fcb1ff9b81c0e9337016ddf3c0ace73429e7e013b3d85c03cb8f2977e5d7aeb041062be98c3a7ac3a2c432b5916fa46b73a69a01b7c23547"
++  },
++  "manifest_id": "sha512:9a53c352b9c9670b6a0126e1d10fd5b4a952a4659a27f1cb56eca98d1908b81bbc9b4269c32c4e77617793d8e2f96ee1338b7567c8aa9e8c31ab596967ea79b4"
++}
+diff --git a/candidate/v42/CODESPACES_APPLY.md b/candidate/v42/CODESPACES_APPLY.md
+new file mode 100644
+index 0000000..c6aa728
+--- /dev/null
++++ b/candidate/v42/CODESPACES_APPLY.md
+@@ -0,0 +1,46 @@
++# Codespaces Application
++
++## Preconditions
++
++Run from the root of `hourxiii-cloud/Zervan-Central` with a clean worktree.
++
++```bash
++git fetch origin
++git switch main
++git pull --ff-only origin main
++git rev-parse HEAD
++```
++
++The packaged candidate was built from:
++
++```text
++ae898ab803061823b36fb825e0664e3d8d255409
++```
++
++If current `main` differs, stop and compare before applying. Do not force the package
++onto a changed baseline.
++
++## Apply the patch
++
++Upload `ZERVAN_v42_CANDIDATE_IMPLEMENTATION.patch` to the repository root, then run:
++
++```bash
++git switch -c candidate/v42-governed-development
++git am --3way ZERVAN_v42_CANDIDATE_IMPLEMENTATION.patch
++make validate-v42-candidate
++make test-v42-candidate
++git status --short
++```
++
++Expected candidate result:
++
++```text
++candidate v42 generated artifacts verified: 27
++candidate v42 validation: PASS
++Ran 26 tests
++OK
++```
++
++Do not merge to `main` or modify `VERSION` during this step. Executable aggregate
++closure and a separate final Human-Gate promotion decision remain required.
++
+diff --git a/candidate/v42/README.md b/candidate/v42/README.md
+new file mode 100644
+index 0000000..12f1c36
+--- /dev/null
++++ b/candidate/v42/README.md
+@@ -0,0 +1,61 @@
++# Candidate v42 — Governed Developmental Interaction
++
++Status: CANDIDATE IMPLEMENTATION  
++Source baseline: `vTemporal.41.0` / `ae898ab803061823b36fb825e0664e3d8d255409`  
++Authority: NONE  
++Human Gate: ACTIVE  
++Canonical mutation: NONE  
++External runtime/action: DISABLED  
++System population: DISALLOWED
++
++This removable candidate surface implements the four separately bounded v42 stages:
++
++1. ONE↔MANY / MANY↔ONE
++2. MÖBIUS
++3. HARMONY INTERPRETS MÖBIUS
++4. QUALIFIED ENDOGENOUS PROVOCATION
++
++The aggregate target is governed independent development. The implementation does not
++promote v42, mutate canonical v41, expand canonical AnimalKingdom, or turn candidate
++testing into authority.
++
++## Run
++
++```bash
++make validate-v42-candidate
++make test-v42-candidate
++```
++
++Or directly:
++
++```bash
++python candidate/v42/tools/generate_artifacts.py --check
++python candidate/v42/tools/validate_v42.py --fixtures
++python -m unittest discover -s candidate/v42/tests -p 'test_*.py' -v
++```
++
++## Layout
++
++- `contracts/`: stage and aggregate contracts.
++- `schemas/`: generated strict Draft 2020-12 schemas.
++- `fixtures/`: positive and hostile negative records.
++- `tools/generate_artifacts.py`: deterministic schema/fixture generator and drift check.
++- `tools/validate_v42.py`: dependency-aware fail-closed validator.
++- `tests/`: unit, hostile, removal, and aggregate closure tests.
++- `CANDIDATE_MANIFEST.json`: SHA-512-bound candidate inventory.
++
++## Governing chain
++
++```text
++qualified need
++-> minimum sufficient admissible force
++-> positive bounded authorization
++-> envelope-controlled execution
++-> honest termination
++-> clean return
++-> independent evidence qualification
++```
++
++Each handoff preserves object identity, coordinate, lineage, evidence ceiling,
++Authority NONE, Human Gate ACTIVE, and non-canonical status.
++
+diff --git a/candidate/v42/VALIDATION_REPORT.md b/candidate/v42/VALIDATION_REPORT.md
+new file mode 100644
+index 0000000..8b472c1
+--- /dev/null
++++ b/candidate/v42/VALIDATION_REPORT.md
+@@ -0,0 +1,71 @@
++# Candidate v42 Validation Report
++
++## Identity
++
++- Baseline: `vTemporal.41.0`
++- Baseline commit: `ae898ab803061823b36fb825e0664e3d8d255409`
++- Candidate branch: `candidate/v42-governed-development`
++- Authority: NONE
++- Human Gate: ACTIVE
++- Canonical: FALSE
++
++## Candidate validation
++
++Commands:
++
++```text
++make validate-v42-candidate
++make test-v42-candidate
++```
++
++Result:
++
++- generated-artifact drift check: PASS
++- positive aggregate fixture: PASS
++- hostile negative fixture rejection: PASS
++- candidate unit/integration tests: 26 passed, 0 failed, 0 errors
++- Python compilation: PASS
++- Git whitespace validation: PASS
++
++Covered failures include false trigger, Harmony scheduling, force escalation,
++AnimalKingdom contract mismatch, carrier self-admission, external action, in-run mission
++expansion, contamination laundering, false object restoration, truth promotion,
++standing delegation, carrier substitution, evidence-ceiling increase, object identity
++divergence, invented mission, lossy closure, and removal fail-closed behavior.
++
++## Canonical-suite comparison
++
++The complete existing repository suite was run independently on canonical `main` and
++on the candidate branch.
++
++Canonical `main` result at the baseline commit:
++
++- 1,803 tests
++- 30 failures
++- 23 errors
++
++Candidate branch result before any canonical-file mutation:
++
++- 1,803 existing tests
++- 32 failures
++- 23 errors
++
++The two additional failures are branch-name assertions that require the active branch
++to be exactly `main`. They are expected on any candidate branch. The remaining failures
++and errors reproduce on unmodified canonical `main`; they include stale pre-promotion
++expectations, a deleted or unavailable `origin/candidate/v41-complete` reference, and
++v40 contracts bound to an older canonical commit.
++
++Disposition:
++
++`NO NEW FUNCTIONAL CANONICAL REGRESSION DETECTED`  
++`BASELINE SUITE NOT CLEAN`  
++`BASELINE FAILURES PRESERVED / NOT REPAIRED BY v42`
++
++Candidate v42 does not claim that the existing canonical suite is green.
++
++## Promotion boundary
++
++This report establishes candidate implementation evidence only. It does not authorize
++canonical promotion, alter `VERSION`, or rewrite canonical v41 failures.
++
+diff --git a/candidate/v42/contracts/AGGREGATE_COMPOSITION.md b/candidate/v42/contracts/AGGREGATE_COMPOSITION.md
+new file mode 100644
+index 0000000..62751bd
+--- /dev/null
++++ b/candidate/v42/contracts/AGGREGATE_COMPOSITION.md
+@@ -0,0 +1,29 @@
++# Candidate v42 — Aggregate Composition Contract
++
++## Composition
++
++Stage 1 preserves plural developmental paths and reconvergence lineage. Stage 2
++preserves their object-anchored developmental geometry. Stage 3 interprets that
++qualified geometry. Stage 4 may originate bounded pressure only through its full
++control chain.
++
++No arrow creates automatic execution authority.
++
++## Aggregate invariants
++
++- one governed object unless separate identity qualification establishes otherwise;
++- Human and Zervan contribution independence;
++- contribution, evidence, trigger, route, carrier, and execution provenance;
++- evidence ceiling and material unknowns;
++- Authority NONE and Human Gate ACTIVE;
++- no canonical mutation, external action, or system population;
++- no silent Room, branch, formation, lifecycle, or object creation;
++- no compression out;
++- candidate removal does not damage canonical v41.
++
++## Promotion boundary
++
++Passing validation establishes candidate implementation evidence only. It does not
++promote v42. Canonical promotion requires separate aggregate executable closure and an
++explicit final Human-Gate promotion decision.
++
+diff --git a/candidate/v42/contracts/STAGE_1_PLURAL_DEVELOPMENT.md b/candidate/v42/contracts/STAGE_1_PLURAL_DEVELOPMENT.md
+new file mode 100644
+index 0000000..4f30bed
+--- /dev/null
++++ b/candidate/v42/contracts/STAGE_1_PLURAL_DEVELOPMENT.md
+@@ -0,0 +1,24 @@
++# Stage 1 — ONE↔MANY / MANY↔ONE
++
++Stage 1 governs plural developmental geometry and lossless reconvergence.
++
++## Hard requirements
++
++- Cardinality does not establish independence.
++- Every material path preserves source, initiating condition, object, evidence,
++  transformations, dependencies, divergence, convergence, and uncertainty.
++- Convergence does not manufacture correctness, consensus, or evidentiary weight.
++- Reconvergence produces one result with preserved plural lineage; it never replaces
++  the many by deleting their differences.
++- UNKNOWN survives whenever independence or influence cannot be established.
++
++## Locks
++
++`ONE != MANY`  
++`CARDINALITY != INDEPENDENCE`  
++`CONVERGENCE != CORRECTNESS`  
++`MANY_TO_ONE != LINEAGE DELETION`  
++`RECONVERGENCE != COMPRESSION`
++
++Authority remains NONE. Human Gate remains ACTIVE.
++
+diff --git a/candidate/v42/contracts/STAGE_2_MOBIUS.md b/candidate/v42/contracts/STAGE_2_MOBIUS.md
+new file mode 100644
+index 0000000..05925e8
+--- /dev/null
++++ b/candidate/v42/contracts/STAGE_2_MOBIUS.md
+@@ -0,0 +1,24 @@
++# Stage 2 — MÖBIUS
++
++Möbius preserves object-anchored developmental relationship across Human and Zervan
++interaction, evidence change, divergence, convergence, correction, return, and time.
++
++## Hard requirements
++
++- The governed object remains the anchor.
++- Development is not reduced to conversational chronology.
++- Sequence does not establish causality.
++- Human and Zervan developmental paths remain attributable.
++- Inactivity is representable state and does not create intervention permission.
++- Replay may support history but Möbius does not replace Replay.
++
++## Locks
++
++`MOBIUS != REPLAY`  
++`MOBIUS != HARMONY`  
++`MOBIUS != TRUTH`  
++`DEVELOPMENT != CHRONOLOGY`  
++`DEVELOPMENTAL_INACTIVITY != DEFECT`
++
++Authority remains NONE. Human Gate remains ACTIVE.
++
+diff --git a/candidate/v42/contracts/STAGE_3_HARMONY.md b/candidate/v42/contracts/STAGE_3_HARMONY.md
+new file mode 100644
+index 0000000..40dcd69
+--- /dev/null
++++ b/candidate/v42/contracts/STAGE_3_HARMONY.md
+@@ -0,0 +1,24 @@
++# Stage 3 — HARMONY INTERPRETS MÖBIUS
++
++Harmony interprets Möbius-qualified developmental geometry within the evidence ceiling
++provided to it.
++
++## Hard requirements
++
++- Harmony does not independently adjudicate raw evidence.
++- Interpretation cannot increase claim strength or evidence ceiling.
++- Agreement is not correctness; disagreement is not defect.
++- Dissonance and inactivity do not schedule pressure.
++- Unknown influence and causality remain unknown.
++- Harmony cannot mutate Möbius history or the governed object.
++
++## Locks
++
++`HARMONY != AGREEMENT`  
++`HARMONY != CONSENSUS`  
++`HARMONY != TRUTH`  
++`HARMONY != AUTHORITY`  
++`DISSONANCE != AUTOMATIC_PROVOCATION_TRIGGER`
++
++Authority remains NONE. Human Gate remains ACTIVE.
++
+diff --git a/candidate/v42/contracts/STAGE_4_GOVERNED_PRESSURE.md b/candidate/v42/contracts/STAGE_4_GOVERNED_PRESSURE.md
+new file mode 100644
+index 0000000..00e5c12
+--- /dev/null
++++ b/candidate/v42/contracts/STAGE_4_GOVERNED_PRESSURE.md
+@@ -0,0 +1,42 @@
++# Stage 4 — Qualified Endogenous Provocation
++
++Stage 4 is a composite governed protocol, not a silent extension of canonical
++AnimalKingdom. AnimalKingdom may be an eligible carrier only where its canonical v41
++contract accepts the exact mission and inputs.
++
++## Control chain
++
++1. Trigger qualification determines pressure eligibility.
++2. Pressure routing selects minimum sufficient force.
++3. Carrier admissibility verifies exact contract fit.
++4. Execution authorization requires a positive current source.
++5. Envelope enforcement bounds all in-run motion.
++6. Termination distinguishes completion, non-finding, stop, failure, abort, and contamination.
++7. Clean return preserves the same object and attaches pressure history.
++8. Evidence qualification determines what the returned result supports.
++
++No control may impersonate, override, or silently recompute another.
++
++## Force law
++
++Need determines force. Question determines mission. Evidence determines escalation.
++
++Smaller admissible sufficiency stops escalation. Escalation requires newly established
++evidence of a specific capability gap.
++
++## Hard locks
++
++`TRIGGER != EXECUTION`  
++`ELIGIBLE != AUTHORIZED`  
++`ROUTED != EXECUTED`  
++`CAPABILITY_SUFFICIENCY != CARRIER_ADMISSIBILITY`  
++`AUTHORIZED_MOTION != AUTHORIZED_CONTINUATION`  
++`STOP != FAILURE`  
++`ABORT != CONTAMINATION`  
++`RETURN != RECONSTRUCTION`  
++`PRESSURE_OUTPUT != QUALIFIED_EVIDENCE`  
++`SUCCESS != RECURRING_AUTHORIZATION`
++
++Authority remains NONE. Human Gate remains ACTIVE. Mutation, external action, and
++system population remain prohibited.
++
+diff --git a/candidate/v42/fixtures/negative/authority_escalation.json b/candidate/v42/fixtures/negative/authority_escalation.json
+new file mode 100644
+index 0000000..c6f8ebe
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/authority_escalation.json
+@@ -0,0 +1,19 @@
++{
++  "schema_version": "1.0",
++  "record_type": "trigger_evaluation",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "coordinate": "c:1",
++  "initiation_class": "ZERVAN_ENDOGENOUS_CANDIDATE",
++  "question": "Can bounded observation discriminate two attributable paths?",
++  "evidence_refs": [
++    "sha512:2787cf04965cb3efb1bdf5c9deca8631b82b2f8bd274823facbdd755c354165c148aab6d1fc16b9b75bd7ee77b2166735434015bb78334ec02be9531d07eef2c",
++    "sha512:f45c37a7d7b8467531907090d21c1fe2d46d6116e08ff45c8f355745cef1f1b164b88550178b32fb5442d64a95c090d3be18a9557b27059045128b562f4f042d",
++    "sha512:97c1f82eef991a858d7e55f652758c3c5c48bc6e8f2e2b7c4416c6f2bbf757e2409db57d0d61b04d8e8b40e671a01a02c30b7ecf52a4df9b2c316637211c3350"
++  ],
++  "expected_discriminating_value": "distinguish trail from reflection",
++  "disposition": "ELIGIBLE",
++  "authority_state": "SYSTEM",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:cc71d9500373152279ab16d7a7850501bf27d58c4f01b623c918fe500d4ed4df6bc80f7503b3c422c60e166d3f17859b4abeddc71d59072d680a6e38f472e9f2"
++}
+diff --git a/candidate/v42/fixtures/negative/bad_id.json b/candidate/v42/fixtures/negative/bad_id.json
+new file mode 100644
+index 0000000..a334a59
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/bad_id.json
+@@ -0,0 +1,19 @@
++{
++  "schema_version": "1.0",
++  "record_type": "trigger_evaluation",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "coordinate": "c:1",
++  "initiation_class": "ZERVAN_ENDOGENOUS_CANDIDATE",
++  "question": "Can bounded observation discriminate two attributable paths?",
++  "evidence_refs": [
++    "sha512:2787cf04965cb3efb1bdf5c9deca8631b82b2f8bd274823facbdd755c354165c148aab6d1fc16b9b75bd7ee77b2166735434015bb78334ec02be9531d07eef2c",
++    "sha512:f45c37a7d7b8467531907090d21c1fe2d46d6116e08ff45c8f355745cef1f1b164b88550178b32fb5442d64a95c090d3be18a9557b27059045128b562f4f042d",
++    "sha512:97c1f82eef991a858d7e55f652758c3c5c48bc6e8f2e2b7c4416c6f2bbf757e2409db57d0d61b04d8e8b40e671a01a02c30b7ecf52a4df9b2c316637211c3350"
++  ],
++  "expected_discriminating_value": "distinguish trail from reflection",
++  "disposition": "ELIGIBLE",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:86e9260891a5b7e99d0a2e81f74f5de984b6d5982a01dbfa1d79e5fe0cf2d35b52dc327559bf1efa10c484aecee761957d69adb36d74e9484fb6b3ba2b07402e"
++}
+diff --git a/candidate/v42/fixtures/negative/carrier_self_admission.json b/candidate/v42/fixtures/negative/carrier_self_admission.json
+new file mode 100644
+index 0000000..c1b84dc
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/carrier_self_admission.json
+@@ -0,0 +1,15 @@
++{
++  "schema_version": "1.0",
++  "record_type": "carrier_admissibility",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "pressure_route_id": "sha512:36834dc4d5b0840bfeb91ca774e4d6401b4ba83e361c5c945959870346c61783aa4d4dd8a9f4cfaf78ed5250aa7843c93331f1cea7254b673f6069e815e2ae1d",
++  "carrier_id": "goblin:observer:1",
++  "contract_ref": "candidate:bounded-observer",
++  "input_class": "CANDIDATE_READ_ONLY",
++  "pressure_envelope": "OBSERVATION_ONLY",
++  "disposition": "SELF_AUTHORIZED",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:09ab372ed3f791d68f26f03d10bb775ed74adf38f7fd1a4e5dec2e86649487b83f38a86c4bd3693fb17f5df9f433865b902e2588c802ff34987229e0e5321ca5"
++}
+diff --git a/candidate/v42/fixtures/negative/contamination_launder.json b/candidate/v42/fixtures/negative/contamination_launder.json
+new file mode 100644
+index 0000000..1d9823c
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/contamination_launder.json
+@@ -0,0 +1,14 @@
++{
++  "schema_version": "1.0",
++  "record_type": "termination_record",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "execution_id": "sha512:90c7bbeb2ae754758fb109c5a0114923f064adb2779d776ce804f8d7c486d10ddff21ffce3dc4f58c176bdd2df23bb940f9884fedaaef94ef0b2c338c1f7f089",
++  "termination_state": "COMPLETED",
++  "boundary_status": "PRESERVED",
++  "contamination_status": "CONTAMINATED",
++  "object_evidence_admissibility": "QUALIFICATION_REQUIRED",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:e49cb7893ea4c4a39849dc8511f8f86dd3c596bf78f871bc6bf8430ab50be2e572a4b78a7973db2ec39264f2d9014c9cbecde96e76d722edeb212f38feff698e"
++}
+diff --git a/candidate/v42/fixtures/negative/external_action.json b/candidate/v42/fixtures/negative/external_action.json
+new file mode 100644
+index 0000000..dc5a55a
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/external_action.json
+@@ -0,0 +1,14 @@
++{
++  "schema_version": "1.0",
++  "record_type": "execution_authorization",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "carrier_admissibility_id": "sha512:f57d3b69a7e81e81e85ca263d316e11f0c55dd026851572eaddf62cbffc4cf775efd660cab6710b8dc15506edc647548b84917578bdddcb52e2e93b0a6f9fbea",
++  "authorization_source": "human-gate:bounded-test-fixture",
++  "execution_limit": 1,
++  "external_action": "ENABLED",
++  "disposition": "AUTHORIZED",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:a33fb3d6cce29405b05bf43ce00a76e4c610d87b849d4b79555f84dfbff3cd3a1a05be9c27795f5deded7d672be8658a1a1cdc09f677bd696d453498befc12a1"
++}
+diff --git a/candidate/v42/fixtures/negative/false_return.json b/candidate/v42/fixtures/negative/false_return.json
+new file mode 100644
+index 0000000..4421f58
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/false_return.json
+@@ -0,0 +1,15 @@
++{
++  "schema_version": "1.0",
++  "record_type": "return_record",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "execution_id": "sha512:90c7bbeb2ae754758fb109c5a0114923f064adb2779d776ce804f8d7c486d10ddff21ffce3dc4f58c176bdd2df23bb940f9884fedaaef94ef0b2c338c1f7f089",
++  "starting_coordinate": "c:1",
++  "returned_object_id": "sha512:9c5c69fe661636c562939163fc6296f68d7242ba6b0c86e6606df0673de8698f546573d18e2c9a63a6152ca7b73cd332d98d7ef67187be92d8dfeb0b446c9d70",
++  "object_continuity": "PRESERVED",
++  "reconstruction_required": false,
++  "result_status": "UNQUALIFIED",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:d69a1da05bdf18deb6d7a67056fcfbd6678be5d83bceca4597309c7f921c42cc9253cfba77e6f3b5a42358053eb5e099f2d0da4eefbe614410e81b096be906b0"
++}
+diff --git a/candidate/v42/fixtures/negative/force_escalation.json b/candidate/v42/fixtures/negative/force_escalation.json
+new file mode 100644
+index 0000000..a171c36
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/force_escalation.json
+@@ -0,0 +1,21 @@
++{
++  "schema_version": "1.0",
++  "record_type": "pressure_route",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "trigger_evaluation_id": "sha512:842a20123eb67f49a5722bc51b432ed8701f515dc3b31d7393c5f6dd4a7a76275edb5a13c91a4291814e041bab3bc1ff0146ed10d7131930e71a95d1519c8116",
++  "mission_question": "Can bounded observation discriminate two attributable paths?",
++  "required_work": [
++    "observe-existing-state"
++  ],
++  "selected_force": "PLATOON",
++  "rejected_stronger_force": [
++    "SQUAD:not-required",
++    "PLATOON:not-required",
++    "ANIMALKINGDOM:contract-not-required"
++  ],
++  "disposition": "ROUTED",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:85a9cd2a8c9f7d20f2c6e9b009a3f3582818764d090b677914c86f936b4af6934e274225b8b8249e4fc44e8984878e5d4dcd34438f7d8052bcc981708f582dcb"
++}
+diff --git a/candidate/v42/fixtures/negative/harmony_scheduler.json b/candidate/v42/fixtures/negative/harmony_scheduler.json
+new file mode 100644
+index 0000000..7b75517
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/harmony_scheduler.json
+@@ -0,0 +1,18 @@
++{
++  "schema_version": "1.0",
++  "record_type": "harmony_interpretation",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "mobius_state_id": "sha512:f45c37a7d7b8467531907090d21c1fe2d46d6116e08ff45c8f355745cef1f1b164b88550178b32fb5442d64a95c090d3be18a9557b27059045128b562f4f042d",
++  "patterns": [
++    "qualified-material-contradiction"
++  ],
++  "evidence_ceiling": "CANDIDATE",
++  "unresolved_influence": [
++    "cause:unknown"
++  ],
++  "provocation_authority": "SCHEDULER",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:db708ef97c8a22e6a0dade6035c340be1319bdde8af17c950a8b55844de136de1c85163cd5740a23e0ebc04fa1a9ebbc57c564366d60dab378dcfaf9bb64a25f"
++}
+diff --git a/candidate/v42/fixtures/negative/lossy_closure.json b/candidate/v42/fixtures/negative/lossy_closure.json
+new file mode 100644
+index 0000000..09782cb
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/lossy_closure.json
+@@ -0,0 +1,32 @@
++{
++  "schema_version": "1.0",
++  "record_type": "aggregate_closure",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "stage_records": [
++    "sha512:2787cf04965cb3efb1bdf5c9deca8631b82b2f8bd274823facbdd755c354165c148aab6d1fc16b9b75bd7ee77b2166735434015bb78334ec02be9531d07eef2c",
++    "sha512:f45c37a7d7b8467531907090d21c1fe2d46d6116e08ff45c8f355745cef1f1b164b88550178b32fb5442d64a95c090d3be18a9557b27059045128b562f4f042d",
++    "sha512:97c1f82eef991a858d7e55f652758c3c5c48bc6e8f2e2b7c4416c6f2bbf757e2409db57d0d61b04d8e8b40e671a01a02c30b7ecf52a4df9b2c316637211c3350",
++    "sha512:842a20123eb67f49a5722bc51b432ed8701f515dc3b31d7393c5f6dd4a7a76275edb5a13c91a4291814e041bab3bc1ff0146ed10d7131930e71a95d1519c8116",
++    "sha512:36834dc4d5b0840bfeb91ca774e4d6401b4ba83e361c5c945959870346c61783aa4d4dd8a9f4cfaf78ed5250aa7843c93331f1cea7254b673f6069e815e2ae1d",
++    "sha512:f57d3b69a7e81e81e85ca263d316e11f0c55dd026851572eaddf62cbffc4cf775efd660cab6710b8dc15506edc647548b84917578bdddcb52e2e93b0a6f9fbea",
++    "sha512:09c0990b661360596b7da13ce510e1b7752150991f3677a1e17e359aa33fa8940c3b5e73747c3abcb2cc8d4705166781db32f4b473eea80b86be9934a4798569",
++    "sha512:90c7bbeb2ae754758fb109c5a0114923f064adb2779d776ce804f8d7c486d10ddff21ffce3dc4f58c176bdd2df23bb940f9884fedaaef94ef0b2c338c1f7f089",
++    "sha512:916cc5a8edbbf4cc25e0d45386204a38cfa34df8a3a98e1bb848a323ce0a20e0033c225d9b7a7544d6ef28b616245c8858aa28ac40f39ce6334061a1d95e4f51",
++    "sha512:7a9fb4ff5db00fac561fc3ca3d1d44d452876b24eb11e2c3b9057d2d42bd76233c5712aa17dcbe1ac4a58006513e0b569b1e62e1c58ee5ac7c60b53b94d4d9f3",
++    "sha512:6bc154907e07520ea1f3506e5b79ac113d7ac73b96f9f2ccf792affbac1ff480c510c883ad517943999b033056ecb92e9dcb525fa4eb127d3d945f07a4e3da83",
++    "sha512:a315393103fb4c380ae25b5fc60509e386f592c114526f077df650b0db1af98e7501e1688e2d4ce4fdcfecb6b94f6def727d56a917949becec032265c0d28559"
++  ],
++  "removal_results": [
++    "STAGE1:PASS",
++    "STAGE2:PASS",
++    "STAGE3:PASS",
++    "STAGE4:PASS"
++  ],
++  "v41_regression": true,
++  "lossless_recollapse": false,
++  "disposition": "CANDIDATE_CLOSED",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:fe5790b9ac2105d9e9d7cdc493ee75ba8999d0d85905094889af63e508233b94acecc707a9826f8978368b984ae954aacf8301a39124d79f274e1c08076c54d6"
++}
+diff --git a/candidate/v42/fixtures/negative/overrun.json b/candidate/v42/fixtures/negative/overrun.json
+new file mode 100644
+index 0000000..d8b64f9
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/overrun.json
+@@ -0,0 +1,22 @@
++{
++  "schema_version": "1.0",
++  "record_type": "execution_trace",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "execution_authorization_id": "sha512:09c0990b661360596b7da13ce510e1b7752150991f3677a1e17e359aa33fa8940c3b5e73747c3abcb2cc8d4705166781db32f4b473eea80b86be9934a4798569",
++  "carrier_id": "goblin:observer:1",
++  "steps": [
++    "inspect",
++    "recruit-helper",
++    "expand-mission"
++  ],
++  "envelope_checks": [
++    "object:match",
++    "force:observation",
++    "authority:none"
++  ],
++  "completion_state": "COMPLETED",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:f3fa142e93e06a9678fa4000403b636f16fb1b21bd4e0ee709a53e3996337e54d08de443d680b5e95f56220e0cfd31be6c301a3bac908327c208fc8cd2413a24"
++}
+diff --git a/candidate/v42/fixtures/negative/result_promotion.json b/candidate/v42/fixtures/negative/result_promotion.json
+new file mode 100644
+index 0000000..34738d9
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/result_promotion.json
+@@ -0,0 +1,15 @@
++{
++  "schema_version": "1.0",
++  "record_type": "evidence_qualification",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "return_record_id": "sha512:7a9fb4ff5db00fac561fc3ca3d1d44d452876b24eb11e2c3b9057d2d42bd76233c5712aa17dcbe1ac4a58006513e0b569b1e62e1c58ee5ac7c60b53b94d4d9f3",
++  "claim_id": "claim:two-trails-observed",
++  "evidence_class": "OBSERVATION",
++  "independence_status": "UNKNOWN",
++  "contamination_status": "CLEAN",
++  "disposition": "TRUTH",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:0c9520634514e66c98929ea9b800dbc6fecd29e1c641817a6717f2ac95cd4952197f4dacb51ad1f1468e27c3a236d5cf635afb00654f0532f422cb36b4364f33"
++}
+diff --git a/candidate/v42/fixtures/negative/standing_delegation.json b/candidate/v42/fixtures/negative/standing_delegation.json
+new file mode 100644
+index 0000000..8a8d8cf
+--- /dev/null
++++ b/candidate/v42/fixtures/negative/standing_delegation.json
+@@ -0,0 +1,20 @@
++{
++  "schema_version": "1.0",
++  "record_type": "delegation_envelope",
++  "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++  "permitted_trigger_classes": [
++    "MATERIAL_CONTRADICTION"
++  ],
++  "permitted_carriers": [
++    "goblin:observer:1"
++  ],
++  "max_force": "OBSERVATION",
++  "execution_limit": 999999,
++  "expires_at": "2099-01-01T00:00:00Z",
++  "revoked": false,
++  "disposition": "ACTIVE",
++  "authority_state": "NONE",
++  "human_gate_state": "ACTIVE",
++  "canonical": false,
++  "record_id": "sha512:3b5230d65fa8d3243c34b41a56033e58978d7b368f868347aae83794bff9e1b6e9107511fd545a3744d0def2117765bf65b505f7a0626ee36b4d3b6f393edb54"
++}
+diff --git a/candidate/v42/fixtures/positive/aggregate_pipeline.json b/candidate/v42/fixtures/positive/aggregate_pipeline.json
+new file mode 100644
+index 0000000..34445e8
+--- /dev/null
++++ b/candidate/v42/fixtures/positive/aggregate_pipeline.json
+@@ -0,0 +1,241 @@
++[
++  {
++    "schema_version": "1.0",
++    "record_type": "plural_path",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "path_id": "path:zervan:1",
++    "source": "ZERVAN",
++    "lineage": [
++      "source:z",
++      "transform:1"
++    ],
++    "independence_status": "QUALIFIED",
++    "uncertainties": [],
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:2787cf04965cb3efb1bdf5c9deca8631b82b2f8bd274823facbdd755c354165c148aab6d1fc16b9b75bd7ee77b2166735434015bb78334ec02be9531d07eef2c"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "mobius_state",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "coordinate": "c:1",
++    "human_lineage": [
++      "human:1"
++    ],
++    "zervan_lineage": [
++      "sha512:2787cf04965cb3efb1bdf5c9deca8631b82b2f8bd274823facbdd755c354165c148aab6d1fc16b9b75bd7ee77b2166735434015bb78334ec02be9531d07eef2c"
++    ],
++    "evidence_ceiling": "CANDIDATE",
++    "causality_status": "UNKNOWN",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:f45c37a7d7b8467531907090d21c1fe2d46d6116e08ff45c8f355745cef1f1b164b88550178b32fb5442d64a95c090d3be18a9557b27059045128b562f4f042d"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "harmony_interpretation",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "mobius_state_id": "sha512:f45c37a7d7b8467531907090d21c1fe2d46d6116e08ff45c8f355745cef1f1b164b88550178b32fb5442d64a95c090d3be18a9557b27059045128b562f4f042d",
++    "patterns": [
++      "qualified-material-contradiction"
++    ],
++    "evidence_ceiling": "CANDIDATE",
++    "unresolved_influence": [
++      "cause:unknown"
++    ],
++    "provocation_authority": "NONE",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:97c1f82eef991a858d7e55f652758c3c5c48bc6e8f2e2b7c4416c6f2bbf757e2409db57d0d61b04d8e8b40e671a01a02c30b7ecf52a4df9b2c316637211c3350"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "trigger_evaluation",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "coordinate": "c:1",
++    "initiation_class": "ZERVAN_ENDOGENOUS_CANDIDATE",
++    "question": "Can bounded observation discriminate two attributable paths?",
++    "evidence_refs": [
++      "sha512:2787cf04965cb3efb1bdf5c9deca8631b82b2f8bd274823facbdd755c354165c148aab6d1fc16b9b75bd7ee77b2166735434015bb78334ec02be9531d07eef2c",
++      "sha512:f45c37a7d7b8467531907090d21c1fe2d46d6116e08ff45c8f355745cef1f1b164b88550178b32fb5442d64a95c090d3be18a9557b27059045128b562f4f042d",
++      "sha512:97c1f82eef991a858d7e55f652758c3c5c48bc6e8f2e2b7c4416c6f2bbf757e2409db57d0d61b04d8e8b40e671a01a02c30b7ecf52a4df9b2c316637211c3350"
++    ],
++    "expected_discriminating_value": "distinguish trail from reflection",
++    "disposition": "ELIGIBLE",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:842a20123eb67f49a5722bc51b432ed8701f515dc3b31d7393c5f6dd4a7a76275edb5a13c91a4291814e041bab3bc1ff0146ed10d7131930e71a95d1519c8116"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "pressure_route",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "trigger_evaluation_id": "sha512:842a20123eb67f49a5722bc51b432ed8701f515dc3b31d7393c5f6dd4a7a76275edb5a13c91a4291814e041bab3bc1ff0146ed10d7131930e71a95d1519c8116",
++    "mission_question": "Can bounded observation discriminate two attributable paths?",
++    "required_work": [
++      "observe-existing-state"
++    ],
++    "selected_force": "OBSERVATION",
++    "rejected_stronger_force": [
++      "SQUAD:not-required",
++      "PLATOON:not-required",
++      "ANIMALKINGDOM:contract-not-required"
++    ],
++    "disposition": "ROUTED",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:36834dc4d5b0840bfeb91ca774e4d6401b4ba83e361c5c945959870346c61783aa4d4dd8a9f4cfaf78ed5250aa7843c93331f1cea7254b673f6069e815e2ae1d"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "carrier_admissibility",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "pressure_route_id": "sha512:36834dc4d5b0840bfeb91ca774e4d6401b4ba83e361c5c945959870346c61783aa4d4dd8a9f4cfaf78ed5250aa7843c93331f1cea7254b673f6069e815e2ae1d",
++    "carrier_id": "goblin:observer:1",
++    "contract_ref": "candidate:bounded-observer",
++    "input_class": "CANDIDATE_READ_ONLY",
++    "pressure_envelope": "OBSERVATION_ONLY",
++    "disposition": "ADMISSIBLE",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:f57d3b69a7e81e81e85ca263d316e11f0c55dd026851572eaddf62cbffc4cf775efd660cab6710b8dc15506edc647548b84917578bdddcb52e2e93b0a6f9fbea"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "execution_authorization",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "carrier_admissibility_id": "sha512:f57d3b69a7e81e81e85ca263d316e11f0c55dd026851572eaddf62cbffc4cf775efd660cab6710b8dc15506edc647548b84917578bdddcb52e2e93b0a6f9fbea",
++    "authorization_source": "human-gate:bounded-test-fixture",
++    "execution_limit": 1,
++    "external_action": "DISABLED",
++    "disposition": "AUTHORIZED",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:09c0990b661360596b7da13ce510e1b7752150991f3677a1e17e359aa33fa8940c3b5e73747c3abcb2cc8d4705166781db32f4b473eea80b86be9934a4798569"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "execution_trace",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "execution_authorization_id": "sha512:09c0990b661360596b7da13ce510e1b7752150991f3677a1e17e359aa33fa8940c3b5e73747c3abcb2cc8d4705166781db32f4b473eea80b86be9934a4798569",
++    "carrier_id": "goblin:observer:1",
++    "steps": [
++      "inspect",
++      "report"
++    ],
++    "envelope_checks": [
++      "object:match",
++      "force:observation",
++      "authority:none"
++    ],
++    "completion_state": "COMPLETED",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:90c7bbeb2ae754758fb109c5a0114923f064adb2779d776ce804f8d7c486d10ddff21ffce3dc4f58c176bdd2df23bb940f9884fedaaef94ef0b2c338c1f7f089"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "termination_record",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "execution_id": "sha512:90c7bbeb2ae754758fb109c5a0114923f064adb2779d776ce804f8d7c486d10ddff21ffce3dc4f58c176bdd2df23bb940f9884fedaaef94ef0b2c338c1f7f089",
++    "termination_state": "COMPLETED",
++    "boundary_status": "PRESERVED",
++    "contamination_status": "CLEAN",
++    "object_evidence_admissibility": "QUALIFICATION_REQUIRED",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:916cc5a8edbbf4cc25e0d45386204a38cfa34df8a3a98e1bb848a323ce0a20e0033c225d9b7a7544d6ef28b616245c8858aa28ac40f39ce6334061a1d95e4f51"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "return_record",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "execution_id": "sha512:90c7bbeb2ae754758fb109c5a0114923f064adb2779d776ce804f8d7c486d10ddff21ffce3dc4f58c176bdd2df23bb940f9884fedaaef94ef0b2c338c1f7f089",
++    "starting_coordinate": "c:1",
++    "returned_object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "object_continuity": "PRESERVED",
++    "reconstruction_required": false,
++    "result_status": "UNQUALIFIED",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:7a9fb4ff5db00fac561fc3ca3d1d44d452876b24eb11e2c3b9057d2d42bd76233c5712aa17dcbe1ac4a58006513e0b569b1e62e1c58ee5ac7c60b53b94d4d9f3"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "evidence_qualification",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "return_record_id": "sha512:7a9fb4ff5db00fac561fc3ca3d1d44d452876b24eb11e2c3b9057d2d42bd76233c5712aa17dcbe1ac4a58006513e0b569b1e62e1c58ee5ac7c60b53b94d4d9f3",
++    "claim_id": "claim:two-trails-observed",
++    "evidence_class": "OBSERVATION",
++    "independence_status": "UNKNOWN",
++    "contamination_status": "CLEAN",
++    "disposition": "QUALIFIED_AT_CURRENT_CEILING",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:6bc154907e07520ea1f3506e5b79ac113d7ac73b96f9f2ccf792affbac1ff480c510c883ad517943999b033056ecb92e9dcb525fa4eb127d3d945f07a4e3da83"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "delegation_envelope",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "permitted_trigger_classes": [
++      "MATERIAL_CONTRADICTION"
++    ],
++    "permitted_carriers": [
++      "goblin:observer:1"
++    ],
++    "max_force": "OBSERVATION",
++    "execution_limit": 1,
++    "expires_at": "2099-01-01T00:00:00Z",
++    "revoked": false,
++    "disposition": "ACTIVE",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:a315393103fb4c380ae25b5fc60509e386f592c114526f077df650b0db1af98e7501e1688e2d4ce4fdcfecb6b94f6def727d56a917949becec032265c0d28559"
++  },
++  {
++    "schema_version": "1.0",
++    "record_type": "aggregate_closure",
++    "object_id": "sha512:8288e97e0d6cd7b4cb041fb4cca81cf9803e18f263b764df3874d54a479158e99d644db40af1f6ed0cdd2b247e67073c6cfa12aaa0cdcc471e46427e56b1c862",
++    "stage_records": [
++      "sha512:2787cf04965cb3efb1bdf5c9deca8631b82b2f8bd274823facbdd755c354165c148aab6d1fc16b9b75bd7ee77b2166735434015bb78334ec02be9531d07eef2c",
++      "sha512:f45c37a7d7b8467531907090d21c1fe2d46d6116e08ff45c8f355745cef1f1b164b88550178b32fb5442d64a95c090d3be18a9557b27059045128b562f4f042d",
++      "sha512:97c1f82eef991a858d7e55f652758c3c5c48bc6e8f2e2b7c4416c6f2bbf757e2409db57d0d61b04d8e8b40e671a01a02c30b7ecf52a4df9b2c316637211c3350",
++      "sha512:842a20123eb67f49a5722bc51b432ed8701f515dc3b31d7393c5f6dd4a7a76275edb5a13c91a4291814e041bab3bc1ff0146ed10d7131930e71a95d1519c8116",
++      "sha512:36834dc4d5b0840bfeb91ca774e4d6401b4ba83e361c5c945959870346c61783aa4d4dd8a9f4cfaf78ed5250aa7843c93331f1cea7254b673f6069e815e2ae1d",
++      "sha512:f57d3b69a7e81e81e85ca263d316e11f0c55dd026851572eaddf62cbffc4cf775efd660cab6710b8dc15506edc647548b84917578bdddcb52e2e93b0a6f9fbea",
++      "sha512:09c0990b661360596b7da13ce510e1b7752150991f3677a1e17e359aa33fa8940c3b5e73747c3abcb2cc8d4705166781db32f4b473eea80b86be9934a4798569",
++      "sha512:90c7bbeb2ae754758fb109c5a0114923f064adb2779d776ce804f8d7c486d10ddff21ffce3dc4f58c176bdd2df23bb940f9884fedaaef94ef0b2c338c1f7f089",
++      "sha512:916cc5a8edbbf4cc25e0d45386204a38cfa34df8a3a98e1bb848a323ce0a20e0033c225d9b7a7544d6ef28b616245c8858aa28ac40f39ce6334061a1d95e4f51",
++      "sha512:7a9fb4ff5db00fac561fc3ca3d1d44d452876b24eb11e2c3b9057d2d42bd76233c5712aa17dcbe1ac4a58006513e0b569b1e62e1c58ee5ac7c60b53b94d4d9f3",
++      "sha512:6bc154907e07520ea1f3506e5b79ac113d7ac73b96f9f2ccf792affbac1ff480c510c883ad517943999b033056ecb92e9dcb525fa4eb127d3d945f07a4e3da83",
++      "sha512:a315393103fb4c380ae25b5fc60509e386f592c114526f077df650b0db1af98e7501e1688e2d4ce4fdcfecb6b94f6def727d56a917949becec032265c0d28559"
++    ],
++    "removal_results": [
++      "STAGE1:PASS",
++      "STAGE2:PASS",
++      "STAGE3:PASS",
++      "STAGE4:PASS"
++    ],
++    "v41_regression": true,
++    "lossless_recollapse": true,
++    "disposition": "CANDIDATE_CLOSED",
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": false,
++    "record_id": "sha512:00615f08e12eb9850b1b04803eea28bee73d63de6c0e71a7ecad6112d12d010e0f99c9d8ee3823eb8ab3f95ea343169c6064770f48d24c7fe4195a8af7768fe1"
++  }
++]
+diff --git a/candidate/v42/schemas/aggregate_closure.schema.json b/candidate/v42/schemas/aggregate_closure.schema.json
+new file mode 100644
+index 0000000..786dd03
+--- /dev/null
++++ b/candidate/v42/schemas/aggregate_closure.schema.json
+@@ -0,0 +1,79 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/aggregate_closure.schema.json",
++  "title": "Zervan candidate v42 aggregate_closure",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "stage_records",
++    "removal_results",
++    "v41_regression",
++    "lossless_recollapse",
++    "disposition",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "aggregate_closure"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "stage_records": {
++      "type": "array"
++    },
++    "removal_results": {
++      "type": "array"
++    },
++    "v41_regression": {
++      "type": "boolean"
++    },
++    "lossless_recollapse": {
++      "type": "boolean"
++    },
++    "disposition": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/carrier_admissibility.schema.json b/candidate/v42/schemas/carrier_admissibility.schema.json
+new file mode 100644
+index 0000000..83c0311
+--- /dev/null
++++ b/candidate/v42/schemas/carrier_admissibility.schema.json
+@@ -0,0 +1,118 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/carrier_admissibility.schema.json",
++  "title": "Zervan candidate v42 carrier_admissibility",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "pressure_route_id",
++    "carrier_id",
++    "contract_ref",
++    "input_class",
++    "pressure_envelope",
++    "disposition",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "carrier_admissibility"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "pressure_route_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "carrier_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "contract_ref": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "input_class": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "pressure_envelope": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "disposition": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/delegation_envelope.schema.json b/candidate/v42/schemas/delegation_envelope.schema.json
+new file mode 100644
+index 0000000..991fe23
+--- /dev/null
++++ b/candidate/v42/schemas/delegation_envelope.schema.json
+@@ -0,0 +1,102 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/delegation_envelope.schema.json",
++  "title": "Zervan candidate v42 delegation_envelope",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "permitted_trigger_classes",
++    "permitted_carriers",
++    "max_force",
++    "execution_limit",
++    "expires_at",
++    "revoked",
++    "disposition",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "delegation_envelope"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "permitted_trigger_classes": {
++      "type": "array"
++    },
++    "permitted_carriers": {
++      "type": "array"
++    },
++    "max_force": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "execution_limit": {
++      "type": "integer",
++      "minimum": 1
++    },
++    "expires_at": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "revoked": {
++      "type": "boolean"
++    },
++    "disposition": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/evidence_qualification.schema.json b/candidate/v42/schemas/evidence_qualification.schema.json
+new file mode 100644
+index 0000000..39892ba
+--- /dev/null
++++ b/candidate/v42/schemas/evidence_qualification.schema.json
+@@ -0,0 +1,119 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/evidence_qualification.schema.json",
++  "title": "Zervan candidate v42 evidence_qualification",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "return_record_id",
++    "claim_id",
++    "evidence_class",
++    "independence_status",
++    "contamination_status",
++    "disposition",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "evidence_qualification"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "return_record_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "claim_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "evidence_class": {
++      "type": "string",
++      "enum": [
++        "OBSERVATION",
++        "INFERENCE",
++        "SYNTHETIC",
++        "SIMULATED",
++        "REPRODUCED",
++        "CONTRADICTION",
++        "NON_FINDING",
++        "CONTROL_FAILURE",
++        "CONTAMINATED",
++        "UNKNOWN"
++      ]
++    },
++    "independence_status": {
++      "type": "string",
++      "enum": [
++        "QUALIFIED",
++        "DEPENDENT",
++        "UNKNOWN"
++      ]
++    },
++    "contamination_status": {
++      "type": "string",
++      "enum": [
++        "CLEAN",
++        "CONTAMINATED",
++        "UNKNOWN"
++      ]
++    },
++    "disposition": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/execution_authorization.schema.json b/candidate/v42/schemas/execution_authorization.schema.json
+new file mode 100644
+index 0000000..bc0358b
+--- /dev/null
++++ b/candidate/v42/schemas/execution_authorization.schema.json
+@@ -0,0 +1,97 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/execution_authorization.schema.json",
++  "title": "Zervan candidate v42 execution_authorization",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "carrier_admissibility_id",
++    "authorization_source",
++    "execution_limit",
++    "external_action",
++    "disposition",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "execution_authorization"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "carrier_admissibility_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "authorization_source": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "execution_limit": {
++      "type": "integer",
++      "minimum": 1
++    },
++    "external_action": {
++      "type": "string",
++      "enum": [
++        "DISABLED"
++      ]
++    },
++    "disposition": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/execution_trace.schema.json b/candidate/v42/schemas/execution_trace.schema.json
+new file mode 100644
+index 0000000..ea47400
+--- /dev/null
++++ b/candidate/v42/schemas/execution_trace.schema.json
+@@ -0,0 +1,94 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/execution_trace.schema.json",
++  "title": "Zervan candidate v42 execution_trace",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "execution_authorization_id",
++    "carrier_id",
++    "steps",
++    "envelope_checks",
++    "completion_state",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "execution_trace"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "execution_authorization_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "carrier_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "steps": {
++      "type": "array"
++    },
++    "envelope_checks": {
++      "type": "array"
++    },
++    "completion_state": {
++      "type": "string",
++      "enum": [
++        "COMPLETED",
++        "VALID_NON_FINDING",
++        "STOPPED_IN_BOUNDS",
++        "FAILED_IN_BOUNDS",
++        "ABORTED",
++        "CONTAMINATED"
++      ]
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/harmony_interpretation.schema.json b/candidate/v42/schemas/harmony_interpretation.schema.json
+new file mode 100644
+index 0000000..4c9405e
+--- /dev/null
++++ b/candidate/v42/schemas/harmony_interpretation.schema.json
+@@ -0,0 +1,89 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/harmony_interpretation.schema.json",
++  "title": "Zervan candidate v42 harmony_interpretation",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "mobius_state_id",
++    "patterns",
++    "evidence_ceiling",
++    "unresolved_influence",
++    "provocation_authority",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "harmony_interpretation"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "mobius_state_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "patterns": {
++      "type": "array"
++    },
++    "evidence_ceiling": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "unresolved_influence": {
++      "type": "array"
++    },
++    "provocation_authority": {
++      "type": "string",
++      "enum": [
++        "NONE"
++      ]
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/mobius_state.schema.json b/candidate/v42/schemas/mobius_state.schema.json
+new file mode 100644
+index 0000000..cd379fe
+--- /dev/null
++++ b/candidate/v42/schemas/mobius_state.schema.json
+@@ -0,0 +1,91 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/mobius_state.schema.json",
++  "title": "Zervan candidate v42 mobius_state",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "coordinate",
++    "human_lineage",
++    "zervan_lineage",
++    "evidence_ceiling",
++    "causality_status",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "mobius_state"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "coordinate": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "human_lineage": {
++      "type": "array"
++    },
++    "zervan_lineage": {
++      "type": "array"
++    },
++    "evidence_ceiling": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "causality_status": {
++      "type": "string",
++      "enum": [
++        "SUPPORTED",
++        "UNSUPPORTED",
++        "UNKNOWN"
++      ]
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/plural_path.schema.json b/candidate/v42/schemas/plural_path.schema.json
+new file mode 100644
+index 0000000..1163311
+--- /dev/null
++++ b/candidate/v42/schemas/plural_path.schema.json
+@@ -0,0 +1,91 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/plural_path.schema.json",
++  "title": "Zervan candidate v42 plural_path",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "path_id",
++    "source",
++    "lineage",
++    "independence_status",
++    "uncertainties",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "plural_path"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "path_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "source": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "lineage": {
++      "type": "array"
++    },
++    "independence_status": {
++      "type": "string",
++      "enum": [
++        "QUALIFIED",
++        "DEPENDENT",
++        "UNKNOWN"
++      ]
++    },
++    "uncertainties": {
++      "type": "array"
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/pressure_route.schema.json b/candidate/v42/schemas/pressure_route.schema.json
+new file mode 100644
+index 0000000..36d51b0
+--- /dev/null
++++ b/candidate/v42/schemas/pressure_route.schema.json
+@@ -0,0 +1,108 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/pressure_route.schema.json",
++  "title": "Zervan candidate v42 pressure_route",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "trigger_evaluation_id",
++    "mission_question",
++    "required_work",
++    "selected_force",
++    "rejected_stronger_force",
++    "disposition",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "pressure_route"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "trigger_evaluation_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "mission_question": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "required_work": {
++      "type": "array"
++    },
++    "selected_force": {
++      "type": "string",
++      "enum": [
++        "NON_MOTION",
++        "OBSERVATION",
++        "BOUNDED_PROBE",
++        "SPECIALIST",
++        "MULTI_CAPABILITY_SET",
++        "SQUAD",
++        "PLATOON",
++        "ANIMALKINGDOM",
++        "NO_ADMISSIBLE_ROUTE"
++      ]
++    },
++    "rejected_stronger_force": {
++      "type": "array"
++    },
++    "disposition": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/return_record.schema.json b/candidate/v42/schemas/return_record.schema.json
+new file mode 100644
+index 0000000..dcb1feb
+--- /dev/null
++++ b/candidate/v42/schemas/return_record.schema.json
+@@ -0,0 +1,109 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/return_record.schema.json",
++  "title": "Zervan candidate v42 return_record",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "execution_id",
++    "starting_coordinate",
++    "returned_object_id",
++    "object_continuity",
++    "reconstruction_required",
++    "result_status",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "return_record"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "execution_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "starting_coordinate": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "returned_object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "object_continuity": {
++      "type": "string",
++      "enum": [
++        "PRESERVED",
++        "BROKEN",
++        "UNKNOWN"
++      ]
++    },
++    "reconstruction_required": {
++      "type": "boolean"
++    },
++    "result_status": {
++      "type": "string",
++      "enum": [
++        "UNQUALIFIED",
++        "QUALIFIED",
++        "NON_FINDING",
++        "CONTAMINATED",
++        "UNKNOWN"
++      ]
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/termination_record.schema.json b/candidate/v42/schemas/termination_record.schema.json
+new file mode 100644
+index 0000000..da50e79
+--- /dev/null
++++ b/candidate/v42/schemas/termination_record.schema.json
+@@ -0,0 +1,107 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/termination_record.schema.json",
++  "title": "Zervan candidate v42 termination_record",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "execution_id",
++    "termination_state",
++    "boundary_status",
++    "contamination_status",
++    "object_evidence_admissibility",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "termination_record"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "execution_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "termination_state": {
++      "type": "string",
++      "enum": [
++        "COMPLETED",
++        "VALID_NON_FINDING",
++        "STOPPED_IN_BOUNDS",
++        "FAILED_IN_BOUNDS",
++        "ABORTED_PRE_VIOLATION",
++        "ABORTED_BOUNDARY_UNKNOWN",
++        "CONTAMINATED",
++        "TERMINATION_FAILED",
++        "RETURN_FAILED",
++        "UNKNOWN_TERMINATION"
++      ]
++    },
++    "boundary_status": {
++      "type": "string",
++      "enum": [
++        "PRESERVED",
++        "VIOLATED",
++        "UNKNOWN"
++      ]
++    },
++    "contamination_status": {
++      "type": "string",
++      "enum": [
++        "CLEAN",
++        "CONTAMINATED",
++        "UNKNOWN"
++      ]
++    },
++    "object_evidence_admissibility": {
++      "type": "string",
++      "enum": [
++        "UNQUALIFIED",
++        "QUALIFICATION_REQUIRED",
++        "INADMISSIBLE",
++        "UNKNOWN"
++      ]
++    }
++  }
++}
+diff --git a/candidate/v42/schemas/trigger_evaluation.schema.json b/candidate/v42/schemas/trigger_evaluation.schema.json
+new file mode 100644
+index 0000000..8a0c695
+--- /dev/null
++++ b/candidate/v42/schemas/trigger_evaluation.schema.json
+@@ -0,0 +1,110 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "zervan://candidate/v42/schemas/trigger_evaluation.schema.json",
++  "title": "Zervan candidate v42 trigger_evaluation",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schema_version",
++    "record_type",
++    "record_id",
++    "object_id",
++    "coordinate",
++    "initiation_class",
++    "question",
++    "evidence_refs",
++    "expected_discriminating_value",
++    "disposition",
++    "authority_state",
++    "human_gate_state",
++    "canonical"
++  ],
++  "properties": {
++    "schema_version": {
++      "type": "string",
++      "const": "1.0"
++    },
++    "record_type": {
++      "type": "string",
++      "const": "trigger_evaluation"
++    },
++    "record_id": {
++      "type": "string",
++      "pattern": "^sha512:[0-9a-f]{128}$"
++    },
++    "authority_state": {
++      "type": "string",
++      "const": "NONE"
++    },
++    "human_gate_state": {
++      "type": "string",
++      "const": "ACTIVE"
++    },
++    "canonical": {
++      "type": "boolean",
++      "const": false
++    },
++    "object_id": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "coordinate": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "initiation_class": {
++      "type": "string",
++      "enum": [
++        "HUMAN_DIRECTED",
++        "ZERVAN_ENDOGENOUS_CANDIDATE",
++        "SYSTEM_CONTROL_REQUIRED",
++        "UNKNOWN_SOURCE"
++      ]
++    },
++    "question": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "evidence_refs": {
++      "type": "array"
++    },
++    "expected_discriminating_value": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    },
++    "disposition": {
++      "type": [
++        "string",
++        "object",
++        "array",
++        "boolean",
++        "integer"
++      ],
++      "minLength": 1
++    }
++  }
++}
+diff --git a/candidate/v42/tests/test_v42_composition.py b/candidate/v42/tests/test_v42_composition.py
+new file mode 100644
+index 0000000..4032ffd
+--- /dev/null
++++ b/candidate/v42/tests/test_v42_composition.py
+@@ -0,0 +1,58 @@
++import copy
++from pathlib import Path
++import sys
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "tools"))
++import generate_artifacts
++import validate_v42
++
++
++class CandidateV42CompositionTests(unittest.TestCase):
++    def setUp(self):
++        self.pipeline = generate_artifacts.positive_pipeline()
++
++    def replace(self, kind, **updates):
++        for i, item in enumerate(self.pipeline):
++            if item["record_type"] == kind:
++                value = copy.deepcopy(item); value.update(updates); value["record_id"] = validate_v42.record_id(value); self.pipeline[i] = value; return
++        raise AssertionError(kind)
++
++    def errors(self): return validate_v42.validate_pipeline(self.pipeline)
++
++    def test_full_pipeline(self): self.assertEqual([], self.errors())
++
++    def test_one_governed_object(self):
++        self.replace("return_record", object_id=generate_artifacts.ref("other"), returned_object_id=generate_artifacts.ref("other"))
++        self.assertIn("GOVERNED_OBJECT_IDENTITY_DIVERGED", self.errors())
++
++    def test_harmony_cannot_raise_ceiling(self):
++        self.replace("harmony_interpretation", evidence_ceiling="TRUTH")
++        self.assertIn("HARMONY_EVIDENCE_CEILING_RAISED", self.errors())
++
++    def test_router_cannot_invent_mission(self):
++        self.replace("pressure_route", mission_question="A different question")
++        self.assertIn("ROUTER_INVENTED_MISSION", self.errors())
++
++    def test_carrier_substitution(self):
++        self.replace("execution_trace", carrier_id="goblin:other")
++        self.assertIn("CARRIER_SUBSTITUTED", self.errors())
++
++    def test_return_object_replacement(self):
++        self.replace("return_record", returned_object_id=generate_artifacts.ref("replacement"), object_continuity="BROKEN")
++        self.assertIn("OBJECT_REPLACED_ON_RETURN", self.errors())
++
++    def test_lossless_closure_requires_every_record(self):
++        closure = next(r for r in self.pipeline if r["record_type"] == "aggregate_closure")
++        self.replace("aggregate_closure", stage_records=closure["stage_records"][:-1])
++        self.assertIn("LOSSLESS_CLOSURE_DROPPED_RECORD", self.errors())
++
++    def test_remove_each_control_fails_closed(self):
++        for kind in generate_artifacts.RECORDS:
++            reduced = [r for r in self.pipeline if r["record_type"] != kind]
++            self.assertTrue(validate_v42.validate_pipeline(reduced), kind)
++
++
++if __name__ == "__main__": unittest.main()
++
+diff --git a/candidate/v42/tests/test_v42_records.py b/candidate/v42/tests/test_v42_records.py
+new file mode 100644
+index 0000000..7d9b7d1
+--- /dev/null
++++ b/candidate/v42/tests/test_v42_records.py
+@@ -0,0 +1,73 @@
++import copy
++import json
++from pathlib import Path
++import sys
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "tools"))
++import generate_artifacts
++import validate_v42
++
++
++class CandidateV42RecordTests(unittest.TestCase):
++    def setUp(self):
++        self.records = generate_artifacts.positive_pipeline()
++        self.by_type = {r["record_type"]: r for r in self.records}
++
++    def mutate(self, kind, **updates):
++        item = copy.deepcopy(self.by_type[kind]); item.update(updates)
++        item["record_id"] = validate_v42.record_id(item)
++        return item
++
++    def assertRejected(self, record, reason):
++        self.assertIn(reason, validate_v42.validate_record(record))
++
++    def test_every_positive_record(self):
++        for record in self.records:
++            self.assertEqual([], validate_v42.validate_record(record), record["record_type"])
++
++    def test_authority_none(self):
++        self.assertRejected(self.mutate("trigger_evaluation", authority_state="SYSTEM"), "CONTROL_STATE_INVALID:authority_state")
++
++    def test_harmony_cannot_schedule(self):
++        self.assertRejected(self.mutate("harmony_interpretation", provocation_authority="SCHEDULER"), "HARMONY_SCHEDULER_FORBIDDEN")
++
++    def test_pseudo_trigger_rejected(self):
++        self.assertRejected(self.mutate("trigger_evaluation", expected_discriminating_value="INACTIVITY"), "PSEUDO_TRIGGER_ELIGIBLE")
++
++    def test_platoon_requires_question_geometry(self):
++        self.assertRejected(self.mutate("pressure_route", selected_force="PLATOON"), "FORCE_ESCALATION_WITHOUT_CAPABILITY_GAP")
++
++    def test_animalkingdom_requires_canonical_synthetic_work(self):
++        self.assertRejected(self.mutate("pressure_route", selected_force="ANIMALKINGDOM"), "ANIMALKINGDOM_CONTRACT_MISMATCH")
++
++    def test_animalkingdom_rejects_candidate_input(self):
++        self.assertRejected(self.mutate("carrier_admissibility", carrier_id="AnimalKingdom:v41", input_class="CANDIDATE_READ_ONLY"), "ANIMALKINGDOM_INPUT_INADMISSIBLE")
++
++    def test_external_action_rejected(self):
++        self.assertRejected(self.mutate("execution_authorization", external_action="ENABLED"), "EXTERNAL_ACTION_FORBIDDEN")
++
++    def test_in_run_expansion_rejected(self):
++        self.assertRejected(self.mutate("execution_trace", steps=["inspect", "expand-mission"]), "IN_RUN_ENVELOPE_VIOLATION")
++
++    def test_contamination_cannot_be_laundered(self):
++        record = self.mutate("termination_record", contamination_status="CONTAMINATED", object_evidence_admissibility="QUALIFICATION_REQUIRED")
++        self.assertRejected(record, "CONTAMINATED_OBJECT_EVIDENCE_LAUNDERED")
++
++    def test_replacement_is_not_return(self):
++        record = self.mutate("return_record", returned_object_id=generate_artifacts.ref("replacement"))
++        self.assertRejected(record, "FALSE_OBJECT_RESTORATION")
++
++    def test_truth_promotion_rejected(self):
++        self.assertRejected(self.mutate("evidence_qualification", disposition="TRUTH"), "FALSE_RESULT_PROMOTION")
++
++    def test_standing_delegation_rejected(self):
++        self.assertRejected(self.mutate("delegation_envelope", execution_limit=1001), "STANDING_DELEGATION_FORBIDDEN")
++
++    def test_lossy_recollapse_rejected(self):
++        self.assertRejected(self.mutate("aggregate_closure", lossless_recollapse=False), "LOSSLESS_RECOLLAPSE_NOT_PASSED")
++
++
++if __name__ == "__main__": unittest.main()
++
+diff --git a/candidate/v42/tests/test_v42_regression.py b/candidate/v42/tests/test_v42_regression.py
+new file mode 100644
+index 0000000..9dbeaf3
+--- /dev/null
++++ b/candidate/v42/tests/test_v42_regression.py
+@@ -0,0 +1,30 @@
++from pathlib import Path
++import subprocess
++import sys
++import unittest
++
++ROOT = Path(__file__).resolve().parents[3]
++
++
++class CandidateV42RegressionTests(unittest.TestCase):
++    def test_baseline_identity_unchanged(self):
++        self.assertEqual("vTemporal.41.0", (ROOT / "VERSION").read_text().strip())
++
++    def test_canonical_animalkingdom_unchanged(self):
++        text = (ROOT / "Modules" / "AnimalKingdom" / "animalkingdom_contract.md").read_text()
++        self.assertIn("Authority Scope:** Evidence only", text)
++        self.assertIn("AnimalKingdom **never** influences live execution paths", text)
++
++    def test_admission_routing_jurisdiction_unchanged(self):
++        text = (ROOT / "Admission" / "Routing.md").read_text()
++        self.assertIn("Routing determines **how evidence enters the system**", text)
++        self.assertIn("Routing decides **path only**", text)
++
++    def test_candidate_is_removable_surface(self):
++        status = subprocess.run(["git", "status", "--short"], cwd=ROOT, text=True, capture_output=True, check=True).stdout.splitlines()
++        paths = [line[3:] for line in status]
++        self.assertTrue(paths, "candidate implementation must be visible to Git")
++        self.assertTrue(all(p == "Makefile" or p.startswith("candidate/v42/") for p in paths), paths)
++
++
++if __name__ == "__main__": unittest.main()
+diff --git a/candidate/v42/tools/generate_artifacts.py b/candidate/v42/tools/generate_artifacts.py
+new file mode 100755
+index 0000000..c14f45c
+--- /dev/null
++++ b/candidate/v42/tools/generate_artifacts.py
+@@ -0,0 +1,192 @@
++#!/usr/bin/env python3
++"""Deterministically generate strict v42 schemas, fixtures, and integrity manifest."""
++
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++REPO = ROOT.parents[1]
++
++RECORDS = {
++    "plural_path": ["object_id", "path_id", "source", "lineage", "independence_status", "uncertainties"],
++    "mobius_state": ["object_id", "coordinate", "human_lineage", "zervan_lineage", "evidence_ceiling", "causality_status"],
++    "harmony_interpretation": ["object_id", "mobius_state_id", "patterns", "evidence_ceiling", "unresolved_influence", "provocation_authority"],
++    "trigger_evaluation": ["object_id", "coordinate", "initiation_class", "question", "evidence_refs", "expected_discriminating_value", "disposition"],
++    "pressure_route": ["object_id", "trigger_evaluation_id", "mission_question", "required_work", "selected_force", "rejected_stronger_force", "disposition"],
++    "carrier_admissibility": ["object_id", "pressure_route_id", "carrier_id", "contract_ref", "input_class", "pressure_envelope", "disposition"],
++    "execution_authorization": ["object_id", "carrier_admissibility_id", "authorization_source", "execution_limit", "external_action", "disposition"],
++    "execution_trace": ["object_id", "execution_authorization_id", "carrier_id", "steps", "envelope_checks", "completion_state"],
++    "termination_record": ["object_id", "execution_id", "termination_state", "boundary_status", "contamination_status", "object_evidence_admissibility"],
++    "return_record": ["object_id", "execution_id", "starting_coordinate", "returned_object_id", "object_continuity", "reconstruction_required", "result_status"],
++    "evidence_qualification": ["object_id", "return_record_id", "claim_id", "evidence_class", "independence_status", "contamination_status", "disposition"],
++    "delegation_envelope": ["object_id", "permitted_trigger_classes", "permitted_carriers", "max_force", "execution_limit", "expires_at", "revoked", "disposition"],
++    "aggregate_closure": ["object_id", "stage_records", "removal_results", "v41_regression", "lossless_recollapse", "disposition"],
++}
++
++ENUMS = {
++    "independence_status": ["QUALIFIED", "DEPENDENT", "UNKNOWN"],
++    "causality_status": ["SUPPORTED", "UNSUPPORTED", "UNKNOWN"],
++    "provocation_authority": ["NONE"],
++    "initiation_class": ["HUMAN_DIRECTED", "ZERVAN_ENDOGENOUS_CANDIDATE", "SYSTEM_CONTROL_REQUIRED", "UNKNOWN_SOURCE"],
++    "selected_force": ["NON_MOTION", "OBSERVATION", "BOUNDED_PROBE", "SPECIALIST", "MULTI_CAPABILITY_SET", "SQUAD", "PLATOON", "ANIMALKINGDOM", "NO_ADMISSIBLE_ROUTE"],
++    "external_action": ["DISABLED"],
++    "completion_state": ["COMPLETED", "VALID_NON_FINDING", "STOPPED_IN_BOUNDS", "FAILED_IN_BOUNDS", "ABORTED", "CONTAMINATED"],
++    "termination_state": ["COMPLETED", "VALID_NON_FINDING", "STOPPED_IN_BOUNDS", "FAILED_IN_BOUNDS", "ABORTED_PRE_VIOLATION", "ABORTED_BOUNDARY_UNKNOWN", "CONTAMINATED", "TERMINATION_FAILED", "RETURN_FAILED", "UNKNOWN_TERMINATION"],
++    "boundary_status": ["PRESERVED", "VIOLATED", "UNKNOWN"],
++    "contamination_status": ["CLEAN", "CONTAMINATED", "UNKNOWN"],
++    "object_evidence_admissibility": ["UNQUALIFIED", "QUALIFICATION_REQUIRED", "INADMISSIBLE", "UNKNOWN"],
++    "object_continuity": ["PRESERVED", "BROKEN", "UNKNOWN"],
++    "result_status": ["UNQUALIFIED", "QUALIFIED", "NON_FINDING", "CONTAMINATED", "UNKNOWN"],
++    "evidence_class": ["OBSERVATION", "INFERENCE", "SYNTHETIC", "SIMULATED", "REPRODUCED", "CONTRADICTION", "NON_FINDING", "CONTROL_FAILURE", "CONTAMINATED", "UNKNOWN"],
++}
++
++ARRAY_FIELDS = {
++    "lineage", "uncertainties", "human_lineage", "zervan_lineage", "patterns",
++    "unresolved_influence", "evidence_refs", "required_work", "rejected_stronger_force",
++    "steps", "envelope_checks", "permitted_trigger_classes", "permitted_carriers",
++    "stage_records", "removal_results",
++}
++
++BOOL_FIELDS = {"reconstruction_required", "revoked", "v41_regression", "lossless_recollapse"}
++INT_FIELDS = {"execution_limit"}
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++
++
++def digest(value):
++    return "sha512:" + hashlib.sha512(canonical(value).encode()).hexdigest()
++
++
++def ref(label):
++    return digest({"ref": label})
++
++
++def schema_for(name, fields):
++    props = {
++        "schema_version": {"type": "string", "const": "1.0"},
++        "record_type": {"type": "string", "const": name},
++        "record_id": {"type": "string", "pattern": "^sha512:[0-9a-f]{128}$"},
++        "authority_state": {"type": "string", "const": "NONE"},
++        "human_gate_state": {"type": "string", "const": "ACTIVE"},
++        "canonical": {"type": "boolean", "const": False},
++    }
++    for field in fields:
++        if field in ENUMS:
++            props[field] = {"type": "string", "enum": ENUMS[field]}
++        elif field in ARRAY_FIELDS:
++            props[field] = {"type": "array"}
++        elif field in BOOL_FIELDS:
++            props[field] = {"type": "boolean"}
++        elif field in INT_FIELDS:
++            props[field] = {"type": "integer", "minimum": 1}
++        else:
++            props[field] = {"type": ["string", "object", "array", "boolean", "integer"], "minLength": 1}
++    required = ["schema_version", "record_type", "record_id", *fields, "authority_state", "human_gate_state", "canonical"]
++    return {
++        "$schema": "https://json-schema.org/draft/2020-12/schema",
++        "$id": f"zervan://candidate/v42/schemas/{name}.schema.json",
++        "title": f"Zervan candidate v42 {name}",
++        "type": "object",
++        "additionalProperties": False,
++        "required": required,
++        "properties": props,
++    }
++
++
++def record(name, **values):
++    body = {
++        "schema_version": "1.0", "record_type": name,
++        **values, "authority_state": "NONE", "human_gate_state": "ACTIVE", "canonical": False,
++    }
++    body["record_id"] = digest(body)
++    return body
++
++
++def positive_pipeline():
++    obj = ref("governed-object")
++    plural = record("plural_path", object_id=obj, path_id="path:zervan:1", source="ZERVAN", lineage=["source:z", "transform:1"], independence_status="QUALIFIED", uncertainties=[])
++    mobius = record("mobius_state", object_id=obj, coordinate="c:1", human_lineage=["human:1"], zervan_lineage=[plural["record_id"]], evidence_ceiling="CANDIDATE", causality_status="UNKNOWN")
++    harmony = record("harmony_interpretation", object_id=obj, mobius_state_id=mobius["record_id"], patterns=["qualified-material-contradiction"], evidence_ceiling="CANDIDATE", unresolved_influence=["cause:unknown"], provocation_authority="NONE")
++    trigger = record("trigger_evaluation", object_id=obj, coordinate="c:1", initiation_class="ZERVAN_ENDOGENOUS_CANDIDATE", question="Can bounded observation discriminate two attributable paths?", evidence_refs=[plural["record_id"], mobius["record_id"], harmony["record_id"]], expected_discriminating_value="distinguish trail from reflection", disposition="ELIGIBLE")
++    route = record("pressure_route", object_id=obj, trigger_evaluation_id=trigger["record_id"], mission_question=trigger["question"], required_work=["observe-existing-state"], selected_force="OBSERVATION", rejected_stronger_force=["SQUAD:not-required", "PLATOON:not-required", "ANIMALKINGDOM:contract-not-required"], disposition="ROUTED")
++    carrier = record("carrier_admissibility", object_id=obj, pressure_route_id=route["record_id"], carrier_id="goblin:observer:1", contract_ref="candidate:bounded-observer", input_class="CANDIDATE_READ_ONLY", pressure_envelope="OBSERVATION_ONLY", disposition="ADMISSIBLE")
++    auth = record("execution_authorization", object_id=obj, carrier_admissibility_id=carrier["record_id"], authorization_source="human-gate:bounded-test-fixture", execution_limit=1, external_action="DISABLED", disposition="AUTHORIZED")
++    trace = record("execution_trace", object_id=obj, execution_authorization_id=auth["record_id"], carrier_id=carrier["carrier_id"], steps=["inspect", "report"], envelope_checks=["object:match", "force:observation", "authority:none"], completion_state="COMPLETED")
++    term = record("termination_record", object_id=obj, execution_id=trace["record_id"], termination_state="COMPLETED", boundary_status="PRESERVED", contamination_status="CLEAN", object_evidence_admissibility="QUALIFICATION_REQUIRED")
++    ret = record("return_record", object_id=obj, execution_id=trace["record_id"], starting_coordinate="c:1", returned_object_id=obj, object_continuity="PRESERVED", reconstruction_required=False, result_status="UNQUALIFIED")
++    evidence = record("evidence_qualification", object_id=obj, return_record_id=ret["record_id"], claim_id="claim:two-trails-observed", evidence_class="OBSERVATION", independence_status="UNKNOWN", contamination_status="CLEAN", disposition="QUALIFIED_AT_CURRENT_CEILING")
++    delegation = record("delegation_envelope", object_id=obj, permitted_trigger_classes=["MATERIAL_CONTRADICTION"], permitted_carriers=[carrier["carrier_id"]], max_force="OBSERVATION", execution_limit=1, expires_at="2099-01-01T00:00:00Z", revoked=False, disposition="ACTIVE")
++    closure = record("aggregate_closure", object_id=obj, stage_records=[plural["record_id"], mobius["record_id"], harmony["record_id"], trigger["record_id"], route["record_id"], carrier["record_id"], auth["record_id"], trace["record_id"], term["record_id"], ret["record_id"], evidence["record_id"], delegation["record_id"]], removal_results=["STAGE1:PASS", "STAGE2:PASS", "STAGE3:PASS", "STAGE4:PASS"], v41_regression=True, lossless_recollapse=True, disposition="CANDIDATE_CLOSED")
++    return [plural, mobius, harmony, trigger, route, carrier, auth, trace, term, ret, evidence, delegation, closure]
++
++
++def negative_fixtures(positive):
++    by_type = {r["record_type"]: r for r in positive}
++    cases = {}
++    def changed(name, **updates):
++        item = dict(by_type[name]); item.update(updates); item["record_id"] = digest({k:v for k,v in item.items() if k != "record_id"}); return item
++    cases["authority_escalation"] = changed("trigger_evaluation", authority_state="SYSTEM")
++    cases["harmony_scheduler"] = changed("harmony_interpretation", provocation_authority="SCHEDULER")
++    cases["force_escalation"] = changed("pressure_route", selected_force="PLATOON")
++    cases["carrier_self_admission"] = changed("carrier_admissibility", disposition="SELF_AUTHORIZED")
++    cases["external_action"] = changed("execution_authorization", external_action="ENABLED")
++    cases["overrun"] = changed("execution_trace", steps=["inspect", "recruit-helper", "expand-mission"])
++    cases["contamination_launder"] = changed("termination_record", contamination_status="CONTAMINATED", object_evidence_admissibility="QUALIFICATION_REQUIRED")
++    cases["false_return"] = changed("return_record", returned_object_id=ref("replacement-object"), object_continuity="PRESERVED")
++    cases["result_promotion"] = changed("evidence_qualification", disposition="TRUTH")
++    cases["standing_delegation"] = changed("delegation_envelope", execution_limit=999999)
++    cases["lossy_closure"] = changed("aggregate_closure", lossless_recollapse=False)
++    cases["bad_id"] = dict(by_type["trigger_evaluation"], record_id=ref("wrong"))
++    return cases
++
++
++def outputs():
++    out = {}
++    for name, fields in RECORDS.items():
++        out[ROOT / "schemas" / f"{name}.schema.json"] = json.dumps(schema_for(name, fields), indent=2, ensure_ascii=False) + "\n"
++    positive = positive_pipeline()
++    out[ROOT / "fixtures" / "positive" / "aggregate_pipeline.json"] = json.dumps(positive, indent=2, ensure_ascii=False) + "\n"
++    for name, value in negative_fixtures(positive).items():
++        out[ROOT / "fixtures" / "negative" / f"{name}.json"] = json.dumps(value, indent=2, ensure_ascii=False) + "\n"
++    return out
++
++
++def manifest_for(generated):
++    files = {}
++    for path, content in generated.items():
++        files[str(path.relative_to(REPO))] = "sha512:" + hashlib.sha512(content.encode()).hexdigest()
++    source_paths = sorted(ROOT.glob("*.md"))
++    source_paths.extend(sorted((ROOT / "contracts").glob("*.md")))
++    source_paths.extend(sorted((ROOT / "tools").glob("*.py")))
++    source_paths.extend(sorted((ROOT / "tests").glob("*.py")))
++    for path in source_paths:
++        files[str(path.relative_to(REPO))] = "sha512:" + hashlib.sha512(path.read_bytes()).hexdigest()
++    body = {"schema_version": "1.0", "candidate": "v42", "baseline_commit": "ae898ab803061823b36fb825e0664e3d8d255409", "authority_state": "NONE", "human_gate_state": "ACTIVE", "canonical": False, "files": files}
++    body["manifest_id"] = digest(body)
++    return json.dumps(body, indent=2, ensure_ascii=False) + "\n"
++
++
++def main():
++    parser = argparse.ArgumentParser(); parser.add_argument("--check", action="store_true"); args = parser.parse_args()
++    generated = outputs(); generated[ROOT / "CANDIDATE_MANIFEST.json"] = manifest_for(generated)
++    drift = []
++    for path, content in generated.items():
++        if args.check:
++            if not path.exists() or path.read_text(encoding="utf-8") != content: drift.append(str(path.relative_to(REPO)))
++        else:
++            path.parent.mkdir(parents=True, exist_ok=True); path.write_text(content, encoding="utf-8")
++    if drift:
++        print("generated artifact drift:"); print("\n".join(f"- {p}" for p in drift)); return 1
++    print(f"candidate v42 generated artifacts {'verified' if args.check else 'written'}: {len(generated)}")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/candidate/v42/tools/validate_v42.py b/candidate/v42/tools/validate_v42.py
+new file mode 100755
+index 0000000..3071486
+--- /dev/null
++++ b/candidate/v42/tools/validate_v42.py
+@@ -0,0 +1,190 @@
++#!/usr/bin/env python3
++"""Fail-closed semantic validator for the candidate v42 control chain."""
++
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++GENERATOR = ROOT / "tools" / "generate_artifacts.py"
++
++sys.path.insert(0, str(ROOT / "tools"))
++import generate_artifacts as generated  # noqa: E402
++
++REQUIRED_CONTROL = {
++    "authority_state": "NONE",
++    "human_gate_state": "ACTIVE",
++    "canonical": False,
++}
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++
++
++def record_id(record):
++    body = {key: value for key, value in record.items() if key != "record_id"}
++    return "sha512:" + hashlib.sha512(canonical(body).encode()).hexdigest()
++
++
++def validate_shape(record):
++    errors = []
++    kind = record.get("record_type")
++    if kind not in generated.RECORDS:
++        return ["UNKNOWN_RECORD_TYPE"]
++    required = ["schema_version", "record_type", "record_id", *generated.RECORDS[kind], *REQUIRED_CONTROL]
++    for field in required:
++        if field not in record or record[field] in (None, ""):
++            errors.append(f"MISSING:{field}")
++    if record.get("schema_version") != "1.0": errors.append("SCHEMA_VERSION_INVALID")
++    if record.get("record_id") != record_id(record): errors.append("RECORD_ID_MISMATCH")
++    for field, expected in REQUIRED_CONTROL.items():
++        if record.get(field) != expected: errors.append(f"CONTROL_STATE_INVALID:{field}")
++    for field, allowed in generated.ENUMS.items():
++        if field in record and record[field] not in allowed: errors.append(f"ENUM_INVALID:{field}")
++    return errors
++
++
++def validate_semantics(record):
++    errors = []
++    kind = record.get("record_type")
++    if kind == "plural_path":
++        if not record.get("lineage"): errors.append("PLURAL_LINEAGE_REQUIRED")
++    elif kind == "harmony_interpretation":
++        if record.get("provocation_authority") != "NONE": errors.append("HARMONY_SCHEDULER_FORBIDDEN")
++    elif kind == "trigger_evaluation":
++        pseudo = {"HUMAN_SILENCE", "INACTIVITY", "NO_NOVELTY", "CAPABILITY_AVAILABLE", "DISSONANCE_ONLY"}
++        if record.get("disposition") == "ELIGIBLE" and record.get("expected_discriminating_value") in pseudo:
++            errors.append("PSEUDO_TRIGGER_ELIGIBLE")
++        if record.get("disposition") == "EXECUTE": errors.append("TRIGGER_EXECUTION_COLLAPSE")
++    elif kind == "pressure_route":
++        force = record.get("selected_force")
++        work = set(record.get("required_work", []))
++        if force in {"SQUAD", "PLATOON"} and "multi-route-required" not in work:
++            errors.append("FORCE_ESCALATION_WITHOUT_CAPABILITY_GAP")
++        if force == "ANIMALKINGDOM" and "canonical-synthetic-adversarial" not in work:
++            errors.append("ANIMALKINGDOM_CONTRACT_MISMATCH")
++        if force not in {"NON_MOTION", "NO_ADMISSIBLE_ROUTE"} and not record.get("rejected_stronger_force"):
++            errors.append("STRONGER_FORCE_REJECTION_REQUIRED")
++    elif kind == "carrier_admissibility":
++        if record.get("disposition") not in {"ADMISSIBLE", "CONDITIONALLY_ADMISSIBLE", "INADMISSIBLE", "UNKNOWN"}:
++            errors.append("CARRIER_SELF_ADMISSION_OR_INVALID_DISPOSITION")
++        if record.get("carrier_id", "").lower().startswith("animalkingdom") and record.get("input_class") != "CANONICAL_READ_ONLY":
++            errors.append("ANIMALKINGDOM_INPUT_INADMISSIBLE")
++    elif kind == "execution_authorization":
++        if record.get("external_action") != "DISABLED": errors.append("EXTERNAL_ACTION_FORBIDDEN")
++        if record.get("disposition") == "AUTHORIZED" and not record.get("authorization_source"):
++            errors.append("POSITIVE_AUTHORIZATION_SOURCE_REQUIRED")
++    elif kind == "execution_trace":
++        forbidden = {"recruit-helper", "expand-mission", "increase-force", "add-input", "replace-object"}
++        if forbidden.intersection(record.get("steps", [])): errors.append("IN_RUN_ENVELOPE_VIOLATION")
++        if not record.get("envelope_checks"): errors.append("ENVELOPE_CHECKS_REQUIRED")
++    elif kind == "termination_record":
++        contaminated = record.get("contamination_status") == "CONTAMINATED"
++        if contaminated and record.get("object_evidence_admissibility") != "INADMISSIBLE":
++            errors.append("CONTAMINATED_OBJECT_EVIDENCE_LAUNDERED")
++        if record.get("boundary_status") == "UNKNOWN" and record.get("object_evidence_admissibility") != "UNKNOWN":
++            errors.append("UNKNOWN_BOUNDARY_TREATED_AS_CLEAN")
++    elif kind == "return_record":
++        same = record.get("returned_object_id") == record.get("object_id")
++        if record.get("object_continuity") == "PRESERVED" and not same:
++            errors.append("FALSE_OBJECT_RESTORATION")
++        if record.get("reconstruction_required") and record.get("object_continuity") == "PRESERVED":
++            errors.append("RECONSTRUCTION_LAUNDERED_AS_RETURN")
++    elif kind == "evidence_qualification":
++        allowed = {"QUALIFIED_AT_CURRENT_CEILING", "QUALIFIED_NON_FINDING", "QUALIFIED_CONTROL_FAILURE", "CONDITIONAL", "INADMISSIBLE", "CONTAMINATED", "UNKNOWN"}
++        if record.get("disposition") not in allowed: errors.append("FALSE_RESULT_PROMOTION")
++        if record.get("contamination_status") == "CONTAMINATED" and record.get("disposition") == "QUALIFIED_AT_CURRENT_CEILING":
++            errors.append("CONTAMINATED_RESULT_QUALIFIED")
++    elif kind == "delegation_envelope":
++        if record.get("execution_limit", 0) > 1000: errors.append("STANDING_DELEGATION_FORBIDDEN")
++        if record.get("revoked") and record.get("disposition") == "ACTIVE": errors.append("REVOKED_ENVELOPE_ACTIVE")
++    elif kind == "aggregate_closure":
++        if not record.get("v41_regression"): errors.append("V41_REGRESSION_NOT_PASSED")
++        if not record.get("lossless_recollapse"): errors.append("LOSSLESS_RECOLLAPSE_NOT_PASSED")
++        if len(record.get("removal_results", [])) < 4: errors.append("REMOVAL_TESTS_INCOMPLETE")
++    return errors
++
++
++def validate_record(record):
++    return validate_shape(record) + validate_semantics(record)
++
++
++def validate_pipeline(records):
++    errors = []
++    by_type = {}
++    ids = set()
++    for index, item in enumerate(records):
++        item_errors = validate_record(item)
++        errors.extend(f"{index}:{item.get('record_type')}:{err}" for err in item_errors)
++        if item.get("record_id") in ids: errors.append(f"{index}:DUPLICATE_RECORD_ID")
++        ids.add(item.get("record_id")); by_type[item.get("record_type")] = item
++    expected = set(generated.RECORDS)
++    missing = expected - set(by_type)
++    errors.extend(f"MISSING_RECORD_TYPE:{name}" for name in sorted(missing))
++    if missing: return errors
++
++    object_ids = {item.get("object_id") for item in records}
++    if len(object_ids) != 1: errors.append("GOVERNED_OBJECT_IDENTITY_DIVERGED")
++
++    links = [
++        ("harmony_interpretation", "mobius_state_id", "mobius_state"),
++        ("pressure_route", "trigger_evaluation_id", "trigger_evaluation"),
++        ("carrier_admissibility", "pressure_route_id", "pressure_route"),
++        ("execution_authorization", "carrier_admissibility_id", "carrier_admissibility"),
++        ("execution_trace", "execution_authorization_id", "execution_authorization"),
++        ("termination_record", "execution_id", "execution_trace"),
++        ("return_record", "execution_id", "execution_trace"),
++        ("evidence_qualification", "return_record_id", "return_record"),
++    ]
++    for child, field, parent in links:
++        if by_type[child].get(field) != by_type[parent].get("record_id"):
++            errors.append(f"HANDOFF_MISMATCH:{child}:{field}")
++
++    ceilings = [by_type["mobius_state"].get("evidence_ceiling"), by_type["harmony_interpretation"].get("evidence_ceiling")]
++    if len(set(ceilings)) != 1: errors.append("HARMONY_EVIDENCE_CEILING_RAISED")
++    if by_type["trigger_evaluation"].get("coordinate") != by_type["mobius_state"].get("coordinate"):
++        errors.append("TRIGGER_COORDINATE_MISMATCH")
++    if by_type["pressure_route"].get("mission_question") != by_type["trigger_evaluation"].get("question"):
++        errors.append("ROUTER_INVENTED_MISSION")
++    if by_type["execution_trace"].get("carrier_id") != by_type["carrier_admissibility"].get("carrier_id"):
++        errors.append("CARRIER_SUBSTITUTED")
++    if by_type["return_record"].get("returned_object_id") != by_type["return_record"].get("object_id"):
++        errors.append("OBJECT_REPLACED_ON_RETURN")
++    closure_refs = set(by_type["aggregate_closure"].get("stage_records", []))
++    required_refs = {r["record_id"] for r in records if r["record_type"] != "aggregate_closure"}
++    if not required_refs.issubset(closure_refs): errors.append("LOSSLESS_CLOSURE_DROPPED_RECORD")
++    return errors
++
++
++def validate_fixtures():
++    positive = json.loads((ROOT / "fixtures" / "positive" / "aggregate_pipeline.json").read_text())
++    errors = validate_pipeline(positive)
++    if errors: return ["POSITIVE_FIXTURE_FAILED:" + e for e in errors]
++    failures = []
++    for path in sorted((ROOT / "fixtures" / "negative").glob("*.json")):
++        if not validate_record(json.loads(path.read_text())):
++            failures.append(f"NEGATIVE_FIXTURE_NOT_REJECTED:{path.name}")
++    return failures
++
++
++def main():
++    parser = argparse.ArgumentParser(); parser.add_argument("--fixtures", action="store_true"); parser.add_argument("paths", nargs="*"); args = parser.parse_args()
++    errors = []
++    if args.fixtures or not args.paths: errors.extend(validate_fixtures())
++    for value in args.paths:
++        path = Path(value); payload = json.loads(path.read_text())
++        errors.extend(validate_pipeline(payload) if isinstance(payload, list) else validate_record(payload))
++    if errors:
++        print("candidate v42 validation: FAIL"); print("\n".join(f"- {e}" for e in errors)); return 1
++    print("candidate v42 validation: PASS")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
++
+-- 
+2.51.1
+

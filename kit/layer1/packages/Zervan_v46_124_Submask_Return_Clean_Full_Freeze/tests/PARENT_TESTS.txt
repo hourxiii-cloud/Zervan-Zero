@@ -1,0 +1,13 @@
+test_every_16_bit_state_matches_every_legacy_return_field (test_optimization_equivalence.FullReturnEquivalenceTests.test_every_16_bit_state_matches_every_legacy_return_field) ... ok
+test_iterator_preserves_order_and_all_records (test_optimization_equivalence.FullReturnEquivalenceTests.test_iterator_preserves_order_and_all_records) ... ok
+test_legacy_entry_point_keeps_exact_output_and_validation (test_optimization_equivalence.FullReturnEquivalenceTests.test_legacy_entry_point_keeps_exact_output_and_validation) ... ok
+test_noncontiguous_layouts_and_gathers_match_reference (test_optimization_equivalence.FullReturnEquivalenceTests.test_noncontiguous_layouts_and_gathers_match_reference) ... ok
+test_all_65536_raw_states (test_submask_candidate.SubmaskCandidateTests.test_all_65536_raw_states) ... ok
+test_eight_exposed_bits_discriminate_old_projection_collision (test_submask_candidate.SubmaskCandidateTests.test_eight_exposed_bits_discriminate_old_projection_collision) ... ok
+test_invalid_mask_and_missing_source_rejected (test_submask_candidate.SubmaskCandidateTests.test_invalid_mask_and_missing_source_rejected) ... ok
+test_removed_bits_can_collide_in_new_projection (test_submask_candidate.SubmaskCandidateTests.test_removed_bits_can_collide_in_new_projection) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.187s
+
+OK

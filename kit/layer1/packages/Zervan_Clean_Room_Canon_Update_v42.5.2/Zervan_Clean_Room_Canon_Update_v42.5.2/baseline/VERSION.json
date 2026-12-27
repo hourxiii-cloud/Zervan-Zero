@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "version": "vTemporal.42.5.2",
+  "release_line": "v42",
+  "implementation_identity": "v42.5.2 Complete",
+  "promotion_state": "CANONICAL",
+  "canonical": true,
+  "canonical_branch": "main",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "package_note": "Snapshot identity only. Live repository remains authority for canonical baseline."
+}

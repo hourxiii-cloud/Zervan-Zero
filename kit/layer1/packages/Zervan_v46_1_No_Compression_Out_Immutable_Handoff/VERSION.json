@@ -1,0 +1,11 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "human_gate": "ACTIVE",
+  "new_native_modulus": "NOT_CLAIMED",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46.1 immutable submask return and controlled handoff",
+  "promotion": "NONE",
+  "source_behavior": "LEGACY_CALLS_AND_ALL_RETURN_FIELDS_PRESERVED; RETURN_RECORD_IMMUTABLE; HANDOFF_SHA256_VERIFIED",
+  "standing": "DEVELOPMENTAL_OPTIMIZATION_VERIFIED_WITH_IMMUTABLE_RETURN_BOUNDARY"
+}

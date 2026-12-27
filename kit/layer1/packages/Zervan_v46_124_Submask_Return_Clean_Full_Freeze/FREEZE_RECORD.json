@@ -1,0 +1,22 @@
+{
+  "authority": "NONE",
+  "canonical": false,
+  "exhaustive_states_compared": 65536,
+  "exposed_value": 0,
+  "focused_replay": "PASS",
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "input": 124,
+  "mutation_policy": "Frozen payload is immutable; any change requires a separately identified successor.",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46 124 Submask Return",
+  "parent_test_count": 8,
+  "payload_standing": "DEVELOPMENTAL_RETURN_QUALIFIED_WITHIN_DECLARED_SYNTHETIC_LAYOUT",
+  "projection_X": 7,
+  "promotion": "NONE",
+  "reconstruction": 124,
+  "reference_equals_optimized": true,
+  "removed_value": 12,
+  "schema": "zervan-clean-full-freeze/v1",
+  "scope_boundary": "Freezes the raw-124 return through the declared synthetic 16-bit four-out/eight-exposed submask, its exact reconstruction, the preserved implementation/source packages, and current replay/equivalence evidence. Does not claim recovery of native modulus or sensor-to-fluid mapping."
+}

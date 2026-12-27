@@ -1,0 +1,6 @@
+{
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 verify_equivalence.py",
+  "full_return_sha256": "2618af22922874e4630057c251ccbb78d827960d7c68992061b2502ab9e94406",
+  "reference_equals_optimized": true,
+  "states_compared": 65536
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "zervan-clean-full-freeze/v1",
+  "object": "Temporal validation crosswalk \u2014 consolidated CRs and freeze checkpoints",
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "baseline_commit": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "baseline_version": "vTemporal.42.5.4",
+  "scope": "Preserve a bounded chronological crosswalk of four consolidated CRs, the v46 candidate qualification/freeze/integration-review/submask checkpoints, and the predecessor v46 temporal evidence freeze.",
+  "limits": [
+    "Does not reconstruct all 147+ changes.",
+    "Does not establish v42.5.12 double-helix canon promotion.",
+    "Does not extend the synthetic submask proof to native modulus or sensor mapping.",
+    "No repository mutation or publication."
+  ],
+  "mutation_policy": "Frozen bytes are immutable; changes require a separately identified successor."
+}

@@ -1,0 +1,10 @@
+change_requests/CR_WORLD_REPRESENTATIONAL_MULTIPLICITY_BOX_SUPERPOSITION_REALITY_OBSERVATION.md
+contracts/question/WORLD_BOX_REPRESENTATION_V42_5_2.md
+tests/test_world_box_v42_5_2.py
+tools/validate_world_box_v42_5_2.py
+verification/v42.5.2/WORLD_BOX_COMPOSITION_EXAMPLE.json
+verification/v42.5.2/WORLD_FAILURE_TRACEABILITY.csv
+verification/v42.5.2/WORLD_IMPLEMENTATION_RECEIPT.md
+verification/v42.5.2/WORLD_SECTION_TRACEABILITY.csv
+verification/v42.5.2/WORLD_SOURCE_RECEIPT.json
+verification/v42.5.2/WORLD_UNRESOLVED_REGISTER.json

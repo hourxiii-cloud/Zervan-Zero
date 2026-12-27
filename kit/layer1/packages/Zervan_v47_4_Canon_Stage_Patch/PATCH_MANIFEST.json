@@ -1,0 +1,32 @@
+{
+  "schema": "zervan-canon-stage-patch-manifest/v1",
+  "package": "Zervan_v47_4_Canon_Stage_Patch",
+  "created_utc": "2026-10-10T21:21:50.078642+00:00",
+  "stage_tag": "STAGED_ADDITIVE_PATCH_FOR_CURRENT_CANON_REVIEW",
+  "standing": "DEVELOPMENTAL_PATCH_NOT_CANONICAL",
+  "parent_candidate": {
+    "archive": "Zervan_v47_3_One_Push_Review_Handoff_Candidate.zip",
+    "sha256": "c5757a3da3cc7f7d3905e1c1cad2a6270b6e3b200d79ccc84981bb3ec88562f8"
+  },
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "repository_write": "NONE",
+  "push": "NOT_PERFORMED",
+  "members": [
+    {
+      "path": "STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "bytes": 2362,
+      "sha256": "d4d60db9efb059026f7562fff4bc936317c3d1a39f63e557a54530d398acd624",
+      "sha512": "cc02491b96bd86a6315ec365c6507d33e2f2443742d8fce908cccafff67395b5e88230c805774741b6556790fb6034e452973365d9e3fafa59103ca1828674a4"
+    },
+    {
+      "path": "PATCH_README.md",
+      "bytes": 391,
+      "sha256": "c66de789457bf660220c9323e0a969b54ef225e6344d7776cf2022462d127784",
+      "sha512": "4b51caa707dd3b531dd538d82942ab3e002c05eb112c58f38ab718da34bb054ec6dff88cecb3d2b8fdb0bc65b63eca808524344635b43ea4a380f893a8c77f28"
+    }
+  ]
+}
