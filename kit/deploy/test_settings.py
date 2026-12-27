@@ -33,7 +33,7 @@ ADOPTER = {"schema": "ZERVAN-DEPLOYMENT-AUTHORITY-v1", "deployment_id": "indepen
            "human_gate": {"display_name": "Independent Gate", "label_only": True},
            "authority_basis": {"repository": "independent-org/zervan-product", "protected_branch": "trunk",
                                "required_checks": ["trusted-gate", "verify", "envelope-state", "deploy-inversions",
-                                                   "adopter-extra-check"],
+                                                   "package-fire", "adopter-extra-check"],
                                "principal": {"platform": "github", "login": "independent-gate", "account_id": 4242},
                                "cryptographic_root": {"fingerprint_file": "kit/cutover/APPROVED_FINGERPRINT.txt"}}}
 
@@ -263,6 +263,9 @@ CASES = [
     ("a mandatory gate missing from both the record and the protection still fails",
      lambda a: protection_without(a, "envelope-state"), 1, {"2": "FAIL"}, "envelope-state",
      lambda a: without_check(a, "envelope-state")),
+    ("package-fire missing from both the record and the protection still fails (HG-2026-12-25-F1)",
+     lambda a: protection_without(a, "package-fire"), 1, {"2": "FAIL"}, "package-fire",
+     lambda a: without_check(a, "package-fire")),
     ("an evaluate-mode ruleset with bypass actors fails (one click from active)",
      lambda a: {**good(a), "rulesets?": (200, [{"id": 1, "name": "r", "enforcement": "evaluate"}]),
                 "rulesets/": (200, {"name": "r", "bypass_actors": [{"actor_type": "Team"}]})}, 1, {"10": "FAIL"},
