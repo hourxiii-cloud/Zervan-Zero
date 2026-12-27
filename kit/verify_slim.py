@@ -23,7 +23,14 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
   7. Core: the Zero core package's own verifier passes, and every core file equals, byte for byte, the
      member of the R8-pinned Zero R1 archive listed in kit/CORE_R8_PIN.txt. With `--r8-zip <archive>`, the
      archive itself is also checked against the frozen R8 manifest and the core tree (kit/tools/verify_zero.py).
-  8. No bytecode written; repository files unchanged after the run.
+  8. No bytecode written or changed: compiled Python files are compared before and after the run, so a package
+     that ships its own is accepted and its files stay checked. Repository unchanged after the run. Both comparisons
+     cover each entry's type, permissions and content, and never follow symbolic links.
+     Compiled files count as files everywhere here: one that is not in SLIM_SHA256SUMS.txt fails step 1. So does
+     anything that is not a regular file or a folder, such as a symbolic link.
+Every path this verifier trusts by name (its own location, layer1/, kit/, core/, the candidates, each checksum list and
+every file named in one) must be a real file or folder, reached through real folders only. It is checked with lstat before
+anything is listed or read: a link is refused without touching what it points to.
 The PQC R8 and Genesis Transport R3 candidates are qualified by their own run_qualification.py
 (see .github/workflows/); they are frozen units and are checked here only for SHA256SUMS integrity.
 """
@@ -33,6 +40,7 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -110,7 +118,9 @@ sys.exit(1 if bad else 0)
 
 
 def sha256(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    """Hash a file. The open itself refuses a link, so one swapped in after the lstat check is not read either."""
+    with open(os.open(p, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
 
 
 def fail(msg: str) -> None:
@@ -134,18 +144,87 @@ def run(cmd, cwd, timeout=1800):
     return subprocess.run(cmd, cwd=cwd, env=env(), text=True, capture_output=True, timeout=timeout)
 
 
+def require(p: Path, kind: str = "file") -> None:
+    """Fail unless p is a real file (or folder) reached from REPO through real folders only. Never follows a link."""
+    if not p.is_relative_to(REPO):
+        fail(f"outside the repository: {p}")
+    parts = p.relative_to(REPO).parts
+    here = REPO
+    for i, part in enumerate(parts):
+        here = here / part
+        want = "file" if kind == "file" and i == len(parts) - 1 else "folder"
+        try:
+            mode = here.lstat().st_mode
+        except (FileNotFoundError, NotADirectoryError):
+            fail(f"missing {want}: {'/'.join(parts[:i + 1])}")
+        if part == ".." or not (stat.S_ISREG(mode) if want == "file" else stat.S_ISDIR(mode)):
+            fail(f"not a real {want}: {'/'.join(parts[:i + 1])}")
+
+
+def require_own_location(script: str) -> None:
+    """Fail when kit/ or this script is a link: REPO would then be the link's target, not the repository named."""
+    named = Path(os.path.abspath(script))
+    if stat.S_ISLNK(named.parent.lstat().st_mode) or stat.S_ISLNK(named.lstat().st_mode):
+        fail(f"the verifier is reached through a link: {named}")
+
+
+def require_roots() -> None:
+    """Every folder this verifier starts from, proven real before anything at all is read."""
+    for folder in (LAYER, KIT, CORE, *CANDIDATES):
+        require(folder, "folder")
+
+
+def walk(root: Path) -> list[Path]:
+    """root and everything under it. The only place a folder is listed: root is proven real first, and rglob does not
+    enter linked folders."""
+    if root.is_relative_to(REPO):
+        require(root, "folder")
+    else:  # the assembled copy, in a temporary folder of its own
+        for p in (root.parent, root):
+            if not os.path.lexists(p) or not stat.S_ISDIR(p.lstat().st_mode):
+                fail(f"not a real folder: {p.name}")
+    return [root, *root.rglob("*")]
+
+
 def tree_files(base: Path) -> list[str]:
-    return sorted(p.relative_to(REPO).as_posix() for p in base.rglob("*")
-                  if p.is_file() and "__pycache__" not in p.parts)
+    """Everything under base that is not a real folder, links and special files included."""
+    return sorted(p.relative_to(REPO).as_posix() for p in walk(base) if not stat.S_ISDIR(p.lstat().st_mode))
+
+
+def identity(p: Path) -> str:
+    """Type, permissions and content of one entry. A symbolic link is described itself, never what it points to."""
+    st = p.lstat()
+    kind = {stat.S_IFREG: "file", stat.S_IFDIR: "folder", stat.S_IFLNK: "link"}.get(stat.S_IFMT(st.st_mode), "special")
+    content = ""
+    if kind == "link":
+        content = os.readlink(p)
+    elif kind == "file":
+        try:
+            content = sha256(p)
+        except PermissionError:
+            content = "unreadable"
+    return f"{kind} {stat.S_IFMT(st.st_mode):o} {stat.S_IMODE(st.st_mode):04o} {content}"
+
+
+def bytecode(root: Path) -> dict[str, str]:
+    """Identity of root, of every compiled Python file under it, and of every __pycache__ folder and all it holds."""
+    return {p.relative_to(root).as_posix(): identity(p) for p in walk(root)
+            if p == root or p.suffix in (".pyc", ".pyo") or "__pycache__" in p.relative_to(root).parts}
+
+
+def changes(before: dict[str, str], after: dict[str, str]) -> list[str]:
+    return [f"{'written' if k not in before else 'removed' if k not in after else 'changed'}: {k}"
+            for k in sorted(set(before) | set(after)) if before.get(k) != after.get(k)]
 
 
 def check_sums(listfile: Path, root: Path, scope: list[Path]) -> int:
+    require(listfile)
+    have = [f for s in scope for f in tree_files(s)]
     want = {}
     for line in listfile.read_text(encoding="utf-8").splitlines():
         if line.strip():
             h, rel = line.split("  ", 1)
             want[rel] = h
-    have = [f for s in scope for f in tree_files(s)]
     have = [f for f in have if (REPO / f) != listfile]
     extra = sorted(set(have) - set(want))
     missing = sorted(set(want) - set(have))
@@ -154,14 +233,44 @@ def check_sums(listfile: Path, root: Path, scope: list[Path]) -> int:
     if missing:
         fail(f"{len(missing)} listed file(s) missing, e.g. {missing[0]}")
     for rel, h in want.items():
+        require(root / rel)
         if sha256(root / rel) != h:
             fail(f"hash mismatch: {rel}")
     return len(want)
 
 
-def snapshot() -> str:
-    lines = [f"{sha256(REPO / f)}  {f}" for s in (LAYER, KIT, CORE.parent) for f in tree_files(s)]
-    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+def check_candidate(c: Path) -> int:
+    require(c / "SHA256SUMS.txt")
+    m = 0
+    for line in (c / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            h, rel = line.split("  ", 1)
+            require(c / rel)
+            if sha256(c / rel) != h:
+                fail(f"{c.name}: hash mismatch {rel}")
+            m += 1
+    return m
+
+
+def check_core() -> int:
+    require(KIT / "CORE_R8_PIN.txt")
+    pins = [l.split("  ", 1) for l in (KIT / "CORE_R8_PIN.txt").read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.startswith("#")]
+    core_have = set(tree_files(CORE.parent))
+    if core_have != {rel for _, rel in pins}:
+        fail(f"core file set differs from CORE_R8_PIN.txt: extra {sorted(core_have - {r for _, r in pins})[:3]}, "
+             f"missing {sorted({r for _, r in pins} - core_have)[:3]}")
+    for h, rel in pins:
+        require(REPO / rel)
+        if sha256(REPO / rel) != h:
+            fail(f"core file differs from the R8-pinned archive member: {rel}")
+    return len(pins)
+
+
+def snapshot() -> dict[str, str]:
+    """Identity of every file and folder of the repository's payload."""
+    return {p.relative_to(REPO).as_posix(): identity(p) for s in (LAYER, KIT, CORE.parent)
+            for p in walk(s)}
 
 
 def main() -> int:
@@ -170,24 +279,20 @@ def main() -> int:
         i = sys.argv.index("--stress")
         stress = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 else 1000
 
+    require_own_location(__file__)
+    require_roots()
     before = snapshot()
     n = check_sums(KIT / "SLIM_SHA256SUMS.txt", REPO, [LAYER, KIT])
     ok("slim integrity", f"{n} files under layer1/ and kit/ match SLIM_SHA256SUMS.txt; none unlisted")
     for c in CANDIDATES:
-        m = 0
-        for line in (c / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                h, rel = line.split("  ", 1)
-                if sha256(c / rel) != h:
-                    fail(f"{c.name}: hash mismatch {rel}")
-                m += 1
+        m = check_candidate(c)
         ok(f"candidate {c.name} integrity", f"{m} files match its SHA256SUMS.txt")
 
     with tempfile.TemporaryDirectory() as td:
         work = Path(td) / "zervan"
-        shutil.copytree(LAYER, work, symlinks=False)
+        shutil.copytree(LAYER, work, symlinks=True)  # step 1 refused every link; none is ever followed
         clashes = []
-        for p in sorted(KIT_LAYER.rglob("*")):
+        for p in sorted(walk(KIT_LAYER)):
             if p.is_file():
                 rel = p.relative_to(KIT_LAYER)
                 dst = work / rel
@@ -198,6 +303,7 @@ def main() -> int:
         if clashes:
             fail(f"layer1/ and kit/layer1/ share {len(clashes)} path(s), e.g. {clashes[0]}")
         ok("assembled layer1 + kit/layer1 in a temporary directory", "no shared paths")
+        compiled = bytecode(work)
 
         cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "check_pinned_evidence.py"), str(work),
                   str(KIT / "PINNED_EVIDENCE_RECORD.json"), str(KIT / "historical_pins")], REPO)
@@ -257,9 +363,14 @@ def main() -> int:
                 fail(f"AC-09 stress: {cp.stdout.strip()} (runs failed)")
             ok("AC-09 concurrency stress", f"runs, failures = {cp.stdout.strip()}")
 
-        if any(p.name == "__pycache__" or p.suffix == ".pyc" for p in work.rglob("*")):
-            fail("bytecode written during run")
+        changed = changes(compiled, bytecode(work))
+        if changed:
+            fail(f"bytecode during run: {len(changed)} change(s), e.g. {changed[0]}")
+        shipped = sum(v.startswith("file ") for v in compiled.values())
+        ok("no bytecode written or changed during the run", f"{shipped} compiled file(s) shipped by packages, unchanged")
 
+    n = check_core()  # before the core package's own verifier is run
+    ok("core matches the R8-pinned Zero R1 archive", f"{n} files byte-for-byte (kit/CORE_R8_PIN.txt)")
     cp = run([sys.executable, "-I", "-B", "verify_zero.py"], CORE, timeout=900)
     tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
     if cp.returncode != 0:
@@ -267,16 +378,6 @@ def main() -> int:
         fail(f"core verifier exit {cp.returncode}")
     ok("core package verifier", tail[-1][:110] if tail else "exit 0")
 
-    pins = [l.split("  ", 1) for l in (KIT / "CORE_R8_PIN.txt").read_text(encoding="utf-8").splitlines()
-            if l.strip() and not l.startswith("#")]
-    core_have = set(tree_files(CORE.parent))
-    if core_have != {rel for _, rel in pins}:
-        fail(f"core file set differs from CORE_R8_PIN.txt: extra {sorted(core_have - {r for _, r in pins})[:3]}, "
-             f"missing {sorted({r for _, r in pins} - core_have)[:3]}")
-    for h, rel in pins:
-        if sha256(REPO / rel) != h:
-            fail(f"core file differs from the R8-pinned archive member: {rel}")
-    ok("core matches the R8-pinned Zero R1 archive", f"{len(pins)} files byte-for-byte (kit/CORE_R8_PIN.txt)")
     if "--r8-zip" in sys.argv:
         z = sys.argv[sys.argv.index("--r8-zip") + 1]
         cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "verify_zero.py"), "extract", z, str(REPO / "core")], REPO)
@@ -284,6 +385,13 @@ def main() -> int:
         if cp.returncode != 0:
             fail(f"R8 archive extract check exit {cp.returncode}")
         ok("R8 archive extract check", z)
+
+    cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "test_slim_bytecode.py")], REPO, timeout=300)
+    tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+    if cp.returncode != 0:
+        print("\n".join(tail[-15:]))
+        fail(f"slim verifier bytecode self-test exit {cp.returncode}")
+    ok("slim verifier bytecode self-test", tail[-1] if tail else "exit 0")
 
     # Portability rulings (Human Gate, 2026-12-23): deployment boundary and this deployment's authority record.
     cp = run([sys.executable, "-I", "-B", str(KIT / "deploy" / "test_deployment.py")], REPO, timeout=600)
@@ -307,8 +415,9 @@ def main() -> int:
         print("      " + l)
     ok("deployment boundary and authority", tail[-1] if tail else "exit 0")
 
-    if snapshot() != before:
-        fail("repository files changed during the run")
+    changed = changes(before, snapshot())
+    if changed:
+        fail(f"repository changed during run: {len(changed)} change(s), e.g. {changed[0]}")
     ok("repository unchanged after run")
     print("SLIM ZERO: PASS")
     return 0
