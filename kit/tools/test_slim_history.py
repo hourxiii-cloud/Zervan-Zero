@@ -197,7 +197,7 @@ with tempfile.TemporaryDirectory() as td:
 
     q = {"tests": json.loads((S.KIT / "QUALIFIED_TESTS.json").read_text())["tests"]}
     mine = S.history_ids(q)
-    check("HC37 thirty qualified tests need the history, each once", len(mine) == len(set(mine)) == 30)
+    check("HC37 thirty-three qualified tests need the history, each once", len(mine) == len(set(mine)) == 33)
     check("HC38 fails when one of them is no longer qualified",
           fails(outcome(S.history_ids, {"tests": [i for i in q["tests"] if not i.endswith("rejects_canonical_hash_drift")]}), "is not a qualified test"))
     saved = {k: os.environ.get(k) for k in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
