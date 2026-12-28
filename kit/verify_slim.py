@@ -74,19 +74,113 @@ HARNESSES = [
     ("duck middleware 100k stress", ["verification/validate_chat_middleware_duck_100000.py"]),
 ]
 
+# Where each qualified test folder takes its code from: one folder per scope, and nowhere else inside the tree. "" is Zero's
+# assembled root, without the package copies and stages inside it; a stage's own folder means its tests judge the stage's own
+# packages. A Python file of the tree outside its scope is stopped before it runs. A scope without an entry fails.
+SCOPES = {
+    "": "",
+    "candidate/v42/tests": "",
+    "packages/Zervan_Qualified_Math_Canon_Candidate/candidate/tests": "",
+    "stage/azimuth_osprey/tests": "stage/azimuth_osprey",
+    "tests": "",
+}
+
 RUNNER = r'''
-import json, os, sys, unittest, io
-root, start, qfile, out = sys.argv[1:5]
-os.chdir(root); sys.path.insert(0, root)
+import functools, importlib, inspect, io, json, os, stat, sys, unittest
+root, start, qfile, out, base = sys.argv[1:6]      # base: the one folder this scope's code comes from (SCOPES)
+root = os.path.realpath(root); home = os.path.join(root, start) if start else root
+base = os.path.join(root, base) if base else root
+os.chdir(root); sys.path[:0] = [home] if home == base else [home, base]
 want = set(json.load(open(qfile))[start])
-suite = unittest.TestLoader().discover(start_dir=start, pattern="test_*.py")
+def inside(folder, p): return p == folder or p.startswith(folder + os.sep)
+def allowed(p):
+    if not inside(root, p) or (home != root and inside(home, p)): return True   # at the top level, home is the whole tree
+    return inside(base, p) and not (base == root and any(inside(os.path.join(root, d), p) for d in ("packages", "stage")))
+stopped = []
+STARTS = {"subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty"}
+def watch(event, args):                            # audit hook: Python reports every code object before it runs it
+    if event == "exec" and hasattr(args[0], "co_filename") and args[0].co_filename[:1] != "<":
+        p = os.path.realpath(args[0].co_filename)
+        if not allowed(p):
+            stopped.append(p)
+            raise ImportError(f"outside this test folder's import source: {p}")
+    elif event in STARTS and base != root:         # what another process runs cannot be seen from here
+        stopped.append(event)
+        raise ImportError(f"a stage's tests may not start a process: {event}")
+sys.addaudithook(watch)
+def regular(p):
+    try: return stat.S_ISREG(os.lstat(p).st_mode)
+    except OSError: return False
+def sources(folder, name):
+    stem = os.path.join(folder, *name.split("."))
+    return [p for p in (stem + ".py", os.path.join(stem, "__init__.py")) if regular(p)]
+def own(name):                                     # the test module is loaded from its own file in this scope's folder
+    m = sys.modules.get(name)
+    return m is not None and [os.path.realpath(getattr(m, "__file__", None) or "")] == sources(home, name)
+def provenance():                                  # every loaded module that this scope provides came from this scope
+    away = stopped + [f for f in (getattr(m, "__file__", None) for m in list(sys.modules.values()))
+                      if isinstance(f, str) and not allowed(os.path.realpath(f))]
+    if away:
+        sys.exit(f"import source: {away[0]} is outside {start or 'the root'} and {base}")
+    for name, m in list(sys.modules.items()):
+        found = list(dict.fromkeys(sources(home, name) + sources(base, name)))
+        if found and name != "__main__" and [os.path.realpath(getattr(m, "__file__", None) or "")] != found:
+            sys.exit(f"import source: {name} is {getattr(m, '__file__', None)}, expected {found}")
+functions = sorted(i for i in want if i.count(".") == 1)   # module.test_name: a plain test function, not a TestCase method
+suite = unittest.TestSuite()
+for name in sorted({i.rsplit(".", 2)[0] for i in want if i.count(".") > 1}):   # only listed files are ever loaded
+    if sources(home, name):
+        suite.addTest(unittest.TestLoader().loadTestsFromModule(importlib.import_module(name)))
+class F(unittest.FunctionTestCase):
+    def __init__(s, name, f): super().__init__(f); s.name = name
+    def id(s): return s.name
+def plain(f):
+    def call():
+        if inspect.iscoroutinefunction(f) or inspect.isgeneratorfunction(f) or f() is not None:
+            raise AssertionError("a plain test function must run to its end and return nothing")
+    return call
+def unrun(r): return inspect.iscoroutine(r) or inspect.isgenerator(r) or inspect.isasyncgen(r)
+def finishes(f, asynchronous, only_none):          # calls f and refuses a result that shows its body did not run to the end
+    def judge(r):
+        if unrun(r) or (only_none and r is not None):
+            raise AssertionError(f"{f.__qualname__} must run to its end" + (" and return nothing" if only_none else ""))
+        return r
+    if asynchronous and inspect.iscoroutinefunction(f):
+        @functools.wraps(f)
+        async def call(*a, **k): return judge(await f(*a, **k))
+    else:
+        @functools.wraps(f)
+        def call(*a, **k): return judge(f(*a, **k))
+    return call
+def runnable(t):                                   # False: a fixture of this test would never run
+    c = type(t); m = sys.modules[c.__module__]; asynchronous = isinstance(t, unittest.IsolatedAsyncioTestCase)
+    shared = [getattr(c, "setUpClass"), getattr(c, "tearDownClass"), getattr(m, "setUpModule", None), getattr(m, "tearDownModule", None)]
+    if any(inspect.iscoroutinefunction(f) or inspect.isgeneratorfunction(f) or inspect.isasyncgenfunction(f) for f in shared):
+        return False
+    if not asynchronous and (hasattr(c, "asyncSetUp") or hasattr(c, "asyncTearDown")):
+        return False
+    for name in ("setUp", "tearDown"):
+        setattr(t, name, finishes(getattr(t, name), False, False))
+    setattr(t, t._testMethodName, finishes(getattr(t, t._testMethodName), asynchronous, True))
+    if not asynchronous:
+        add = t.addCleanup
+        t.addCleanup = lambda f, *a, **k: add(finishes(f, False, False) if hasattr(f, "__qualname__") else f, *a, **k)
+    return True
+for i in functions:
+    m, n = i.split(".")
+    if not sources(home, m):                       # not in this scope: nothing is imported, and it stays "not found"
+        continue
+    f = getattr(importlib.import_module(m), n, None)
+    if n.startswith("test") and inspect.isfunction(f) and f.__module__ == m and own(m):
+        suite.addTest(F(i, plain(f)))
+provenance()
 def flat(s):
     for t in s:
         if isinstance(t, unittest.TestSuite):
             yield from flat(t)
         else:
             yield t
-picked = unittest.TestSuite([t for t in flat(suite) if t.id() in want])
+picked = unittest.TestSuite([t for t in flat(suite) if t.id() in want and (isinstance(t, F) or own(type(t).__module__) and runnable(t))])
 class R(unittest.TextTestResult):
     def __init__(s, *a, **k):
         super().__init__(*a, **k); s.st = {}
@@ -98,6 +192,7 @@ class R(unittest.TextTestResult):
         super().addSubTest(t, sub, e)
         if e is not None: s.st[t.id()] = "FAIL"
 r = unittest.TextTestRunner(stream=io.StringIO(), resultclass=R, verbosity=0).run(picked)
+provenance()                                       # again: a test may import while it runs
 json.dump(r.st, open(out, "w"))
 '''
 
@@ -340,8 +435,11 @@ def main() -> int:
         runner = Path(td) / "runner.py"
         runner.write_text(RUNNER)
         for start, ids in qualified.items():
+            if start not in SCOPES:
+                fail(f"no import source declared for test folder {start!r} (SCOPES)")
             out = Path(td) / "result.json"
-            cp = run([sys.executable, "-I", "-B", str(runner), str(work), start, str(qfile), str(out)], work)
+            out.unlink(missing_ok=True)
+            cp = run([sys.executable, "-I", "-B", str(runner), str(work), start, str(qfile), str(out), SCOPES[start]], work)
             if cp.returncode != 0 or not out.is_file():
                 print(cp.stderr[-2000:], file=sys.stderr)
                 fail(f"regression runner for {start} exit {cp.returncode}")
@@ -392,6 +490,13 @@ def main() -> int:
         print("\n".join(tail[-15:]))
         fail(f"slim verifier bytecode self-test exit {cp.returncode}")
     ok("slim verifier bytecode self-test", tail[-1] if tail else "exit 0")
+
+    cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "test_slim_runner.py")], REPO, timeout=300)
+    tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+    if cp.returncode != 0:
+        print("\n".join(tail[-15:]))
+        fail(f"regression runner self-test exit {cp.returncode}")
+    ok("regression runner self-test", tail[-1] if tail else "exit 0")
 
     # Portability rulings (Human Gate, 2026-12-23): deployment boundary and this deployment's authority record.
     cp = run([sys.executable, "-I", "-B", str(KIT / "deploy" / "test_deployment.py")], REPO, timeout=600)
