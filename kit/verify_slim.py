@@ -17,6 +17,10 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
   3. A synthetic single-commit Git context is created for the copy (disclosed substitution: the layer ships
      without Git history; several gates use `git ls-files`; history-pinned tests stay excluded, see
      kit/EXCLUDED_TESTS.json).
+  3b. Bound history: the v40 control plane's contract is bound to a v39 commit. The tests in HISTORY_TESTS run in a second,
+     separate copy that holds the 16 Git objects of kit/bound_history/ and names that commit `origin/main` (disclosed
+     substitution). They qualify the control plane against its historical contract. They do not show that it activates on
+     Zero's own main branch: it must refuse that, and this step checks that it does.
   4. Read-only gates, `make check`, and the active release-authority validator.
   5. Layer 1 harnesses.
   6. Qualified regression: every test in kit/QUALIFIED_TESTS.json passes.
@@ -39,11 +43,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent
@@ -73,6 +79,25 @@ HARNESSES = [
     ("middleware revision2 frozen validator", ["freeze/middleware/revision2/verification/middleware_revision2/validate.py"]),
     ("duck middleware 100k stress", ["verification/validate_chat_middleware_duck_100000.py"]),
 ]
+
+# Qualified tests that need the bound history (3b). They run there and nowhere else, each once and in a process of its own.
+HISTORY = KIT / "bound_history"
+CONTRACTS = "candidate/v40/contracts"
+VALIDATORS = ("candidate/v40/tools/validate_operational_contract.py", "candidate/v40/tools/validate_control_plane.py")
+HISTORY_TESTS = (
+    "test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.",       # a final dot: the whole class
+    *("test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_" + n for n in (
+        "fixture_17_structured_repeating_one_third_terminates_and_requires_scar",
+        "fixture_18_structured_repeating_two_thirds_terminates_and_requires_scar",
+        "fixture_19_normal_numeric_one_third_does_not_trigger",
+        "fixture_20_free_form_prose_does_not_trigger",
+        "fixture_22_unknown_thirds_condition_terminates_without_fabrication")),
+    *("test_v40_candidate_controls.OperationalContractTests.test_" + n for n in (
+        "active_contract_is_bound_to_current_canonical_head",
+        "contract_rejects_canonical_hash_drift",
+        "historical_contract_is_not_reclassified_as_active",
+        "historical_wave0_contract_remains_immutable_and_bound")),
+)
 
 # Where each qualified test folder takes its code from: one folder per scope, and nowhere else inside the tree. "" is Zero's
 # assembled root, without the package copies and stages inside it; a stage's own folder means its tests judge the stage's own
@@ -194,6 +219,67 @@ class R(unittest.TextTestResult):
 r = unittest.TextTestRunner(stream=io.StringIO(), resultclass=R, verbosity=0).run(picked)
 provenance()                                       # again: a test may import while it runs
 json.dump(r.st, open(out, "w"))
+'''
+
+# Runs before anything else in a process of the bound-history step. Python reports each of these actions before it happens:
+# writing outside the process's own scratch folder, starting anything but a Git command that only reads, and using the network
+# are refused. A refusal that a test hides still fails the step (GUARD_END).
+GUARD = r'''
+import os, sys
+scratch = os.path.realpath(os.environ["TMPDIR"]); refused = []
+PATHS = {"os.mkdir": ((0, 2),), "os.rmdir": ((0, 1),), "os.remove": ((0, 1),), "os.rename": ((0, 2), (1, 3)), "os.link": ((0, 2), (1, 3)),
+         "os.symlink": ((1, 2),), "os.chmod": ((0, 2),), "os.chown": ((0, 3),), "os.truncate": ((0, None),), "os.utime": ((0, 3),),
+         "os.setxattr": ((0, None),), "os.removexattr": ((0, None),), "os.mkfifo": ((0, None),), "os.mknod": ((0, None),)}
+READS = {"rev-parse", "show", "cat-file", "merge-base", "status"}
+def full(p, fd=None):
+    if isinstance(p, int): p = os.readlink(f"/proc/self/fd/{p}")
+    p = os.fsdecode(p)
+    if fd is not None and fd >= 0 and not os.path.isabs(p): p = os.path.join(os.readlink(f"/proc/self/fd/{fd}"), p)
+    p = os.path.abspath(p)
+    return os.path.join(os.path.realpath(os.path.dirname(p)), os.path.basename(p)) if not os.path.islink(p) else os.path.realpath(p)
+def refuse(what):
+    refused.append(what)
+    raise PermissionError(f"refused in the bound-history step: {what}")
+def within(p): return p.startswith(scratch + os.sep)
+def guard(event, args):
+    if event == "open":
+        p, _, flags = args
+        if not isinstance(p, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND):
+            p = full(p)
+            if p != os.devnull and not within(p): refuse(f"write {p}")
+    elif event in PATHS:
+        for i, fd in PATHS[event]:
+            p = full(args[i], None if fd is None else args[fd])
+            if not within(p): refuse(f"{event} {p}")
+    elif event == "subprocess.Popen":
+        words = list(args[1]) if isinstance(args[1], (list, tuple)) else [args[1]]
+        if args[0] != "git" or words[0] != "git" or len(words) < 2 or words[1] not in READS or any(str(w).startswith("--o") for w in words) or args[3] is not None:
+            refuse(f"process {words}")
+    elif event in ("os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty", "ctypes.dlopen") or event.startswith("socket."):
+        refuse(event)
+sys.addaudithook(guard)
+'''
+GUARD_END = r'''
+if refused: sys.exit("refused: " + refused[0])
+'''
+
+# Activates the untouched contract and prints what happened: ACTIVE, or the stop class and the reason.
+CONTROL = r'''
+import json, tempfile
+from pathlib import Path
+root = os.getcwd(); sys.path.insert(0, root)
+from candidate.v40.runtime.control_plane import AuditInterrupted, RuntimeControlPlane
+contract = json.loads(Path(root, "candidate/v40/contracts/wave1_reporting_production.operational_contract.json").read_text(encoding="utf-8"))
+with tempfile.TemporaryDirectory() as ledger:
+    plane = RuntimeControlPlane(contract, Path(ledger), action_handlers={a: (lambda: None) for a in contract["route"]["permitted_actions"]})
+    try: plane.activate()
+    except AuditInterrupted as e: print(plane.state, plane.stop_class, e)
+    else: print(plane.state)
+'''
+VALIDATE = r'''
+import runpy
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
 '''
 
 STRESS = r'''
@@ -347,6 +433,160 @@ def check_candidate(c: Path) -> int:
     return m
 
 
+def history_ids(qualified: dict[str, list[str]]) -> list[str]:
+    """The qualified tests that belong to the bound-history step. Every entry of HISTORY_TESTS must match at least one."""
+    picked = []
+    for name in HISTORY_TESTS:
+        found = [i for i in qualified["tests"] if i == name or (name.endswith(".") and i.startswith(name))]
+        if not found:
+            fail(f"bound history: {name} is not a qualified test")
+        picked += found
+    return picked
+
+
+def bound_commits(tree: Path) -> tuple[str, str, dict[str, list[str]]]:
+    """The active binding, its candidate parent, and every v39 commit that the contracts name with the files they name in it:
+    the active binding, the candidate parent (its specification) and the Wave 0 binding."""
+    active, wave0 = (json.loads((tree / CONTRACTS / n).read_text(encoding="utf-8")) for n in (
+        "wave1_reporting_production.operational_contract.json", "wave0_tranche1.operational_contract.json"))
+    parent = [m[1] for m in (re.fullmatch(r"candidate parent binding remains ([0-9a-f]{40})", i) for i in active["invariants"]) if m]
+    if len(parent) != 1:
+        fail("bound history: the active contract does not name one candidate parent")
+    spec = [m[1] for m in (re.fullmatch(r"reporting-production specification remains (\S+) at SHA-512 [0-9a-f]{128}", i)
+                           for i in active["invariants"]) if m]
+    if len(spec) != 1:
+        fail("bound history: the active contract does not name one specification")
+    named: dict[str, list[str]] = {parent[0]: spec}
+    for c in (active, wave0):
+        named.setdefault(c["canonical_binding"]["commit"], []).extend(a["path"] for a in c["canonical_binding"]["artifacts"])
+    return active["canonical_binding"]["commit"], parent[0], named
+
+
+def governing() -> dict[str, str]:
+    """Identity of what governs the real repository: its Git settings, hooks and references, and .github/."""
+    git = REPO / ".git"
+    roots = [REPO / ".github", *(git / n for n in ("HEAD", "config", "packed-refs", "shallow", "info", "hooks", "refs"))]
+    found = {}
+    for r in roots:
+        if os.path.lexists(r):
+            for p in ([r, *r.rglob("*")] if stat.S_ISDIR(r.lstat().st_mode) else [r]):
+                found[p.relative_to(REPO).as_posix()] = identity(p)
+    return found
+
+
+class History:
+    """A throwaway copy of the assembled layer whose Git repository holds the bound v39 history."""
+
+    def __init__(self, folder: Path, assembled: Path, source: Path = HISTORY) -> None:
+        self.folder, self.tree, self.runs = folder, folder / "zervan", 0
+        pack, listing = source / "v39_bound_history.pack", source / "OBJECTS.txt"
+        for p in (pack, listing):
+            if not p.is_file() or p.is_symlink():
+                fail(f"bound history: missing {p.name}")
+        self.tree.mkdir()
+        self.git("init", "-q", "-b", "main")
+        left = self.git("unpack-objects", "-q", data=pack.read_bytes())       # Git recomputes every ID from the content
+        if left:
+            fail("bound history: the pack holds more than its objects")
+        have = self.git("cat-file", "--batch-all-objects", "--batch-check=%(objectname) %(objecttype) %(objectsize)").splitlines()
+        want = listing.read_text(encoding="utf-8").splitlines()
+        if have != want:
+            fail(f"bound history: the objects differ from OBJECTS.txt, e.g. {sorted(set(have) ^ set(want))[:1] or 'order or repetition'}")
+        shutil.copytree(assembled, self.tree, dirs_exist_ok=True, symlinks=True,
+                        ignore=lambda d, names: {"packages", "stage", ".git"} & set(names) if Path(d) == assembled else set())
+        self.bound, self.parent, named = bound_commits(self.tree)
+        commits = sorted(l.split()[0] for l in have if l.split()[1] == "commit")
+        if commits != sorted(named):
+            fail("bound history: its commits are not the three that the contracts name")
+        # The contracts, not OBJECTS.txt, decide what belongs: those commits, the files they name in them, the folders on the way.
+        needed = set(named)
+        for commit, paths in named.items():
+            needed.add(self.git("rev-parse", "--verify", commit + "^{tree}"))
+            for path in paths:
+                steps = path.split("/")
+                needed |= {self.git("rev-parse", "--verify", f"{commit}:{'/'.join(steps[:n + 1])}") for n in range(len(steps))}
+        surplus = sorted({l.split()[0] for l in have} ^ needed)
+        if surplus:
+            fail(f"bound history: {len(have)} objects, but the contracts need exactly {len(needed)}, e.g. {surplus[0]}")
+        (self.tree / ".git" / "shallow").write_text("".join(c + "\n" for c in commits))   # their own parents are not shipped
+        self.git("add", "-A")
+        self.own = self.git("commit-tree", self.git("write-tree"), "-p", self.parent, "-m", "Zero, on the bound history")
+        self.git("update-ref", "refs/heads/main", self.own)
+
+    def env(self, scratch: Path) -> dict:
+        e = {k: v for k, v in env().items() if not k.startswith("GIT_")}
+        return {**e, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_OPTIONAL_LOCKS": "0",
+                "GIT_CEILING_DIRECTORIES": str(self.folder), "HOME": str(scratch), "TMPDIR": str(scratch)}
+
+    def git(self, *args: str, data: bytes = b"") -> str:
+        cp = subprocess.run(["git", "-c", "user.name=slim-zero", "-c", "user.email=slim-zero@local", *args], cwd=self.tree,
+                            env=self.env(self.folder), input=data, capture_output=True, timeout=300)
+        if cp.returncode != 0:
+            fail(f"bound history: git {args[0]}: {cp.stderr.decode(errors='replace').strip()[:200]}")
+        return cp.stdout.decode(errors="replace").strip()
+
+    def python(self, code: str, *args: str) -> tuple[subprocess.CompletedProcess, Path]:
+        """Run guarded code in the copy, in a process and a scratch folder of its own."""
+        self.runs += 1
+        scratch = self.folder / f"scratch-{self.runs}"
+        scratch.mkdir()
+        script = self.folder / f"run-{self.runs}.py"
+        script.write_text(GUARD + code + GUARD_END)
+        return subprocess.run([sys.executable, "-I", "-B", str(script), *(a.replace("{scratch}", str(scratch)) for a in args)],
+                              cwd=self.tree, env=self.env(scratch), text=True, capture_output=True, timeout=300), scratch
+
+    def control(self) -> str:
+        cp, _ = self.python(CONTROL)
+        if cp.returncode != 0:
+            fail(f"bound history: activation control exit {cp.returncode}: {cp.stderr.strip()[-300:]}")
+        return cp.stdout.strip()
+
+    def state(self) -> dict[str, str]:
+        return {p.relative_to(self.tree).as_posix(): identity(p) for p in walk(self.tree)}
+
+    def test(self, name: str) -> str:
+        listed = self.folder / "listed.json"
+        listed.write_text(json.dumps({"tests": [name]}))
+        cp, scratch = self.python(RUNNER, str(self.tree), "tests", str(listed), "{scratch}/result.json", "")
+        if cp.returncode != 0:
+            fail(f"bound history: {name}: exit {cp.returncode}: {cp.stderr.strip()[-300:]}")
+        found = json.loads((scratch / "result.json").read_text())
+        return found[name] if list(found) == [name] else "not found"
+
+
+def check_history(assembled: Path, ids: list[str], source: Path = HISTORY) -> str:
+    """Step 3b. Fails, and never skips or falls back to another context, unless all of it holds."""
+    with tempfile.TemporaryDirectory() as td:
+        h = History(Path(td).resolve(), assembled, source)
+        # On Zero's own main branch the untouched contract must be refused, for its binding and for no other reason.
+        h.git("update-ref", "refs/remotes/origin/main", h.own)
+        want = f"STOPPED CANONICAL_BINDING_FAILURE canonical commit mismatch: contract={h.bound}, origin/main={h.own}"
+        if h.control() != want:
+            fail("bound history: the control plane did not refuse to activate on Zero's own main")
+        # On the bound commit it must activate: only then can a test that expects a refusal prove anything.
+        h.git("update-ref", "refs/remotes/origin/main", h.bound)
+        state, rules = h.state(), governing()
+
+        def unchanged(after: str) -> None:
+            changed = changes(state, h.state()) + changes(rules, governing())
+            if changed:
+                fail(f"bound history: {after} left {len(changed)} change(s), e.g. {changed[0]}")
+        if h.control() != "ACTIVE":
+            fail("bound history: the untouched contract does not activate on the commit it is bound to")
+        unchanged("the activation control")
+        for v in VALIDATORS:
+            cp, _ = h.python(VALIDATE, v)
+            if cp.returncode != 0 or not cp.stdout.startswith("PASS: "):
+                fail(f"bound history: {v} exit {cp.returncode}: {cp.stderr.strip()[-300:]}")
+            unchanged(v)
+        for name in ids:
+            result = h.test(name)
+            if result != "ok":
+                fail(f"bound history: {name} {result}")
+            unchanged(name)
+        return f"{len(ids)}/{len(ids)}"
+
+
 def check_core() -> int:
     require(KIT / "CORE_R8_PIN.txt")
     pins = [l.split("  ", 1) for l in (KIT / "CORE_R8_PIN.txt").read_text(encoding="utf-8").splitlines()
@@ -400,6 +640,27 @@ def main() -> int:
         ok("assembled layer1 + kit/layer1 in a temporary directory", "no shared paths")
         compiled = bytecode(work)
 
+        qualified = json.loads((KIT / "QUALIFIED_TESTS.json").read_text(encoding="utf-8"))
+        for start, ids in qualified.items():
+            if len(set(ids)) != len(ids):
+                fail(f"{start}: a qualified test is listed twice")
+        t0, assembled = time.monotonic(), {p.relative_to(work).as_posix(): identity(p) for p in walk(work)}
+        cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "test_slim_history.py")], REPO, timeout=300)
+        tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+        if cp.returncode != 0:
+            print("\n".join(tail[-15:]))
+            print(cp.stderr[-1200:], file=sys.stderr)
+            fail(f"bound-history self-test exit {cp.returncode}")
+        ok("bound-history self-test", tail[-1] if tail else "exit 0")
+        separate = history_ids(qualified)
+        done = check_history(work, separate)
+        changed = changes(assembled, {p.relative_to(work).as_posix(): identity(p) for p in walk(work)}) + changes(before, snapshot())
+        if changed:
+            fail(f"bound history: changed outside its own context: {changed[0]}")
+        ok("qualified regression tests, bound history", f"{done}, each in its own process; refused on Zero's own main; "
+           f"{time.monotonic() - t0:.0f} s for this step and its self-test")
+        qualified["tests"] = [i for i in qualified["tests"] if i not in set(separate)]
+
         cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "check_pinned_evidence.py"), str(work),
                   str(KIT / "PINNED_EVIDENCE_RECORD.json"), str(KIT / "historical_pins")], REPO)
         tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
@@ -430,8 +691,8 @@ def main() -> int:
             fail(f"make check exit {cp.returncode}")
         ok("make check", "exit 0")
 
-        qfile = KIT / "QUALIFIED_TESTS.json"
-        qualified = json.loads(qfile.read_text(encoding="utf-8"))
+        qfile = Path(td) / "qualified.json"         # without the tests that ran with the bound history
+        qfile.write_text(json.dumps(qualified))
         runner = Path(td) / "runner.py"
         runner.write_text(RUNNER)
         for start, ids in qualified.items():
