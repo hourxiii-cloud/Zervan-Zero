@@ -9,6 +9,9 @@ and the real envelope policy, with records signed by a fresh TEST ML-DSA-65 key 
 validator on them. They need the cryptography package with ML-DSA-65: without it they are reported NOT RUN, and with
 --require-lifecycle (the envelope-state CI job) that is a failure.
 
+The same holds for kit/cutover/test_classical_units.py, which this script runs: classical signing and verification must be refused
+on the live envelope. Every test in CLASSICAL must report that it ran, passed and made at least that many assertions.
+
 Each case builds a small synthetic deployment tree in a temporary directory (never the repository), breaks exactly one
 thing, runs the validator as a separate process and requires the stated outcome. A break that the validator lets pass
 fails this test.
@@ -527,6 +530,27 @@ def lifecycle_cases():
     return passed, 0
 
 
+CLASSICAL = {"test_generated_keys": 8, "test_live_signing_is_refused": 6, "test_live_verification_is_refused": 2,
+             "test_historical_signing_is_correct": 8, "test_historical_verification_is_correct": 4}
+
+
+def classical_units():
+    """(all passed, not run): runs the classical signing tests in a process of their own and reads what each one reports."""
+    if not have_mldsa():
+        return False, True
+    cp = subprocess.run([sys.executable, "-I", "-B", os.path.join(os.path.dirname(os.path.dirname(HERE)), "kit", "cutover",
+                                                                  "test_classical_units.py")], capture_output=True, text=True, timeout=300)
+    lines = cp.stdout.splitlines()
+    made = {}
+    for line in lines[:-1]:
+        name, _, rest = line.partition(": ")
+        made[name] = int(rest.split()[0]) if rest.endswith(" assertions made") else 0
+    good = (cp.returncode == 0 and lines and lines[-1] == f"{len(CLASSICAL)}/{len(CLASSICAL)} classical tests passed"
+            and set(made) == {"PASS  " + n for n in CLASSICAL} and all(made["PASS  " + n] >= k for n, k in CLASSICAL.items()))
+    print("\n".join(lines) if good else f"FAIL  classical signing tests: exit {cp.returncode}\n{cp.stdout[-1500:]}{cp.stderr[-1500:]}")
+    return bool(good), False
+
+
 def main():
     require = "--require-lifecycle" in sys.argv
     passed = 0
@@ -546,6 +570,13 @@ def main():
     lp, not_run = lifecycle_cases()
     passed += lp
     total = len(CASES) + len(STATE_CASES) + len(LIFE_CASES) - not_run
+    if passed != total:                                     # this run has failed already; nothing below could change that
+        classical, classical_not_run = False, False
+        print("NOT RUN  classical signing tests: a deployment self-test failed first")
+    else:
+        classical, classical_not_run = classical_units()
+        if classical_not_run:
+            print("NOT RUN  classical signing tests: no cryptography package with ML-DSA-65 in this environment")
     if not_run:
         print(f"NOT RUN  {not_run} end-to-end signed lifecycle cases: no ML-DSA-65 library in this environment "
               f"({sys.version.split()[0]})" + ("; --require-lifecycle makes this a failure" if require else ""))
@@ -553,7 +584,8 @@ def main():
     else:
         print(f"{passed}/{total} deployment self-tests passed (including {len(LIFE_CASES)} end-to-end signed lifecycle "
               f"cases)")
-    return 0 if passed == total and not (require and not_run) else 1
+    classical_ok = classical or (classical_not_run and not require)
+    return 0 if passed == total and classical_ok and not (require and not_run) else 1
 
 
 if __name__ == "__main__":

@@ -85,6 +85,7 @@ HISTORY = KIT / "bound_history"
 CONTRACTS = "candidate/v40/contracts"
 VALIDATORS = ("candidate/v40/tools/validate_operational_contract.py", "candidate/v40/tools/validate_control_plane.py")
 HISTORY_TESTS = (
+    "test_v40_control_plane_audit_units.ControlPlaneAuditUnits.",
     "test_v40_candidate_control_plane.ControlPlaneAcceptanceFixtures.",       # a final dot: the whole class
     *("test_v40_candidate_continuity.StructuredThirdsMarkerFixtures.test_" + n for n in (
         "fixture_17_structured_repeating_one_third_terminates_and_requires_scar",

@@ -6,8 +6,9 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 |---|---|
 | `layer1/` | 290 files: 151 tests, 137 validators and 2 data files they read, at the same relative paths they had in Layer 1 |
 | `verify_slim.py` | One-command verification (see the root README) |
-| `QUALIFIED_TESTS.json` | Regression tests that must pass (1,989 in five test folders; `tests/` 1,925, `candidate/v42/tests` 25). 30 of those in `tests/` run in the bound-history context |
+| `QUALIFIED_TESTS.json` | Regression tests that must pass (2,001 in five test folders; `tests/` 1,937, `candidate/v42/tests` 25). 33 of those in `tests/` run in the bound-history context |
 | `bound_history/` | The 16 Git objects (3 commits, 9 folder records, 4 files) of the v39 history that the v40 control plane's contracts are bound to, and their list `OBJECTS.txt`. The contracts themselves decide the exact set. `verify_slim.py` uses them only in a throwaway copy, where `origin/main` is a fixed reference to v39 commit `d07023f0`. This qualifies the control plane against its historical contract. It does not show activation on Zero's own main, which the control plane must refuse and which the same step checks |
+| `cutover/test_classical_units.py` | Classical signing, verification and key generation: refused on the live envelope, correct in a temporary repository with the pre-cutover policy file. Run by `deploy/test_deployment.py`, so by the `envelope-state` job |
 | `tools/test_slim_history.py` | Self-test of that step (run by `verify_slim.py`) |
 | `EXCLUDED_TESTS.json` | Tests excluded, with the reason: they need Git history or historical release identity that a slim tree does not carry |
 | `CORE_R8_PIN.txt` | SHA-256 of each member of the R8-pinned Zero R1 archive and the path it occupies under `core/` |
