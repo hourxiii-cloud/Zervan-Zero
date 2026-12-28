@@ -104,6 +104,22 @@ with tempfile.TemporaryDirectory() as td:
         repack(d, [i for i in ids if i != commits[0]])
         (d / LIST).write_text("".join(l + "\n" for l in lines if not l.startswith(commits[0])))
 
+    def listed_too(kind, content):                         # B-PR27-R1-01: one object more, in the pack and in the list
+        def change(d):
+            with tempfile.TemporaryDirectory() as g:
+                git = lambda *a, data=b"": subprocess.run(["git", *a], cwd=g, input=data, capture_output=True, check=True).stdout
+                git("init", "-q")
+                git("unpack-objects", "-q", data=(S.HISTORY / PACK).read_bytes())
+                new = git("hash-object", "-w", "-t", kind, "--stdin", "--literally", data=content).decode().strip()
+                (d / PACK).write_bytes(git("pack-objects", "-q", "--stdout", data="".join(i + "\n" for i in [*ids, new]).encode()))
+                (d / LIST).write_text("\n".join(sorted([*lines, f"{new} {kind} {len(content)}"])) + "\n")
+        return change
+
+    def without_file(d):                                   # pack and list agree, but a file the contracts name is gone
+        gone = next(l for l in lines if " blob " in l)
+        repack(d, [i for i in ids if i != gone.split()[0]])
+        (d / LIST).write_text("".join(l + "\n" for l in lines if l != gone))
+
     check("HC1 the shipped history passes with a real test", step() == "1/1")
     for n, name, change, words in (
             (2, "a missing pack", lambda d: (d / PACK).unlink(), "missing v39_bound_history.pack"),
@@ -115,7 +131,10 @@ with tempfile.TemporaryDirectory() as td:
             (8, "one object fewer", lambda d: repack(d, ids[1:]), "differ from OBJECTS.txt"),
             (9, "one object more", lambda d: repack(d, ids, (b"extra",)), "differ from OBJECTS.txt"),
             (10, "a list that names an object the pack lacks", lambda d: (d / LIST).write_text("\n".join([*lines, "f" * 40 + " blob 1"]) + "\n"), "differ from OBJECTS.txt"),
-            (11, "a pack and list without a commit the contracts name", without_commit, "not the three that the contracts name")):
+            (11, "a pack and list without a commit the contracts name", without_commit, "not the three that the contracts name"),
+            (41, "a 17th object that the list names too", listed_too("blob", b"extra"), "17 objects, but the contracts need exactly 16"),
+            (42, "a 17th object that is an empty folder record, listed too", listed_too("tree", b""), "17 objects, but the contracts need exactly 16"),
+            (43, "a file the contracts name missing from pack and list", without_file, "15 objects, but the contracts need exactly 16")):
         check(f"HC{n} fails on {name}", fails(step(change), words))
 
     active = S.CONTRACTS + "/wave1_reporting_production.operational_contract.json"

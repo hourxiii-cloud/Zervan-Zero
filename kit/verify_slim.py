@@ -444,14 +444,22 @@ def history_ids(qualified: dict[str, list[str]]) -> list[str]:
     return picked
 
 
-def bound_commits(tree: Path) -> tuple[str, str, str]:
-    """The three v39 commits that the contracts themselves name: the active binding, its candidate parent, the Wave 0 binding."""
+def bound_commits(tree: Path) -> tuple[str, str, dict[str, list[str]]]:
+    """The active binding, its candidate parent, and every v39 commit that the contracts name with the files they name in it:
+    the active binding, the candidate parent (its specification) and the Wave 0 binding."""
     active, wave0 = (json.loads((tree / CONTRACTS / n).read_text(encoding="utf-8")) for n in (
         "wave1_reporting_production.operational_contract.json", "wave0_tranche1.operational_contract.json"))
     parent = [m[1] for m in (re.fullmatch(r"candidate parent binding remains ([0-9a-f]{40})", i) for i in active["invariants"]) if m]
     if len(parent) != 1:
         fail("bound history: the active contract does not name one candidate parent")
-    return active["canonical_binding"]["commit"], parent[0], wave0["canonical_binding"]["commit"]
+    spec = [m[1] for m in (re.fullmatch(r"reporting-production specification remains (\S+) at SHA-512 [0-9a-f]{128}", i)
+                           for i in active["invariants"]) if m]
+    if len(spec) != 1:
+        fail("bound history: the active contract does not name one specification")
+    named: dict[str, list[str]] = {parent[0]: spec}
+    for c in (active, wave0):
+        named.setdefault(c["canonical_binding"]["commit"], []).extend(a["path"] for a in c["canonical_binding"]["artifacts"])
+    return active["canonical_binding"]["commit"], parent[0], named
 
 
 def governing() -> dict[str, str]:
@@ -486,10 +494,20 @@ class History:
             fail(f"bound history: the objects differ from OBJECTS.txt, e.g. {sorted(set(have) ^ set(want))[:1] or 'order or repetition'}")
         shutil.copytree(assembled, self.tree, dirs_exist_ok=True, symlinks=True,
                         ignore=lambda d, names: {"packages", "stage", ".git"} & set(names) if Path(d) == assembled else set())
-        self.bound, self.parent, wave0 = bound_commits(self.tree)
+        self.bound, self.parent, named = bound_commits(self.tree)
         commits = sorted(l.split()[0] for l in have if l.split()[1] == "commit")
-        if commits != sorted({self.bound, self.parent, wave0}):
+        if commits != sorted(named):
             fail("bound history: its commits are not the three that the contracts name")
+        # The contracts, not OBJECTS.txt, decide what belongs: those commits, the files they name in them, the folders on the way.
+        needed = set(named)
+        for commit, paths in named.items():
+            needed.add(self.git("rev-parse", "--verify", commit + "^{tree}"))
+            for path in paths:
+                steps = path.split("/")
+                needed |= {self.git("rev-parse", "--verify", f"{commit}:{'/'.join(steps[:n + 1])}") for n in range(len(steps))}
+        surplus = sorted({l.split()[0] for l in have} ^ needed)
+        if surplus:
+            fail(f"bound history: {len(have)} objects, but the contracts need exactly {len(needed)}, e.g. {surplus[0]}")
         (self.tree / ".git" / "shallow").write_text("".join(c + "\n" for c in commits))   # their own parents are not shipped
         self.git("add", "-A")
         self.own = self.git("commit-tree", self.git("write-tree"), "-p", self.parent, "-m", "Zero, on the bound history")
