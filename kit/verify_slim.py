@@ -75,11 +75,31 @@ HARNESSES = [
 ]
 
 RUNNER = r'''
-import json, os, sys, unittest, io
+import importlib, inspect, io, json, os, sys, unittest
 root, start, qfile, out = sys.argv[1:5]
 os.chdir(root); sys.path.insert(0, root)
 want = set(json.load(open(qfile))[start])
-suite = unittest.TestLoader().discover(start_dir=start, pattern="test_*.py")
+functions = sorted(i for i in want if i.count(".") == 1)   # module.test_name: a plain test function, not a TestCase method
+if os.path.basename(start) == "tests" and os.path.dirname(start):
+    sys.path.append(os.path.join(root, os.path.dirname(start)))   # a stage's tests import the stage's own packages
+suite = unittest.TestSuite()
+if len(functions) < len(want):
+    suite = unittest.TestLoader().discover(start_dir=start, pattern="test_*.py")
+class F(unittest.FunctionTestCase):
+    def __init__(s, name, f): super().__init__(f); s.name = name
+    def id(s): return s.name
+def plain(f):
+    def call():
+        if inspect.iscoroutinefunction(f) or inspect.isgeneratorfunction(f) or f() is not None:
+            raise AssertionError("a plain test function must run to its end and return nothing")
+    return call
+for i in functions:
+    m, n = i.split(".")
+    if os.path.join(root, start) not in sys.path:
+        sys.path.insert(0, os.path.join(root, start))
+    f = getattr(importlib.import_module(m), n, None)
+    if n.startswith("test") and inspect.isfunction(f):   # anything else stays out of the results: "not found"
+        suite.addTest(F(i, plain(f)))
 def flat(s):
     for t in s:
         if isinstance(t, unittest.TestSuite):
@@ -392,6 +412,13 @@ def main() -> int:
         print("\n".join(tail[-15:]))
         fail(f"slim verifier bytecode self-test exit {cp.returncode}")
     ok("slim verifier bytecode self-test", tail[-1] if tail else "exit 0")
+
+    cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "test_slim_runner.py")], REPO, timeout=300)
+    tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+    if cp.returncode != 0:
+        print("\n".join(tail[-15:]))
+        fail(f"regression runner self-test exit {cp.returncode}")
+    ok("regression runner self-test", tail[-1] if tail else "exit 0")
 
     # Portability rulings (Human Gate, 2026-12-23): deployment boundary and this deployment's authority record.
     cp = run([sys.executable, "-I", "-B", str(KIT / "deploy" / "test_deployment.py")], REPO, timeout=600)
