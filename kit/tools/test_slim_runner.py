@@ -95,8 +95,9 @@ def scoped(ids, files, base=S_BASE, **kw):
 check("RN14 a function missing from its folder is not found, and the same-named file elsewhere is never executed",
       scoped(["test_m.test_a"], {"test_m.py": MARK + ONE, "st/test_m.py": MARK + ONE}, touched="ran") == ({}, False)
       and scoped(["test_m.test_a"], {"test_m.py": MARK + ONE}, base="", touched="ran") == ({}, False))
-check("RN15 a method missing from its folder is not found when another test there imports a class of that name",
-      scoped(["test_m.T.test_a"], {"st/test_m.py": METHOD, "st/tests/test_other.py": "from test_m import T\n"}) == {})
+check("RN15 a method missing from its folder is not found when another listed test there imports a class of that name",
+      scoped(["test_m.T.test_a", "test_other.U.test_a"], {"st/test_m.py": METHOD, "st/tests/test_other.py":
+             "from test_m import T\n" + METHOD.replace("class T", "class U")}) == {"test_other.U.test_a": "ok"})
 check("RN16 a function that the listed file only imports is not found",
       scoped(["test_m.test_a"], {"st/helper.py": ONE, "st/tests/test_m.py": "from helper import test_a\n"}) == {})
 check("RN17 a method inherited from a shared base class still counts for the listed file",
@@ -199,6 +200,57 @@ check("RN38 ordinary fixtures, cleanups and decorators still work, and a skip is
               "def c(self): return 5", "def tearDown(self): return 5", "def test_a(self): self.assertEqual(self.x, 1)"]) == "ok"
       and method(["@unittest.skip('x')", GOOD]) == "SKIP" and method(["@unittest.expectedFailure", GOOD]) != "ok"
       and method(["def test_a(self):", "    with self.subTest(i=1): self.skipTest('x')"]) != "ok")
+
+# Seat B, PR-26 R3: B-PR26-R3-01. Every rule on every configured scope, not on an example of one.
+STAGE_HOME = "stage/azimuth_osprey"
+
+
+def grid(name, cell):
+    """cell(scope, base) returns (found, wanted); every configured scope must match."""
+    wrong = [scope or "(top)" for scope, base in S.SCOPES.items() if len(set(map(repr, cell(scope, base)))) != 1]
+    check(name + (f" -- wrong in {wrong}" if wrong else ""), S.SCOPES and not wrong)
+
+
+def at(folder, name):
+    return f"{folder}/{name}" if folder else name
+
+
+def cell(scope, body, files=None, names=("test_m.test_a",)):
+    """(status of the first name, whether any marked file ran) in one configured scope."""
+    found, ran = run(scope, list(names), {at(scope, "test_m.py"): body, **(files or {})}, S.SCOPES[scope], touched="ran")
+    return ("stopped" if found is None else found.get(names[0], "not found")), ran
+
+
+def may_run(place, wanted):
+    return lambda scope, base: (cell(scope, LOAD.format(place(scope, base)) + ONE, {place(scope, base): OUT}),
+                                ("ok", True) if wanted(scope, base) else ("stopped", False))
+
+
+grid("RN41 each scope may run its own folder", may_run(lambda s, b: at(s, "own.py"), lambda s, b: True))
+grid("RN42 each scope may run its declared source", may_run(lambda s, b: at(b, "lib/own.py"), lambda s, b: True))
+grid("RN43 only a root scope may run a root module", may_run(lambda s, b: "lib/away.py", lambda s, b: b == ""))
+grid("RN44 no scope may run a package copy", may_run(lambda s, b: "packages/other/x.py", lambda s, b: False))
+grid("RN45 no scope may run the package around a packaged test folder",
+     may_run(lambda s, b: "packages/Zervan_Qualified_Math_Canon_Candidate/x.py", lambda s, b: False))
+grid("RN46 no scope may run a stage that is not its own", may_run(lambda s, b: "stage/other/x.py", lambda s, b: False))
+grid("RN47 only a stage's own tests may run that stage", may_run(lambda s, b: STAGE_HOME + "/x.py", lambda s, b: b == STAGE_HOME))
+T_ = ("test_m.T.test_a",)
+CASE = "import unittest\nclass T(unittest.TestCase):\n"
+for number, name, body, names, wanted in (
+        (48, "a passing function is ok", ONE, ("test_m.test_a",), "ok"),
+        (49, "a passing method is ok", CASE + "    def test_a(self): pass\n", T_, "ok"),
+        (50, "a failing method is FAIL", CASE + "    def test_a(self): self.fail()\n", T_, "FAIL"),
+        (51, "an async method is FAIL", CASE + "    async def test_a(self): self.fail()\n", T_, "FAIL"),
+        (52, "an async setUp is FAIL", CASE + "    async def setUp(self): self.fail()\n    def test_a(self): pass\n", T_, "FAIL")):
+    grid(f"RN{number} in each scope, {name}", lambda s, b: (cell(s, body, names=names), (wanted, False)))
+BESIDE = {"packages/__init__.py": "", "packages/p/__init__.py": "", "packages/p/test_n.py": OUT + ONE, "stage/__init__.py": "",
+          "stage/y/__init__.py": "", "stage/y/test_n.py": OUT + ONE}
+grid("RN53 in each scope, a test file that is not listed is never executed, beside the listed one or in a package or stage",
+     lambda s, b: (cell(s, CASE + "    def test_a(self): pass\n", {**BESIDE, at(s, "test_n.py"): OUT + ONE}, T_), ("ok", False)))
+ELSEWHERE = {"elsewhere/test_z.py": OUT + ONE + METHOD, "packages/p/test_z.py": OUT + ONE + METHOD}
+grid("RN54 in each scope, a listed function or method whose file is missing is not found, and no namesake is executed",
+     lambda s, b: ([cell(s, ONE, {**ELSEWHERE, **({"test_z.py": OUT + ONE + METHOD} if s else {})}, (n,))
+                    for n in ("test_z.test_a", "test_z.T.test_a")], [("not found", False)] * 2))
 listed = json.loads((Path(__file__).resolve().parents[1] / "QUALIFIED_TESTS.json").read_text(encoding="utf-8"))
 check("RN25 every qualified test folder has a declared import source, and none is declared without tests",
       sorted(listed) == sorted(S.SCOPES))

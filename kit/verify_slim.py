@@ -94,7 +94,7 @@ os.chdir(root); sys.path[:0] = [home] if home == base else [home, base]
 want = set(json.load(open(qfile))[start])
 def inside(folder, p): return p == folder or p.startswith(folder + os.sep)
 def allowed(p):
-    if not inside(root, p) or inside(home, p): return True
+    if not inside(root, p) or (home != root and inside(home, p)): return True   # at the top level, home is the whole tree
     return inside(base, p) and not (base == root and any(inside(os.path.join(root, d), p) for d in ("packages", "stage")))
 stopped = []
 STARTS = {"subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty"}
@@ -128,8 +128,9 @@ def provenance():                                  # every loaded module that th
             sys.exit(f"import source: {name} is {getattr(m, '__file__', None)}, expected {found}")
 functions = sorted(i for i in want if i.count(".") == 1)   # module.test_name: a plain test function, not a TestCase method
 suite = unittest.TestSuite()
-if len(functions) < len(want):
-    suite = unittest.TestLoader().discover(start_dir=home, pattern="test_*.py")
+for name in sorted({i.rsplit(".", 2)[0] for i in want if i.count(".") > 1}):   # only listed files are ever loaded
+    if sources(home, name):
+        suite.addTest(unittest.TestLoader().loadTestsFromModule(importlib.import_module(name)))
 class F(unittest.FunctionTestCase):
     def __init__(s, name, f): super().__init__(f); s.name = name
     def id(s): return s.name
