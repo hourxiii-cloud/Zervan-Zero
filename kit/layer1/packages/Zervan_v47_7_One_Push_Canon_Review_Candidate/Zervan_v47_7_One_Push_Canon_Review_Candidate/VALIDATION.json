@@ -1,0 +1,67 @@
+{
+  "schema": "zervan-v47.7-review-candidate-validation/v1",
+  "status": "SOURCE_CLAIMS_RECONCILED__STAGING_ARITHMETIC_PASS__CANON_INTEGRATION_PENDING",
+  "tests": {
+    "buffer_positions": 16,
+    "compute_views": [
+      "Objects",
+      "Objects-in-Space",
+      "Data-as-Space"
+    ],
+    "passes_verified": 3,
+    "per_pass_counts": [
+      6,
+      5,
+      5
+    ],
+    "remainder_owner_rotation": [
+      "Objects",
+      "Objects-in-Space",
+      "Data-as-Space"
+    ],
+    "every_position_visits_every_view": true,
+    "independent_subnet_reserve": 16,
+    "inventory_equation": "32 + 14 + 14 + 2 + 2 = 64",
+    "inventory_equation_pass": true,
+    "range_base_m": "91.5",
+    "range_delta_m": "30.0",
+    "uncapped_positive_endpoint_m": "121.5",
+    "staged_ceiling_m": "121.0",
+    "clipped_excess_m": "0.5",
+    "negative_endpoint_m": "61.5",
+    "range_cap_arithmetic_pass": true,
+    "cube_capacity": 1906624,
+    "occupied_plus_vacant": "1,306,824 + 599,800 = 1,906,624",
+    "inclusive_integer_count_values": 1906625
+  },
+  "withdrawn_as_unverified": [
+    "critical buffer overflow was prevented",
+    "zero position variance was achieved",
+    "121 m cap is proven to preserve the 124-cube boundary"
+  ],
+  "not_validated": [
+    "binding of unit IDs to roles and coordinates",
+    "implementation mapping of the independent 16-bit subnet reserve",
+    "hash/ECC recomputation savings or production throughput",
+    "physical sensor behavior, acoustic range, or cavern XYZ envelope",
+    "integration against the current Canon head",
+    "runtime enforcement of the 121 m limit",
+    "meter-to-cube coordinate mapping and measured position variance",
+    "Canon standing claimed in supplied v47.2 prose",
+    "runtime test of 1,906,625 count values",
+    "meter-to-cube coordinate mapping",
+    "physical 64 km containment"
+  ],
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "repository_write": "NONE",
+  "push": "NOT_PERFORMED",
+  "source_claim_disposition": {
+    "v47_2_canonical_claim": "CONTRADICTED_BY_FROZEN_RECEIPT",
+    "zero_variance_claim": "UNVERIFIED",
+    "physical_sensor_qualification": "NOT_VALIDATED",
+    "count_and_displacement_arithmetic": "PASS"
+  }
+}

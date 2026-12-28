@@ -1,0 +1,148 @@
+{
+  "schema": "zervan-one-push-canon-review-manifest/v1",
+  "package": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT",
+  "created_utc": "2026-10-11T15:22:39Z",
+  "standing": "STAGED_REVIEW_BUNDLE_WITH_OPEN_BINDINGS",
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "repository_write": "NONE",
+  "push": "NOT_PERFORMED",
+  "supersedes_candidate": {
+    "archive": "Zervan_v47_7_One_Push_Canon_Review_Candidate.zip",
+    "sha256": "ca7758b5ac5d0a34edbd17f5726998fdb8dc8ec97675ec83f77cf9141b7df1a4"
+  },
+  "new_delta": "STAGING_DELTA/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md",
+  "jumping_spider_standing": "distinct analytical function staged; implementation and canon admission not asserted",
+  "evidence": [
+    {
+      "path": "EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate.zip",
+      "bytes": 56401550,
+      "sha256": "ca7758b5ac5d0a34edbd17f5726998fdb8dc8ec97675ec83f77cf9141b7df1a4",
+      "sha512": "a8cc0218d2dc8e1bac139dd3898e0578d45bc1cea3254e6ffb697fd2ed135a9f11be169745a6afa0b4ca9fabbe3d34c351ec637c50abe19ccb0f2e63e903fe87"
+    },
+    {
+      "path": "EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate_RECEIPT.json",
+      "bytes": 861,
+      "sha256": "4000cd5041c400300be1a0e76fba8c05287a1a1acef3f8aecfb4f8714a61282d",
+      "sha512": "e2ad5e1abfa0baf49d3e76af39285bd0f6fcd40a3711fafa02511ca6010ddd7c205535d941d580cc1b97b4d53865bd2b71a4eac5e8c677073c496cfa79b27ee9"
+    }
+  ],
+  "members": [
+    {
+      "path": "MAPS/pipe-cavern-v47_3.html",
+      "bytes": 8152,
+      "sha256": "5b2cdfec2013f39566fe4dfcdee9e67bd01506e7040b80868becc749539a6111",
+      "sha512": "86934024ff2de993b48223669c86cbbd860d806ad6e8212396039a9b2fa349cd545dbb6b8deb2fd098f0ac16819473bc0ec193d8e1622ae603da7d3d83fb5471"
+    },
+    {
+      "path": "STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "bytes": 5535,
+      "sha256": "233d4870c128e4d4a4f1edbc237d1244205ee8374f76bdcaf113f59a4a12113b",
+      "sha512": "516985bb02fe701f78abdfe9594b0b31c88d9e17cfd4d05046370114bb9d9b258dec966cdbe0883e59a4e3914e1b91e7002d2ecdc872b006d4b3753b3747fe33"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+      "bytes": 2472,
+      "sha256": "2a03f82c1d9dfb2191b840da2f3aacd9f00cb0f099fdadd3511695f743fc75c7",
+      "sha512": "0eb0938e3ac0367d1935ac0451d4ae3f980e9c5734fc0864cf78d3ab02928c276a100b989ae927b85d5f73681c1b6092725b6170d718114b53bed326a066564c"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "bytes": 2362,
+      "sha256": "d4d60db9efb059026f7562fff4bc936317c3d1a39f63e557a54530d398acd624",
+      "sha512": "cc02491b96bd86a6315ec365c6507d33e2f2443742d8fce908cccafff67395b5e88230c805774741b6556790fb6034e452973365d9e3fafa59103ca1828674a4"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "bytes": 5973,
+      "sha256": "7c23d541f0e291d8de9f4f80cd0929f0286cb98b81b5d3976dc429fb7eb52f7a",
+      "sha512": "89341399c2deca5d75c1dacf3ecb4708c6a11861a13e543320d58d676b8dfb4dec60fe559e987afdd3653330abc96d73aa09a6f849b546b4b082773f18f6e6a0"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md",
+      "bytes": 2726,
+      "sha256": "b5e87fbe8612ffdbe9247b2934d46c3b5d6e92174fee53aeaed1d8f19f426282",
+      "sha512": "d98a507bbd87765f43f0ede9d4fae57491f3910f2f9b424d35d873f75bc3faa86ecbe0beb40ba50e61301395eb90e5f716893a5c5dd80e0b58038dd9c6fe1c74"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "bytes": 4447,
+      "sha256": "b3a226661dddee34653a18fefd1c44e7b0cce611d1f0510fda41d387048d6497",
+      "sha512": "3dd0414ed22064b8c156513771af7258d53fee4963e731367c2c75b200dae6fffb5c5f19aa59bdf99ef32aebc6e480c63353c01f87d39152789d484679c65f05"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md",
+      "bytes": 3603,
+      "sha256": "09104924d43b7684fc5101b8abfe8d310479eff7a113087b226f8a11b632dd82",
+      "sha512": "9ef4a78170ea0ef48104a46b004b7260bd8f8e257033af3b25782f9ab96f4e70c7f75dd5ed4e2d718fbbdd599e8376105ff9f753481c869307c451e7dc1093c7"
+    },
+    {
+      "path": "STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "bytes": 2002,
+      "sha256": "e8757ca2662d36523216c40f0d23ca7a7251b55625536c555b0c14740037104b",
+      "sha512": "f9ce78fa3118b75e00c64bb1c3be1774a4b5282797de5991c7aa68bb91c1e6cbd9960ad119f142d3e4a0769aeefb97c6cfeb3ae165925a8d30d34b45e59423a7"
+    },
+    {
+      "path": "TRANSPORT_NOTE.md",
+      "bytes": 606,
+      "sha256": "622e1b9a58a84333ffdaa1b29c401777be83bb0012bcfea524e300c8c917c1fa",
+      "sha512": "41af83aaa6e04fbac33c2c73340a6b10100269c0b463fb15405d724223e25e51f3c8d69c58e59bc9b99c83433a7e38bbfc2d54a2fb917f5214cb2a069c2d09a0"
+    },
+    {
+      "path": "VALIDATION.json",
+      "bytes": 2963,
+      "sha256": "c623cec67343873416548e8cc244751923f12e94431b8b7fe760881eddc1aeb9",
+      "sha512": "5a5c87c95782527232e8392208d3d49e91ba5dad0e9b455074789fced698477b018e1ca77cd7dd4a58ea469a5de4221eac0403bf36be06324d3acd88e3b0c19f"
+    },
+    {
+      "path": "verification/validate_package.py",
+      "bytes": 1248,
+      "sha256": "da1feeaa16ef2682e952361f9d336fd19973c11379860bf09969cd066e5a4c3e",
+      "sha512": "eaf9b0d94e75c202a152397c326d80da741c9adc1849a3278cf2fb4540cbd33a0cb525754075663c0943d51c9b59c8c1417b645554a79bac56e13966967952af"
+    },
+    {
+      "path": "verification/verify_core_counts.py",
+      "bytes": 655,
+      "sha256": "422819f67ec9e7653d3f08a255088ea9544a83cca11824bb3bfa4d5a87d662b1",
+      "sha512": "83d6984e41e7d30c1d82cb472a7ac45ffa4982820df04cb8e88077963b97adb6f97e20a009413bd8a74b7a29612791025cd6376577ae34880367960690b6ba2d"
+    },
+    {
+      "path": "verification/verify_jumping_spider_contract.py",
+      "bytes": 1144,
+      "sha256": "7410296e4806e5ba20e1188febdbce40aaabfb15c6dea1749522326bd0dbe418",
+      "sha512": "7307ed0571fdafd2d403917d74a2f0bd799bcf162c8693136cfae60ad5a4fad2df7b620c6f32d5bc4af295099961ba99e2ead3460029564970f35f81728d8e7d"
+    },
+    {
+      "path": "verification/verify_range_cap.py",
+      "bytes": 667,
+      "sha256": "b2d51a3b7b684f762028bd6acac8070775efb212d48c8c37112217427216a82b",
+      "sha512": "50a58bb69f57a9ee11337d395b88c13a7b59dcc37297e8117acf709cfad43dc5af3244db107671871992b1f486568b9f5d4f245ce6edb3084421c513d39a5458"
+    },
+    {
+      "path": "verification/verify_rotating_budget.py",
+      "bytes": 1160,
+      "sha256": "542fb544612bfcdd32705286b6b47e3bc86accfcfb6e385c3c706f7ec8ef9cac",
+      "sha512": "8f93ee88815386a90c70a020c8c43a30d67c03384eb5e6e25275e903ecb7ea2d4ea27c0a9fb37bcb24da9168081885f6b02df2e9aa1755ef4ac48a3542c57a7d"
+    },
+    {
+      "path": "verification/verify_v47_2_provenance.py",
+      "bytes": 2601,
+      "sha256": "d34f5f48ad14283af481f0dae289839f956895733c11db6c4b650c5e3f7f2b40",
+      "sha512": "ff178933b333a907c095cecccd333678750b3aed33528d6b5a73a9f8d1b880e4122d00803aa90e90ebd1d9fc45ada68fee479939649f81d859208901e040d98b"
+    }
+  ],
+  "review_blockers": [
+    "bind all 64 unit IDs, roles, and coordinates",
+    "resolve stale 32-per-flank caption versus two four-unit swarms",
+    "bind 16 subnet bits to concrete fields",
+    "benchmark hash/ECC reuse and changed-input invalidation",
+    "bind meter coordinates to cube frame and test runtime <=121 m clamp",
+    "measure position residuals and cavern acoustic coverage",
+    "implement and test distinct Web Spider and Jumping Spider contracts against validated maps",
+    "refresh current Canon and run Codespaces/Bash integration checks"
+  ],
+  "transport_note": "compact archive retains complete v47.7 parent ZIP and receipt; earlier evidence remains inside parent chain"
+}

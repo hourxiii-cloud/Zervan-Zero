@@ -1,0 +1,20 @@
+{
+  "schema": "zervan-one-push-v47.3-validation/v1",
+  "status": "STAGED_REVIEW_BUNDLE_WITH_OPEN_BINDINGS",
+  "checks": {
+    "inventory_partition": {"expression": "32 + 14 + 14 + 4", "result": 64, "pass": true},
+    "two_depicted_swarms": {"expression": "4 + 4", "result": 8, "pass": true, "interpretation": "positions within existing conduit allocation; exact IDs/role overlap unbound"},
+    "prior_schematic_caption": {"value": "32 per flank", "conflict": "direct user clarification specifies two swarms of four and prior conserved partition is 32+14+14+4=64", "silently_reconciled": false},
+    "person_advisory_design": {"implementation": "NOT QUALIFIED", "person_run": "NOT PERFORMED", "authority": "NONE", "human_gate": "ACTIVE"},
+    "canon_mutation": "NONE",
+    "repository_mutation": "NONE",
+    "push": "NOT PERFORMED",
+    "147_plus_history": "NOT CERTIFIED"
+  },
+  "required_before_promotion": [
+    "Refresh current canonical main in Codespaces/Bash",
+    "Bind eight depicted pipe positions to existing conduit IDs and role/overlap map",
+    "Bind person-advisory source perimeter, traversal/stop controls, privacy/retention controls, and implementation tests",
+    "Human Gate review of exact proposed commit contents"
+  ]
+}

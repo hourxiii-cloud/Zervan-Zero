@@ -1,0 +1,19 @@
+{
+  "schema": "zervan-one-push-canon-review-receipt/v1",
+  "receipt_type": "detached_review_candidate_integrity_receipt",
+  "archive_name": "Zervan_v47_7_One_Push_Canon_Review_Candidate.zip",
+  "archive_bytes": 56401550,
+  "archive_sha256": "ca7758b5ac5d0a34edbd17f5726998fdb8dc8ec97675ec83f77cf9141b7df1a4",
+  "archive_sha512": "a8cc0218d2dc8e1bac139dd3898e0578d45bc1cea3254e6ffb697fd2ed135a9f11be169745a6afa0b4ca9fabbe3d34c351ec637c50abe19ccb0f2e63e903fe87",
+  "manifest_sha256": "5834102a9f7b964f71046cbb36f1990900f9492ae48820ab271a87e9b8e0fbea",
+  "zip_crc": "PASS",
+  "member_hashes": "PASS",
+  "canonical": false,
+  "promotion": "NONE",
+  "authority": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "repository_write": "NONE",
+  "push": "NOT_PERFORMED",
+  "standing": "SOURCE_CLAIMS_RECONCILED__STAGED_REVIEW_CANDIDATE__OPEN_BINDINGS"
+}

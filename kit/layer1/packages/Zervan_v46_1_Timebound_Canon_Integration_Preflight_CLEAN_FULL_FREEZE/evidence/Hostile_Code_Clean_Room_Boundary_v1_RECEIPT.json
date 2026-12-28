@@ -1,0 +1,18 @@
+{
+  "artifact": {
+    "bytes": 2501593,
+    "name": "Zervan_Hostile_Code_Clean_Room_Boundary_v1_Clean_Full_Freeze.zip",
+    "sha256": "17f01c1a7e0594f4201815a5019aed8d968c7a92615ea5e48d93f88cec92292c",
+    "sha512": "0b2215b1baca2a1d0eba136329629b8ff8f37c7b443abe2253d91da56de3400bce4550175dad57f1740c3ed4ceadf72655a5c0ea9c351f572645ed7f065cace6"
+  },
+  "authority": "NONE",
+  "baseline_commit": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "canonical": false,
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "no_compression_out": "ACTIVE",
+  "promotion": "NONE",
+  "qualification": "NOT_QUALIFIED",
+  "receipt_identity_sha256": "3ab127bc802d2ec399ec4f89d08b6e37c2d52fe3c5a7c91004f44ba8b5d96bc0",
+  "schema": "zervan-clean-room-execution-boundary-detached-receipt/v1"
+}

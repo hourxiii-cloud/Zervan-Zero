@@ -1,0 +1,22 @@
+{
+  "schema": "zervan-clean-full-freeze-record/v1",
+  "freeze_name": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE",
+  "scope": "Byte-preserving clean freeze of the compact v47.8 candidate; complete prior ancestry retained through the hash-verified v47.7 parent archive.",
+  "standing": "CLEAN_FULL_FREEZE_OF_STAGED_REVIEW_CANDIDATE",
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "canon_mutation": "NONE",
+  "repository_write": "NONE",
+  "push": "NOT_PERFORMED",
+  "candidate_archive": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT.zip",
+  "candidate_bytes": 56447466,
+  "candidate_sha256": "8c95aabc88e7b069b79768a72471bc82de734654bbdac3e537139be61383b3d8",
+  "candidate_sha512": "b6f5e26933bbba79d58e2468d6e6b0168ad2c198bc8c94e6cc65cdeef6864c9243346dae7111c78645b6e127564719c575f1477eec8ec9e952eec71e42da52a0",
+  "candidate_receipt": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
+  "candidate_receipt_sha256": "b411da8da703a4e979807f7c581197dba42585e35462c306c5394ef39ff2241a",
+  "qualification_scope": "Package integrity, arithmetic, spider-contract text, and nested provenance checks passed. Runtime route behavior, sensor performance, and current-Canon integration remain unqualified.",
+  "frozen_at_utc": "2026-10-11T17:57:07Z"
+}

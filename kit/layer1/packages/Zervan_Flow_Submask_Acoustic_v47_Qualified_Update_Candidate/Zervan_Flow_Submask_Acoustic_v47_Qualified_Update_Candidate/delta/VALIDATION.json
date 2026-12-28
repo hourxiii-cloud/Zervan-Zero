@@ -1,0 +1,33 @@
+{
+  "parent_archive_sha256_matches_detached_receipt": true,
+  "parent_zip_crc": "PASS",
+  "124_cube": {
+    "expression": "124^3",
+    "result": 1906624,
+    "status": "PASS"
+  },
+  "v47_ledger_pair": {
+    "source": 1308824,
+    "reported_vacant": 599800,
+    "capacity": 1906624,
+    "over_by": 2000,
+    "conditional_vacant_if_capacity_and_source_stand": 597800,
+    "status": "CONFLICT"
+  },
+  "axial_span_arithmetic": {
+    "baseline_m": 91.5,
+    "delta_m": 30.0,
+    "expand_m": 121.5,
+    "compress_m": 61.5,
+    "status": "PASS"
+  },
+  "swarm_count": {
+    "groups": 2,
+    "units_per_group": 4,
+    "positions": 8,
+    "inventory_effect": "count-neutral grouping of existing assets; parent IDs unresolved"
+  },
+  "visual_xml_parse": "PASS",
+  "acoustic_measurement": "NOT_ESTABLISHED: no calibrated propagation speed or measured echo delays",
+  "domain_states_claim": "UNVERIFIED: inclusive integer count gives 1,906,625 labels, but source test evidence/encoding absent"
+}

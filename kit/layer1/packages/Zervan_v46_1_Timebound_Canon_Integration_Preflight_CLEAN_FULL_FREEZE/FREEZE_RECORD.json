@@ -1,0 +1,25 @@
+{
+  "authority": "NONE",
+  "baseline_commit": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+  "canonical": false,
+  "disposition": "HOLD_FOR_CANON_INTEGRATION",
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "issued_utc": "2026-10-10T17:56:32Z",
+  "limits": [
+    "Does not reconstruct all claimed 147+ events.",
+    "Does not promote or write canon.",
+    "Does not qualify native modulus semantics or sensor-to-fluid mapping.",
+    "Cardinal allocation check is symbolic; unit IDs, coordinates, motion, phase, and runtime routing are not bound.",
+    "Hostile-code Clean Room remains NOT_QUALIFIED.",
+    "Fresh canonical main resolution and Human Gate decision are required before any promotion."
+  ],
+  "manifest_sha256": "0a4fdc46ee3f99914337a3e3f46b007a128a84623ca44d2c014c5521632c18c0",
+  "mutation_policy": "Source evidence archives are preserved byte-for-byte. Any further semantic change requires a new identified successor.",
+  "no_compression_out": "ACTIVE",
+  "object": "Zervan v46.1 Timebound Canon Integration Preflight \u2014 successor review and cardinal allocation delta",
+  "payload_standing": "DEVELOPMENTAL_REVIEW_AND_STAGING_DELTA",
+  "promotion": "NONE",
+  "schema": "zervan-clean-full-freeze/v1",
+  "scope": "Time-ordered reconciliation of supplied temporal packages through the v46.1 handoff freeze, read-only retest results, and inventory-preserving four-cardinal-unit staging correction."
+}

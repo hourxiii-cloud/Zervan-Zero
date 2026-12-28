@@ -1,0 +1,28 @@
+{
+  "schema": "zervan-v47.5-review-candidate-validation/v1",
+  "status": "STAGING_ARITHMETIC_PASS__CANON_INTEGRATION_PENDING",
+  "tests": {
+    "buffer_positions": 16,
+    "compute_views": ["Objects", "Objects-in-Space", "Data-as-Space"],
+    "passes_verified": 3,
+    "per_pass_counts": [6, 5, 5],
+    "remainder_owner_rotation": ["Objects", "Objects-in-Space", "Data-as-Space"],
+    "every_position_visits_every_view": true,
+    "independent_subnet_reserve": 16,
+    "inventory_equation": "32 + 14 + 14 + 2 + 2 = 64",
+    "inventory_equation_pass": true
+  },
+  "not_validated": [
+    "binding of unit IDs to roles and coordinates",
+    "implementation mapping of the independent 16-bit subnet reserve",
+    "hash/ECC recomputation savings or production throughput",
+    "physical sensor behavior, acoustic range, or cavern XYZ envelope",
+    "integration against the current Canon head"
+  ],
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "repository_write": "NONE",
+  "push": "NOT_PERFORMED"
+}

@@ -1,0 +1,84 @@
+{
+  "schema": "zervan-one-push-handoff-manifest/v1",
+  "package": "Zervan_v47_3_One_Push_Review_Handoff_Candidate",
+  "created_utc": "2026-10-10T20:40:52.332538+00:00",
+  "standing": "STAGED_REVIEW_BUNDLE_WITH_OPEN_BINDINGS",
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "push": "NOT_PERFORMED",
+  "repo_write": "NONE",
+  "evidence_members": [
+    {
+      "path": "EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip",
+      "bytes": 62693858,
+      "sha256": "a6d1264d70761486e446559bab69a895a213a5a8cc974f1b0c54a7114fd655db",
+      "sha512": "d91e3aea63b11ffe783081031ea11bac2297546322f845c0773e22e18bb071a572201229a81f91a9452793d9aaaa87be13ca111078ce9afda6cbdd8a5fb1ccfe"
+    },
+    {
+      "path": "EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+      "bytes": 8322,
+      "sha256": "4386425ba3e402bacfd23805174098559c0331895b96071700a406d428bfcd93",
+      "sha512": "695e0e8b5b5484560a2ec4a1317f641f5059a9e9940df21cdfd0749e4ca445e022b264f0b78e05e4766d88e1b72af4f7d1d3f3b08898afd8f317a7bd6227e2a1"
+    },
+    {
+      "path": "EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze.zip",
+      "bytes": 21620643,
+      "sha256": "e7d848e3152268685fc0b1da34d391db1419694978baeea746ee071853ea6d7a",
+      "sha512": "485ba2bd92f3d021cbb14e93f6a182299a4cabc12db8e4861c8bdfb2ce5e709ec4e645e6fe21f834d7e961c6d23943cf9f7a5520dd1c03fcf57d894af0153e58"
+    },
+    {
+      "path": "EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json",
+      "bytes": 1481,
+      "sha256": "af6f9f73eb747e932ae7768e22bd11a8a32d3bd1df4886517d64924394ff8d98",
+      "sha512": "6096800783c81b84db5fde71ea636567afb3930d0fe40ec44cf757f6ca810e590a3a6e018a989780b9b3fef00d48c71a380c63439ee9032b70e46c240922e607"
+    }
+  ],
+  "staging_files": [
+    {
+      "path": "STAGING_DELTA/CR_ADVISORY_PERSON_RELATION_ANALYSIS_V1.md",
+      "bytes": 2438,
+      "sha256": "7d8b64e1fffd18a8bdd01fc30c82676504597d4d90a9755b1df2c1977c682c18",
+      "sha512": "acb2509a2d234f29cc1b3ff69decc443d4b170453b7e810f145fba8437788838301b384be005e2d3dba53d5fea62cac7726448dde1ee5e39ea0fb0e20641cdc9"
+    },
+    {
+      "path": "STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+      "bytes": 2472,
+      "sha256": "2a03f82c1d9dfb2191b840da2f3aacd9f00cb0f099fdadd3511695f743fc75c7",
+      "sha512": "0eb0938e3ac0367d1935ac0451d4ae3f980e9c5734fc0864cf78d3ab02928c276a100b989ae927b85d5f73681c1b6092725b6170d718114b53bed326a066564c"
+    },
+    {
+      "path": "STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "bytes": 1598,
+      "sha256": "e68beb4488f9f4734b3d54ad4d18ab8c488a2f99a3e0d2d4508ee223895a02d4",
+      "sha512": "537074d3d1c110982a17b8b970983837d9cb740724776701a467acb2e1aab75282e5cb09af3ae46b5cf4c1d1715a4e1a726e7ca2b29349e8b7fdc8d95cef6b63"
+    },
+    {
+      "path": "MAPS/pipe-cavern-v47_3.html",
+      "bytes": 8152,
+      "sha256": "5b2cdfec2013f39566fe4dfcdee9e67bd01506e7040b80868becc749539a6111",
+      "sha512": "86934024ff2de993b48223669c86cbbd860d806ad6e8212396039a9b2fa349cd545dbb6b8deb2fd098f0ac16819473bc0ec193d8e1622ae603da7d3d83fb5471"
+    },
+    {
+      "path": "VALIDATION.json",
+      "bytes": 1242,
+      "sha256": "b9d8930778c69b12b8487772cb86893b7c6bb8dc41e63dfdacd721b9e70b6220",
+      "sha512": "bf02bb10a462e7d7010bbf16658fa38d198a853068b7757e3fec33a7e7d997507cd13dd0320f5ee11a9baa8bb315f15febc119d38a9d8f1fd25e6943e9d82d48"
+    }
+  ],
+  "base_observation": {
+    "repository": "hourxiii-cloud/Zervan-Central local checkout",
+    "branch": "candidate/hostile-code-clean-room-boundary",
+    "head": "bf8c82dfb911ba4eac4b984c77ace741c4e81c6f",
+    "worktree_note": "3 pre-existing untracked clean-room paths observed; left untouched and not promoted by this bundle."
+  },
+  "open_items": [
+    "Latest schematic caption says 32 units per flank; direct clarification says two four-unit swarms. Direct clarification controls this staged successor; source discrepancy retained.",
+    "Bind eight depicted pipe positions to existing 32 conduit IDs and operational roles.",
+    "Person-advisory implementation is unqualified; bind source perimeter/traversal/stop/privacy/retention controls and tests.",
+    "Current Canon main must be refreshed in Codespaces/Bash before promotion review.",
+    "Claimed 147+ historical transitions remain uncertified in available evidence."
+  ]
+}

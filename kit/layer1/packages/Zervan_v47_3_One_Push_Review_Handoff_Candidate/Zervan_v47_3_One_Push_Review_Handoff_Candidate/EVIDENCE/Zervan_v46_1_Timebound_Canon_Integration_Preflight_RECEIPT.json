@@ -1,0 +1,151 @@
+{
+  "archive": "Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE.zip",
+  "archive_bytes": 62693858,
+  "archive_sha256": "a6d1264d70761486e446559bab69a895a213a5a8cc974f1b0c54a7114fd655db",
+  "archive_sha512": "d91e3aea63b11ffe783081031ea11bac2297546322f845c0773e22e18bb071a572201229a81f91a9452793d9aaaa87be13ca111078ce9afda6cbdd8a5fb1ccfe",
+  "authority": "NONE",
+  "canonical": false,
+  "disposition": "HOLD_FOR_CANON_INTEGRATION",
+  "freeze_record_sha256": "8bab164502a8ea624c6b88ced538b87708938628f1ce27983ed26abe1edb4cf9",
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "issued_utc": "2026-10-10T17:56:32Z",
+  "manifest_sha256": "0a4fdc46ee3f99914337a3e3f46b007a128a84623ca44d2c014c5521632c18c0",
+  "objects": [
+    {
+      "bytes": 8809,
+      "path": "INTEGRATION_PREFLIGHT.md",
+      "sha256": "bf1d460ced90266f455f4065876ddbfe218b154b111b11ab4a74e6e6752689e8",
+      "sha512": "b751c99dcc37b1a9b340ebbf110ec5fe4a7fa7a32096d34c73c618eb299565a50a94f38c67c59c5fc0824d7dc722e442c329901e1067fb20245dc374a2f83d90"
+    },
+    {
+      "bytes": 1754,
+      "path": "STAGING_DELTA/CR_CARDINAL_OPEN_SPACE_FOUR_INVENTORIED_UNITS.md",
+      "sha256": "ca7d922d96f712ccb5d4813c282d5f23f41a12f0cd984307c4987d9a9ee24d6d",
+      "sha512": "fe23734c24f0f5a9e0049d181a4ef4852a2f1811291c78d25529aa629f3542289e434f9c80d9fdffc6eb51313f6bcf1af61fd12e291c3aa7027318d23632c6ec"
+    },
+    {
+      "bytes": 48946971,
+      "path": "evidence/Full_Worktree_Capture_2026-10-10.zip",
+      "sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+      "sha512": "d6fe0a24ae1f2c882e28854d2690029bfa82bc640e588b9a7ca5da7ec9ba1cd8e2685cdbd30989f1e8e07577535fe6b3a8b43f4fd9b96a6debb4df0193b8c966"
+    },
+    {
+      "bytes": 1884,
+      "path": "evidence/Full_Worktree_Capture_2026-10-10_RECEIPT.json",
+      "sha256": "62c739db16e8a5938fa788a2f0542d33873ca295279cf2da694c40ab0d94d5cb",
+      "sha512": "7519dd10ceb948944c63aa441554ebc60c3a42cb89a381f2e3037f958e19d9729be4c8755f9e7ea4bd153176beeb0f65f46ad40ada867a44ac9002e07d88a747"
+    },
+    {
+      "bytes": 2501593,
+      "path": "evidence/Hostile_Code_Clean_Room_Boundary_v1_Freeze.zip",
+      "sha256": "17f01c1a7e0594f4201815a5019aed8d968c7a92615ea5e48d93f88cec92292c",
+      "sha512": "0b2215b1baca2a1d0eba136329629b8ff8f37c7b443abe2253d91da56de3400bce4550175dad57f1740c3ed4ceadf72655a5c0ea9c351f572645ed7f065cace6"
+    },
+    {
+      "bytes": 790,
+      "path": "evidence/Hostile_Code_Clean_Room_Boundary_v1_RECEIPT.json",
+      "sha256": "41ee87a1ef2fc6c611a09f7eeaf6ccdf426a4061146f744f904d529588d5bc51",
+      "sha512": "99d920d6d5d5da660ca62e88dac7802793471306428bc4ca709c2ac35c4719e56d1df50a63576012a211b186a107bdb37eec93b5302cdfb4a54f9d2444b1abd1"
+    },
+    {
+      "bytes": 3981460,
+      "path": "evidence/Temporal_CR_Freeze_Crosswalk.zip",
+      "sha256": "807ada17c796d131bd42fac53f8f4ca29a2905ecf71b17389eec04c7639f7809",
+      "sha512": "7aaa39fbc001177f4884e186b245971a3b502ce7b36c5b170ffe8343df2c52ef53b55f7e129f611f42f9f8d6db99fc2de1bb8060290aa8efede689a1f9bd8af7"
+    },
+    {
+      "bytes": 3620,
+      "path": "evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+      "sha256": "9dfc2e67a87075dbebc0fa63c268497573b985fbb13c6156bba39d89d7035f90",
+      "sha512": "920a7270b9b99d35fd4666a8323e9069f1417e2f92cd533e252a92c50c796e571242155525d829afd9b0deca32a331739790ba97adb803fdb8aa0e225843702b"
+    },
+    {
+      "bytes": 3879681,
+      "path": "evidence/Temporal_Reconciliation_v46_Saved_Evidence.zip",
+      "sha256": "0d7885d9d58d8a58773ef45fe1622fe20e801e71b05002537c805141ce6b9a79",
+      "sha512": "416fe0c8dd9df33dc2d4719aab5b95bcfcb4d4343b0f5ff7a29e6bd284b8544decd9544c60a298012a2a09c5b0303c4b53878a615b95c0aed6f2f2021d645fad"
+    },
+    {
+      "bytes": 2169,
+      "path": "evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json",
+      "sha256": "632af2b85b2971ccefbf2c77ee04fce8faaee2466b68a954e0566773412d0b3a",
+      "sha512": "e073721ac153010674943921dbe3cc5392386f9ffafa6efd0ed54c740568ebc07583594683895c0fc1fbdbf7e7495cf09121571b3ff9188fbcb7a99fe5aa7d67"
+    },
+    {
+      "bytes": 829384,
+      "path": "evidence/v46_124_Submask_Return_Clean_Full_Freeze.zip",
+      "sha256": "ffe388e324fe52a1d06eaa5e05ea35c42f6c1a04ce1783edd79c9d71bd773ed2",
+      "sha512": "a7fc55b209e90312c41be4e65af3fc57b4c7ea48561741f78851fa46b4de238e5943b6e039db5a109408a9f7620055b80a617af0c49e78015f7b5a15943957d4"
+    },
+    {
+      "bytes": 802,
+      "path": "evidence/v46_124_Submask_Return_Clean_Full_Freeze_RECEIPT.json",
+      "sha256": "2de42987242c2b8cfcc33e95203ac9398dd464c005097d0718e567217a9c264e",
+      "sha512": "796cd94a18c549381c033697745048c7a093b64933588a69d6d6be4be3f42bfa35c1efd9e1f95bd5e24ac8318d9cae85949d50aff883317622d960d6f1dfb3e2"
+    },
+    {
+      "bytes": 2453947,
+      "path": "evidence/v46_1_124_Submask_Immutable_Handoff_Full_Freeze.zip",
+      "sha256": "d765e9fa20cba520b22739a6551fb4dd2f9cf55b2b9f974945bc589477058be5",
+      "sha512": "6877c1a77cc211dfb06184e6d22c780b8bf994e2cd09f88bfaff45b751189e29a2e8602af7eef3763e5307e7a24156bc7347b13c1340d373fa180fb279468fbc"
+    },
+    {
+      "bytes": 2214,
+      "path": "evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json",
+      "sha256": "cdef39d8f1f1e8e822d1b5b186ff90b84267d6c54f6d7e36372ddd61913bae86",
+      "sha512": "a983238d9ff93814314610514b6122f5fb67bfbebf227fe11e3f3d90567723916313bce1dcfba87ef22de9aed1109eec179b913c54c22a04e49a011194cd7f7a"
+    },
+    {
+      "bytes": 53218,
+      "path": "evidence/v46_Current_Canon_Integration_Review.zip",
+      "sha256": "254dcc1e15f87b78fc540e8a21e22116ec7ee5b30a9fc4e7fd89ead25c402184",
+      "sha512": "ba4880db1caf8b2cc05c165287408f1a52b12e832a79076b1c2283da3e57e2da735b122691cd37da31ceb77495a2f0bf61397e6de5c4b4dd1b3f4ae617db52f4"
+    },
+    {
+      "bytes": 1335,
+      "path": "evidence/v46_Current_Canon_Integration_Review_RECEIPT.json",
+      "sha256": "bb44264054cf7f3be0a2c1181552d782c192ef6750b2aba02fb1eb1ce67aa988",
+      "sha512": "18a1f32ce40b3ffd1c6e7fdf5914bcf201b962b1a3a2937022d42f625bbe4967c65a04aaae2ee18176ed170bd9ece602fbea3158076ae08f2df2f53cbbd3845c"
+    },
+    {
+      "bytes": 1022,
+      "path": "verification/RETEST_RESULT.md",
+      "sha256": "fdde3fb353ca9e6a6b79315fac7d046c7ccd3ff79288e1e4f368102515e1c0e7",
+      "sha512": "4005232f4f99303d9122c4e08103c82d1ef15feb3607186739afc2cd432f56a7968b8c0e19526408aff2f11d3864cd785c2ca547dd7008f4fee7fb986fcbdb54"
+    },
+    {
+      "bytes": 6190,
+      "path": "verification/retest_temporal_map_readonly.sh",
+      "sha256": "0f277aa13539ee743ac276727a97b85e438b975883a3d3f0592b3404702592b4",
+      "sha512": "9bf88556012b60cf2ca202a33ce25e55ae745bcc80e75e762a81c1a0bf02fd0f34e4935ee4fd19947053add1b01ad12e80ee6d6ffe917ee614cccaa98b99d902"
+    },
+    {
+      "bytes": 1050,
+      "path": "verification/verify_cardinal_inventory.py",
+      "sha256": "5fb58252c46eccc30c55f3e5f9c9564b6b8bec8d08756cf854d1b86b1406fb40",
+      "sha512": "e189d5d65244e2d556fbbeb1a2a4a20ce1cd0c03118c4151cea78e6dd52088e9891011b6d2f5cfd325a2493d8937926b4c71775715b605da6dfa9cb15d820bbd"
+    },
+    {
+      "bytes": 3924,
+      "path": "verification/verify_preflight_package.py",
+      "sha256": "f0067f75e105121a48079a739a654cf9c04e242dd6906e13a1aa25863f8f2b0b",
+      "sha512": "5e790679c87e73f5c2d4f158bfb7ebae48ee7a5a2577f9f18167c738362109a3b57ea4b53ae3b0899c9dcaeaa8132de5e2d3b258e46a81d3b9feec93fef7863d"
+    },
+    {
+      "bytes": 6835,
+      "path": "FREEZE_MANIFEST.json",
+      "sha256": "0a4fdc46ee3f99914337a3e3f46b007a128a84623ca44d2c014c5521632c18c0",
+      "sha512": "71d4ec2679b57948defa7cb7a0f4eb21357dd3e4d0f3d743416b27bdd4deb23d50a8665bfb42dec68e92c59c79c20f57e3d3097e139868b0d2cf49580424d836"
+    },
+    {
+      "bytes": 1436,
+      "path": "FREEZE_RECORD.json",
+      "sha256": "8bab164502a8ea624c6b88ced538b87708938628f1ce27983ed26abe1edb4cf9",
+      "sha512": "0e717edaaff5ad70270b41aaf8442eafdc3f3efe055e9cf3a1909218d9a169e3d22408830af3553246a82c8609764ac967411af7d7a36a16502d87e4435635d7"
+    }
+  ],
+  "promotion": "NONE",
+  "schema": "zervan-clean-full-freeze-archive-receipt/v1",
+  "verification": "outer archive SHA-256/SHA-512, ZIP CRC, internal manifest/record and all payload hashes; nested evidence ZIP CRC and detached receipt linkage; symbolic cardinal allocation check"
+}

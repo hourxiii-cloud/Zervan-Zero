@@ -1,0 +1,37 @@
+{
+  "schema": "zervan-additive-ship-update-manifest/v1",
+  "package": "Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate",
+  "standing": "QUALIFIED_STAGED_DELTA_WITH_OPEN_INVENTORY_COLLISION",
+  "authority": "NONE",
+  "canonical": false,
+  "promotion": "NONE",
+  "human_gate": "ACTIVE",
+  "mutation_lock": "ACTIVE",
+  "direct_parent_archive": "Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate.zip",
+  "direct_parent_sha256": "e5ead11dd086bb48f265ccfd68489506aa0b86272e9947b7e4c138bb70447be5",
+  "parent_byte_identity": "PASS",
+  "earlier_frozen_parent_sha256": "b7f4fd9881e591e05ae1947ba7d84064e674c10a731ebedc1f166c3fc0de6b07",
+  "qualification_scope": "Integer arithmetic, geometry labels, and archive integrity; no physical acoustic validation.",
+  "delta_files": [
+    {
+      "path": "README.md",
+      "bytes": 361,
+      "sha256": "b0cb5d2ce8a1d07b4acae35e873ebec3b97e8090bd75dc1379f57881db95dce1"
+    },
+    {
+      "path": "QUALIFICATION.md",
+      "bytes": 4096,
+      "sha256": "1e540310404831093605594d01ea0f15725f4091fb8858a3388cc8fdb7e8d3fc"
+    },
+    {
+      "path": "VALIDATION.json",
+      "bytes": 1794,
+      "sha256": "735de0429d1a9f8bc27d6c13cb0991a0843abd96dcd5fbce83e2579ba02c0277"
+    },
+    {
+      "path": "acoustic-pipe-cavern-v47-2.html",
+      "bytes": 13095,
+      "sha256": "38fda588807d5a3b2893f4ebefd8acbeea1fa603b833f813fae87ffdf9ede13c"
+    }
+  ]
+}

@@ -164875,6 +164875,162 @@
       "classification": "HISTORICAL_V3_FAMILY"
     },
     {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+      "line": 32,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 1,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 8,
+      "token": "v47.1",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 8,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 33,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 33,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 39,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 39,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 39,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/README.md",
+      "line": 1,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/README.md",
+      "line": 3,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/VALIDATION.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate/delta/VALIDATION.json",
+      "line": 2,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/PACKAGE_MANIFEST.json",
+      "line": 21,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 1,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 7,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 24,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 25,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 25,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 25,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 35,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/QUALIFICATION.md",
+      "line": 39,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/README.md",
+      "line": 1,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/Zervan_Flow_Submask_Acoustic_v47_Qualified_Update_Candidate/delta/README.md",
+      "line": 3,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
       "path": "packages/Zervan_Incident_Response_CR_Package_v42.5.2/Zervan_Incident_Response_CR_Package/MANIFEST.json",
       "line": 3,
       "token": "vTemporal.42.5.2",
@@ -226141,6 +226297,198 @@
       "classification": "HISTORICAL_V2_FAMILY"
     },
     {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json",
+      "line": 127,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+      "line": 20,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+      "line": 23,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+      "line": 24,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 1,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 10,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 12,
+      "token": "v46.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 12,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 18,
+      "token": "vTemporal.42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 21,
+      "token": "v46.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 22,
+      "token": "v46.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 23,
+      "token": "v42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 23,
+      "token": "v46.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 24,
+      "token": "v46.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 25,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 71,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/INTEGRATION_PREFLIGHT.md",
+      "line": 72,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Full_Worktree_Capture_2026-10-10_RECEIPT.json",
+      "line": 22,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Hostile_Code_Clean_Room_Boundary_v1_RECEIPT.json",
+      "line": 17,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_CR_Freeze_Crosswalk_RECEIPT.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/Temporal_Reconciliation_v46_Saved_Evidence_RECEIPT.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_124_Submask_Return_Clean_Full_Freeze_RECEIPT.json",
+      "line": 13,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_124_Submask_Return_Clean_Full_Freeze_RECEIPT.json",
+      "line": 15,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json",
+      "line": 28,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_1_124_Submask_Immutable_Handoff_RECEIPT.json",
+      "line": 49,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_Current_Canon_Integration_Review_RECEIPT.json",
+      "line": 6,
+      "token": "vTemporal.46.0.0",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_Current_Canon_Integration_Review_RECEIPT.json",
+      "line": 9,
+      "token": "vTemporal.42.5.4",
+      "classification": "HISTORICAL_V42_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_Current_Canon_Integration_Review_RECEIPT.json",
+      "line": 13,
+      "token": "v46",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/evidence/v46_Current_Canon_Integration_Review_RECEIPT.json",
+      "line": 23,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/verification/verify_preflight_package.py",
+      "line": 43,
+      "token": "v461",
+      "classification": "RULED_NOT_A_VERSION"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/verification/verify_preflight_package.py",
+      "line": 44,
+      "token": "v461",
+      "classification": "RULED_NOT_A_VERSION"
+    },
+    {
+      "path": "packages/Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/verification/verify_preflight_package.py",
+      "line": 44,
+      "token": "v461",
+      "classification": "RULED_NOT_A_VERSION"
+    },
+    {
       "path": "packages/Zervan_v46_Canonical_Candidate(1)/CANONICAL_ENTRY.md",
       "line": 1,
       "token": "vTemporal.46.0.0",
@@ -226681,6 +227029,96 @@
       "classification": "HISTORICAL_V1_FAMILY"
     },
     {
+      "path": "packages/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json",
+      "line": 5,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/frozen_candidate/Zervan_Flow_Submask_Acoustic_v47_2_Qualified_Update_Candidate_RECEIPT.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v46_1_Timebound_Canon_Integration_Preflight_RECEIPT.json",
+      "line": 149,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/MANIFEST.json",
+      "line": 59,
+      "token": "v47_3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/CR_ADVISORY_PERSON_RELATION_ANALYSIS_V1.md",
+      "line": 1,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+      "line": 1,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 9,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 15,
+      "token": "v46.1",
+      "classification": "HISTORICAL_V46_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/VALIDATION.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/VALIDATION.json",
+      "line": 2,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
       "path": "packages/Zervan_v47_4_Canon_Stage_Patch/PATCH_MANIFEST.json",
       "line": 2,
       "token": "v1",
@@ -226732,6 +227170,678 @@
       "path": "packages/Zervan_v47_4_Canon_Stage_Patch/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
       "line": 24,
       "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/MANIFEST.json",
+      "line": 33,
+      "token": "v47_3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 1,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+      "line": 1,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 1,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 4,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 14,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 20,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 20,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 24,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 1,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 7,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 7,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 58,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 58,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 1,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/VALIDATION.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/VALIDATION.json",
+      "line": 2,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/MANIFEST.json",
+      "line": 33,
+      "token": "v47_3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 1,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+      "line": 1,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 1,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 4,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 14,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 20,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 20,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 24,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 1,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 7,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 7,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 58,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 58,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md",
+      "line": 1,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md",
+      "line": 3,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 1,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/VALIDATION.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/VALIDATION.json",
+      "line": 2,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_FREEZE_RECORD.json",
+      "line": 5,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/EVIDENCE/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze_RECEIPT.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/MANIFEST.json",
+      "line": 18,
+      "token": "vTemporal.47.2.0",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/MANIFEST.json",
+      "line": 47,
+      "token": "v47_3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 1,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 34,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 36,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+      "line": 1,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 1,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 4,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 14,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 20,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 20,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 24,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 1,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 7,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 7,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 58,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 58,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md",
+      "line": 1,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md",
+      "line": 3,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 1,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 1,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 6,
+      "token": "vTemporal.47.2.0",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 7,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 7,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 11,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 15,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 19,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 23,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 23,
+      "token": "vTemporal.47.2.0",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 34,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 34,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 34,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 34,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 1,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/VALIDATION.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/VALIDATION.json",
+      "line": 2,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/VALIDATION.json",
+      "line": 50,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_core_counts.py",
+      "line": 2,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_v47_2_provenance.py",
+      "line": 2,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_v47_2_provenance.py",
+      "line": 28,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/verify_v47_2_provenance.py",
+      "line": 29,
+      "token": "v47.2",
       "classification": "HISTORICAL_V47_FAMILY"
     },
     {
@@ -226937,6 +228047,564 @@
       "line": 8,
       "token": "v47.8",
       "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_A/ASSEMBLY_MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_A/ASSEMBLY_MANIFEST.json",
+      "line": 3,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_A/FREEZE_RECEIPT.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_A/PART.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_A/README_UPLOAD_ORDER.md",
+      "line": 1,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_A/assemble_abcd.py",
+      "line": 2,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_B/PART.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_C/PART.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_GitHub_Upload_D/PART.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/EVIDENCE/Zervan_v47_7_One_Push_Canon_Review_Candidate_RECEIPT.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/MANIFEST.json",
+      "line": 35,
+      "token": "v47_3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/MANIFEST.json",
+      "line": 147,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 1,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 6,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 34,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 36,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 40,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 42,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md",
+      "line": 42,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_3_PIPE_CAVERN_FOUR_UNIT_SWARMS.md",
+      "line": 1,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 1,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 4,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 14,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 20,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 20,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_4_64_UNIT_PIPE_CAVERN_ECHO_MAPPING.md",
+      "line": 24,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 1,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 7,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 7,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 58,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_5_ROTATING_BIT_BUDGET_AND_PIPE_CAVERN_RETURN.md",
+      "line": 58,
+      "token": "v47.4",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md",
+      "line": 1,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_6_AXIAL_RANGE_CAP_AND_TELEMETRY_QUALIFICATION.md",
+      "line": 3,
+      "token": "v47.5",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 1,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 1,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 6,
+      "token": "vTemporal.47.2.0",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 7,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 7,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 11,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 15,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 19,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 23,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 23,
+      "token": "vTemporal.47.2.0",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 34,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 34,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 34,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_7_V47_2_SOURCE_CLAIM_RECONCILIATION.md",
+      "line": 34,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md",
+      "line": 1,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md",
+      "line": 5,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CR_V47_8_JUMPING_SPIDER_SPATIAL_INTERACTION.md",
+      "line": 9,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 1,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.3",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 3,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md",
+      "line": 19,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/TRANSPORT_NOTE.md",
+      "line": 1,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/TRANSPORT_NOTE.md",
+      "line": 3,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/TRANSPORT_NOTE.md",
+      "line": 3,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/TRANSPORT_NOTE.md",
+      "line": 3,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/TRANSPORT_NOTE.md",
+      "line": 3,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/TRANSPORT_NOTE.md",
+      "line": 3,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/VALIDATION.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/VALIDATION.json",
+      "line": 2,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/VALIDATION.json",
+      "line": 50,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/VALIDATION.json",
+      "line": 56,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/VALIDATION.json",
+      "line": 79,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/VALIDATION.json",
+      "line": 79,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/VALIDATION.json",
+      "line": 79,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_core_counts.py",
+      "line": 2,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_jumping_spider_contract.py",
+      "line": 2,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_jumping_spider_contract.py",
+      "line": 16,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py",
+      "line": 2,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py",
+      "line": 2,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py",
+      "line": 47,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py",
+      "line": 48,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py",
+      "line": 48,
+      "token": "v47.6",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py",
+      "line": 48,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/verify_v47_2_provenance.py",
+      "line": 49,
+      "token": "v47.2",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+      "line": 4,
+      "token": "v47.7",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json",
+      "line": 4,
+      "token": "v47.8",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
+      "path": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
     },
     {
       "path": "packages/skyfall_buffer_leap_clean_frozen_v48_1_3/skyfall_buffer_leap_clean_frozen_v48_1_3/CLEAN_FREEZE_RECEIPT.md",

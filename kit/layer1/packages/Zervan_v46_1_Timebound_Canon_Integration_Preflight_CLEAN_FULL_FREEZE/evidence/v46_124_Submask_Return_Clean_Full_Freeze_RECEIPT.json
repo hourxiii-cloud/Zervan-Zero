@@ -1,0 +1,16 @@
+{
+  "archive": "Zervan_v46_124_Submask_Return_Clean_Full_Freeze.zip",
+  "archive_bytes": 829384,
+  "archive_sha256": "ffe388e324fe52a1d06eaa5e05ea35c42f6c1a04ce1783edd79c9d71bd773ed2",
+  "archive_sha512": "a7fc55b209e90312c41be4e65af3fc57b4c7ea48561741f78851fa46b4de238e5943b6e039db5a109408a9f7620055b80a617af0c49e78015f7b5a15943957d4",
+  "authority": "NONE",
+  "canonical": false,
+  "freeze_manifest_sha256": "85e9e3a6fb0d95f6e402ed213b2c2f983558e584b2fa67255caad8850c3a12cf",
+  "freeze_state": "CLEAN_FULL_FREEZE",
+  "human_gate": "ACTIVE",
+  "inner_receipt_sha256": "4a5166b710494f07e87f188af3083228f445a108b52593384db8743a3c3836b3",
+  "issued_at_utc": "2026-10-10T05:28:58+00:00",
+  "object": "Zervan v46 124 Submask Return",
+  "promotion": "NONE",
+  "schema": "zervan-freeze-archive-receipt/v1"
+}
