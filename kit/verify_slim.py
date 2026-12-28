@@ -74,17 +74,41 @@ HARNESSES = [
     ("duck middleware 100k stress", ["verification/validate_chat_middleware_duck_100000.py"]),
 ]
 
+# Where each qualified test folder takes its code from: one folder per scope, and nowhere else inside the tree. "" is Zero's
+# assembled root; a stage's own folder means its tests judge the stage's own packages. A scope without an entry fails.
+SCOPES = {
+    "": "",
+    "candidate/v42/tests": "",
+    "packages/Zervan_Qualified_Math_Canon_Candidate/candidate/tests": "",
+    "stage/azimuth_osprey/tests": "stage/azimuth_osprey",
+    "tests": "",
+}
+
 RUNNER = r'''
-import importlib, inspect, io, json, os, sys, unittest
-root, start, qfile, out = sys.argv[1:5]
-os.chdir(root); sys.path.insert(0, root)
+import importlib, inspect, io, json, os, stat, sys, unittest
+root, start, qfile, out, base = sys.argv[1:6]      # base: the one folder this scope's code comes from (SCOPES)
+root = os.path.realpath(root); home = os.path.join(root, start) if start else root
+base = os.path.join(root, base) if base else root
+os.chdir(root); sys.path[:0] = [home] if home == base else [home, base]
 want = set(json.load(open(qfile))[start])
+def regular(p):
+    try: return stat.S_ISREG(os.lstat(p).st_mode)
+    except OSError: return False
+def sources(folder, name):
+    stem = os.path.join(folder, *name.split("."))
+    return [p for p in (stem + ".py", os.path.join(stem, "__init__.py")) if regular(p)]
+def own(name):                                     # the test module is loaded from its own file in this scope's folder
+    m = sys.modules.get(name)
+    return m is not None and [os.path.realpath(getattr(m, "__file__", None) or "")] == sources(home, name)
+def provenance():                                  # every loaded module that this scope provides came from this scope
+    for name, m in list(sys.modules.items()):
+        found = list(dict.fromkeys(sources(home, name) + sources(base, name)))
+        if found and name != "__main__" and [os.path.realpath(getattr(m, "__file__", None) or "")] != found:
+            sys.exit(f"import source: {name} is {getattr(m, '__file__', None)}, expected {found}")
 functions = sorted(i for i in want if i.count(".") == 1)   # module.test_name: a plain test function, not a TestCase method
-if os.path.basename(start) == "tests" and os.path.dirname(start):
-    sys.path.append(os.path.join(root, os.path.dirname(start)))   # a stage's tests import the stage's own packages
 suite = unittest.TestSuite()
 if len(functions) < len(want):
-    suite = unittest.TestLoader().discover(start_dir=start, pattern="test_*.py")
+    suite = unittest.TestLoader().discover(start_dir=home, pattern="test_*.py")
 class F(unittest.FunctionTestCase):
     def __init__(s, name, f): super().__init__(f); s.name = name
     def id(s): return s.name
@@ -95,18 +119,19 @@ def plain(f):
     return call
 for i in functions:
     m, n = i.split(".")
-    if os.path.join(root, start) not in sys.path:
-        sys.path.insert(0, os.path.join(root, start))
+    if not sources(home, m):                       # not in this scope: nothing is imported, and it stays "not found"
+        continue
     f = getattr(importlib.import_module(m), n, None)
-    if n.startswith("test") and inspect.isfunction(f):   # anything else stays out of the results: "not found"
+    if n.startswith("test") and inspect.isfunction(f) and f.__module__ == m and own(m):
         suite.addTest(F(i, plain(f)))
+provenance()
 def flat(s):
     for t in s:
         if isinstance(t, unittest.TestSuite):
             yield from flat(t)
         else:
             yield t
-picked = unittest.TestSuite([t for t in flat(suite) if t.id() in want])
+picked = unittest.TestSuite([t for t in flat(suite) if t.id() in want and (isinstance(t, F) or own(type(t).__module__))])
 class R(unittest.TextTestResult):
     def __init__(s, *a, **k):
         super().__init__(*a, **k); s.st = {}
@@ -118,6 +143,7 @@ class R(unittest.TextTestResult):
         super().addSubTest(t, sub, e)
         if e is not None: s.st[t.id()] = "FAIL"
 r = unittest.TextTestRunner(stream=io.StringIO(), resultclass=R, verbosity=0).run(picked)
+provenance()                                       # again: a test may import while it runs
 json.dump(r.st, open(out, "w"))
 '''
 
@@ -360,8 +386,11 @@ def main() -> int:
         runner = Path(td) / "runner.py"
         runner.write_text(RUNNER)
         for start, ids in qualified.items():
+            if start not in SCOPES:
+                fail(f"no import source declared for test folder {start!r} (SCOPES)")
             out = Path(td) / "result.json"
-            cp = run([sys.executable, "-I", "-B", str(runner), str(work), start, str(qfile), str(out)], work)
+            out.unlink(missing_ok=True)
+            cp = run([sys.executable, "-I", "-B", str(runner), str(work), start, str(qfile), str(out), SCOPES[start]], work)
             if cp.returncode != 0 or not out.is_file():
                 print(cp.stderr[-2000:], file=sys.stderr)
                 fail(f"regression runner for {start} exit {cp.returncode}")
