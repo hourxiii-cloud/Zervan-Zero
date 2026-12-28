@@ -569,10 +569,14 @@ def main():
     passed += state_cases()
     lp, not_run = lifecycle_cases()
     passed += lp
-    classical, classical_not_run = classical_units()
-    if classical_not_run:
-        print("NOT RUN  classical signing tests: no cryptography package with ML-DSA-65 in this environment")
     total = len(CASES) + len(STATE_CASES) + len(LIFE_CASES) - not_run
+    if passed != total:                                     # this run has failed already; nothing below could change that
+        classical, classical_not_run = False, False
+        print("NOT RUN  classical signing tests: a deployment self-test failed first")
+    else:
+        classical, classical_not_run = classical_units()
+        if classical_not_run:
+            print("NOT RUN  classical signing tests: no cryptography package with ML-DSA-65 in this environment")
     if not_run:
         print(f"NOT RUN  {not_run} end-to-end signed lifecycle cases: no ML-DSA-65 library in this environment "
               f"({sys.version.split()[0]})" + ("; --require-lifecycle makes this a failure" if require else ""))
