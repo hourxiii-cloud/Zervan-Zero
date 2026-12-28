@@ -75,7 +75,8 @@ HARNESSES = [
 ]
 
 # Where each qualified test folder takes its code from: one folder per scope, and nowhere else inside the tree. "" is Zero's
-# assembled root; a stage's own folder means its tests judge the stage's own packages. A scope without an entry fails.
+# assembled root, without the package copies and stages inside it; a stage's own folder means its tests judge the stage's own
+# packages. A Python file of the tree outside its scope is stopped before it runs. A scope without an entry fails.
 SCOPES = {
     "": "",
     "candidate/v42/tests": "",
@@ -85,12 +86,28 @@ SCOPES = {
 }
 
 RUNNER = r'''
-import importlib, inspect, io, json, os, stat, sys, unittest
+import functools, importlib, inspect, io, json, os, stat, sys, unittest
 root, start, qfile, out, base = sys.argv[1:6]      # base: the one folder this scope's code comes from (SCOPES)
 root = os.path.realpath(root); home = os.path.join(root, start) if start else root
 base = os.path.join(root, base) if base else root
 os.chdir(root); sys.path[:0] = [home] if home == base else [home, base]
 want = set(json.load(open(qfile))[start])
+def inside(folder, p): return p == folder or p.startswith(folder + os.sep)
+def allowed(p):
+    if not inside(root, p) or inside(home, p): return True
+    return inside(base, p) and not (base == root and any(inside(os.path.join(root, d), p) for d in ("packages", "stage")))
+stopped = []
+STARTS = {"subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty"}
+def watch(event, args):                            # audit hook: Python reports every code object before it runs it
+    if event == "exec" and hasattr(args[0], "co_filename") and args[0].co_filename[:1] != "<":
+        p = os.path.realpath(args[0].co_filename)
+        if not allowed(p):
+            stopped.append(p)
+            raise ImportError(f"outside this test folder's import source: {p}")
+    elif event in STARTS and base != root:         # what another process runs cannot be seen from here
+        stopped.append(event)
+        raise ImportError(f"a stage's tests may not start a process: {event}")
+sys.addaudithook(watch)
 def regular(p):
     try: return stat.S_ISREG(os.lstat(p).st_mode)
     except OSError: return False
@@ -101,6 +118,10 @@ def own(name):                                     # the test module is loaded f
     m = sys.modules.get(name)
     return m is not None and [os.path.realpath(getattr(m, "__file__", None) or "")] == sources(home, name)
 def provenance():                                  # every loaded module that this scope provides came from this scope
+    away = stopped + [f for f in (getattr(m, "__file__", None) for m in list(sys.modules.values()))
+                      if isinstance(f, str) and not allowed(os.path.realpath(f))]
+    if away:
+        sys.exit(f"import source: {away[0]} is outside {start or 'the root'} and {base}")
     for name, m in list(sys.modules.items()):
         found = list(dict.fromkeys(sources(home, name) + sources(base, name)))
         if found and name != "__main__" and [os.path.realpath(getattr(m, "__file__", None) or "")] != found:
@@ -117,6 +138,33 @@ def plain(f):
         if inspect.iscoroutinefunction(f) or inspect.isgeneratorfunction(f) or f() is not None:
             raise AssertionError("a plain test function must run to its end and return nothing")
     return call
+def unrun(r): return inspect.iscoroutine(r) or inspect.isgenerator(r) or inspect.isasyncgen(r)
+def finishes(f, asynchronous, only_none):          # calls f and refuses a result that shows its body did not run to the end
+    def judge(r):
+        if unrun(r) or (only_none and r is not None):
+            raise AssertionError(f"{f.__qualname__} must run to its end" + (" and return nothing" if only_none else ""))
+        return r
+    if asynchronous and inspect.iscoroutinefunction(f):
+        @functools.wraps(f)
+        async def call(*a, **k): return judge(await f(*a, **k))
+    else:
+        @functools.wraps(f)
+        def call(*a, **k): return judge(f(*a, **k))
+    return call
+def runnable(t):                                   # False: a fixture of this test would never run
+    c = type(t); m = sys.modules[c.__module__]; asynchronous = isinstance(t, unittest.IsolatedAsyncioTestCase)
+    shared = [getattr(c, "setUpClass"), getattr(c, "tearDownClass"), getattr(m, "setUpModule", None), getattr(m, "tearDownModule", None)]
+    if any(inspect.iscoroutinefunction(f) or inspect.isgeneratorfunction(f) or inspect.isasyncgenfunction(f) for f in shared):
+        return False
+    if not asynchronous and (hasattr(c, "asyncSetUp") or hasattr(c, "asyncTearDown")):
+        return False
+    for name in ("setUp", "tearDown"):
+        setattr(t, name, finishes(getattr(t, name), False, False))
+    setattr(t, t._testMethodName, finishes(getattr(t, t._testMethodName), asynchronous, True))
+    if not asynchronous:
+        add = t.addCleanup
+        t.addCleanup = lambda f, *a, **k: add(finishes(f, False, False) if hasattr(f, "__qualname__") else f, *a, **k)
+    return True
 for i in functions:
     m, n = i.split(".")
     if not sources(home, m):                       # not in this scope: nothing is imported, and it stays "not found"
@@ -131,7 +179,7 @@ def flat(s):
             yield from flat(t)
         else:
             yield t
-picked = unittest.TestSuite([t for t in flat(suite) if t.id() in want and (isinstance(t, F) or own(type(t).__module__))])
+picked = unittest.TestSuite([t for t in flat(suite) if t.id() in want and (isinstance(t, F) or own(type(t).__module__) and runnable(t))])
 class R(unittest.TextTestResult):
     def __init__(s, *a, **k):
         super().__init__(*a, **k); s.st = {}

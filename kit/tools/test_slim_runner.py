@@ -129,6 +129,76 @@ check("RN27 a module of the test folder shadowed by one that is already loaded s
 check("RN28 a listed test file that is a link is not found, and what it points to is never executed",
       scoped(["test_m.test_a"], {"st/tests/test_m.py": Path("away/test_m.py"), "away/test_m.py": MARK + ONE}, touched="ran")
       == ({}, False))
+
+# Seat B, PR-26 R2: B-PR26-R2-01 (code outside the scope) and B-PR26-R2-02 (test bodies that never run)
+OUT = "open('ran', 'w').close()\n"
+PATH = "import sys; sys.path.insert(0, '.')\n"
+LOAD = ("import importlib.util as u\ns = u.spec_from_file_location('x', '{}'); m = u.module_from_spec(s)\n"
+        "s.loader.exec_module(m)\n")
+
+
+def outside(code, where="away.py", base=S_BASE):
+    return scoped(["test_m.test_a"], {"st/tests/test_m.py": code, where: OUT}, base, touched="ran") == (None, False)
+
+
+check("RN29 a root-only module is stopped before it runs, imported by the test file or while the test runs",
+      outside(PATH + "import away\n" + ONE) and outside("def test_a():\n    import sys; sys.path.insert(0, '.'); import away\n"))
+check("RN30 so is one that is loaded by path, run as a script, executed from its text, or hidden by the test",
+      outside(LOAD.format("away.py") + ONE) and outside("import runpy; runpy.run_path('away.py')\n" + ONE)
+      and outside("exec(compile(open('away.py').read(), 'away.py', 'exec'))\n" + ONE)
+      and outside("def test_a():\n    try:\n        import sys; sys.path.insert(0, '.'); import away\n    except ImportError: pass\n"))
+check("RN31 a root scope may not run a package copy or a stage",
+      outside(LOAD.format("packages/p/away.py") + ONE, "packages/p/away.py", "")
+      and outside(LOAD.format("stage/y/away.py") + ONE, "stage/y/away.py", ""))
+check("RN32 a root scope may run the root's own code, and any scope a file it writes outside the tree",
+      scoped(["test_m.test_a"], {"st/tests/test_m.py": LOAD.format("away.py") + ONE, "away.py": ""}, "") == {"test_m.test_a": "ok"}
+      and scoped(["test_m.test_a"], {"st/tests/test_m.py": "import tempfile, os\nd = tempfile.mkdtemp(dir='..')\n"
+                 "p = os.path.join(d, 't.py'); open(p, 'w').close()\n" + LOAD.replace("'{}'", "p") + ONE}) == {"test_m.test_a": "ok"})
+
+check("RN39 a stage's tests may not start a process, where code cannot be followed; a root scope's may",
+      all(scoped(["test_m.test_a"], {"st/tests/test_m.py": "import os, subprocess, sys\ndef test_a():\n    " + c + "\n"}) is None
+          for c in ("subprocess.run([sys.executable, '-c', ''])", "os.system('true')"))
+      and scoped(["test_m.test_a"], {"st/tests/test_m.py": "import subprocess, sys\ndef test_a(): "
+                 "subprocess.run([sys.executable, '-c', ''], check=True)\n"}, "") == {"test_m.test_a": "ok"})
+
+check("RN40 a stage's test that copes with an absent module still runs, although the root has one of that name",
+      scoped(["test_m.test_a"], {"st/tests/test_m.py": "try:\n    import away\nexcept ImportError:\n    away = None\n"
+             "def test_a(): assert away is None\n", "away.py": OUT}, touched="ran") == ({"test_m.test_a": "ok"}, False))
+
+
+def method(body, base="TestCase", top=""):
+    """Status of T.test_a in a scoped file, 'none' when it is not reported."""
+    found = scoped(["test_m.T.test_a"], {"st/tests/test_m.py":
+                   f"import functools, unittest\n{top}class T(unittest.{base}):\n" + "".join(f"    {x}\n" for x in body)})
+    return (found or {}).get("test_m.T.test_a", "none")
+
+
+GOOD = "def test_a(self): pass"
+check("RN33 async, generator, async generator and value-returning methods are not ok",
+      [method(b) for b in (["async def test_a(self): self.fail()"], ["def test_a(self):", "    yield", "    self.fail()"],
+                           ["async def test_a(self):", "    yield"], ["def test_a(self): return True"],
+                           ["async def b(self): self.fail()", "def test_a(self): return self.b()"])] == ["FAIL"] * 5)
+check("RN34 a supported async test runs: ok when it passes, FAIL when it fails or returns a value",
+      [method(b, "IsolatedAsyncioTestCase") for b in (["async def test_a(self): self.assertTrue(True)"], [GOOD],
+       ["async def test_a(self): self.fail()"], ["async def test_a(self): return 1"], ["async def test_a(self):", "    yield"])]
+      == ["ok", "ok", "FAIL", "FAIL", "FAIL"])
+check("RN35 a supported async fixture runs",
+      method(["async def asyncSetUp(self): self.x = 1", "async def test_a(self): self.assertEqual(self.x, 1)"],
+             "IsolatedAsyncioTestCase") == "ok"
+      and method(["async def asyncSetUp(self): self.fail()", GOOD], "IsolatedAsyncioTestCase") == "FAIL")
+check("RN36 a test whose own fixture would never run is not ok",
+      all(method([f, GOOD]) != "ok" and method([f, GOOD], "IsolatedAsyncioTestCase") != "ok" for f in
+          ("async def setUp(self): self.fail()", "def tearDown(self): yield")) and method(["async def asyncSetUp(self): pass", GOOD]) != "ok"
+      and method(["def setUp(self): self.addCleanup(self.c)", "async def c(self): self.fail()", GOOD]) != "ok")
+check("RN37 a test whose class or module fixture would never run is not ok",
+      method(["@classmethod", "async def setUpClass(cls): pass", GOOD]) != "ok"
+      and method(["@classmethod", "def tearDownClass(cls): yield", GOOD]) != "ok"
+      and method([GOOD], top="async def setUpModule(): pass\n") != "ok" and method([GOOD], top="def tearDownModule(): yield\n") != "ok")
+check("RN38 ordinary fixtures, cleanups and decorators still work, and a skip is still a skip",
+      method(["def setUp(self):", "    self.x = 1; self.addCleanup(functools.partial(int)); self.addCleanup(self.c)",
+              "def c(self): return 5", "def tearDown(self): return 5", "def test_a(self): self.assertEqual(self.x, 1)"]) == "ok"
+      and method(["@unittest.skip('x')", GOOD]) == "SKIP" and method(["@unittest.expectedFailure", GOOD]) != "ok"
+      and method(["def test_a(self):", "    with self.subTest(i=1): self.skipTest('x')"]) != "ok")
 listed = json.loads((Path(__file__).resolve().parents[1] / "QUALIFIED_TESTS.json").read_text(encoding="utf-8"))
 check("RN25 every qualified test folder has a declared import source, and none is declared without tests",
       sorted(listed) == sorted(S.SCOPES))
