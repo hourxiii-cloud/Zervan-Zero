@@ -236,5 +236,29 @@
    "tools/validate_version_identity.py::<module>": "ea22d7d6f501993e518e48f06534360750b225f731a48197201ea008bf588db1",
    "tools/validate_version_identity.py::scan": "51f9c5f8128d0c6f284159ba2cc2515e6faaaeb7ccb30f9d65c01be14cd22f0b"
   }
+ },
+ "HG-2026-12-28-R1": {
+  "approved_by": "Human Gate (AJ)",
+  "change_sha256": "c1c7584f0c0a6af7f0a018ef0a8df2e63c568ab4608ef10105b880a85b0b9a7f",
+  "covers": [
+   "install_jumping_spider_spatial.sh::<script>",
+   "promote_jumping_spider_persona.sh::<script>",
+   "tools/authority_transition.py::_canonical"
+  ],
+  "date": "2026-12-28",
+  "hash_meaning": "sha256 = SHA-256 of this ruling's text (UTF-8); change_sha256 = SHA-256 of the compact JSON list of covered identities. The gate checks only that each exclusion carries the same two values as this ruling and is listed in covers. They are not signatures and do not bind any file's bytes. keep_paths: the files this ruling keeps (present on main 07dbbf4); the gate fails the identity (F4) if any is missing or not a regular file.",
+  "keep_paths": {
+   "install_jumping_spider_spatial.sh::<script>": [
+    "layer1/install_jumping_spider_spatial.sh"
+   ],
+   "promote_jumping_spider_persona.sh::<script>": [
+    "layer1/promote_jumping_spider_persona.sh"
+   ],
+   "tools/authority_transition.py::_canonical": [
+    "layer1/tools/authority_transition.py"
+   ]
+  },
+  "sha256": "d6c6e8f3974a246d94fecf9aeac22f5e3cbe96be7c14d1cf0cde96ff853dcb30",
+  "text": "Human Gate ruling HG-2026-12-28-R1 (AJ, 2026-12-28; Seat C proposal, option A; Seat B agrees subject to the Human Gate): Three historical items stay in Zero and are not counted as migration defects under Human Gate-approved Option A. No caller was identified within the examined evidence scope, and none may be manufactured to satisfy the migration count. This finding does not establish exhaustive historical caller absence; the recorded packed-history inspection limitation remains applicable. (1) install_jumping_spider_spatial.sh: a finished one-time installer for version 47.8.0; the module and test it writes are in Zero byte for byte, and 6 tests of that module are qualified. (2) promote_jumping_spider_persona.sh: a finished one-time promotion; the 3 documents it writes are in Zero byte for byte. It ends with `git push origin main`, so nothing in Zero may run it or call it. (3) tools/authority_transition.py::_canonical: a private helper for which no use was identified; _identity in the same file repeats its steps itself. Examined scope: Zero at 07dbbf4, Central's files at 488bbf9, and the files and nested archives under kit/layer1/packages/. This ruling adds no capability and runs nothing. It covers these three identities only, not other scripts of the kind (HG-2026-12-21-R4 stands). The files must stay (keep_paths). Central's versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json; nothing is deleted. No silent exclusion: this ruling is the record."
  }
 }

@@ -156,10 +156,22 @@
   "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
  },
  {
+  "change_sha256": "c1c7584f0c0a6af7f0a018ef0a8df2e63c568ab4608ef10105b880a85b0b9a7f",
+  "identity": "install_jumping_spider_spatial.sh::<script>",
+  "ruling_id": "HG-2026-12-28-R1",
+  "ruling_sha256": "d6c6e8f3974a246d94fecf9aeac22f5e3cbe96be7c14d1cf0cde96ff853dcb30"
+ },
+ {
   "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
   "identity": "install_v42_4_closure.sh::<script>",
   "ruling_id": "HG-2026-12-21-R4",
   "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "c1c7584f0c0a6af7f0a018ef0a8df2e63c568ab4608ef10105b880a85b0b9a7f",
+  "identity": "promote_jumping_spider_persona.sh::<script>",
+  "ruling_id": "HG-2026-12-28-R1",
+  "ruling_sha256": "d6c6e8f3974a246d94fecf9aeac22f5e3cbe96be7c14d1cf0cde96ff853dcb30"
  },
  {
   "change_sha256": "bfe74e6763f66d1b70724f92a0720104d6ccb91dfbb5d8422ef53721f0482972",
@@ -238,6 +250,12 @@
   "identity": "tests/test_scoped_state_admission.py::ScopedAdmissionTests.test_removed_binding_rejected",
   "ruling_id": "HG-2026-12-21-R1",
   "ruling_sha256": "8acad01918f14dc7a379bd05e1b12c425e0610d5a3d96153894ab544dc57a3b5"
+ },
+ {
+  "change_sha256": "c1c7584f0c0a6af7f0a018ef0a8df2e63c568ab4608ef10105b880a85b0b9a7f",
+  "identity": "tools/authority_transition.py::_canonical",
+  "ruling_id": "HG-2026-12-28-R1",
+  "ruling_sha256": "d6c6e8f3974a246d94fecf9aeac22f5e3cbe96be7c14d1cf0cde96ff853dcb30"
  },
  {
   "change_sha256": "e6a71b396be6cb897d85e0056941952a293d7c5258f12ac7deea94715838f7f4",
