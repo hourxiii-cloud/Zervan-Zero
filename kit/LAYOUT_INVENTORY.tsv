@@ -1,0 +1,71 @@
+central_path	slim_layout	status	stands_at
+.github/workflows/validate-release-authority.yml	listed 2026-12-19	not placed	
+Admission Layer Clarification #U2014 Canonical Placement.md	listed 2026-12-19	restored 2026-12-29	layer1/Admission Layer Clarification #U2014 Canonical Placement.md
+Admission/LeafcutterAnt/README.md	listed 2026-12-19	restored 2026-12-29	layer1/Admission/LeafcutterAnt/README.md
+Admission/LeafcutterAnt/admission_declaration.example.chunked.json	listed 2026-12-19	restored 2026-12-29	layer1/Admission/LeafcutterAnt/admission_declaration.example.chunked.json
+Admission/LeafcutterAnt/admission_declaration.example.no_chunk.json	listed 2026-12-19	restored 2026-12-29	layer1/Admission/LeafcutterAnt/admission_declaration.example.no_chunk.json
+Admission/README.md	listed 2026-12-19	restored 2026-12-29	layer1/Admission/README.md
+Chunking/FastCDC/1/DETERMINISM.md	not listed 2026-12-19	stands in lower case; judged there by ruling HG-2026-12-29-P2	layer1/chunking/fastcdc/1/DETERMINISM.md
+Chunking/FastCDC/1/README.md	not listed 2026-12-19	stands in lower case; judged there by ruling HG-2026-12-29-P2	layer1/chunking/fastcdc/1/README.md
+Chunking/FastCDC/1/profile.json	not listed 2026-12-19	stands in lower case; judged there by ruling HG-2026-12-29-P2	layer1/chunking/fastcdc/1/profile.json
+LLM_Output/DemoBundle_v0.1/README_DEMO.md	listed 2026-12-19	restored 2026-12-29	layer1/LLM_Output/DemoBundle_v0.1/README_DEMO.md
+Zervan_Evaluation_License_v0.1.md	listed 2026-12-19	restored 2026-12-29	layer1/Zervan_Evaluation_License_v0.1.md
+Zervan_Test_Readme.md	listed 2026-12-19	restored 2026-12-29	layer1/Zervan_Test_Readme.md
+candidate/azimuth/CR-001/qualified/INTAKE_RECEIPT.json	listed 2026-12-19	not placed	
+candidate/azimuth/CR-001/qualified/rev1/AZIMUTH_CR001_FULL_FREEZE.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev1/AZIMUTH_CR001_FULL_FREEZE.md
+candidate/azimuth/CR-001/qualified/rev1/SHA256SUMS	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev1/SHA256SUMS
+candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/AZIMUTH_CR001_REV2_FULL.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/AZIMUTH_CR001_REV2_FULL.md
+candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/MANIFEST.sha256	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/MANIFEST.sha256
+candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/REV1_HISTORICAL_FROZEN.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/REV1_HISTORICAL_FROZEN.md
+candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/REVISION_RECEIPT.json	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev2/AZIMUTH_CR001_REV2/REVISION_RECEIPT.json
+candidate/azimuth/CR-001/qualified/rev3/CR_AZIMUTH_001_REV3_CANDIDATE.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev3/CR_AZIMUTH_001_REV3_CANDIDATE.md
+candidate/azimuth/CR-001/qualified/rev3/MANIFEST.sha256	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev3/MANIFEST.sha256
+candidate/azimuth/CR-001/qualified/rev3/REV2_FROZEN_REFERENCE.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/azimuth/CR-001/qualified/rev3/REV2_FROZEN_REFERENCE.md
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/CORRECTION_PROVENANCE.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/CORRECTION_PROVENANCE.md
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/DIRECTORY_RECEIPT.sha256	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/DIRECTORY_RECEIPT.sha256
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/GRAPHICS_VALIDATION_RECEIPT.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/GRAPHICS_VALIDATION_RECEIPT.md
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/MANIFEST.sha256	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/MANIFEST.sha256
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/PARENT_REFERENCE.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/PARENT_REFERENCE.md
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/README.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/README.md
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/SUPERSESSION_RECEIPT.md	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/SUPERSESSION_RECEIPT.md
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/skyfall_buffer_leap_v48_1_3.png	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/skyfall_buffer_leap_v48_1_3.png
+candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validation_output.json	listed 2026-12-19	restored 2026-12-29	layer1/candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validation_output.json
+canonical/azimuth/CR001_GOVERNANCE_RECORD.md	listed 2026-12-19	not placed	
+canonical/v47.8/pipe-cavern-v47_3.html	listed 2026-12-19	restored 2026-12-29	layer1/canonical/v47.8/pipe-cavern-v47_3.html
+change_requests/v47.8/source/pipe-cavern-v47_3.html	listed 2026-12-19	restored 2026-12-29	layer1/change_requests/v47.8/source/pipe-cavern-v47_3.html
+compiler/README.md	listed 2026-12-19	restored 2026-12-29	layer1/compiler/README.md
+compiler/operators/README.md	listed 2026-12-19	restored 2026-12-29	layer1/compiler/operators/README.md
+compiler/operators/operator_contract.md	listed 2026-12-19	restored 2026-12-29	layer1/compiler/operators/operator_contract.md
+compiler/operators/operator_registry.json	listed 2026-12-19	restored 2026-12-29	layer1/compiler/operators/operator_registry.json
+crypto/policies/README.md	listed 2026-12-19	restored 2026-12-29	layer1/crypto/policies/README.md
+docs/Recovery_Git_Forensics_Playbook.md	listed 2026-12-19	restored 2026-12-29	layer1/docs/Recovery_Git_Forensics_Playbook.md
+install_authority_guard.py	listed 2026-12-19	not placed	
+make s5 002.py	listed 2026-12-19	restored 2026-12-29	layer1/make s5 002.py
+normalizers/cert_event/README.md	listed 2026-12-19	placed by a later change	layer1/normalizers/cert_event/README.md
+normalizers/cert_event/cert_event_normalizer.py	listed 2026-12-19	placed by a later change	layer1/normalizers/cert_event/cert_event_normalizer.py
+normalizers/cert_event/cert_event_stream_contract.json	listed 2026-12-19	placed by a later change	layer1/normalizers/cert_event/cert_event_stream_contract.json
+normalizers/cert_event/schema.json	listed 2026-12-19	placed by a later change	layer1/normalizers/cert_event/schema.json
+schema/envelopes/README.md	listed 2026-12-19	restored 2026-12-29	layer1/schema/envelopes/README.md
+schema/envelopes/freeze_manifest.md	listed 2026-12-19	restored 2026-12-29	layer1/schema/envelopes/freeze_manifest.md
+schemas/activation/evidence_ceiling_semantic_enforcement.schema.json	listed 2026-12-19	restored 2026-12-29	layer1/schemas/activation/evidence_ceiling_semantic_enforcement.schema.json
+schemas/activation/human_gate_authority_semantic_enforcement.schema.json	listed 2026-12-19	restored 2026-12-29	layer1/schemas/activation/human_gate_authority_semantic_enforcement.schema.json
+schemas/integrity/historical_fidelity_proof.schema.json	listed 2026-12-19	restored 2026-12-29	layer1/schemas/integrity/historical_fidelity_proof.schema.json
+stage/azimuth_osprey/MANIFEST_SHA256.txt	listed 2026-12-19	not placed; same bytes held elsewhere	kit/layer1/packages/AZIMUTH_OSPREY_RECIPROCAL_STAGE/stage/azimuth_osprey/MANIFEST_SHA256.txt
+stage/azimuth_osprey/README.md	listed 2026-12-19	not placed; same bytes held elsewhere	kit/layer1/packages/AZIMUTH_OSPREY_RECIPROCAL_STAGE/stage/azimuth_osprey/README.md
+stage/azimuth_osprey/RECEIPT.json	listed 2026-12-19	not placed; same bytes held elsewhere	kit/layer1/packages/AZIMUTH_OSPREY_RECIPROCAL_STAGE/stage/azimuth_osprey/RECEIPT.json
+staged/incident_response/CLEAN_INITIALIZATION_REQUIREMENTS.md	not listed 2026-12-19	restored 2026-12-29	layer1/staged/incident_response/CLEAN_INITIALIZATION_REQUIREMENTS.md
+staged/incident_response/IN_CHANNEL_CANON_RESET_REQUIREMENTS.md	not listed 2026-12-19	restored 2026-12-29	layer1/staged/incident_response/IN_CHANNEL_CANON_RESET_REQUIREMENTS.md
+staged/v47.8_abcd/ASSEMBLY_MANIFEST.json	not listed 2026-12-19	restored 2026-12-29	layer1/staged/v47.8_abcd/ASSEMBLY_MANIFEST.json
+staged/v47.8_abcd/FREEZE_RECEIPT.json	not listed 2026-12-19	restored 2026-12-29	layer1/staged/v47.8_abcd/FREEZE_RECEIPT.json
+staged/v47.8_abcd/PART.json	not listed 2026-12-19	restored 2026-12-29	layer1/staged/v47.8_abcd/PART.json
+staged/v47.8_abcd/README_UPLOAD_ORDER.md	not listed 2026-12-19	restored 2026-12-29	layer1/staged/v47.8_abcd/README_UPLOAD_ORDER.md
+staged/v47.8_abcd/Zervan_v47_8_FREEZE.part.A	not listed 2026-12-19	restored 2026-12-29	layer1/staged/v47.8_abcd/Zervan_v47_8_FREEZE.part.A
+staged/v47.8_abcd/assemble_abcd.py	not listed 2026-12-19	restored 2026-12-29	layer1/staged/v47.8_abcd/assemble_abcd.py
+tools/hydrate.py	listed 2026-12-19	placed by a later change	layer1/tools/hydrate.py
+tools/keygen.py	listed 2026-12-19	placed by a later change	layer1/tools/keygen.py
+verification/MIDDLEWARE_EXISTING_CONTROL_RECHECK_2026_10_04.json	listed 2026-12-19	not placed; same bytes held elsewhere	kit/layer1/packages/Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/verification/MIDDLEWARE_EXISTING_CONTROL_RECHECK_2026_10_04.json
+verification/v42.5.2/WORLD_BOX_COMPOSITION_EXAMPLE.json	listed 2026-12-19	placed by a later change	kit/layer1/verification/v42.5.2/WORLD_BOX_COMPOSITION_EXAMPLE.json
+verification/v42.5.2/WORLD_FAILURE_TRACEABILITY.csv	listed 2026-12-19	not placed; same bytes held elsewhere	kit/layer1/packages/Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/verification/v42.5.2/WORLD_FAILURE_TRACEABILITY.csv
+verification/v42.5.2/WORLD_SECTION_TRACEABILITY.csv	listed 2026-12-19	not placed; same bytes held elsewhere	kit/layer1/packages/Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/verification/v42.5.2/WORLD_SECTION_TRACEABILITY.csv
+verification/v48.1.3/CR_2026_10_15_V4813_GOLD_PROMOTION_RECEIPT.json	listed 2026-12-19	not placed	
+zervan_authority_fix.py	listed 2026-12-19	not placed	

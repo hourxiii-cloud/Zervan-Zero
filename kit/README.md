@@ -15,7 +15,11 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 | `CORE_R8_PIN.txt` | SHA-256 of each member of the R8-pinned Zero R1 archive and the path it occupies under `core/` |
 | `SLIM_SHA256SUMS.txt` | SHA-256 of every file under `layer1/` and `kit/` (except itself) |
 | `migration/` | Central → Zero migration gate, self-test, ratchet, required set and baseline (PR-01); see `migration/README.md` |
-| `LEFT_ON_MAIN.txt` | The 59 Layer 1 files that nothing opened or cited; they stay on `main` |
+| `LEFT_ON_MAIN.txt` | The 59 Layer 1 files that nothing opened or cited on 2026-12-19. Kept as the record of that day |
+| `LAYOUT_INVENTORY.tsv` | Where each of those 59 files stands now, and 11 more that the list had missed |
+| `RESTORED_FILES.tsv` | The 48 Central files put back on 2026-12-29: path, mode, size, SHA-256, Git object ID, state, and which check uses it. This restores placement and adds no behavior: none is functionally connected yet |
+| `tools/test_restored_files.py` | Compares the 48 with Central's, uses the ones that can be used (Azimuth and Skyfall manifests, the Skyfall checker, the v47.8 freeze, the JSON files), and repeats every check on damaged copies |
+| `tools/check_names.py` | Fails when two paths differ only in letter case, in the repository or in the assembled layer: they would be one file on most Macs and Windows PCs |
 | `tools/verify_zero.py` | Frozen-package verifier against the R8 manifest (one line changed: repository root is two folders up) |
 | `tools/ci_gate.py` | PQC qualification gate used by CI (unchanged) |
 | `tools/check_pinned_evidence.py` | Resolves every SHA-256 file pin in the Layer 1 records (run by `verify_slim.py`) |

@@ -26,7 +26,7 @@ verified.
 | `gate_ratchet.py` | Compares NORMAL PRs against current `main` and SELF runs against the recorded baseline (`GATE_BASELINE.json`), using ONLY the trusted copies of the governing inputs; modes SELF / NORMAL / RULING / MIXED |
 | `REQUIRED_CENTRAL_488bbf9.json` | Required units, one per line; SHA-256 pinned in the baseline |
 | `REGISTER_REPORT_488bbf9.json` | Archives opened, ambiguous identities with candidates, paths reached from several originals |
-| `EXCLUSIONS.json`, `RULINGS.json` | Human Gate exclusions / rulings (empty at PR-01; D1–D3 from PR-02; HG-2026-12-21 R1–R4 and HG-2026-12-23-V1 from PR-05); a ruling may carry `versions: {identity: sha256}` |
+| `EXCLUSIONS.json`, `RULINGS.json` | Human Gate exclusions / rulings (empty at PR-01; D1–D3 from PR-02; HG-2026-12-21 R1–R4 and HG-2026-12-23-V1 from PR-05); a ruling may carry `versions: {identity: sha256}`, or `placements: {identity: path}` (HG-2026-12-29-P1, -P2): where an artifact is judged when the register's path is wrong or differs only in letter case. The gate accepts no other path and judges the content as before. A key written twice in a governing file is refused |
 | `GATE_BASELINE.json` | Each failing requirement with its class and evidence, as of the last baseline write (a RULING PR). It is not the live count: the current count is the `MIGRATION GATE:` line of the `gate` check on the latest `main` commit, and every NORMAL PR is judged against `main`, not against this file |
 | `register.py` | `python3 -I -B register.py CENTRAL_CLONE CENTRAL_FILES.csv OUT_DIR` |
 

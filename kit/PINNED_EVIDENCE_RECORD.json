@@ -3237,6 +3237,90 @@
    "reference": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
    "bytes_in_tree": "packages/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/frozen_candidate/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_RECEIPT.json",
    "reason": "The record names this file by its path in the package or session it was written in, which is not its path here. The pinned bytes are present at the location given."
+  },
+  {
+   "record": "staged/v47.8_abcd/ASSEMBLY_MANIFEST.json",
+   "key": "/final_sha256",
+   "sha256": "d1e695fe054e13a072fbe49b05b32bc982aa1add9de38b5c079424e00bb52768",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "recomputed_by": "kit/tools/test_restored_files.py",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "reason": "The archive itself is not in this tree, but its four parts are: part A in staged/v47.8_abcd, B to D in packages Zervan_v47_8_GitHub_Upload_B to _D. Joined in memory in order by the test given, on every run: equal."
+  },
+  {
+   "record": "staged/v47.8_abcd/ASSEMBLY_MANIFEST.json",
+   "key": "/parts[1]/sha256",
+   "sha256": "041f8afd8bae0ebe4f22bc05957608ff14831806a6b86b9a0780f3713eb99ef5",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_GitHub_Upload_B.zip",
+   "bytes_in_tree": "packages/Zervan_v47_8_GitHub_Upload_B/Zervan_v47_8_FREEZE.part.B",
+   "reason": "The manifest names each part by the upload ZIP it was delivered in. That ZIP is not here under its name; the part it held is, at the location given, with the pinned bytes."
+  },
+  {
+   "record": "staged/v47.8_abcd/ASSEMBLY_MANIFEST.json",
+   "key": "/parts[2]/sha256",
+   "sha256": "a8e05f50eff919f2a79491a98b6c8926df917af8f82c7838a3cb87c8e0bb6694",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_GitHub_Upload_C.zip",
+   "bytes_in_tree": "packages/Zervan_v47_8_GitHub_Upload_C/Zervan_v47_8_FREEZE.part.C",
+   "reason": "The manifest names each part by the upload ZIP it was delivered in. That ZIP is not here under its name; the part it held is, at the location given, with the pinned bytes."
+  },
+  {
+   "record": "staged/v47.8_abcd/ASSEMBLY_MANIFEST.json",
+   "key": "/parts[3]/sha256",
+   "sha256": "171e017fa055569f4bae98c2c04edffdf09ba84a2b91391164803b38fc9ba232",
+   "state": "MISSING",
+   "reference": "Zervan_v47_8_GitHub_Upload_D.zip",
+   "bytes_in_tree": "packages/Zervan_v47_8_GitHub_Upload_D/Zervan_v47_8_FREEZE.part.D",
+   "reason": "The manifest names each part by the upload ZIP it was delivered in. That ZIP is not here under its name; the part it held is, at the location given, with the pinned bytes."
+  },
+  {
+   "record": "staged/v47.8_abcd/FREEZE_RECEIPT.json",
+   "key": "/sha256",
+   "sha256": "d1e695fe054e13a072fbe49b05b32bc982aa1add9de38b5c079424e00bb52768",
+   "state": "MISSING",
+   "reference": "zervan-clean-full-freeze-receipt/v1",
+   "recomputed_by": "kit/tools/test_restored_files.py",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "reason": "The archive itself is not in this tree, but its four parts are: part A in staged/v47.8_abcd, B to D in packages Zervan_v47_8_GitHub_Upload_B to _D. Joined in memory in order by the test given, on every run: equal."
+  },
+  {
+   "record": "staged/v47.8_abcd/FREEZE_RECEIPT.json",
+   "key": "/archive_sha256",
+   "sha256": "d1e695fe054e13a072fbe49b05b32bc982aa1add9de38b5c079424e00bb52768",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "recomputed_by": "kit/tools/test_restored_files.py",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "reason": "The archive itself is not in this tree, but its four parts are: part A in staged/v47.8_abcd, B to D in packages Zervan_v47_8_GitHub_Upload_B to _D. Joined in memory in order by the test given, on every run: equal."
+  },
+  {
+   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validation_output.json",
+   "key": "/final_state_sha256",
+   "sha256": "5de6a67d30b8a18a8765a6706d06f2e11687c7a52c162d750a651ec64c7b3ac2",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "recomputed_by": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py",
+   "reason": "Computed result, not a file: the Skyfall state hash. The script given recomputes it; kit/tools/test_restored_files.py runs it and compares the whole output, on every run: status PASS, equal."
+  },
+  {
+   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validation_output.json",
+   "key": "/identity_sha256",
+   "sha256": "903e785f1b107abb628248f2c3eedb76546e8ff45f55d9c3c42cebf1cc2f877a",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "recomputed_by": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py",
+   "reason": "Computed result, not a file: the Skyfall identity hash. The script given recomputes it; kit/tools/test_restored_files.py runs it and compares the whole output, on every run: status PASS, equal."
+  },
+  {
+   "record": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validation_output.json",
+   "key": "/initial_state_sha256",
+   "sha256": "5de6a67d30b8a18a8765a6706d06f2e11687c7a52c162d750a651ec64c7b3ac2",
+   "state": "UNRESOLVED",
+   "reference": null,
+   "recomputed_by": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py",
+   "reason": "Computed result, not a file: the Skyfall state hash. The script given recomputes it; kit/tools/test_restored_files.py runs it and compares the whole output, on every run: status PASS, equal."
   }
  ],
  "historical_pins": "kit/historical_pins/<Central commit>/<path>: byte-exact copies of the superseded versions that 4 historical pins name, copied from the Central archive on 2026-12-19 so every pinned byte is inside Zero. Not part of the Layer 1 tree.",

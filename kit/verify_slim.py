@@ -12,6 +12,9 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
      that the list does not name (no silent additions).
   2. Assembly: layer1/ and kit/layer1/ are copied together into a temporary directory. They never share a
      path. Nothing in the repository is written.
+     No two paths may differ only in letter case (kit/tools/check_names.py), in the repository or in the assembled copy.
+     The 48 Central files put back on 2026-12-29 are compared with Central's, and those that can be used are used
+     (kit/tools/test_restored_files.py). Two scripts among them are never run or imported.
   2b. Pinned evidence: every SHA-256 file pin in the JSON records resolves to the pinned bytes, or is
      listed with its reason in kit/PINNED_EVIDENCE_RECORD.json (kit/tools/check_pinned_evidence.py).
   3. A synthetic single-commit Git context is created for the copy (disclosed substitution: the layer ships
@@ -642,6 +645,20 @@ def main() -> int:
             fail(f"layer1/ and kit/layer1/ share {len(clashes)} path(s), e.g. {clashes[0]}")
         ok("assembled layer1 + kit/layer1 in a temporary directory", "no shared paths")
         compiled = bytecode(work)
+
+        cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "check_names.py"), str(REPO), str(work)], REPO, timeout=300)
+        tail = [l.strip() for l in (cp.stdout + cp.stderr).splitlines() if l.strip()]
+        if cp.returncode != 0:
+            fail(f"names: {tail[-1] if tail else cp.returncode}")
+        ok("no two names differ only in letter case", tail[-1])
+
+        cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "test_restored_files.py"), str(work)], REPO, timeout=600)
+        tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+        if cp.returncode != 0:
+            print("\n".join(tail[-30:]))
+            print(cp.stderr[-1200:], file=sys.stderr)
+            fail(f"restored files exit {cp.returncode}")
+        ok("restored files are Central's, and those that can be used are used", tail[-1])
 
         qualified = json.loads((KIT / "QUALIFIED_TESTS.json").read_text(encoding="utf-8"))
         for start, ids in qualified.items():
