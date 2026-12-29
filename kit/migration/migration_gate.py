@@ -9,6 +9,7 @@ A required unit passes only when, in the Zero tree under test:
   reference  (code only) a resolved static reference — see connected() and test_connected(). Comments, unused imports,
              descriptive strings, workflow trigger filters and self-recursion never count. Runtime connectivity is NOT
              verified (F7 label).
+A ruling may correct where an artifact is judged ("placements", see placements_of): never what it must contain.
 Exclusions need a ruling entry consistent with the change. Consistency is not authentication: the ratchet only takes
 rulings from the trusted (base) revision, so a candidate PR cannot add its own (see gate_ratchet.py).
 
@@ -857,6 +858,51 @@ def _exec_ok(files, hits):
     return bool(flat) and all(os.access(files[h], os.X_OK) for h in flat)
 
 
+def placements_of(required, rulings, excluded=()):
+    """identity -> the one path a ruling says the artifact is judged at (HG-2026-12-29-P1 and -P2). Only two corrections can
+    be written: the location that the frozen register itself records for the artifact, and the register's own path in other
+    letter case. So a ruling cannot accept a copy anywhere else, and the content is judged by the same hash as before."""
+    known, found = {r["identity"]: r for r in required}, {}
+    owned = collections.defaultdict(set)                        # path, letter case ignored -> the paths requirements stand at
+    for r in required:
+        owned[r["path"].casefold()].add(r["path"])
+    for rid in sorted(rulings or {}):
+        if "placements" not in rulings[rid]:                    # absent is fine; present as null is malformed
+            continue
+        given = rulings[rid]["placements"]
+        if not isinstance(given, dict):
+            raise ValueError(f"ruling {rid}: placements must be an object")
+        for ident, path in given.items():
+            r = known.get(ident)
+            if r is None or not r["artifact"]:
+                raise ValueError(f"ruling {rid}: placements: not a required artifact: {ident}")
+            if not isinstance(path, str) or not path or path != os.path.normpath(path) or path.startswith("/") or path.split("/")[0] == "..":
+                raise ValueError(f"ruling {rid}: placements: not a plain relative path: {path!r}")
+            if path == r["path"] or not (path == r.get("central_location") or path.casefold() == r["path"].casefold()):
+                raise ValueError(f"ruling {rid}: placements: {ident} may only move to its recorded Central location or to its "
+                                 f"own path in other letter case, not to {path!r}")
+            if ident in found or ident in excluded:
+                raise ValueError(f"ruling {rid}: placements: {ident} is already placed or excluded by a ruling")
+            clash = [i for i, p in found.items() if p.casefold() == path.casefold()] + \
+                    sorted(owned[path.casefold()] - {r["path"]})
+            if clash:                                           # one file never answers for two requirements
+                raise ValueError(f"ruling {rid}: placements: {path!r} already belongs to {clash[0]}")
+            found[ident] = path
+    return found
+
+
+def strict_json(path):
+    """A governing JSON file. A key written twice in one object is refused: JSON would silently keep only the last."""
+    def once(pairs):
+        d = dict(pairs)
+        if len(d) != len(pairs):
+            twice = next(k for k, n in collections.Counter(k for k, _ in pairs).items() if n > 1)
+            raise ValueError(f"{os.path.basename(path)}: the key {twice!r} is written twice in one object")
+        return d
+    with open(path, encoding="utf-8") as f:
+        return json.load(f, object_pairs_hook=once)
+
+
 def gate(required, exclusions, rulings, zero, packages=None):
     required = validate_required(required)
     pindex = validate_packages(packages, required) if packages is not None else None
@@ -881,6 +927,7 @@ def gate(required, exclusions, rulings, zero, packages=None):
             if ident in vrul and vrul[ident][1] != body:      # rev 8: never decided by JSON order
                 raise ValueError(f"conflicting version rulings for {ident}: {vrul[ident][0]} and {rid}")
             vrul[ident] = (rid, body)
+    place = placements_of(required, rulings, {e["identity"] for e in exclusions})
     index = scan_zero(zero)                                     # inputs are validated before the tree is read
     files = index["files"]
     unit_cache, body_index, file_index = {}, collections.defaultdict(set), collections.defaultdict(set)
@@ -927,9 +974,11 @@ def gate(required, exclusions, rulings, zero, packages=None):
             continue
         if ident in vrul:                                       # Human Gate version ruling (e.g. HG R2)
             r = {**r, "body_sha256": vrul[ident][1], "ambiguous_candidates": None}
+        if ident in place:                                      # judged there and nowhere else, by the same hash
+            r = {**r, "path": place[ident]}
         hits = locate(files, r["path"])
         loc = r.get("central_location") or ""
-        if pindex is not None and "!" in loc and ident not in vrul:
+        if pindex is not None and "!" in loc and ident not in vrul and ident not in place:
             # HG-2026-12-25-P1: the copy in its own package folder. Not for an identity with a Human Gate version
             # ruling: its recorded package holds a different historical version, and the ruling decides.
             prefix, member = loc.rsplit("!", 1)
@@ -1018,7 +1067,7 @@ if __name__ == "__main__":
     ap.add_argument("--zero", required=True)
     ap.add_argument("--packages")
     a = ap.parse_args()
-    load = lambda p, d: json.load(open(p)) if p else d
+    load = lambda p, d: strict_json(p) if p else d
     try:
         rep = gate(load(a.required, None), load(a.exclusions, []), load(a.rulings, {}), a.zero,
                    load(a.packages, None))

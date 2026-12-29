@@ -38,6 +38,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TRUSTED_ROOT = os.path.dirname(os.path.dirname(HERE))
 PACKAGES = "PACKAGES.json"                      # HG-2026-12-25-P1: the Central package index (governing input)
 INPUTS = ("REQUIRED_CENTRAL_488bbf9.json", "EXCLUSIONS.json", "RULINGS.json", PACKAGES)
+_spec = importlib.util.spec_from_file_location("migration_gate", os.path.join(HERE, "migration_gate.py"))   # always the trusted copy
+G = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(G)
 GOVERNING = tuple("kit/migration/" + n for n in INPUTS + ("GATE_BASELINE.json", "REGISTER_REPORT_488bbf9.json", "migration_gate.py", "gate_ratchet.py",
                                                          "register.py", "test_migration_gate.py", "packages.py",
                                                          "FIRE.json", "fire.py")) + \
@@ -227,7 +229,7 @@ def fire_gaps(here, trusted_root, repo):
     except (ValueError, OSError) as e:
         return [f"main's FIRE record is unreadable: {e}"]
     try:
-        rulings = json.load(open(os.path.join(here, INPUTS[2])))
+        rulings = G.strict_json(os.path.join(here, INPUTS[2]))
     except (ValueError, OSError):
         rulings = {}
     if not isinstance(fire, dict) or fire.get("schema") != FIRE_SCHEMA or not isinstance(fire.get("packages"), dict):
@@ -454,7 +456,8 @@ def _describe_one(repo, g):
         return lines
     try:
         old = json.loads(_read_small(a)) if fsha(a) else None
-        new = json.loads(_read_small(b))
+        _read_small(b)                                          # bounded and regular, before it is read again strictly
+        new = G.strict_json(b)
     except (ValueError, OSError) as e:
         lines.append(f"  unreadable JSON: {e}"); return lines
     try:
@@ -504,6 +507,8 @@ def _describe_one(repo, g):
                 if old.get(k) != new.get(k):
                     lines.append(f"  ruling {k}: {'added' if k not in old else 'removed' if k not in new else 'changed'}"
                                  f" → {json.dumps(new.get(k))[:400]}")
+                    for ident, path in sorted(((new.get(k) or {}).get("placements") or {}).items()):
+                        lines.append(f"    placement {ident}: judged at {path}")
         elif name == "EXCLUSIONS.json":
             o = {json.dumps(x, sort_keys=True) for x in (old or [])}
             nn = {json.dumps(x, sort_keys=True) for x in new}
@@ -548,7 +553,7 @@ def main(argv=None):
         return 0
     if mode == "NORMAL":
         try:
-            trusted_rulings = json.load(open(os.path.join(HERE, INPUTS[2])))
+            trusted_rulings = G.strict_json(os.path.join(HERE, INPUTS[2]))
         except (OSError, ValueError) as e:
             print(f"GATE COULD NOT RUN: trusted rulings unreadable: {e}"); return 2
         try:
@@ -562,10 +567,8 @@ def main(argv=None):
                 print("BREAK LIST FAIL:", p)
             print("RATCHET: FAIL — the break list was cut or weakened (Human Gate ruling HG-2026-12-24-G2)")
             return 1
-    spec = importlib.util.spec_from_file_location("migration_gate", os.path.join(HERE, "migration_gate.py"))
-    G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
     try:
-        load = lambda n: json.load(open(os.path.join(HERE, n)))
+        load = lambda n: G.strict_json(os.path.join(HERE, n))
         rep = G.gate(load(INPUTS[0]), load(INPUTS[1]), load(INPUTS[2]), a.repo, load_packages(HERE))
     except Exception as e:
         print(f"GATE COULD NOT RUN: {type(e).__name__}: {e}"); return 2
@@ -627,7 +630,10 @@ def main(argv=None):
         # Human Gate requirement (PR-01): every later PR has to lower the count — unless it is MAINTENANCE
         # (Human Gate ruling D1, 2026-12-22): it changes no file where a required unit is placed and the full gate
         # result is identical to current main. Its approval is the Human Gate's merge.
-        ok, why = maintenance(changed_files(a.repo), load(INPUTS[0]), base["failing"], state_map(rep), G.ROOTS)
+        rows = G.validate_required(load(INPUTS[0]))
+        moved = G.placements_of(rows, load(INPUTS[2]))          # a ruled path is a place of migration content too
+        rows = rows + [{**r, "path": moved[r["identity"]]} for r in rows if r["identity"] in moved]
+        ok, why = maintenance(changed_files(a.repo), rows, base["failing"], state_map(rep), G.ROOTS)
         if ok:
             print(f"RATCHET: PASS — MAINTENANCE: {why}. Not migration progress; approval is the Human Gate's merge "
                   "(ruling D1).")

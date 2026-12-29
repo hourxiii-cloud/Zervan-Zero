@@ -273,5 +273,29 @@
    "tools/validate_envelope.py::<module>": "1803b3917622e767a3d8c9ebb637bf22046655a74760a363a9b44bd114f3027b",
    "tools/validate_envelope.py::verify_signature": "6d60a1b4389a8dc0418e30d3763890f731a9fc64f2d7eeda2b7d27a052fe2d85"
   }
+ },
+ "HG-2026-12-29-P1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-29",
+  "placements": {
+   "CANON_PREP_SUMMARY.md::<artifact>": "change_requests/v47.8/source/CANON_PREP_SUMMARY.md",
+   "ONE_PUSH_HANDOFF.md::<artifact>": "change_requests/v47.8/source/ONE_PUSH_HANDOFF.md",
+   "pipe-cavern-v47_3.html::<artifact>": "change_requests/v47.8/source/pipe-cavern-v47_3.html"
+  },
+  "sha256": "c794387151d09dd7ee517495a3381ce64be7f2eb40b5c8c0fcdb31ca7189cf2a",
+  "text": "Human Gate ruling HG-2026-12-29-P1 (AJ, 2026-12-29; option A for the 58; finding C-THE58-01; Seat B asked for a correction instead of an exclusion): three artifacts are recorded in the register under a path at Central's root, where Central 488bbf9 has no such file. The register's own central_location gives their real place, change_requests/v47.8/source/. Corrected: CANON_PREP_SUMMARY.md, ONE_PUSH_HANDOFF.md and pipe-cavern-v47_3.html. The first two already stand there in Zero; the third stays a defect until it does. The frozen register REQUIRED_CENTRAL_488bbf9.json is not changed. The gate judges each artifact at the path in placements and nowhere else, by the same SHA-256 as before. This corrects where a file is judged. It is not an exclusion: a missing, altered, linked or misplaced file still fails. No other identity is covered, no file is moved or deleted, and nothing outside kit/migration/ changes except its lines in kit/SLIM_SHA256SUMS.txt."
+ },
+ "HG-2026-12-29-P2": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-29",
+  "placements": {
+   "Chunking/FastCDC/1/DETERMINISM.md::<artifact>": "chunking/fastcdc/1/DETERMINISM.md",
+   "Chunking/FastCDC/1/README.md::<artifact>": "chunking/fastcdc/1/README.md",
+   "Chunking/FastCDC/1/profile.json::<artifact>": "chunking/fastcdc/1/profile.json"
+  },
+  "sha256": "fec3d6ba2561f84d3ce417a0c220225749abec79a5a843ba0411288c457e7f67",
+  "text": "Human Gate ruling HG-2026-12-29-P2 (AJ, 2026-12-29; portability; AC-58-14): Central's Chunking/FastCDC/1/README.md, DETERMINISM.md and profile.json stand in Zero, byte for byte, under chunking/fastcdc/1/, the path that Zero's own documents name. Both spellings together would be one folder on a disk that ignores letter case. The lower-case path is the operational one. Central's spelling stays in the register and in the frozen packages. The frozen register REQUIRED_CENTRAL_488bbf9.json is not changed. The gate judges each artifact at the path in placements and nowhere else, by the same SHA-256 as before. This corrects where a file is judged. It is not an exclusion: a missing, altered, linked or misplaced file still fails. No other identity is covered, no file is moved or deleted, and nothing outside kit/migration/ changes except its lines in kit/SLIM_SHA256SUMS.txt."
  }
 }
