@@ -1,0 +1,1059 @@
+{
+ "about": "Claim-to-evidence matrix. Each claim is about what the records and Git objects of that moment state, not about events outside them. claims: the 24 original tests that prove nothing by themselves, and the separate test that proves each claim. faults: for each of the other 43, one damage that the original test itself must catch. kit/tools/test_release_moments.py carries out every damage.",
+ "claims": [
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_branch",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "The candidate branch is candidate/v41-complete",
+   "moment": "v41 candidate",
+   "sources": [
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "VERSION.json",
+    "Git branch name"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_candidate_branch",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "old": "\"source_branch\": \"candidate/v41-complete\"",
+    "new": "\"source_branch\": \"candidate/other\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"candidate_branch\": \"candidate/v41-complete\"",
+    "new": "\"candidate_branch\": \"candidate/other\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_commit",
+   "why_it_is_not_evidence": "checks only a length",
+   "claim": "The candidate commit is 2d101330, the commit that the recorded authorization receipt names",
+   "moment": "v41 candidate",
+   "sources": [
+    "Git HEAD",
+    "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json"
+   ],
+   "how": "identity against the recorded authorization receipt",
+   "evidence_test": "test_release_claims.Candidate.test_candidate_commit",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "reference": "refs/heads/candidate/v41-complete",
+    "to": "62bd3c9f54d46034181c9d94a443757a857423c1"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "binding[\"candidate_commit\"]",
+    "new": "\"0\" * 40"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_tree",
+   "why_it_is_not_evidence": "checks only a length",
+   "claim": "The candidate tree is e0c04a16, the tree that the recorded authorization receipt names",
+   "moment": "v41 candidate",
+   "sources": [
+    "Git HEAD^{tree}",
+    "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json"
+   ],
+   "how": "identity against the recorded authorization receipt",
+   "evidence_test": "test_release_claims.Candidate.test_candidate_tree",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "reference": "refs/heads/candidate/v41-complete",
+    "to": "62bd3c9f54d46034181c9d94a443757a857423c1"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "binding[\"candidate_tree\"]",
+    "new": "\"0\" * 40"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_target_branch",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "The target branch is main",
+   "moment": "v41 candidate",
+   "sources": [
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "VERSION.json",
+    "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_target_branch",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "old": "\"target_branch\": \"main\"",
+    "new": "\"target_branch\": \"other\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"target_branch\": \"main\"",
+    "new": "\"target_branch\": \"other\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_target_commit",
+   "why_it_is_not_evidence": "checks only a length",
+   "claim": "Main was at 6348e341 before the promotion",
+   "moment": "v41 candidate",
+   "sources": [
+    "MAIN_BEFORE_V41_PROMOTION.json: GitHub activity entries 39402861605 and 39434805921, observed movements of the real branch, not a Git fact"
+   ],
+   "how": "identity against both entries; the candidate was committed between them",
+   "evidence_test": "test_release_claims.Candidate.test_target_commit",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "record": "MAIN_BEFORE_V41_PROMOTION.json",
+    "old": "\"before\": \"6348e341",
+    "new": "\"before\": \"a24b6d94"
+   },
+   "damaged_checker": {
+    "reference": "refs/remotes/origin/main",
+    "to": "ae8dd9e22a34589f546f64ed452c0eee976cf299"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_ring7_ready",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "Ring 7 is closed and ready for the Human Gate",
+   "moment": "v41 candidate",
+   "sources": [
+    "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "tools/validate_ring7_aggregate_closure.py, without its Ring 6 run"
+   ],
+   "how": "the ring's own checker and its record",
+   "evidence_test": "test_release_claims.Candidate.test_ring7_ready",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "old": "RING 7 RESULT: PASS",
+    "new": "RING 7 RESULT: FAIL"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"ring7_ready\": True",
+    "new": "\"ring7_ready\": False"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8a",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "R8-A is valid",
+   "moment": "v41 candidate",
+   "sources": [
+    "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md",
+    "tools/validate_ring8_human_gate_boundary.py"
+   ],
+   "how": "the ring's own checker and its record",
+   "evidence_test": "test_release_claims.Candidate.test_r8a",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md",
+    "old": "Promotion State remains CANDIDATE.",
+    "new": "Promotion State remains CANONICAL."
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"r8a_valid\": True",
+    "new": "\"r8a_valid\": False"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8b",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "R8-B is valid",
+   "moment": "v41 candidate",
+   "sources": [
+    "contracts/promotion/PROMOTION_DECISION_CONTRACT.md",
+    "tools/validate_promotion_decision_contract.py"
+   ],
+   "how": "the ring's own checker and its record",
+   "evidence_test": "test_release_claims.Candidate.test_r8b",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "contracts/promotion/PROMOTION_DECISION_CONTRACT.md",
+    "old": "Decision states = APPROVE / REJECT / DEFER.",
+    "new": "Decision states = APPROVE."
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"r8b_valid\": True",
+    "new": "\"r8b_valid\": False"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8c",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "R8-C is valid",
+   "moment": "v41 candidate",
+   "sources": [
+    "contracts/promotion/PROMOTION_CANDIDATE_BINDING.md",
+    "tools/validate_promotion_candidate_binding.py"
+   ],
+   "how": "the ring's own checker and its record",
+   "evidence_test": "test_release_claims.Candidate.test_r8c",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "contracts/promotion/PROMOTION_CANDIDATE_BINDING.md",
+    "old": "Decision commit must equal binding commit.",
+    "new": "Decision commit may differ."
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"r8c_valid\": True",
+    "new": "\"r8c_valid\": False"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_binding_sha512",
+   "why_it_is_not_evidence": "checks only a length",
+   "claim": "The binding SHA-512 is a10866f5..., the binding that the recorded authorization receipt names",
+   "moment": "v41 candidate",
+   "sources": [
+    "Git objects at HEAD, hashed again in the test",
+    "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json"
+   ],
+   "how": "recomputed without the old resolver, then compared with the recorded authorization receipt",
+   "evidence_test": "test_release_claims.Candidate.test_binding_sha512",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "reference": "refs/heads/candidate/v41-complete",
+    "to": "62bd3c9f54d46034181c9d94a443757a857423c1"
+   },
+   "damaged_checker": {
+    "file": "tools/resolve_promotion_candidate_binding.py",
+    "old": "\"ring\": \"R8-C\"",
+    "new": "\"ring\": \"R8-X\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_no_decision",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "This tree holds no recorded decision. It says nothing about decisions outside the examined tree",
+   "moment": "v41 candidate",
+   "sources": [
+    "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json is absent from this tree",
+    "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json is the recorded authorization receipt, and only the next commit holds it",
+    "contracts/promotion/PRE_PROMOTION_VERIFICATION.md"
+   ],
+   "how": "the recorded receipt is absent from this tree and present in the next commit",
+   "evidence_test": "test_release_claims.Candidate.test_no_decision",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "add": "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
+    "text": "{\"decision\": \"APPROVE\"}"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"decision_instance\": \"NONE\"",
+    "new": "\"decision_instance\": \"APPROVE\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_authorized",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "Human Gate authorization is NOT_GRANTED",
+   "moment": "v41 candidate",
+   "sources": [
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_not_authorized",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "old": "\"NOT_GRANTED\"",
+    "new": "\"GRANTED\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"human_gate_authorization\": \"NOT_GRANTED\"",
+    "new": "\"human_gate_authorization\": \"GRANTED\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_authority_none",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "Authority is NONE",
+   "moment": "v41 candidate",
+   "sources": [
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_authority_none",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "old": "\"authority_state\": \"NONE\"",
+    "new": "\"authority_state\": \"FULL\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"authority_state\": \"NONE\"",
+    "new": "\"authority_state\": \"FULL\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_human_gate_active",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "The Human Gate is ACTIVE",
+   "moment": "v41 candidate",
+   "sources": [
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_human_gate_active",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "old": "\"human_gate_state\": \"ACTIVE\"",
+    "new": "\"human_gate_state\": \"OFF\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"human_gate_state\": \"ACTIVE\"",
+    "new": "\"human_gate_state\": \"OFF\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_state",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "The promotion state is CANDIDATE",
+   "moment": "v41 candidate",
+   "sources": [
+    "VERSION.json",
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_candidate_state",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "VERSION.json",
+    "old": "\"CANDIDATE\"",
+    "new": "\"CANONICAL\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"promotion_state\": \"CANDIDATE\"",
+    "new": "\"promotion_state\": \"CANONICAL\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_canonical",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "It is not canonical",
+   "moment": "v41 candidate",
+   "sources": [
+    "VERSION.json",
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_not_canonical",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "VERSION.json",
+    "old": "\"canonical\": false",
+    "new": "\"canonical\": true"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"canonical\": False",
+    "new": "\"canonical\": True"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_promoted",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "It is not promoted",
+   "moment": "v41 candidate",
+   "sources": [
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_not_promoted",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "old": "\"promoted\": false",
+    "new": "\"promoted\": true"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"promoted\": False",
+    "new": "\"promoted\": True"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_merged",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "It is not merged",
+   "moment": "v41 candidate",
+   "sources": [
+    "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
+    "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md",
+    "Git: main is another commit"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Candidate.test_not_merged",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "reference": "refs/remotes/origin/main",
+    "to": "2d1013304c6c13efd08fc3a9d7aed7804642cde2"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"merged\": False",
+    "new": "\"merged\": True"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_disposition",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "The disposition is PRE_PROMOTION_VERIFIED",
+   "moment": "v41 candidate",
+   "sources": [
+    "contracts/promotion/PRE_PROMOTION_VERIFICATION.md",
+    "the whole-file checker, which finds nothing"
+   ],
+   "how": "what the contract says a successful check produces",
+   "evidence_test": "test_release_claims.Candidate.test_disposition",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "old": "Merged: FALSE",
+    "new": "Merged: TRUE"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_pre_promotion_verification.py",
+    "old": "\"disposition\": \"PRE_PROMOTION_VERIFIED\"",
+    "new": "\"disposition\": \"OTHER\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_human_gate_granted",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "Human Gate authorization is GRANTED",
+   "moment": "v41 integrity check after promotion",
+   "sources": [
+    "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
+    "contracts/promotion/CANONICAL_VERSION_AUTHORITY_TRANSITION.md"
+   ],
+   "how": "read and compare, with the recorded decision, actor and commit",
+   "evidence_test": "test_release_claims.Promoted.test_human_gate_granted",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
+    "old": "\"authorization_state\": \"GRANTED\"",
+    "new": "\"authorization_state\": \"NOT_GRANTED\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_post_promotion_integrity.py",
+    "old": "\"human_gate_authorization\": \"GRANTED\"",
+    "new": "\"human_gate_authorization\": \"NOT_GRANTED\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_canonical",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "It is canonical",
+   "moment": "v41 integrity check after promotion",
+   "sources": [
+    "VERSION.json",
+    "contracts/promotion/CANONICAL_VERSION_AUTHORITY_TRANSITION.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Promoted.test_canonical",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "VERSION.json",
+    "old": "\"canonical\": true",
+    "new": "\"canonical\": false"
+   },
+   "damaged_checker": {
+    "file": "tools/validate_post_promotion_integrity.py",
+    "old": "\"canonical\": True",
+    "new": "\"canonical\": False"
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_authority_none",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "Authority is NONE",
+   "moment": "v41 integrity check after promotion",
+   "sources": [
+    "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
+    "contracts/promotion/CANONICAL_VERSION_AUTHORITY_TRANSITION.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Promoted.test_authority_none",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
+    "old": "\"authority_state\": \"NONE\"",
+    "new": "\"authority_state\": \"FULL\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_post_promotion_integrity.py",
+    "old": "\"authority_state\": \"NONE\"",
+    "new": "\"authority_state\": \"FULL\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_human_gate_active",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "The Human Gate is ACTIVE",
+   "moment": "v41 integrity check after promotion",
+   "sources": [
+    "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
+    "contracts/promotion/CANONICAL_VERSION_AUTHORITY_TRANSITION.md"
+   ],
+   "how": "read and compare",
+   "evidence_test": "test_release_claims.Promoted.test_human_gate_active",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
+    "old": "\"human_gate_state\": \"ACTIVE\"",
+    "new": "\"human_gate_state\": \"OFF\""
+   },
+   "damaged_checker": {
+    "file": "tools/validate_post_promotion_integrity.py",
+    "old": "\"human_gate_state\": \"ACTIVE\"",
+    "new": "\"human_gate_state\": \"OFF\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  },
+  {
+   "original_test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_disposition",
+   "why_it_is_not_evidence": "compares a fixed value with itself",
+   "claim": "The disposition is POST_PROMOTION_INTEGRITY_VERIFIED",
+   "moment": "v41 integrity check after promotion",
+   "sources": [
+    "contracts/promotion/POST_PROMOTION_INTEGRITY_VERIFICATION.md",
+    "the whole-file checker, which finds nothing"
+   ],
+   "how": "what the contract says a successful check produces",
+   "evidence_test": "test_release_claims.Promoted.test_disposition",
+   "clean_control": "passes on the untouched moment",
+   "damaged_record": {
+    "file": "contracts/promotion/CANONICAL_VERSION_AUTHORITY_TRANSITION.md",
+    "old": "Canonical = TRUE.",
+    "new": "Canonical = FALSE."
+   },
+   "damaged_checker": {
+    "file": "tools/validate_post_promotion_integrity.py",
+    "old": "\"disposition\": \"POST_PROMOTION_INTEGRITY_VERIFIED\"",
+    "new": "\"disposition\": \"OTHER\""
+   },
+   "required_result": "the evidence test FAILS by assertion on each damage"
+  }
+ ],
+ "faults": [
+  {
+   "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "CANDIDATE",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate_branch",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "candidate/v41-complete",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_implementation_identity",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "v41 Complete",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_not_canonical",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "\"canonical\": false",
+    "new": "\"canonical\": true"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_validator",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "README.md",
+    "old": "VERSION",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_version",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION",
+    "old": "vTemporal.41.0",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_development_branch",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "candidate/v41-complete",
+    "new": "candidate/other"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_entry_candidate_not_canonical",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "canonical/ZERVAN_v41_0_CANONICAL_ENTRY.md",
+    "old": "Canonical: FALSE",
+    "new": "Canonical: TRUE"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_initiation_candidate",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "call/INITIATION_STATEMENT_V41_0.md",
+    "old": "Promotion State: CANDIDATE",
+    "new": "Promotion State: CANONICAL"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_readme_does_not_own_version_authority",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "README.md",
+    "old": "README does not own version authority.",
+    "new": "README owns version authority."
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_readme_has_active_version",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "README.md",
+    "old": "vTemporal.41.0",
+    "new": "vTemporal.40.0"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_readme_is_orientation",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "README.md",
+    "old": "README owns orientation.",
+    "new": "README owns everything."
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_validator_positive",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "\"canonical\": false",
+    "new": "\"canonical\": true"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_version_file",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION",
+    "old": "vTemporal.41.0",
+    "new": "vTemporal.42.0"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_version_json_candidate",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "\"CANDIDATE\"",
+    "new": "\"CANONICAL\""
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_version_json_not_canonical",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "\"canonical\": false",
+    "new": "\"canonical\": true"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_native_v41_entry.NativeV41EntryTests.test_version_json_version",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "\"vTemporal.41.0\"",
+    "new": "\"vTemporal.42.0\""
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_bounded",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "contracts/promotion/PRE_PROMOTION_VERIFICATION.md",
+    "old": "Full-tree rerun = NOT REQUIRED.",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_closure",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "contracts/promotion/PRE_PROMOTION_VERIFICATION.md",
+    "old": "R8-D PRE-PROMOTION VERIFICATION COMPLETE.",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_no_self_invalidating_receipt",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "contracts/promotion/PRE_PROMOTION_VERIFICATION.md",
+    "old": "No self-invalidating verification receipt is permitted.",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_validator",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "old": "Merged: FALSE",
+    "new": "Merged: TRUE"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_ring7_aggregate_closure.Ring7AggregateClosureTests.test_static_validator",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
+    "old": "RING 7 RESULT: PASS",
+    "new": "RING 7 RESULT: FAIL"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_stability_receipt.StabilityReceiptTests.test_validator",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "receipts/promotion/R7_J_STABILITY_RECEIPT.json",
+    "old": "baseline_commit",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_transition_receipt.TransitionReceiptTests.test_validator_positive",
+   "folder": "tests",
+   "moment": "v41 candidate",
+   "damage": {
+    "file": "receipts/promotion/R7_I_TRANSITION_RECEIPT.json",
+    "old": "canonical/ZERVAN_v40_0_CANONICAL_LOAD.md",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_validator",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "contracts/promotion/CANONICAL_VERSION_AUTHORITY_TRANSITION.md",
+    "old": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_version_unchanged",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "VERSION",
+    "old": "vTemporal.41.0",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_approved_candidate_in_main",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "reference": "refs/heads/main",
+    "to": "6348e34117d0186a16298b5a00b20479bb15ffc8"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_authorized_delta_count",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "tools/validate_post_promotion_integrity.py",
+    "old": "R8H_COMMIT = \"62bd3c9f54d46034181c9d94a443757a857423c1",
+    "new": "R8H_COMMIT = \"e4ce260198fa962f9915f1af7f227454856a96ed"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_authorized_delta_exact",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "tools/validate_post_promotion_integrity.py",
+    "old": "R8H_COMMIT = \"62bd3c9f54d46034181c9d94a443757a857423c1",
+    "new": "R8H_COMMIT = \"e4ce260198fa962f9915f1af7f227454856a96ed"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_authorized_delta_names",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "tools/validate_post_promotion_integrity.py",
+    "old": "R8H_COMMIT = \"62bd3c9f54d46034181c9d94a443757a857423c1",
+    "new": "R8H_COMMIT = \"e4ce260198fa962f9915f1af7f227454856a96ed"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_candidate_preserved",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "reference": "refs/remotes/origin/candidate/v41-complete",
+    "to": "62bd3c9f54d46034181c9d94a443757a857423c1"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_next_r8j",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "contracts/promotion/POST_PROMOTION_INTEGRITY_VERIFICATION.md",
+    "old": "R8-J owns Post-Promotion Fresh Reader.",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_r8h_in_main",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "reference": "refs/heads/main",
+    "to": "2d1013304c6c13efd08fc3a9d7aed7804642cde2"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_runner_canonical",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "tools/validate_ring8.py",
+    "old": "print(\"Promotion State: CANONICAL\")",
+    "new": "print(\"Promotion State: UNKNOWN\")"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_runner_granted",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "tools/validate_ring8.py",
+    "old": "Authorization: GRANTED",
+    "new": "Authorization: UNKNOWN"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_runner_no_stale_authorization_footer",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "tools/validate_ring8.py",
+    "old": "print(\"Promotion State: CANONICAL\")",
+    "new": "print(\"Promotion State: CANONICAL\"); print(\"Human Gate Authorization: NOT_GRANTED\")"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_runner_no_stale_candidate_footer",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "tools/validate_ring8.py",
+    "old": "print(\"Promotion State: CANONICAL\")",
+    "new": "print(\"Promotion State: CANONICAL\"); print(\"Promotion State: CANDIDATE\")"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_integrity.PostPromotionIntegrityTests.test_validator",
+   "folder": "tests",
+   "moment": "v41 integrity check after promotion",
+   "damage": {
+    "file": "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
+    "old": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_validator",
+   "folder": "tests",
+   "moment": "v41 promotion closed",
+   "damage": {
+    "file": "VERSION.json",
+    "old": "main",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_version",
+   "folder": "tests",
+   "moment": "v41 promotion closed",
+   "damage": {
+    "file": "VERSION",
+    "old": "vTemporal.41.0",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_promotion_completion_receipt.PromotionCompletionReceiptTests.test_validator",
+   "folder": "tests",
+   "moment": "v41 promotion closed",
+   "damage": {
+    "file": "contracts/promotion/PROMOTION_COMPLETION_RECEIPT.md",
+    "old": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_ring8_aggregate_promotion_closure.Ring8AggregatePromotionClosureTests.test_validator",
+   "folder": "tests",
+   "moment": "v41 promotion closed",
+   "damage": {
+    "file": "receipts/promotion/R8_K_PROMOTION_COMPLETION_RECEIPT.json",
+    "old": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  },
+  {
+   "test": "test_v42_regression.CandidateV42RegressionTests.test_promoted_identity",
+   "folder": "candidate/v42/tests",
+   "moment": "v42 promotion",
+   "damage": {
+    "file": "VERSION",
+    "old": "vTemporal.42.0",
+    "new": "DAMAGED"
+   },
+   "required_result": "the original test FAILS by assertion"
+  }
+ ]
+}
