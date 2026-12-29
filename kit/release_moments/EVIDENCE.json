@@ -1,11 +1,11 @@
 {
- "about": "Claim-to-evidence matrix. claims: the 24 original tests that prove nothing by themselves, and the separate test that proves each claim. faults: for each of the other 43, one damage that the original test itself must catch. kit/tools/test_release_moments.py carries out every damage.",
+ "about": "Claim-to-evidence matrix. Each claim is about what the records and Git objects of that moment state, not about events outside them. claims: the 24 original tests that prove nothing by themselves, and the separate test that proves each claim. faults: for each of the other 43, one damage that the original test itself must catch. kit/tools/test_release_moments.py carries out every damage.",
  "claims": [
   {
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_branch",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "The candidate branch is candidate/v41-complete",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
     "VERSION.json",
@@ -29,13 +29,13 @@
   {
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_commit",
    "why_it_is_not_evidence": "checks only a length",
-   "claim": "The candidate commit is 2d101330, the commit approved later",
-   "moment": "v41 approved candidate",
+   "claim": "The candidate commit is 2d101330, the commit that the recorded authorization receipt names",
+   "moment": "v41 candidate",
    "sources": [
     "Git HEAD",
     "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json"
    ],
-   "how": "identity against the later approval receipt",
+   "how": "identity against the recorded authorization receipt",
    "evidence_test": "test_release_claims.Candidate.test_candidate_commit",
    "clean_control": "passes on the untouched moment",
    "damaged_record": {
@@ -52,13 +52,13 @@
   {
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_tree",
    "why_it_is_not_evidence": "checks only a length",
-   "claim": "The candidate tree is e0c04a16, the tree approved later",
-   "moment": "v41 approved candidate",
+   "claim": "The candidate tree is e0c04a16, the tree that the recorded authorization receipt names",
+   "moment": "v41 candidate",
    "sources": [
     "Git HEAD^{tree}",
     "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json"
    ],
-   "how": "identity against the later approval receipt",
+   "how": "identity against the recorded authorization receipt",
    "evidence_test": "test_release_claims.Candidate.test_candidate_tree",
    "clean_control": "passes on the untouched moment",
    "damaged_record": {
@@ -76,7 +76,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_target_branch",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "The target branch is main",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
     "VERSION.json",
@@ -101,7 +101,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_target_commit",
    "why_it_is_not_evidence": "checks only a length",
    "claim": "Main was at 6348e341 before the promotion",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "MAIN_BEFORE_V41_PROMOTION.json: GitHub activity entries 39402861605 and 39434805921, observed movements of the real branch, not a Git fact"
    ],
@@ -123,7 +123,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_ring7_ready",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "Ring 7 is closed and ready for the Human Gate",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
     "tools/validate_ring7_aggregate_closure.py, without its Ring 6 run"
@@ -147,7 +147,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8a",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "R8-A is valid",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "contracts/promotion/RING8_HUMAN_GATE_PROMOTION_BOUNDARY.md",
     "tools/validate_ring8_human_gate_boundary.py"
@@ -171,7 +171,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8b",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "R8-B is valid",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "contracts/promotion/PROMOTION_DECISION_CONTRACT.md",
     "tools/validate_promotion_decision_contract.py"
@@ -195,7 +195,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8c",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "R8-C is valid",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "contracts/promotion/PROMOTION_CANDIDATE_BINDING.md",
     "tools/validate_promotion_candidate_binding.py"
@@ -218,13 +218,13 @@
   {
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_binding_sha512",
    "why_it_is_not_evidence": "checks only a length",
-   "claim": "The binding SHA-512 is a10866f5..., the binding approved later",
-   "moment": "v41 approved candidate",
+   "claim": "The binding SHA-512 is a10866f5..., the binding that the recorded authorization receipt names",
+   "moment": "v41 candidate",
    "sources": [
     "Git objects at HEAD, hashed again in the test",
     "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json"
    ],
-   "how": "recomputed without the old resolver, then compared with the approval receipt",
+   "how": "recomputed without the old resolver, then compared with the recorded authorization receipt",
    "evidence_test": "test_release_claims.Candidate.test_binding_sha512",
    "clean_control": "passes on the untouched moment",
    "damaged_record": {
@@ -241,14 +241,14 @@
   {
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_no_decision",
    "why_it_is_not_evidence": "compares a fixed value with itself",
-   "claim": "This tree holds no recorded decision. That does not show that no decision existed outside it",
-   "moment": "v41 approved candidate",
+   "claim": "This tree holds no recorded decision. It says nothing about decisions outside the examined tree",
+   "moment": "v41 candidate",
    "sources": [
     "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json is absent from this tree",
-    "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json is the first decision",
+    "62bd3c9f:receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json is the recorded authorization receipt, and only the next commit holds it",
     "contracts/promotion/PRE_PROMOTION_VERIFICATION.md"
    ],
-   "how": "absence here, presence in the next commit",
+   "how": "the recorded receipt is absent from this tree and present in the next commit",
    "evidence_test": "test_release_claims.Candidate.test_no_decision",
    "clean_control": "passes on the untouched moment",
    "damaged_record": {
@@ -266,7 +266,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_authorized",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "Human Gate authorization is NOT_GRANTED",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
     "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
@@ -291,7 +291,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_authority_none",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "Authority is NONE",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
     "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
@@ -316,7 +316,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_human_gate_active",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "The Human Gate is ACTIVE",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
     "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
@@ -341,7 +341,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_state",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "The promotion state is CANDIDATE",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "VERSION.json",
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
@@ -367,7 +367,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_canonical",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "It is not canonical",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "VERSION.json",
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
@@ -393,7 +393,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_promoted",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "It is not promoted",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
     "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
@@ -418,7 +418,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_merged",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "It is not merged",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "receipts/promotion/R7_L_PROMOTION_RECEIPT.json",
     "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
@@ -443,7 +443,7 @@
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_disposition",
    "why_it_is_not_evidence": "compares a fixed value with itself",
    "claim": "The disposition is PRE_PROMOTION_VERIFIED",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "sources": [
     "contracts/promotion/PRE_PROMOTION_VERIFICATION.md",
     "the whole-file checker, which finds nothing"
@@ -472,7 +472,7 @@
     "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json",
     "contracts/promotion/CANONICAL_VERSION_AUTHORITY_TRANSITION.md"
    ],
-   "how": "read and compare, with the decision, the human actor and the commit",
+   "how": "read and compare, with the recorded decision, actor and commit",
    "evidence_test": "test_release_claims.Promoted.test_human_gate_granted",
    "clean_control": "passes on the untouched moment",
    "damaged_record": {
@@ -588,7 +588,7 @@
   {
    "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "CANDIDATE",
@@ -599,7 +599,7 @@
   {
    "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate_branch",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "candidate/v41-complete",
@@ -610,7 +610,7 @@
   {
    "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_implementation_identity",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "v41 Complete",
@@ -621,7 +621,7 @@
   {
    "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_not_canonical",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "\"canonical\": false",
@@ -632,7 +632,7 @@
   {
    "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_validator",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "README.md",
     "old": "VERSION",
@@ -643,7 +643,7 @@
   {
    "test": "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_version",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION",
     "old": "vTemporal.41.0",
@@ -654,7 +654,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_development_branch",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "candidate/v41-complete",
@@ -665,7 +665,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_entry_candidate_not_canonical",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "canonical/ZERVAN_v41_0_CANONICAL_ENTRY.md",
     "old": "Canonical: FALSE",
@@ -676,7 +676,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_initiation_candidate",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "call/INITIATION_STATEMENT_V41_0.md",
     "old": "Promotion State: CANDIDATE",
@@ -687,7 +687,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_readme_does_not_own_version_authority",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "README.md",
     "old": "README does not own version authority.",
@@ -698,7 +698,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_readme_has_active_version",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "README.md",
     "old": "vTemporal.41.0",
@@ -709,7 +709,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_readme_is_orientation",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "README.md",
     "old": "README owns orientation.",
@@ -720,7 +720,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_validator_positive",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "\"canonical\": false",
@@ -731,7 +731,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_version_file",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION",
     "old": "vTemporal.41.0",
@@ -742,7 +742,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_version_json_candidate",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "\"CANDIDATE\"",
@@ -753,7 +753,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_version_json_not_canonical",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "\"canonical\": false",
@@ -764,7 +764,7 @@
   {
    "test": "test_native_v41_entry.NativeV41EntryTests.test_version_json_version",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "VERSION.json",
     "old": "\"vTemporal.41.0\"",
@@ -775,7 +775,7 @@
   {
    "test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_bounded",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "contracts/promotion/PRE_PROMOTION_VERIFICATION.md",
     "old": "Full-tree rerun = NOT REQUIRED.",
@@ -786,7 +786,7 @@
   {
    "test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_closure",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "contracts/promotion/PRE_PROMOTION_VERIFICATION.md",
     "old": "R8-D PRE-PROMOTION VERIFICATION COMPLETE.",
@@ -797,7 +797,7 @@
   {
    "test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_no_self_invalidating_receipt",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "contracts/promotion/PRE_PROMOTION_VERIFICATION.md",
     "old": "No self-invalidating verification receipt is permitted.",
@@ -808,7 +808,7 @@
   {
    "test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_validator",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
     "old": "Merged: FALSE",
@@ -819,7 +819,7 @@
   {
    "test": "test_ring7_aggregate_closure.Ring7AggregateClosureTests.test_static_validator",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "contracts/validation/RING7_AGGREGATE_DOCUMENTATION_PROMOTION_READINESS_CLOSURE.md",
     "old": "RING 7 RESULT: PASS",
@@ -830,7 +830,7 @@
   {
    "test": "test_stability_receipt.StabilityReceiptTests.test_validator",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "receipts/promotion/R7_J_STABILITY_RECEIPT.json",
     "old": "baseline_commit",
@@ -841,7 +841,7 @@
   {
    "test": "test_transition_receipt.TransitionReceiptTests.test_validator_positive",
    "folder": "tests",
-   "moment": "v41 approved candidate",
+   "moment": "v41 candidate",
    "damage": {
     "file": "receipts/promotion/R7_I_TRANSITION_RECEIPT.json",
     "old": "canonical/ZERVAN_v40_0_CANONICAL_LOAD.md",

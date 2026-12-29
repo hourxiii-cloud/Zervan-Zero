@@ -12,6 +12,7 @@ import copy
 import importlib.util
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -176,10 +177,6 @@ with tempfile.TemporaryDirectory() as td:
         check(f"RM{n} fails on {name}", fails(step(edit(change), pinned=True), words))
     check("RM23 fails when a test is no longer qualified",
           fails(step(q={**qualified, "candidate/v42/tests": [i for i in qualified["candidate/v42/tests"] if i != ONE]}), "is not a qualified test"))
-    check("RM24 fails when Zero's copy of a test differs from the original",
-          fails(step(tree=(lambda t: (shutil.copytree(layer, t), (t / "candidate/v42/tests/test_v42_regression.py").open("a").write("\n"))[0] and t or t)(td / "other")),
-                "candidate/v42/tests/test_v42_regression.py is not the file that Zero ships"))
-    shutil.rmtree(td / "other")
     check("RM25 fails on a wrong count", fails(outcome(lambda: (setattr(R, "TESTS", 68), R.check(layer, qualified, R.SOURCE, {ONE}))[1]), "expected 68"))
     R.TESTS = 67
 
@@ -190,6 +187,7 @@ with tempfile.TemporaryDirectory() as td:
           (len(weak), len(strong)) == (24, 43) and sorted(weak + strong) == sorted(names))
     store = R.Store(td, layer, MOMENTS, R.SOURCE)
     rules = S.governing()
+    seen = {}
     caught = {"record": 0, "checker": 0, "original": 0}
     for n, moment in enumerate(MOMENTS["moments"]):
         m = R.Moment(td / f"moment-{n}", store, moment, R.SOURCE)
@@ -200,6 +198,7 @@ with tempfile.TemporaryDirectory() as td:
         jobs += [(f["test"], f["folder"], "original", f["damage"]) for f in EVIDENCE["faults"] if f["moment"] == moment["name"]]
         for name, start, kind, d in jobs:
             first = m.run(name, start)
+            seen.setdefault(name, set()).update(json.loads((m.folder / f"scratch-{m.runs}" / "ran.json").read_text()))
             undo = damaged(m, d)
             then = m.run(name, start)
             undo()
@@ -223,6 +222,21 @@ with tempfile.TemporaryDirectory() as td:
     check(f"RM32 each of the 24 claim tests catches a damaged record ({caught['record']}/24)", caught["record"] == 24)
     check(f"RM33 each of the 24 claim tests catches a damaged checker ({caught['checker']}/24)", caught["checker"] == 24)
     check(f"RM34 each of the other 43 original tests catches its own damage ({caught['original']}/43)", caught["original"] == 43)
+    # B-PR31-R1-01: Zero's copy of each file that ran is changed, one at a time, and the step must refuse it by name. What ran is
+    # listed by Python, for every test. The search below does not use that list: it reads which files the tests and checkers name.
+    pairs = {f: name for name, files in sorted(seen.items(), reverse=True) for f in files}
+    refused = 0
+    for rel, name in sorted(pairs.items()):
+        p, old = layer / rel, (layer / rel).read_bytes()
+        p.write_bytes(old + b"\n")
+        got = step(only=(name,))
+        p.write_bytes(old)
+        refused += fails(got, f"{rel} is not the file that Zero ships")
+    check(f"RM24 fails when Zero's copy of any file that ran differs from the original ({refused}/{len(pairs)})", refused == len(pairs) > 24)
+    tests = {f"{start}/{i.split('.')[0]}.py" for m in MOMENTS["moments"] for start, ids in m["tests"].items() for i in ids}
+    checkers = {f"tools/{n}" for t in tests for n in re.findall(r"[\w/]*?(validate_\w+\.py)", (layer / t).read_text())}
+    check(f"RM37 all {len(tests)} test files and the {len(checkers)} checkers they name are among them", len(tests) == 12 and tests | checkers <= set(pairs))
+    check("RM38 the native v41 checker is among them", "tools/validate_native_v41_entry.py" in pairs)
     check("RM35 the real repository's Git settings and references are unchanged", rules == S.governing())
 
 print(f"{sum(results)}/{len(results)} self-tests passed")

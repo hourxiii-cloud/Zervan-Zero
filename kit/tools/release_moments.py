@@ -15,7 +15,6 @@ count as evidence of nothing. test_release_claims.py proves each of those 24 cla
 Nothing is skipped and there is no other context to fall back to: anything missing, extra, altered or misassigned fails."""
 from __future__ import annotations
 
-import ast
 import hashlib
 import importlib.util
 import json
@@ -33,11 +32,11 @@ spec.loader.exec_module(S)
 SOURCE = S.KIT / "release_moments"
 FILES = ("OBJECTS.txt", "release_history.pack", "MOMENTS.json", "MAIN_BEFORE_V41_PROMOTION.json", "EVIDENCE.json", "test_release_claims.py")
 # The assignment is fixed here, not only in the file: a test moved to another moment is refused even if it would pass there.
-MOMENTS_SHA256 = "6c5be4696ad3d1dd2449d575246a5bbe90541f341f7d3ec9fe116c1327cd7411"
-RECORD_SHA256 = "96d14dd4b429b1138a144c47e9a9e59df69054c549de65ed959cabd2a6cd8456"
-EVIDENCE_SHA256 = "dab7988fa4b4fcabad2d9f416c5e9981e7ce0a5d3ba424a194569dfc6234fb24"
+MOMENTS_SHA256 = "014ec69f77c26725781dc845d9ce084381ac5ab2a86ba28f16a599675a7ec5f7"
+RECORD_SHA256 = "de47217ca5b107b1a3925b821eb26771b0201c7cb5d428fd053db1618933f61e"
+EVIDENCE_SHA256 = "8ef3915ccddddeb9291eda6dc5057cd2802bb15d0fd820383127475e3f3b3fe9"
 TESTS, CLAIMS = 67, 24
-R8H = "62bd3c9f54d46034181c9d94a443757a857423c1"           # its change list against the approved commit is compared
+R8H = "62bd3c9f54d46034181c9d94a443757a857423c1"           # its change list against the candidate commit is compared
 FROZEN = "packages/"                                       # old files Zero still has are taken from its frozen packages only
 
 READS = 'READS = {"rev-parse", "show", "cat-file", "merge-base", "status"}'
@@ -47,6 +46,21 @@ if S.GUARD.count(READS) != 1 or S.GUARD.count(CHECK) != 1:
 # These tests also read the branch name and a list of changed names. Exactly those two forms are added, and only here.
 GUARD = S.GUARD.replace(CHECK, '(words[1] not in READS and words[1:] != ["branch", "--show-current"] '
                                'and not (words[1:3] == ["diff", "--name-only"] and len(words) == 5 and all(len(w) == 40 for w in words[3:])))')
+
+
+# Notes every file of the old tree whose code Python runs in the process, and writes the list at the end, also when a test fails.
+GUARD += r"""
+ran, old_tree = set(), os.path.realpath(os.environ["ZERVAN_OLD_TREE"]) + os.sep
+def note(event, args):
+    if event == "exec" and hasattr(args[0], "co_filename"):
+        p = args[0].co_filename
+        p = p if p[:1] == "<" else os.path.realpath(p)            # "<...>": Python itself or text, not a file
+        if p.startswith(old_tree): ran.add(p[len(old_tree):])
+sys.addaudithook(note)
+"""
+GUARD_END = r"""
+with open(os.path.join(scratch, "ran.json"), "w") as f: f.write("[" + ", ".join('"' + p + '"' for p in sorted(ran)) + "]")
+""" + S.GUARD_END
 
 
 def fail(msg: str) -> None:
@@ -80,10 +94,6 @@ def assigned(moments: dict, qualified: dict[str, list[str]]) -> dict[str, list[s
         if i not in qualified.get(start, []):
             fail(f"{i} is not a qualified test")
     return found
-
-
-def originals(start: str, ids: list[str]) -> list[str]:
-    return sorted({f"{start}/{i.split('.')[0]}.py" for i in ids})
 
 
 class Store:
@@ -171,12 +181,15 @@ class Moment(S.History):
 
     git = Store.git
 
+    def env(self, scratch: Path) -> dict:
+        return {**super().env(scratch), "ZERVAN_OLD_TREE": str(self.tree)}
+
     def python(self, code: str, *args: str):
-        saved, S.GUARD = S.GUARD, GUARD
+        saved, S.GUARD, S.GUARD_END = (S.GUARD, S.GUARD_END), GUARD, GUARD_END
         try:
             return super().python(code, *args)
         finally:
-            S.GUARD = saved
+            S.GUARD, S.GUARD_END = saved
 
     def state(self) -> dict[str, str]:
         return {p.relative_to(self.folder).as_posix(): S.identity(p) for r in (self.tree, self.claims) for p in S.walk(r)}
@@ -192,29 +205,29 @@ class Moment(S.History):
         return found[name] if list(found) == [name] else "not found"
 
 
-def same_as_today(m: Moment, assembled: Path) -> None:
-    """The test files, and the checkers they load, are the ones that Zero ships today, byte for byte."""
-    for start, ids in m.moment["tests"].items():
-        for test in originals(start, ids):
-            names = {n.value for n in ast.walk(ast.parse((m.tree / test).read_text(encoding="utf-8")))
-                     if isinstance(n, ast.Constant) and isinstance(n.value, str)}
-            tools = [n for n in names if n.startswith("tools/") and n.endswith(".py") and (m.tree / n).is_file()]
-            for rel in [test, *(tools if m.moment["same_checkers"] else [])]:
-                if not (assembled / rel).is_file() or (assembled / rel).read_bytes() != (m.tree / rel).read_bytes():
-                    fail(f"{m.moment['name']}: {rel} is not the file that Zero ships")
+def same_as_today(m: Moment, assembled: Path, name: str, start: str | None) -> set[str]:
+    """Every file of the old tree whose code ran in the last process is the file that Zero ships today, byte for byte: the test,
+    its checker and whatever they load. Python reported the files as it ran them, so nothing depends on how a path is written."""
+    ran = set(json.loads((m.folder / f"scratch-{m.runs}" / "ran.json").read_text()))
+    if start and f"{start}/{name.split('.')[0]}.py" not in ran:
+        fail(f"{m.moment['name']}: {name} ran without its own file")
+    for rel in sorted(ran):
+        now, then = assembled / rel, m.tree / rel
+        if not now.is_file() or now.is_symlink() or now.read_bytes() != then.read_bytes():
+            fail(f"{m.moment['name']}: {rel} is not the file that Zero ships")
+    return ran
 
 
 def check(assembled: Path, qualified: dict[str, list[str]], source: Path = SOURCE, only: set[str] | None = None) -> str:
     """Step 3c. only: a self-test may run some of the tests; the message then says how many."""
     moments, evidence = load(source)
     assigned(moments, qualified)
-    done = proven = 0
+    done, proven, ran = 0, 0, set()
     with tempfile.TemporaryDirectory() as td:
         td = Path(td).resolve()
         store, rules = Store(td, assembled, moments, source), S.governing()
         for n, moment in enumerate(moments["moments"]):
             m = Moment(td / f"moment-{n}", store, moment, source)
-            same_as_today(m, assembled)
             state = m.state()
             claims = [c["evidence_test"] for c in evidence["claims"] if c["moment"] == moment["name"]]
             for name, start in [*((i, s) for s, ids in moment["tests"].items() for i in ids), *((c, None) for c in claims)]:
@@ -223,13 +236,14 @@ def check(assembled: Path, qualified: dict[str, list[str]], source: Path = SOURC
                 result = m.run(name, start)
                 if result != "ok":
                     fail(f"{moment['name']}: {name} {result}")
+                ran |= {(n, f) for f in same_as_today(m, assembled, name, start)}
                 changed = S.changes(state, m.state()) + S.changes(rules, S.governing())
                 if changed:
                     fail(f"{moment['name']}: {name} left {len(changed)} change(s), e.g. {changed[0]}")
                 done, proven = done + bool(start), proven + (not start)
     if only is None and (done, proven) != (TESTS, CLAIMS):
         fail(f"{done} tests and {proven} claim tests ran, expected {TESTS} and {CLAIMS}")
-    return f"{done}/{done if only is not None else TESTS} at {len(moments['moments'])} moments; {proven} separate claim tests"
+    return f"{done}/{done if only is not None else TESTS} at {len(moments['moments'])} moments; {proven} separate claim tests; {len(ran)} old code files ran, all as Zero ships them"
 
 
 def main() -> int:

@@ -13,7 +13,7 @@
  ],
  "moments": [
   {
-   "name": "v41 approved candidate",
+   "name": "v41 candidate",
    "commit": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
    "tree": "e0c04a16a3490ebfd1eb9c3b55c0aeaaba05fd82",
    "branch": "candidate/v41-complete",
@@ -27,7 +27,6 @@
     "candidate": "R8-E receipt, candidate_commit",
     "main": "MAIN_BEFORE_V41_PROMOTION.json"
    },
-   "same_checkers": true,
    "tests": {
     "tests": [
      "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate",
@@ -90,7 +89,6 @@
     "candidate": "R8-I contract, Candidate Preservation",
     "main": "GitHub activity log of hourxiii-cloud/Zervan-Central, read 2026-12-29: pushed 2026-08-08T09:53:42Z"
    },
-   "same_checkers": true,
    "tests": {
     "tests": [
      "test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_validator",
@@ -129,7 +127,6 @@
     "candidate": "GitHub activity log of hourxiii-cloud/Zervan-Central, read 2026-12-29: deleted later, 2026-08-08T10:28:38Z",
     "main": "GitHub activity log of hourxiii-cloud/Zervan-Central, read 2026-12-29: pushed 2026-08-08T10:05:16Z"
    },
-   "same_checkers": true,
    "tests": {
     "tests": [
      "test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_validator",
@@ -151,7 +148,6 @@
    "reference_sources": {
     "main": "GitHub activity log of hourxiii-cloud/Zervan-Central, read 2026-12-29: pushed 2026-09-09T01:15:29Z"
    },
-   "same_checkers": true,
    "tests": {
     "candidate/v42/tests": [
      "test_v42_regression.CandidateV42RegressionTests.test_promoted_identity"

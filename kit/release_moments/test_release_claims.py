@@ -56,7 +56,7 @@ class Claim(unittest.TestCase):
 
 
 class Candidate(Claim):
-    """2d101330 on candidate/v41-complete: the commit that the Human Gate then approved."""
+    """2d101330 on candidate/v41-complete: the commit that the recorded authorization receipt names."""
     CHECKER = "validate_pre_promotion_verification"
 
     def test_candidate_branch(self):
@@ -64,7 +64,7 @@ class Candidate(Claim):
                    version=record("VERSION.json")["development_branch"], git=git("branch", "--show-current"))
 
     def later(self):
-        """The receipt was written after the approval. The next commit holds it; this moment's tree does not."""
+        """The recorded authorization receipt. The next commit holds it; this moment's tree does not."""
         return json.loads(git("show", f"{TRANSITION}:{RECEIPT}"))
 
     def test_candidate_commit(self):
@@ -120,8 +120,8 @@ class Candidate(Claim):
                    ("contracts/promotion/PROMOTION_CANDIDATE_BINDING.md", "R8-C PROMOTION CANDIDATE BINDING COMPLETE."))
 
     def test_no_decision(self):
-        """Shows that this tree holds no recorded decision. It cannot show that no decision existed anywhere outside it."""
-        self.assertEqual(self.later()["decision"], "APPROVE")        # the decision came with the next commit
+        """Shows that this tree holds no recorded decision. It says nothing about decisions outside the examined tree."""
+        self.assertEqual(self.later()["decision"], "APPROVE")        # the next commit holds the recorded authorization receipt
         self.assertIn("Decision instance = NONE.", lines("contracts/promotion/PRE_PROMOTION_VERIFICATION.md"))
         self.claim("decision_instance", "NONE", receipt=record(RECEIPT)["decision"] if (TREE / RECEIPT).exists() else "NONE")
 

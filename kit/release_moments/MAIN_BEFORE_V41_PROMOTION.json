@@ -1,5 +1,5 @@
 {
- "about": "Two entries of the GitHub activity log of Central, exactly as GitHub returned them. They show where main was from 2026-08-07T21:00:59Z until the v41 promotion at 2026-08-08T09:43:13Z, which includes the moment of the approved candidate (committed 2026-08-08T09:36:45Z). They show nothing about any other time.",
+ "about": "Two entries of the GitHub activity log of Central, exactly as GitHub returned them. They show where main was from 2026-08-07T21:00:59Z until the v41 promotion at 2026-08-08T09:43:13Z, which includes the moment of candidate commit 2d101330 (committed 2026-08-08T09:36:45Z). They show nothing about any other time.",
  "not_a_git_fact": "Git history does not record where a branch was. These are observed movements of the real branch. The references that kit/tools/release_moments.py sets in its throwaway copies are synthetic: they are set to match this record and prove nothing themselves.",
  "repository": "hourxiii-cloud/Zervan-Central",
  "branch": "refs/heads/main",
