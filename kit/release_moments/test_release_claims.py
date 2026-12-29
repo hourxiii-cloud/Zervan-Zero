@@ -8,6 +8,7 @@ import importlib.util
 import json
 import subprocess
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,9 +91,13 @@ class Candidate(Claim):
                    version=record("VERSION.json")["canonical_branch"], receipt=self.later()["target_branch"])
 
     def test_target_commit(self):
-        pushed = json.loads((HERE / "MAIN_BEFORE_V41_PROMOTION.json").read_text(encoding="utf-8"))["github_activity"]
-        self.assertEqual((pushed["ref"], pushed["activity_type"], pushed["after"]), ("refs/heads/main", "push", CANDIDATE))
-        self.claim("target_commit", MAIN_BEFORE, github=pushed["before"])
+        """GitHub's log, not Git history, says where main was. Two entries bound the time, and this moment lies between them."""
+        seen = json.loads((HERE / "MAIN_BEFORE_V41_PROMOTION.json").read_text(encoding="utf-8"))
+        first, then = seen["moved_to"], seen["moved_away"]
+        self.assertEqual((first["ref"], then["ref"], then["after"]), ("refs/heads/main", "refs/heads/main", CANDIDATE))
+        start, end = (datetime.fromisoformat(e["timestamp"].replace("Z", "+00:00")) for e in (first, then))
+        self.assertTrue(start < datetime.fromisoformat(git("show", "-s", "--format=%cI", "HEAD")) < end, "outside the recorded time")
+        self.claim("target_commit", MAIN_BEFORE, moved_to=first["after"], moved_away=then["before"])
 
     def valid(self, key, name, *stated, **how):
         """A ring is valid when its own checker, not the one under test, finds nothing wrong and its record says so."""
@@ -115,6 +120,7 @@ class Candidate(Claim):
                    ("contracts/promotion/PROMOTION_CANDIDATE_BINDING.md", "R8-C PROMOTION CANDIDATE BINDING COMPLETE."))
 
     def test_no_decision(self):
+        """Shows that this tree holds no recorded decision. It cannot show that no decision existed anywhere outside it."""
         self.assertEqual(self.later()["decision"], "APPROVE")        # the decision came with the next commit
         self.assertIn("Decision instance = NONE.", lines("contracts/promotion/PRE_PROMOTION_VERIFICATION.md"))
         self.claim("decision_instance", "NONE", receipt=record(RECEIPT)["decision"] if (TREE / RECEIPT).exists() else "NONE")

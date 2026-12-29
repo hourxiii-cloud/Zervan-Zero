@@ -34,7 +34,8 @@ SOURCE = S.KIT / "release_moments"
 FILES = ("OBJECTS.txt", "release_history.pack", "MOMENTS.json", "MAIN_BEFORE_V41_PROMOTION.json", "EVIDENCE.json", "test_release_claims.py")
 # The assignment is fixed here, not only in the file: a test moved to another moment is refused even if it would pass there.
 MOMENTS_SHA256 = "6c5be4696ad3d1dd2449d575246a5bbe90541f341f7d3ec9fe116c1327cd7411"
-EVIDENCE_SHA256 = "d47f7247980aa6757dee2515025de162b55bf0d7e29791dae8007359cb621d40"
+RECORD_SHA256 = "96d14dd4b429b1138a144c47e9a9e59df69054c549de65ed959cabd2a6cd8456"
+EVIDENCE_SHA256 = "dab7988fa4b4fcabad2d9f416c5e9981e7ce0a5d3ba424a194569dfc6234fb24"
 TESTS, CLAIMS = 67, 24
 R8H = "62bd3c9f54d46034181c9d94a443757a857423c1"           # its change list against the approved commit is compared
 FROZEN = "packages/"                                       # old files Zero still has are taken from its frozen packages only
@@ -56,6 +57,8 @@ def load(source: Path) -> tuple[dict, dict]:
     for name in FILES:
         if not (source / name).is_file() or (source / name).is_symlink():
             fail(f"missing {name}")
+    if S.sha256(source / "MAIN_BEFORE_V41_PROMOTION.json") != RECORD_SHA256:
+        fail("MAIN_BEFORE_V41_PROMOTION.json is not the pinned record")
     found = []
     for name, want in (("MOMENTS.json", MOMENTS_SHA256), ("EVIDENCE.json", EVIDENCE_SHA256)):
         if S.sha256(source / name) != want:

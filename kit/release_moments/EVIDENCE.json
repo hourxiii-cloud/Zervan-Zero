@@ -103,9 +103,9 @@
    "claim": "Main was at 6348e341 before the promotion",
    "moment": "v41 approved candidate",
    "sources": [
-    "MAIN_BEFORE_V41_PROMOTION.json: captured GitHub activity record 39434805921, not a Git fact"
+    "MAIN_BEFORE_V41_PROMOTION.json: GitHub activity entries 39402861605 and 39434805921, observed movements of the real branch, not a Git fact"
    ],
-   "how": "identity against the captured record",
+   "how": "identity against both entries; the candidate was committed between them",
    "evidence_test": "test_release_claims.Candidate.test_target_commit",
    "clean_control": "passes on the untouched moment",
    "damaged_record": {
@@ -241,7 +241,7 @@
   {
    "original_test": "test_pre_promotion_verification.PrePromotionVerificationTests.test_no_decision",
    "why_it_is_not_evidence": "compares a fixed value with itself",
-   "claim": "No decision exists yet",
+   "claim": "This tree holds no recorded decision. That does not show that no decision existed outside it",
    "moment": "v41 approved candidate",
    "sources": [
     "receipts/promotion/R8_E_HUMAN_GATE_AUTHORIZATION_RECEIPT.json is absent from this tree",

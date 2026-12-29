@@ -152,6 +152,9 @@ with tempfile.TemporaryDirectory() as td:
             (14, "a changed evidence matrix", lambda d: (d / "EVIDENCE.json").write_text("{}"), "EVIDENCE.json is not the pinned assignment")):
         check(f"RM{n} fails on {name}", fails(step(change), words))
 
+    check("RM36 fails on a changed captured record", fails(step(lambda d: (d / "MAIN_BEFORE_V41_PROMOTION.json").write_text(
+        (R.SOURCE / "MAIN_BEFORE_V41_PROMOTION.json").read_text().replace("21:00:59Z", "21:00:58Z"))), "is not the pinned record"))
+
     # A test may also pass at a moment that is not its own. The pinned assignment refuses that before anything runs.
     T, V = "tests", "test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_version_unchanged"
 
