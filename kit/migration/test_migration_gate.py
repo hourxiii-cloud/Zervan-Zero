@@ -640,6 +640,110 @@ def _link_table(root):
 rep_ = run(mutate=_link_table, excl=[_good_e], rulings=_kr)
 check("R9-03 kept file replaced by a symlink -> F4 on the ruled identity itself",
       [(f["identity"], f["class"][:3].strip()) for f in rep_["failures"]] == [(_X, "F4")], str(rep_["failures"])[:200])
+# PL (HG-2026-12-29-P1, -P2): a ruling corrects WHERE an artifact is judged, never what it must contain, and only to the
+# location the register itself records or to the same path in other letter case
+_REAL, _CASE = "real/table.bin", "Data/table.bin"
+def _pl(path, mutate=None, ident=_X, central=_REAL, excl=None, more=None, also=None):
+    rulings = {"HG-P": {"sha256": "a" * 64, "covers": [], "placements": {ident: path, **(also or {})}}, **(more or {})}
+    return run(mutate=mutate, excl=excl, rulings=rulings,
+               req_edit=lambda req: [r.update(central_location=central) for r in req if r["artifact"]])
+def _plf(*a, **k):
+    return [(f["identity"], f["class"][:3].strip()) for f in _pl(*a, **k)["failures"]]
+def _to(path):
+    def f(root):
+        os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+        shutil.move(os.path.join(root, "data/table.bin"), os.path.join(root, path))
+    return f
+def _linked(path):
+    return lambda root: (os.rename(os.path.join(root, path), os.path.join(root, path) + ".r"),
+                         os.symlink(os.path.join(root, path) + ".r", os.path.join(root, path)))
+_none = run(mutate=_to(_REAL))
+check("PL01 without the ruling, a file at its real location only -> F6",
+      [(f["identity"], f["class"][:3].strip()) for f in _none["failures"]] == [(_X, "F6")])
+check("PL01 an empty placements object changes nothing", run(mutate=_to(_REAL), rulings={"HG-P": {"placements": {}}}) == _none)
+check("PL02 with it, the recorded Central location passes", _plf(_REAL, _to(_REAL)) == [])
+check("PL03 the same path in other letter case passes", _plf(_CASE, _to(_CASE)) == [])
+for _p in (_REAL, _CASE):
+    check(f"PL04 {_p}: altered content -> F3", _plf(_p, seq(_to(_p), write(_p, "altered\n"))) == [(_X, "F3")])
+    check(f"PL05 {_p}: missing -> F4", _plf(_p, rm("data/table.bin")) == [(_X, "F4")])
+    check(f"PL06 {_p}: the file only somewhere else -> F6", _plf(_p, _to("other/table.bin")) == [(_X, "F6")])
+    check(f"PL07 {_p}: the file only at the registered path -> F6", _plf(_p) == [(_X, "F6")])
+    check(f"PL08 {_p}: a link -> F3", _plf(_p, seq(_to(_p), _linked(_p))) == [(_X, "F3")])
+    check(f"PL09 {_p}: a second, altered copy under another placement root -> F3",
+          _plf(_p, seq(_to(_p), write("layer1/" + _p, "altered\n"))) == [(_X, "F3")])
+def _plerr(want, *a, **k):
+    try:
+        _pl(*a, **k)
+    except ValueError as e:
+        return want in str(e), str(e)
+    except Exception as e:
+        return False, repr(e)
+    return False, "accepted"
+_M = "contracts/meter.schema.json::<artifact>"
+for _l, _want, _a, _k in (
+        ("a path that is neither", "may only move", ("other/table.bin",), {}),
+        ("another folder with the same file name", "may only move", ("data/other/table.bin",), {}),
+        ("its own registered path", "may only move", ("data/table.bin",), {}),
+        ("a wildcard", "may only move", ("real/*",), {}),
+        ("a folder", "may only move", ("real",), {}),
+        ("an absolute path", "plain relative path", ("/data/table.bin",), {}),
+        ("a path that climbs out", "plain relative path", ("../data/table.bin",), {"central": "../data/table.bin"}),
+        ("a path with dots inside", "plain relative path", ("real/../real/table.bin",), {}),
+        ("an empty path", "plain relative path", ("",), {}),
+        ("a path that is no text", "plain relative path", (3,), {}),
+        ("an identity nobody requires", "not a required artifact", (_REAL,), {"ident": "nope::<artifact>"}),
+        ("code, which is judged by its units", "not a required artifact", ("Pkg/core.py",), {"ident": "pkg/core.py::scale"}),
+        ("a second ruling for the same artifact", "already placed or excluded", (_REAL,), {"more": {"HG-Q": {"sha256": "b" * 64, "placements": {_X: _CASE}}}}),
+        ("an artifact that is excluded too", "already placed or excluded", (_REAL,), {"excl": [_good_e], "more": _good_r}),
+        ("two artifacts sent to one place", "already belongs to", (_REAL,), {"also": {_M: _REAL}}),
+        ("two places that differ only in letter case", "already belongs to", (_REAL,), {"more": {"HG-Q": {"placements": {_M: "Real/table.bin"}}}, "central": None}),
+        ("a place another requirement stands at", "already belongs to", ("contracts/meter.schema.json",), {"central": "contracts/meter.schema.json"}),
+        ("a place that differs from another requirement's only in letter case", "already belongs to", ("Contracts/meter.schema.json",), {"central": "Contracts/meter.schema.json"})):
+    if _l.startswith("two places"):                             # each artifact has its own recorded location here
+        try:
+            run(req_edit=lambda req: [r.update(central_location=_REAL if r["identity"] == _X else "Real/table.bin") for r in req if r["artifact"]],
+                rulings={"HG-P": {"placements": {_X: _REAL}}, **_k["more"]}); _ok, _msg = False, "accepted"
+        except ValueError as e:
+            _ok, _msg = _want in str(e), str(e)
+    else:
+        _ok, _msg = _plerr(_want, *_a, **_k)
+    check(f"PL10 refused: {_l}", _ok, _msg)
+_rd = tempfile.mkdtemp(); build(_rd, FILES); json.dump(required(_rd), open(os.path.join(_rd, "q.json"), "w"))
+def _cli(ruling):                                               # the gate as it is really started
+    json.dump({"HG-P": ruling}, open(os.path.join(_rd, "r.json"), "w"))
+    return subprocess.run([sys.executable, "-B", G.__file__, "--required", os.path.join(_rd, "q.json"), "--rulings",
+                           os.path.join(_rd, "r.json"), "--zero", _rd], capture_output=True, text=True)
+for _bad in (None, [], [1], "", "x", 0, 3, False, True):        # null: B-PR32-R1-01
+    try:
+        run(rulings={"HG-P": {"placements": _bad}}); _ok, _msg = False, "accepted"
+    except ValueError as e:
+        _ok, _msg = "placements must be an object" in str(e), str(e)
+    check(f"PL11 malformed placements {json.dumps(_bad)} -> ValueError", _ok, _msg)
+    _cp = _cli({"placements": _bad})
+    check(f"PL11 ...and the gate itself stops (exit 2) on {json.dumps(_bad)}", _cp.returncode == 2 and "placements must be an object" in _cp.stderr, _cp.stderr[-120:])
+for _l, _r in (("no placements field", {}), ("an empty placements object", {"placements": {}})):
+    _cp = _cli(_r)
+    check(f"PL11 {_l} is accepted by the gate itself", _cp.returncode == 0 and '"result": "PASS"' in _cp.stdout, _cp.stderr[-120:])
+_here = os.path.dirname(os.path.abspath(G.__file__))
+_rl, _rq = G.strict_json(os.path.join(_here, "RULINGS.json")), G.validate_required(G.strict_json(os.path.join(_here, "REQUIRED_CENTRAL_488bbf9.json")))
+_S = "change_requests/v47.8/source/"
+check("PL12 the shipped rulings place exactly six artifacts, each at the ruled path", G.placements_of(_rq, _rl) == {
+    **{n + "::<artifact>": _S + n for n in ("CANON_PREP_SUMMARY.md", "ONE_PUSH_HANDOFF.md", "pipe-cavern-v47_3.html")},
+    **{f"Chunking/FastCDC/1/{n}::<artifact>": f"chunking/fastcdc/1/{n}" for n in ("DETERMINISM.md", "README.md", "profile.json")}})
+_dj = os.path.join(tempfile.mkdtemp(), "R.json")
+for _l, _t in (("an identity twice in one ruling", '{"HG-P": {"placements": {"a": "b", "a": "c"}}}'), ("a ruling twice", '{"HG-P": {}, "HG-P": {}}'),
+               ("the same pair twice", '{"HG-P": {"placements": {"a": "b", "a": "b"}}}')):
+    open(_dj, "w").write(_t)
+    try:
+        G.strict_json(_dj); _ok, _msg = False, "accepted"
+    except ValueError as e:
+        _ok, _msg = "written twice" in str(e), str(e)
+    check(f"PL13 a governing file with {_l} is refused", _ok, _msg)
+_cp = subprocess.run([sys.executable, "-B", G.__file__, "--required", os.path.join(_rd, "q.json"), "--rulings", _dj, "--zero", _rd], capture_output=True, text=True)
+check("PL14 the gate itself stops (exit 2) on such a rulings file", _cp.returncode == 2 and "written twice" in _cp.stdout + _cp.stderr, (_cp.stdout + _cp.stderr)[-150:])
+_row = [{"path": "Data/x", "identity": "i"}]
+check("PL15 a ruled path counts as migration content for MAINTENANCE", not R.maintenance(["layer1/data/x"], _row + [{**_row[0], "path": "data/x"}], {}, {}, G.ROOTS)[0]
+      and R.maintenance(["layer1/data/x"], _row, {}, {}, G.ROOTS)[0])
 _vreq = [{k: "x" for k in G.REQ_KEYS} | {"identity": "a::b", "path": "a.py", "qualname": "b", "owner": "o"}]
 G.validate_required(_vreq)                                  # the required set itself is valid: only keep_paths is bad
 for bad in ({_X: "data/table.bin"}, [1], {_X: [3]}):
