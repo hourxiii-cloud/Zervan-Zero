@@ -1,0 +1,162 @@
+{
+ "about": "Which release test runs at which moment. Pinned by SHA-256 in kit/tools/release_moments.py. All references are set by that step.",
+ "commits": [
+  "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+  "6110d1875835db726fdbbb54008667dc2bf3322e",
+  "62bd3c9f54d46034181c9d94a443757a857423c1",
+  "6348e34117d0186a16298b5a00b20479bb15ffc8",
+  "676e03e98b94f0461596f13605195242ba7290fc",
+  "898f2a5be91ab893f1137aa38980f78a7d8220c4",
+  "ae8dd9e22a34589f546f64ed452c0eee976cf299",
+  "be3e098fd4e50ed152a8f3060c6ba310aa096510",
+  "e4ce260198fa962f9915f1af7f227454856a96ed"
+ ],
+ "moments": [
+  {
+   "name": "v41 approved candidate",
+   "commit": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+   "tree": "e0c04a16a3490ebfd1eb9c3b55c0aeaaba05fd82",
+   "branch": "candidate/v41-complete",
+   "references": {
+    "refs/heads/candidate/v41-complete": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+    "refs/remotes/origin/candidate/v41-complete": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+    "refs/heads/main": "6348e34117d0186a16298b5a00b20479bb15ffc8",
+    "refs/remotes/origin/main": "6348e34117d0186a16298b5a00b20479bb15ffc8"
+   },
+   "reference_sources": {
+    "candidate": "R8-E receipt, candidate_commit",
+    "main": "MAIN_BEFORE_V41_PROMOTION.json"
+   },
+   "same_checkers": true,
+   "tests": {
+    "tests": [
+     "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate",
+     "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_candidate_branch",
+     "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_implementation_identity",
+     "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_not_canonical",
+     "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_validator",
+     "test_fresh_reader_final_package.FreshReaderFinalPackageTests.test_version",
+     "test_native_v41_entry.NativeV41EntryTests.test_development_branch",
+     "test_native_v41_entry.NativeV41EntryTests.test_entry_candidate_not_canonical",
+     "test_native_v41_entry.NativeV41EntryTests.test_initiation_candidate",
+     "test_native_v41_entry.NativeV41EntryTests.test_readme_does_not_own_version_authority",
+     "test_native_v41_entry.NativeV41EntryTests.test_readme_has_active_version",
+     "test_native_v41_entry.NativeV41EntryTests.test_readme_is_orientation",
+     "test_native_v41_entry.NativeV41EntryTests.test_validator_positive",
+     "test_native_v41_entry.NativeV41EntryTests.test_version_file",
+     "test_native_v41_entry.NativeV41EntryTests.test_version_json_candidate",
+     "test_native_v41_entry.NativeV41EntryTests.test_version_json_not_canonical",
+     "test_native_v41_entry.NativeV41EntryTests.test_version_json_version",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_authority_none",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_binding_sha512",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_bounded",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_branch",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_commit",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_state",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_candidate_tree",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_closure",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_disposition",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_human_gate_active",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_no_decision",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_no_self_invalidating_receipt",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_authorized",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_canonical",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_merged",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_not_promoted",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8a",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8b",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_r8c",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_ring7_ready",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_target_branch",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_target_commit",
+     "test_pre_promotion_verification.PrePromotionVerificationTests.test_validator",
+     "test_ring7_aggregate_closure.Ring7AggregateClosureTests.test_static_validator",
+     "test_stability_receipt.StabilityReceiptTests.test_validator",
+     "test_transition_receipt.TransitionReceiptTests.test_validator_positive"
+    ]
+   }
+  },
+  {
+   "name": "v41 integrity check after promotion",
+   "commit": "e4ce260198fa962f9915f1af7f227454856a96ed",
+   "tree": "7923273eafcaa0b4a76c05f8ccd1b0e18987b6a2",
+   "branch": "main",
+   "references": {
+    "refs/heads/main": "e4ce260198fa962f9915f1af7f227454856a96ed",
+    "refs/remotes/origin/main": "e4ce260198fa962f9915f1af7f227454856a96ed",
+    "refs/remotes/origin/candidate/v41-complete": "2d1013304c6c13efd08fc3a9d7aed7804642cde2"
+   },
+   "reference_sources": {
+    "candidate": "R8-I contract, Candidate Preservation",
+    "main": "GitHub activity log of hourxiii-cloud/Zervan-Central, read 2026-12-29: pushed 2026-08-08T09:53:42Z"
+   },
+   "same_checkers": true,
+   "tests": {
+    "tests": [
+     "test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_validator",
+     "test_canonical_version_authority_transition.CanonicalVersionAuthorityTransitionTests.test_version_unchanged",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_approved_candidate_in_main",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_authority_none",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_authorized_delta_count",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_authorized_delta_exact",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_authorized_delta_names",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_candidate_preserved",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_canonical",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_disposition",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_human_gate_active",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_human_gate_granted",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_next_r8j",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_r8h_in_main",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_runner_canonical",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_runner_granted",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_runner_no_stale_authorization_footer",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_runner_no_stale_candidate_footer",
+     "test_post_promotion_integrity.PostPromotionIntegrityTests.test_validator"
+    ]
+   }
+  },
+  {
+   "name": "v41 promotion closed",
+   "commit": "6110d1875835db726fdbbb54008667dc2bf3322e",
+   "tree": "b6e7bd80c902308898dab59b064a18c832c3a621",
+   "branch": "main",
+   "references": {
+    "refs/heads/main": "6110d1875835db726fdbbb54008667dc2bf3322e",
+    "refs/remotes/origin/main": "6110d1875835db726fdbbb54008667dc2bf3322e",
+    "refs/remotes/origin/candidate/v41-complete": "2d1013304c6c13efd08fc3a9d7aed7804642cde2"
+   },
+   "reference_sources": {
+    "candidate": "GitHub activity log of hourxiii-cloud/Zervan-Central, read 2026-12-29: deleted later, 2026-08-08T10:28:38Z",
+    "main": "GitHub activity log of hourxiii-cloud/Zervan-Central, read 2026-12-29: pushed 2026-08-08T10:05:16Z"
+   },
+   "same_checkers": true,
+   "tests": {
+    "tests": [
+     "test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_validator",
+     "test_post_promotion_fresh_reader.PostPromotionFreshReaderTests.test_version",
+     "test_promotion_completion_receipt.PromotionCompletionReceiptTests.test_validator",
+     "test_ring8_aggregate_promotion_closure.Ring8AggregatePromotionClosureTests.test_validator"
+    ]
+   }
+  },
+  {
+   "name": "v42 promotion",
+   "commit": "898f2a5be91ab893f1137aa38980f78a7d8220c4",
+   "tree": "23b2e8edcfbcbd3008e620d0ce508f201aeedd0a",
+   "branch": "main",
+   "references": {
+    "refs/heads/main": "898f2a5be91ab893f1137aa38980f78a7d8220c4",
+    "refs/remotes/origin/main": "898f2a5be91ab893f1137aa38980f78a7d8220c4"
+   },
+   "reference_sources": {
+    "main": "GitHub activity log of hourxiii-cloud/Zervan-Central, read 2026-12-29: pushed 2026-09-09T01:15:29Z"
+   },
+   "same_checkers": true,
+   "tests": {
+    "candidate/v42/tests": [
+     "test_v42_regression.CandidateV42RegressionTests.test_promoted_identity"
+    ]
+   }
+  }
+ ]
+}

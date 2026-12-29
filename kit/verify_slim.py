@@ -15,12 +15,14 @@ What it does (each step prints PASS or FAIL; the first FAIL stops with exit 1):
   2b. Pinned evidence: every SHA-256 file pin in the JSON records resolves to the pinned bytes, or is
      listed with its reason in kit/PINNED_EVIDENCE_RECORD.json (kit/tools/check_pinned_evidence.py).
   3. A synthetic single-commit Git context is created for the copy (disclosed substitution: the layer ships
-     without Git history; several gates use `git ls-files`; history-pinned tests stay excluded, see
-     kit/EXCLUDED_TESTS.json).
+     without Git history; several gates use `git ls-files`; tests that need history run in 3b and 3c instead).
   3b. Bound history: the v40 control plane's contract is bound to a v39 commit. The tests in HISTORY_TESTS run in a second,
      separate copy that holds the 16 Git objects of kit/bound_history/ and names that commit `origin/main` (disclosed
      substitution). They qualify the control plane against its historical contract. They do not show that it activates on
      Zero's own main branch: it must refuse that, and this step checks that it does.
+  3c. Release moments: 67 tests that describe the v41 and v42 releases run in complete copies of the old tree at the four
+     commits they describe (kit/tools/release_moments.py, kit/release_moments/; disclosed substitution). They qualify the
+     history of those releases, not how Zero behaves today.
   4. Read-only gates, `make check`, and the active release-authority validator.
   5. Layer 1 harnesses.
   6. Qualified regression: every test in kit/QUALIFIED_TESTS.json passes.
@@ -660,7 +662,26 @@ def main() -> int:
             fail(f"bound history: changed outside its own context: {changed[0]}")
         ok("qualified regression tests, bound history", f"{done}, each in its own process; refused on Zero's own main; "
            f"{time.monotonic() - t0:.0f} s for this step and its self-test")
-        qualified["tests"] = [i for i in qualified["tests"] if i not in set(separate)]
+
+        t0, result = time.monotonic(), Path(td) / "moments.json"
+        for step, cmd in (("release-moments self-test", [str(KIT / "tools" / "test_release_moments.py")]),
+                          ("qualified regression tests, release moments", [str(KIT / "tools" / "release_moments.py"), str(work), str(result)])):
+            cp = run([sys.executable, "-I", "-B", *cmd], REPO, timeout=600)
+            tail = [l.strip() for l in cp.stdout.splitlines() if l.strip()]
+            if cp.returncode != 0:
+                print("\n".join(tail[-15:]))
+                print(cp.stderr[-1200:], file=sys.stderr)
+                fail(f"{step} exit {cp.returncode}")
+            ok(step, tail[-1] if tail else "exit 0")
+        changed = changes(assembled, {p.relative_to(work).as_posix(): identity(p) for p in walk(work)}) + changes(before, snapshot())
+        if changed:
+            fail(f"release moments: changed outside their own context: {changed[0]}")
+        there = json.loads(result.read_text())
+        if not set(there) <= set(qualified) or sum(map(len, there.values())) != 67 or set(there["tests"]) & set(separate):
+            fail("release moments: the step did not report its 67 tests")
+        ok("release moments left everything else unchanged", f"{time.monotonic() - t0:.0f} s for this step and its self-test")
+        there["tests"] = [*there["tests"], *separate]
+        qualified = {start: [i for i in ids if i not in set(there.get(start, []))] for start, ids in qualified.items()}
 
         cp = run([sys.executable, "-I", "-B", str(KIT / "tools" / "check_pinned_evidence.py"), str(work),
                   str(KIT / "PINNED_EVIDENCE_RECORD.json"), str(KIT / "historical_pins")], REPO)
@@ -675,7 +696,7 @@ def main() -> int:
             cp = g(*args)
             if cp.returncode != 0:
                 fail(f"synthetic git {' '.join(args)}: {cp.stderr.strip()[:200]}")
-        ok("synthetic single-commit Git context", "disclosed substitution; history-pinned tests remain excluded")
+        ok("synthetic single-commit Git context", "disclosed substitution; tests that need history ran separately, above")
 
         for name, cmd in GATES + HARNESSES:
             cp = run([sys.executable, "-I", "-B", *cmd], work, timeout=900)
@@ -692,7 +713,7 @@ def main() -> int:
             fail(f"make check exit {cp.returncode}")
         ok("make check", "exit 0")
 
-        qfile = Path(td) / "qualified.json"         # without the tests that ran with the bound history
+        qfile = Path(td) / "qualified.json"         # without the tests that ran with their own history
         qfile.write_text(json.dumps(qualified))
         runner = Path(td) / "runner.py"
         runner.write_text(RUNNER)

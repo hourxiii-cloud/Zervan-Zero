@@ -1,0 +1,16 @@
+{
+ "about": "Where Central main was before the v41 promotion. Git history does not record that, so this is a captured record, not a Git fact.",
+ "source": "GET https://api.github.com/repos/hourxiii-cloud/Zervan-Central/activity?ref=refs/heads/main",
+ "captured": "2026-12-29",
+ "captured_by": "Seat C",
+ "fields_left_out": "actor (account details)",
+ "github_activity": {
+  "activity_type": "push",
+  "after": "2d1013304c6c13efd08fc3a9d7aed7804642cde2",
+  "before": "6348e34117d0186a16298b5a00b20479bb15ffc8",
+  "id": 39434805921,
+  "node_id": "PSH_kwLOS9mfMs8AAAAJLn9ioQ",
+  "ref": "refs/heads/main",
+  "timestamp": "2026-08-08T09:43:13Z"
+ }
+}
