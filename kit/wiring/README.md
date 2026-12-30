@@ -9,11 +9,11 @@ not use. The one new part that needs a restored file to work is the AC-08 record
 
 | File | Purpose |
 |---|---|
-| `WIRING.tsv` | One row for each file: hash, origin or contract, consumer, call path, positive test, negative test, CI, functional, final state |
+| `WIRING.tsv` | One row for each file: hash, what it is held against, consumer, call path, positive test, negative test, CI, functional, final state. No point is taken at its word. For each row the test runs the named check, watches that the named function opens this file, damages exactly this file, and requires the named check to say what the row says |
 | `proof_record.py` | Writes the AC-08 Historical Proof Record that the contract requires. It needs the restored schema, fills nothing in and refuses what it cannot state |
 | `examples/` | Two admission declarations in today's format. Central's two older ones stay unchanged as history |
-| `REFERENCES.tsv` | Every file that the restored documents name, labeled live, historical, unavailable or intentionally empty |
-| `test_wiring.py` | The checks, each repeated on damaged copies. Run by `verify_slim.py`. Needs `jsonschema` 4.26.0, the version that every job which runs `verify_slim.py` already installs |
+| `REFERENCES.tsv` | Every file that the restored documents name, labeled `live` or `unavailable`. `live` must mean exactly one file or folder that is there. `unavailable` must mean that nothing of that name is anywhere, with a reason that is checked. No other label has a rule, so none is accepted |
+| `test_wiring.py` | The checks, each repeated on damaged copies. It also replaces every point of both tables, and every group of points that could cover for each other, by nothing, by made-up words and by every other row's value, and requires each such false entry to be refused. Run by `verify_slim.py`. Needs `jsonschema` 4.26.0, the version that every job which runs `verify_slim.py` already installs |
 
 ## Decisions of the Human Gate, 2026-12-30
 
@@ -29,9 +29,10 @@ not use. The one new part that needs a restored file to work is the AC-08 record
 
 | ID | What |
 |---|---|
-| C-PR28-01 | AC-10: the contract knows `RETRACTED` and `CORRELATION`, and the check does not. It stops with an error on either word, so nothing passes by mistake. Correcting it changes a required unit and needs its own approved step |
+| C-PR28-01 | AC-10: the contract knows `RETRACTED` and `CORRELATION`, and the check does not. It stops with an error on either word, so nothing passes by mistake. Correcting it changes a required unit and needs its own approved step. The contract lists the words without ranking them, so any ranking of `CORRELATION` is a new decision. A retraction must keep the claim and its disposition on record, and only new attributable evidence may follow it |
 | W-03 | AC-10: the schema has no `CORRELATION` and has a causal `UNKNOWN` that the contract does not list. For uncertainty and truth posture the contract gives no word list, and code and schema differ. For polarity the check takes any word and the schema takes four. No word is translated |
 | W-02 | AC-11: the schema requires a `state_id` that no contract explains and allows the decision `NOT_REQUIRED`, which the contract excludes. The check carries the authority and Human Gate state in each state; the schema has them once |
+| W-04 | AC-08: the schema asks for each witness as text and no contract says which text. The writer uses the whole witness as JSON. Before anything calls the writer: state that form in a governed place, check all four facts when reading, and require that reading and writing again gives the same text. Meeting the schema does not show that a witness is true |
 | C-WIRE-04 | The crypto policy itself is missing |
 | C-WIRE-05 | `crypto/policies/crypto_policy.yaml` holds the Python code of a verifier |
 | C-WIRE-06 | Described and never built: a Run Plan compiler, the operator `noop.echo`, a FastCDC chunker, and a writer of freeze manifests and of admission declarations |

@@ -30,7 +30,8 @@ C08, C10, C11 = ("contracts/integrity/HISTORICAL_FIDELITY_PROOF.md", "contracts/
                  "contracts/activation/HUMAN_GATE_AUTHORITY_SEMANTIC_ENFORCEMENT.md")
 V10, V11 = "tools/validate_evidence_ceiling_semantics.py", "tools/validate_human_gate_authority_semantics.py"
 ANT, REGISTRY, WRITER = "Admission/LeafcutterAnt/", "compiler/operators/operator_registry.json", "proof_record.py"
-FREEZE, POLICY, CDC = "schema/envelopes/freeze_manifest.md", "crypto/policies/", "chunking/fastcdc/1/"
+FREEZE, POLICY, CDC, V478 = "schema/envelopes/freeze_manifest.md", "crypto/policies/", "chunking/fastcdc/1/", "staged/v47.8_abcd/"
+OWN_FILES = {"WIRING.tsv", "REFERENCES.tsv", "RESTORED_FILES.tsv", "REQUIRED.json", "VERIFY.txt", "proof_record.py", "examples", "PYTHON_NAMES_FASTCDC", "packages"}
 STAGED = ("CLEAN_INITIALIZATION_REQUIREMENTS.md", "IN_CHANNEL_CANON_RESET_REQUIREMENTS.md")
 SAME = (("make s5 002.py", "tools/make_s5_002.py"),
         ("canonical/v47.8/pipe-cavern-v47_3.html", "change_requests/v47.8/source/pipe-cavern-v47_3.html"))
@@ -40,6 +41,8 @@ DOCUMENTS = ("Admission Layer Clarification #U2014 Canonical Placement.md", "Adm
              POLICY + "README.md", FREEZE, CDC + "README.md", CDC + "DETERMINISM.md", "staged/v47.8_abcd/README_UPLOAD_ORDER.md",
              *("staged/incident_response/" + n for n in STAGED))
 EMPTY = ("compiler/operators/README.md", "schema/envelopes/README.md")
+SKYFALL_SPEC = "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/SPECIFICATION.md"
+FRESH = (SKYFALL_SPEC, C08, EMPTY[0], WRITER)
 REFERENCE = re.compile(r"(?<![\w/.-])\w[\w.#/-]*\.(?:md|json|ya?ml|py|sha512|html|zip|tsv|sh)\b|(?<![\w/.-])(?:[A-Za-z][\w-]*/)+(?=`)")
 # D-1. field: (in the contract and not in the code, in the code and not in the contract, in the schema and not in the code).
 AC10_OPEN = {"support_state": ({"RETRACTED"}, set(), {"RETRACTED"}), "causal_posture": ({"CORRELATION"}, set(), {"UNKNOWN"}),
@@ -53,9 +56,15 @@ def load(root: Path, path: str):
     return json.loads((root / path).read_text(encoding="utf-8"))
 
 
+SOUND: set[str] = set()                                                  # schemas that were already checked themselves
+
+
 def errors(schema: dict, value) -> list:
     from jsonschema import Draft202012Validator
-    Draft202012Validator.check_schema(schema)
+    text = json.dumps(schema)
+    if text not in SOUND:
+        Draft202012Validator.check_schema(schema)
+        SOUND.add(text)
     return list(Draft202012Validator(schema).iter_errors(value))
 
 
@@ -235,6 +244,9 @@ def operators(root: Path) -> str:
     there = {i: (root / p).is_file() for i, p in entries.items()}
     if there != {"normalize.cert_event": True, "noop.echo": False}:
         return f"operators: {there}"
+    contract, readme = ((root / "compiler" / n).read_text(encoding="utf-8") for n in ("operators/operator_contract.md", "README.md"))
+    if "- Example: normalize.cert_event\n" not in contract or "- generated_pipeline.py (ephemeral)\n" not in readme:
+        return "the operator contract or the compiler README no longer describes these operators and that compiler"
     if re.search(r"operator_registry|run_plan|generated_pipeline", (root / "compiler/zervan_compiler.py").read_text(encoding="utf-8")):
         return "the compiler now names the registry or a Run Plan; correct the record"
     return ""
@@ -314,19 +326,74 @@ def pairs(root: Path) -> str:
     return ""
 
 
+def resolve(root: Path, there_is: list[str], document: str, reference: str) -> str:
+    """The one place that a reference can mean: beside the document, or from the root, else the only file or folder of that name."""
+    name, folder = reference.rstrip("/"), reference.endswith("/")
+    there = lambda p: (root / p).is_dir() if folder else (root / p).is_file()
+    for place in ((Path(document).parent / name).as_posix(), name):
+        if there(place):
+            return place
+    last = name.rsplit("/", 1)[-1].lower()
+    same = sorted(p for p in there_is if p.rsplit("/", 1)[-1].lower() == last and there(p))
+    return same[0] if len(same) == 1 else "" if not same else f"one of {len(same)}: {same[0]}"
+
+
+def names(root: Path) -> list[str]:
+    """Every file and folder of the layer, without what this test adds to its copy."""
+    out = []
+    for folder, folders, files in os.walk(root):
+        inside = os.path.relpath(folder, root).replace(os.sep, "/") + "/" if folder != str(root) else ""
+        if not inside:
+            folders[:] = [d for d in folders if d not in OWN_FILES]
+        out += [inside + n for n in (*folders, *files) if inside or n not in OWN_FILES]
+    return out
+
+
+def code(root: Path) -> dict[str, str]:
+    return {p: (root / p).read_text(encoding="utf-8", errors="replace") for p in names(root) if p.endswith(".py")}
+
+
+def reason(root: Path, sources: dict[str, str], document: str, reference: str) -> str | None:
+    """Why a named file is not there. The document may hold it, or name it as something that no code of Zero writes or reads."""
+    name = reference.rsplit("/", 1)[-1]
+    if re.search(rf"^## JSON Schema: {re.escape(name)}$", (root / document).read_text(encoding="utf-8"), re.M):
+        return "stands only inside this document"
+    return None if any(name in text for text in sources.values()) else "no code in Zero names it"
+
+
+def part(root: Path) -> str:
+    """W-14 PART.json describes part A exactly as the v47.8 assembly manifest does"""
+    own, whole = load(root, V478 + "PART.json"), load(root, V478 + "ASSEMBLY_MANIFEST.json")
+    first = whole["parts"][0]
+    want = {"schema": "zervan-abcd-upload-part/v1", "job": first["job"], "order": first["order"], "total_jobs": len(whole["parts"]),
+            "payload_member": first["payload_member"], "payload_bytes": first["bytes"], "payload_sha256": first["sha256"], "next_job": whole["parts"][1]["job"]}
+    return "" if own == want else "PART.json differs from the manifest's part A"
+
+
+def label(root: Path, there_is: list[str], sources: dict[str, str], entry: list[str]) -> str:
+    """One label, proven. There are two. Any other word has no rule here, so it is refused."""
+    document, reference, word, where = entry
+    place = resolve(root, there_is, document, reference)
+    if word == "live":                                                   # it means exactly this one file or folder, and that is there
+        good = place == where != ""
+    else:                                                                # nothing of that name is anywhere, and the reason is true
+        good = word == "unavailable" and place == "" and where == reason(root, sources, document, reference)
+    return "" if good else f"{document}: {reference} is not proven to be {word}, {where} (found: {place or 'nowhere'})"
+
+
 def references(root: Path) -> str:
-    """W-13 every file that the restored documents name is labeled, and each label is true"""
+    """W-13 every file that the restored documents name is labeled live or unavailable, and the label is proven, not trusted"""
     listed = [l.split("\t") for l in (root / "REFERENCES.tsv").read_text(encoding="utf-8").splitlines()[1:]]
-    if any(len(r) != 4 or not all(r) or r[2] not in ("live", "historical", "unavailable", "intentionally empty") for r in listed):
+    if any(len(r) != 4 for r in listed):
         return "a row without its four parts"
     found = [(d, r) for d in DOCUMENTS for r in sorted({m.group() for m in REFERENCE.finditer((root / d).read_text(encoding="utf-8"))})]
     if sorted(found) != sorted((r[0], r[1]) for r in listed):
         return f"not labeled, or labeled and not there: {sorted(set(found) ^ {(r[0], r[1]) for r in listed}) or 'twice'}"
-    for document, reference, label, where in listed:
-        if label == "live" and not (root / where).exists():
-            return f"{document}: {reference} is called live and is not there"
-        if label == "unavailable" and any((root / p).exists() for p in (reference, os.path.join(os.path.dirname(document), reference))):
-            return f"{document}: {reference} is called unavailable and is there"
+    there_is, sources = names(root), code(root)
+    for entry in listed:
+        got = label(root, there_is, sources, entry)
+        if got:
+            return got
     for path in EMPTY:
         if (root / path).read_bytes() != b"\n":
             return f"{path} is not empty"
@@ -337,38 +404,170 @@ def references(root: Path) -> str:
     return ""
 
 
-STATES = {"VERIFIED BY OWN RECORDS", "KEPT, NEVER RUN", "DOCUMENT", "WRITER BUILT, NO CALLER", "MISMATCH OPEN", "DESCRIBED, NOT BUILT",
-          "POLICY MISSING", "SAME AS ITS PAIR", "SAME AS ITS PAIR, NEVER RUN", "SAME AS ITS PAIR EXCEPT ONE LINE", "EMPTY IN CENTRAL",
-          "HISTORY; SUCCESSOR IN kit/wiring/examples"}
+def first_byte(p: Path) -> None:
+    data = p.read_bytes()
+    p.write_bytes((b"1" if data[:1] == b"0" else b"0") + data[1:])
+
+
+def one_more_name(p: Path) -> None:
+    p.write_text(p.read_text(encoding="utf-8") + "\nSee `unlisted.md`\n", encoding="utf-8")
+
+
+def other_hash(p: Path) -> None:
+    p.write_text(re.sub(r"[0-9a-f]{64}", lambda m: ("1" if m[0][0] == "0" else "0") + m[0][1:], p.read_text(encoding="utf-8"), count=1), encoding="utf-8")
+
+
+BYTE, NAME, HASH = "first byte replaced", "names one more file", "first SHA-256 changed"
+RF = None                                                                # kit/tools/test_restored_files.py, loaded in main
+
+
+def check_of(name: str):
+    """A check by the name that a row gives it: `RF x` of kit/tools/test_restored_files.py, or `WR x` of this file."""
+    kind, _, key = name.partition(" ")
+    return {"RF": RF.CHECKS, "WR": CHECKS}.get(kind, {}).get(key)
+
+
+def damaged(root: Path, f, path: str, change) -> str:
+    """What the check says about a copy in which this one file is changed. The file is put back."""
+    p = root / path
+    old = p.read_bytes() if p.exists() else None
+    new = [d for d in p.parents if not d.exists()]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        change(p)
+        return f(root)
+    except Exception as e:                                               # a crash is not a refusal
+        return f"crash {type(e).__name__}: {e}"
+    finally:
+        p.unlink(missing_ok=True)
+        if old is not None:
+            p.write_bytes(old)
+        for folder in new:
+            folder.rmdir()
+
+
+class Evidence:
+    """What really happens when the named checks run. Kept, because many rows name the same check."""
+    def __init__(self):
+        self.runs, self.damages = {}, {}
+
+    def run(self, root: Path, name: str) -> tuple:
+        """(what the check says, every function that was at work)"""
+        if name not in self.runs:
+            called = set()
+            sys.setprofile(lambda f, event, arg: called.add(f"{Path(f.f_code.co_filename).stem}.{f.f_code.co_name}") if event == "call" else None)
+            try:
+                said = check_of(name)(root)
+            finally:
+                sys.setprofile(None)
+            self.runs[name] = said, called
+        return self.runs[name]
+
+    def refuses(self, root: Path, name: str, path: str, damage: str, expected: str) -> bool:
+        """The check, run on a copy with this damage to this file, says the expected words. `as listed` is the first damage to it in DAMAGE."""
+        change, words = {BYTE: first_byte, NAME: one_more_name, HASH: other_hash}.get(damage), expected
+        if damage == "as listed":
+            change, words = next(((c, w) for n, p, c, w in LISTED if ("WR " + n, p) == (name, path)), (None, ""))
+        if words != expected:
+            return False
+        if (name, path, damage) not in self.damages:
+            self.damages[name, path, damage] = damaged(root, check_of(name), path, change)
+        said = self.damages[name, path, damage]
+        return said != "" and not said.startswith("crash") and (expected in said if damage == "as listed" else expected == said)
+
+
+EVIDENCE = None
+CONSUMER = {"test_restored_files": "kit/tools/test_restored_files.py", "test_wiring": "kit/wiring/test_wiring.py", "proof_record": "kit/wiring/proof_record.py"}
+# What a check can say about a file it covers. pairs and references cover two kinds each; see `state`.
+STATE = {"RF files": "KEPT, NEVER RUN", "RF manifests": "VERIFIED BY OWN RECORDS", "RF freeze": "VERIFIED BY OWN RECORDS", "WR part": "VERIFIED BY OWN RECORDS",
+         "WR ac08": "WRITER BUILT, NO CALLER", "WR ac10": "MISMATCH OPEN", "WR ac11": "MISMATCH OPEN", "WR policy": "POLICY MISSING",
+         "WR declarations": "HISTORY; SUCCESSOR IN kit/wiring/examples", "WR operators": "DESCRIBED, NOT BUILT", "WR freeze_schema": "DESCRIBED, NOT BUILT",
+         "WR chunker": "DESCRIBED, NOT BUILT"}
+# Code that names one of the 51. None of it uses the file: the assembler is never run, and validate.py reads the canonical pair.
+NAMED_BY = {"staged/v47.8_abcd/ASSEMBLY_MANIFEST.json": {"staged/v47.8_abcd/assemble_abcd.py"}, "staged/v47.8_abcd/PART.json": {"staged/v47.8_abcd/assemble_abcd.py"},
+            **{f"staged/incident_response/{n}": {"freeze/middleware/revision2/verification/middleware_revision2/validate.py",
+                                                "verification/middleware_revision2/validate.py"} for n in STAGED}}
+
+
+def state(path: str, check: str) -> str:
+    if check == "WR pairs":
+        return "SAME AS ITS PAIR EXCEPT ONE LINE" if path.startswith("staged/") else "SAME AS ITS PAIR, NEVER RUN" if path.endswith(".py") else "SAME AS ITS PAIR"
+    if check == "WR references":
+        return "EMPTY IN CENTRAL" if path in EMPTY else "DOCUMENT"
+    return STATE.get(check, "")
+
+
+def origin(root: Path, path: str, check: str) -> str:
+    """The contract, record or partner that the check holds this file against."""
+    if check == "RF manifests":
+        for name in RF.MANIFESTS:
+            files = [(Path(name).parent / re.split(r" [ *]", l, maxsplit=1)[1]).as_posix() for l in (root / name).read_text(encoding="utf-8").splitlines() if l.strip()]
+            if path in files:
+                return name
+    if check == "WR pairs":
+        partner = {a: b for a, b in SAME} | {b: a for a, b in SAME} | {f"staged/incident_response/{n}": f"canonical/incident_response/{n}" for n in STAGED}
+        return partner[path]
+    if check == "RF freeze" and not path.endswith("ASSEMBLY_MANIFEST.json") or check == "WR part" and path.endswith("PART.json"):
+        return V478 + "ASSEMBLY_MANIFEST.json"
+    if check == "WR part":
+        return "nothing: that check is for PART.json"
+    return {"WR ac08": C08, "WR ac10": C10, "WR ac11": C11, "WR declarations": ANT + "admission_declaration.schema.json"}.get(check, "itself")
+
+
+def row(root: Path, r: list[str]) -> str:
+    """One row of the table. Nothing in it is trusted: its named check is run, and run again on a copy in which exactly this file is damaged."""
+    path, digest, against, consumer, call, positive, negative, ci, functional, final = r
+    if check_of(positive) is None:
+        return f"no check {positive}"
+    said, called = EVIDENCE.run(root, positive)
+    if said:
+        return f"{positive} fails: {said}"
+    module = {"RF": "test_restored_files", "WR": "test_wiring"}[positive[:2]]
+    chain = [f"{module}.{'exact' if positive == 'RF files' else check_of(positive).__name__}"] + ["proof_record.write"] * (positive == "WR ac08")
+    if call != " > ".join(chain) or not set(chain) <= called or consumer != CONSUMER[chain[-1].split(".")[0]]:
+        return f"{positive} does not use it by way of {call} in {consumer}"
+    test, _, rest = negative.partition(": ")
+    damage, _, expected = rest.partition(" => ")
+    if test != positive or not EVIDENCE.refuses(root, positive, path, damage, expected):
+        return f"{positive} does not notice this damage to it: {rest}"
+    if f"\n  {ci}:\n    runs-on: " not in (root / "VERIFY.txt").read_text(encoding="utf-8"):
+        return f"not run by {ci}"
+    if functional != "no":
+        return "called functional, and no code that Zero runs needs it"
+    if against != origin(root, path, positive) or final != state(path, positive):
+        return f"held against {against}, {final}: not what {positive} does"
+    return "" if hashlib.sha256((root / path).read_bytes()).hexdigest() == digest else "another file"
 
 
 def table(root: Path) -> str:
-    """W-01 the table: exactly the 51 restored files, each with its seven points, and none called functional"""
+    """W-01 the table: exactly the 51 restored files, and each point of each row is proven by running it"""
     listed = [l.split("\t") for l in (root / "WIRING.tsv").read_text(encoding="utf-8").splitlines()[1:]]
-    want = [l.split("\t")[0] for l in (root / "RESTORED_FILES.tsv").read_text(encoding="utf-8").splitlines()[1:]]
-    want += [CDC + n for n in ("DETERMINISM.md", "README.md", "profile.json")]
-    if [r[0] for r in listed] != want:
-        return "not the 51 files, each once and in order"
+    want = {l.split("\t")[0]: l.split("\t")[3] for l in (root / "RESTORED_FILES.tsv").read_text(encoding="utf-8").splitlines()[1:]}
+    want |= {CDC + u["path"].rsplit("/", 1)[-1]: u["body_sha256"] for u in load(root, "REQUIRED.json")}
+    if [(r[0], r[1]) for r in listed] != list(want.items()):
+        return "not the 51 files of Central, each once and in order"
     for r in listed:
-        if len(r) != 10 or not all(c.strip() for c in r) or r[9] not in STATES or r[7] != "verify":
-            return f"{r[0]}: a point is missing or not known"
-        if r[8] != "no":
-            return f"{r[0]}: called functional, and no code that Zero runs needs it"
-        if hashlib.sha256((root / r[0]).read_bytes()).hexdigest() != r[1]:
-            return f"{r[0]}: another file"
-        if not (KIT.parent / r[3]).is_file():
-            return f"{r[0]}: the consumer {r[3]} is not there"
-        for test in re.findall(r"W-\d\d", r[5] + r[6]):
-            if not any(test in (f.__doc__ or "") for f in CHECKS.values()):
-                return f"{r[0]}: no test {test}"
+        if len(r) != 10:
+            return f"{r[0]}: not ten points"
+        got = row(root, r)
+        if got:
+            return f"{r[0]}: {got}"
+    sources = code(root)
+    for path in want:
+        parts = path.split("/")
+        name = parts[-1] if parts[-1] not in ("README.md", "SHA256SUMS", "MANIFEST.sha256") else "/".join(parts[-2:])
+        by = {p for p, text in sources.items() if name in text}
+        if by != NAMED_BY.get(path, set()):
+            return f"{path}: code names it: {sorted(by ^ NAMED_BY.get(path, set()))}"
     return ""
 
 
 CHECKS = {"table": table, "ac08": ac08, "ac10": ac10, "ac11": ac11, "declarations": declarations, "operators": operators, "policy": policy,
-          "freeze_schema": freeze_schema, "chunker": chunker, "pairs": pairs, "references": references}
+          "freeze_schema": freeze_schema, "chunker": chunker, "pairs": pairs, "part": part, "references": references}
 
 
 def main() -> int:
+    global RF, EVIDENCE, LISTED
     results = []
 
     def check(name: str, good: bool, got: str = "") -> None:
@@ -377,14 +576,27 @@ def main() -> int:
 
     version = metadata.version("jsonschema")
     check(f"WR jsonschema is the pinned {JSONSCHEMA}", version == JSONSCHEMA, version)
+    spec = importlib.util.spec_from_file_location("test_restored_files", KIT / "tools" / "test_restored_files.py")
+    RF = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(RF)
+    EVIDENCE, LISTED = Evidence(), DAMAGE()
     real = [Path(sys.argv[1]).resolve()] if len(sys.argv) > 1 else [KIT.parent / "layer1", KIT / "layer1"]
     with tempfile.TemporaryDirectory() as td:
         copy = Path(td).resolve() / "copy"
-        for r in real:                                                   # everything but the large packages, which no check here reads
+        for r in real:                                                   # everything but the large packages; three of their files are read
             shutil.copytree(r, copy, dirs_exist_ok=True, symlinks=True, ignore=lambda d, names: {"packages", ".git"} & set(names))
+            for name in (RF.PART.format(j, j) for j in "BCD"):
+                if (r / name).is_file():
+                    (copy / name).parent.mkdir(parents=True)
+                    shutil.copy2(r / name, copy / name)
         for name in ("WIRING.tsv", "REFERENCES.tsv", "examples", "proof_record.py"):
             (shutil.copytree if (HERE / name).is_dir() else shutil.copy2)(HERE / name, copy / name)
         shutil.copy2(KIT / "RESTORED_FILES.tsv", copy / "RESTORED_FILES.tsv")
+        required = json.loads((KIT / "migration/REQUIRED_CENTRAL_488bbf9.json").read_text(encoding="utf-8"))["required"]
+        (copy / "REQUIRED.json").write_text(json.dumps([u for u in required if u["path"].startswith("Chunking/FastCDC/1/")]), encoding="utf-8")
+        job, steps = ((KIT.parent / n).read_text(encoding="utf-8") for n in (".github/workflows/slim-verify.yml", "kit/verify_slim.py"))
+        started = "kit/verify_slim.py" in job and all(f'"{n}"' in steps for n in ("test_wiring.py", "test_restored_files.py"))
+        (copy / "VERIFY.txt").write_text(job if started else "", encoding="utf-8")
         own = {"chunking", "Admission"}
         naming = sorted(p.relative_to(copy).as_posix() for p in copy.rglob("*.py") if b"fastcdc" in p.read_bytes().lower() and p.parts[0] not in own)
         (copy / "PYTHON_NAMES_FASTCDC").write_text("\n".join(naming), encoding="utf-8")
@@ -395,49 +607,74 @@ def main() -> int:
             print(f"{sum(results)}/{len(results)} checks passed")
             return 1
 
-        def damaged(name: str, path: str, change) -> str:
-            p = copy / path
-            old = p.read_bytes() if p.exists() else None
-            p.parent.mkdir(parents=True, exist_ok=True)
-            change(p)
-            try:
-                return CHECKS[name](copy)
-            except Exception as e:                                       # a crash is not a refusal
-                return f"crash {type(e).__name__}: {e}"
-            finally:
-                p.unlink(missing_ok=True)
-                if old is not None:
-                    p.write_bytes(old)
-
-        def swap(old: str, new: str, count: int = 1):
-            def change(p: Path) -> None:
-                text = p.read_text(encoding="utf-8")
-                assert old in text, (p, old)
-                p.write_text(text.replace(old, new, count), encoding="utf-8")
-            return change
-        put = lambda text: lambda p: p.write_text(text, encoding="utf-8")
-        ex = "examples/admission_declaration.example.{}.json".format
-        for name, path, change, expected in DAMAGE(swap, put, ex):
-            got = damaged(name, path, change)
+        kept = EVIDENCE.runs                                             # a run is kept while the files that it reads stay as they are
+        for name, path, change, expected in LISTED:
+            EVIDENCE.runs = {} if path in FRESH else kept
+            got = damaged(copy, CHECKS[name], path, change)
             check(f"WR {name} notices {Path(path).name}: {expected}", expected in got and not got.startswith("crash"), got or "accepted")
+
+        EVIDENCE.runs = kept
+        # False entries. Every point of every row is replaced by nothing, by made-up words and by every other row's value,
+        # and so is every group of points that could cover for each other.
+        def lies(rows: list[list[str]], groups: tuple, more, judge) -> tuple[int, list]:
+            told, believed = 0, []
+            for entry in rows:
+                false = [tuple(o[c] if c in g else entry[c] for c in range(len(entry))) for g in groups for o in rows]
+                false += [(*entry[:c], word, *entry[c + 1:]) for g in groups if len(g) == 1 for c in g for word in ("", "made up")] + more(entry)
+                for lie in dict.fromkeys(false):
+                    if list(lie) != entry:
+                        told += 1
+                        if not judge(list(lie)):
+                            believed.append([(c, w) for c, w in enumerate(lie) if c == 0 or w != entry[c]])
+            return told, believed
+
+        def of_table(e: list[str]) -> list[tuple]:
+            """Lies that fit this row: what a check says when it does not notice, or crashes, and call paths that lead further."""
+            words = [(4, e[4] + " > test_wiring.load"), (4, "test_wiring.main"), (5, "WR table"), (5, "RF nothing"), (7, "gate"), (8, "yes"),
+                     (6, f"{e[5]}: as listed => "), (6, f"{e[5]}: as listed => e")]
+            for kind, change in ((BYTE, first_byte), (NAME, one_more_name), (HASH, other_hash)):
+                said = damaged(copy, check_of(e[5]), e[0], change)
+                if said == "" or said.startswith("crash"):
+                    words.append((6, f"{e[5]}: {kind} => {said}"))
+            return [(*e[:c], w, *e[c + 1:]) for c, w in words]
+        rows, entries = ([l.split("\t") for l in (copy / n).read_text(encoding="utf-8").splitlines()[1:]] for n in ("WIRING.tsv", "REFERENCES.tsv"))
+        told, believed = lies(rows, (*((c,) for c in range(1, 10)), (3, 4), (5, 6), (4, 5, 6), (3, 4, 5, 6), (2, 3, 4, 5, 6, 9)), of_table, lambda r: row(copy, r))
+        check(f"WR each of {told} false entries in the table is refused", told > 3000 and not believed, str(believed[:3]))
+        there_is, sources = names(copy), code(copy)
+        told, believed = lies(entries, ((2,), (3,), (2, 3)), lambda e: [(*e[:2], w, x) for w in ("historical", "intentionally empty", "Live", "live", "unavailable") for x in (e[3], "")],
+                              lambda e: label(copy, there_is, sources, e))
+        check(f"WR each of {told} false entries in the references is refused", told > 500 and not believed, str(believed[:3]))
         check("WR the copy is whole again", all(f(copy) == "" for f in CHECKS.values()))
     print(f"{sum(results)}/{len(results)} wiring checks passed")
     return 0 if all(results) else 1
 
 
-def DAMAGE(swap, put, ex) -> tuple:
-    row = "chunking/fastcdc/1/profile.json\t"
+def swap(old: str, new: str, count: int = 1):
+    def change(p: Path) -> None:
+        text = p.read_text(encoding="utf-8")
+        assert old in text, (p, old)
+        p.write_text(text.replace(old, new, count), encoding="utf-8")
+    return change
+
+
+def DAMAGE() -> tuple:
+    """(check, file, change, words that the check must say)"""
+    put = lambda text: lambda p: p.write_text(text, encoding="utf-8")
+    ex = "examples/admission_declaration.example.{}.json".format
+    last = "chunking/fastcdc/1/profile.json\t"
     return (
-        ("table", "WIRING.tsv", swap(row, "chunking/fastcdc/1/other.json\t"), "not the 51 files"),
+        ("table", "WIRING.tsv", swap(last, "chunking/fastcdc/1/other.json\t"), "not the 51 files"),
         ("table", "WIRING.tsv", lambda p: p.write_text(p.read_text() + p.read_text().splitlines()[-1] + "\n"), "not the 51 files"),
         ("table", "WIRING.tsv", swap("\tverify\tno\t", "\tverify\tyes\t"), "called functional"),
-        ("table", "WIRING.tsv", swap("\tverify\tno\t", "\tother\tno\t"), "a point is missing"),
-        ("table", "WIRING.tsv", swap("\tDOCUMENT\n", "\tDOCUMENT\tx\n"), "a point is missing"),
-        ("table", "WIRING.tsv", swap("\tempty in Central\t", "\t \t"), "a point is missing"),
-        ("table", "WIRING.tsv", swap("\tDOCUMENT\n", "\tCONNECTED\n"), "a point is missing"),
-        ("table", "WIRING.tsv", swap("\tkit/wiring/proof_record.py\t", "\tkit/wiring/none.py\t"), "the consumer"),
-        ("table", "WIRING.tsv", swap("\tW-04\t", "\tW-44\t"), "no test W-44"),
-        ("table", EMPTY[0], put("x\n"), "another file"),
+        ("table", "WIRING.tsv", swap("\tDOCUMENT\n", "\tDOCUMENT\tx\n"), "not ten points"),
+        ("table", "RESTORED_FILES.tsv", swap("0eb5dfb8", "0eb5dfb9"), "not the 51 files"),
+        ("table", "REQUIRED.json", swap("7ae52a91", "7ae52a92"), "not the 51 files"),
+        ("table", "tools/new_user.py", put("open('schemas/integrity/historical_fidelity_proof.schema.json')\n"), "code names it: ['tools/new_user.py']"),
+        ("table", "VERIFY.txt", put("other"), "not run by verify"),
+        ("table", WRITER, lambda p: p.write_text(p.read_text().replace("def write(", "def other(") + "\n\nwrite = other\n"), "does not use it by way of"),
+        ("table", SKYFALL_SPEC, first_byte, "RF manifests fails"),
+        ("table", C08, swap("- proof identifier;\n", ""), "WR ac08 fails"),
+        ("table", EMPTY[0], put("x\n"), "WR references fails: compiler/operators/README.md is not empty"),
         ("ac08", AC08, Path.unlink, "no schema, no record"),
         ("ac08", AC08, swap('"const": "NONE"', '"type": "string"'), "accepted with authority_state"),
         ("ac08", AC08, swap('"const": "ACTIVE"', '"type": "string"'), "accepted with human_gate_state"),
@@ -515,9 +752,17 @@ def DAMAGE(swap, put, ex) -> tuple:
         ("pairs", SAME[0][1], lambda p: p.write_bytes(p.read_bytes() + b"\n"), "make s5 002.py and"),
         ("pairs", SAME[1][0], lambda p: p.write_bytes(p.read_bytes() + b"\n"), "pipe-cavern"),
         ("references", "Admission/README.md", swap("## What This Layer Is", "See `other.md`"), "not labeled"),
-        ("references", "REFERENCES.tsv", swap("\tlive\tModules/Beagle", "\tlive\tModules/None"), "called live and is not there"),
-        ("references", "REFERENCES.tsv", swap("\tlive\tAccelerator", "\tnew\tAccelerator"), "without its four parts"),
-        ("references", "runtime/zervan_verify.py", put("x"), "called unavailable and is there"),
+        ("references", "REFERENCES.tsv", swap("\tlive\tModules/Beagle", "\tlive\tModules/None"), "is not proven to be live, Modules/None"),
+        ("references", "REFERENCES.tsv", swap("\tlive\tAccelerator", "\tAccelerator"), "without its four parts"),
+        ("references", "REFERENCES.tsv", swap("\tlive\tAccelerator", "\thistorical\tAccelerator"), "not proven to be historical"),
+        ("references", "REFERENCES.tsv", swap("\tlive\tAccelerator", "\tintentionally empty\tAccelerator"), "not proven to be intentionally empty"),
+        ("references", "tools/writer.py", put("open('admission_route.json')\n"), "admission_route.json is not proven to be unavailable"),
+        ("references", "docs/active_channel_limits.json", put("{}"), "one of 2"),
+        ("part", V478 + "PART.json", swap('"order": 1', '"order": 2'), "differs from the manifest's part A"),
+        ("part", V478 + "ASSEMBLY_MANIFEST.json", swap('"bytes": 14116240', '"bytes": 14116241'), "differs from the manifest's part A"),
+        ("operators", "compiler/operators/operator_contract.md", swap("- Example: normalize.cert_event", "- Example: other"), "no longer describes these operators"),
+        ("operators", "compiler/README.md", swap("- generated_pipeline.py (ephemeral)", "- other.py"), "no longer describes these operators"),
+        ("references", "runtime/zervan_verify.py", put("x"), "runtime/zervan_verify.py is not proven to be unavailable"),
         ("references", EMPTY[1], put("text\n"), "is not empty"),
         ("references", "docs/Recovery_Git_Forensics_Playbook.md", lambda p: p.write_text(p.read_text() + "\nmore\n"), "stops in the middle"))
 
