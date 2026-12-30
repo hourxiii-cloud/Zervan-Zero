@@ -10,6 +10,7 @@ A required unit passes only when, in the Zero tree under test:
              descriptive strings, workflow trigger filters and self-recursion never count. Runtime connectivity is NOT
              verified (F7 label).
 A ruling may correct where an artifact is judged ("placements", see placements_of): never what it must contain.
+A ruling may judge files of one name in several packages each in its own package ("in_packages", see in_packages_of).
 Exclusions need a ruling entry consistent with the change. Consistency is not authentication: the ratchet only takes
 rulings from the trusted (base) revision, so a candidate PR cannot add its own (see gate_ratchet.py).
 
@@ -891,6 +892,64 @@ def placements_of(required, rulings, excluded=()):
     return found
 
 
+def own_places(r, packages):
+    """Every place of the package index that has the requirement's path: at the top of a package, or inside its one top folder.
+    <package name>/<member path>"""
+    out = set()
+    for p in packages["packages"]:
+        tops = {m["path"].split("/")[0] for m in p["members"]}
+        for m in p["members"]:
+            if m["path"] == r["path"] or len(tops) == 1 and m["path"] == next(iter(tops)) + "/" + r["path"]:
+                out.add(f"{p['name']}/{m['path']}")
+    return out
+
+
+def in_packages_of(required, rulings, taken, excluded, packages):
+    """Identities that a ruling (field `in_packages`) judges in their packages: files of one name in several Central packages. The
+    register has no package name in its paths, so it took them for versions of one file. Returns {identity: {place: (word, of)}}.
+    The ruling accounts for EVERY place of that path in the package index, by one of four words:
+      version <SHA-256>       one of the register's versions of this identity. Each version needs at least one place
+      requirement <identity>  the file of another requirement, which happens to have the same name
+      excluded <identity>     the same, for a requirement that a Human Gate ruling excludes
+      unregistered <SHA-256>  no requirement has it. That is a gap in the register: it stays reported as open and is never settled here
+    What the ruling says is only checked for sense here. gate() proves each word against the bytes in Zero."""
+    known, found = {r["identity"]: r for r in required}, {}
+    for rid in sorted(rulings):
+        if "in_packages" not in rulings[rid]:                   # absent is fine; present as null is malformed
+            continue
+        given = rulings[rid]["in_packages"]
+        if not isinstance(given, dict) or not given or not all(
+                isinstance(v, dict) and all(isinstance(d, str) for d in v.values()) for v in given.values()):
+            raise ValueError(f"ruling {rid}: in_packages must map identities to objects of places and dispositions, and not be empty")
+        if packages is None:
+            raise ValueError(f"ruling {rid}: in_packages needs the package index")
+        for ident, places in given.items():
+            r, bad = known.get(ident), f"ruling {rid}: in_packages: {ident}"
+            if r is None or len(r.get("ambiguous_candidates") or []) < 2:
+                raise ValueError(f"{bad} is not a requirement with several versions")
+            if not (r["artifact"] or r["qualname"] == "<module>"):  # a function needs a reference too, which is not judged here
+                raise ValueError(f"{bad} is neither a file nor module-level code")
+            if r.get("executable"):                             # HG-2026-12-25-P1 judges that bit on loose copies only
+                raise ValueError(f"{bad} must be executable, which a package copy cannot show")
+            if ident in found or ident in taken:
+                raise ValueError(f"{bad} is already decided by a ruling")
+            gap = own_places(r, packages) ^ set(places)
+            if gap:
+                raise ValueError(f"{bad}: a place without a disposition, or a disposition without a place: {sorted(gap)[0]}")
+            said = {p: tuple((d + " ").split(" ", 1)) for p, d in places.items()}
+            said = {p: (w, of.removesuffix(" ")) for p, (w, of) in said.items()}
+            for p, (word, of) in said.items():
+                if not (word == "version" and of in r["ambiguous_candidates"]
+                        or word == "requirement" and of in known and of != ident and of not in excluded
+                        or word == "excluded" and of in excluded
+                        or word == "unregistered" and HEX64.fullmatch(of)):
+                    raise ValueError(f"{bad}: {p}: not a disposition: {places[p]!r}")
+            if {of for word, of in said.values() if word == "version"} != set(r["ambiguous_candidates"]):
+                raise ValueError(f"{bad}: a version of the register has no place")
+            found[ident] = said
+    return found
+
+
 def strict_json(path):
     """A governing JSON file. A key written twice in one object is refused: JSON would silently keep only the last."""
     def once(pairs):
@@ -941,7 +1000,13 @@ def gate(required, exclusions, rulings, zero, packages=None):
             if ident in vrul and vrul[ident][1] != body:      # rev 8: never decided by JSON order
                 raise ValueError(f"conflicting version rulings for {ident}: {vrul[ident][0]} and {rid}")
             vrul[ident] = (rid, body)
-    place = placements_of(required, rulings, {e["identity"] for e in exclusions})
+    out = {e["identity"] for e in exclusions}
+    place = placements_of(required, rulings, out)
+    inpk = in_packages_of(required, rulings, {*vrul, *place, *out}, out, packages)
+    whose, gaps = collections.defaultdict(set), []              # (is it a file, SHA-256) -> the requirements that have it
+    for r in required:
+        for h in [vrul[r["identity"]][1]] if r["identity"] in vrul else r.get("ambiguous_candidates") or [r["body_sha256"]]:
+            whose[r["artifact"], h].add(r["identity"])
     index = scan_zero(zero)                                     # inputs are validated before the tree is read
     files = index["files"]
     unit_cache, body_index, file_index = {}, collections.defaultdict(set), collections.defaultdict(set)
@@ -1012,6 +1077,19 @@ def gate(required, exclusions, rulings, zero, packages=None):
             fail(3, r, "placed copy is not a regular file inside the repository (symlink or outside object)",
                  [f"{h}:regular_file=False" for h in odd])
             continue
+        if ident in inpk:                                       # each word of the ruling, proven on the bytes that stand there
+            wrong = [f"{h}=outside the packages" for h in locate(files, r["path"])]
+            for p, (word, of) in sorted(inpk[ident].items()):
+                h = PACKAGE_ROOT + p
+                have = "ABSENT" if h not in files else fsha(h) if r["artifact"] else (get_units(h).get("<module>") or ["ABSENT"])[0]
+                owners = whose[r["artifact"], have]
+                if not (of in owners if word in ("requirement", "excluded") else have == of and (word == "version" or not owners)):
+                    wrong.append(f"{h}={have}")
+                elif word == "unregistered":
+                    gaps.append(h)
+            if wrong:
+                fail(3, r, "a package copy is not what the ruling calls it, or a copy stands outside the packages", wrong)
+            continue
         if r["artifact"]:
             ev = [f"{h}={fsha(h)}" for h in hits]
             if not hits:
@@ -1070,7 +1148,8 @@ def gate(required, exclusions, rulings, zero, packages=None):
     present, pfails = package_check(zero, pindex)
     return {"result": "PASS" if not fails and not pfails else "FAIL", "required": len(required),
             "by_class": {c: by.get(c, 0) for c in CLASSES}, "failures": fails,
-            "packages": {"index": pindex is not None, "present": present, "failures": pfails}}
+            "packages": {"index": pindex is not None, "present": present, "failures": pfails},
+            **({"unregistered": sorted(gaps)} if gaps else {})}
 
 
 if __name__ == "__main__":

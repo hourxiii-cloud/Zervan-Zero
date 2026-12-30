@@ -419,7 +419,7 @@ def judge_ruling(repo, gov):
     total = lambda rep: sum(rep["by_class"].values())
     reg, forward = compare({"total": total(before), "sha256": {INPUTS[0]: ""}, "failing": state_map(before)}, after, "")
     problems += reg
-    notes += forward + [f"defects {total(before)} → {total(after)}, judged by main's gate code and required set"]
+    notes += forward + [f"defects {total(before)} → {total(after)}, judged by main's gate code and required set"] + register_gaps(after)
     problems += [f"package folder: {q}" for q in after["packages"]["failures"] if q not in before["packages"]["failures"]]
     if "kit/migration/GATE_BASELINE.json" in gov:
         old, new = here("GATE_BASELINE.json"), there("GATE_BASELINE.json")
@@ -474,7 +474,12 @@ def package_lines(rep):
     out += [f"PACKAGE FAIL: {x}" for x in (pk.get("failures") or [])[:50]]
     if len(pk.get("failures") or []) > 50:
         out.append(f"PACKAGE FAIL: … {len(pk['failures']) - 50} more")
-    return out
+    return out + register_gaps(rep)
+
+
+def register_gaps(rep):
+    """Package files that a ruling calls unregistered (in_packages): open until the register is reconciled, so always printed."""
+    return [f"REGISTER GAP (open): {x} belongs to no requirement" for x in rep.get("unregistered") or []]
 
 
 def compare(base, rep, req_hash):
