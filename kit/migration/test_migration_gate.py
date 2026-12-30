@@ -427,9 +427,7 @@ try:
     build(_c, {"kit/migration/RULINGS.json": "{}\n", ".github/workflows/migration-gate-trusted.yml": "x\n", "layer1/y.py": "y\n"})
     check("B-R2-08 workflow edit + code is MIXED", R.mode_of(_c)[0] == "MIXED")
     os.remove(os.path.join(_c, "layer1/y.py"))
-    with contextlib.redirect_stdout(io.StringIO()):
-        rc = R.main(["--repo", _c])
-    check("workflow-only change is a RULING PR (exit 0, nothing evaluated)", rc == 0)
+    check("a workflow-only change is RULING mode (its effect is judged on a whole tree in G1 and RJ)", R.mode_of(_c)[0] == "RULING")
 finally:
     R.TRUSTED_ROOT = _saved
     shutil.rmtree(_t); shutil.rmtree(_c)
@@ -859,14 +857,14 @@ for label, mut, want, needle in (
         ("E4 ruling + code (MIXED)", seq(write("kit/migration/RULINGS.json", '{"HG": {}}\n'), write("layer1/z.py", "z = 1\n")), 1, "MIXED"),
         ("E5 ruling only (RULING)", write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), 0, "ruling HG-9: added"),
         ("E6 exclusion only (RULING)", write("kit/migration/EXCLUSIONS.json", '[{"identity": "q"}]\n'), 0, "exclusion added"),
-        ("E8 baseline-only change is a RULING PR (listed, no crash)",
-         jedit("kit/migration/GATE_BASELINE.json", lambda d: {**d, "total": 7}), 0, "baseline total 0 → 7"),
+        ("E8 a baseline that states 7 defects and lists none is listed and refused",
+         jedit("kit/migration/GATE_BASELINE.json", lambda d: {**d, "total": 7}), 1, "the new baseline states 7 defects and lists 0"),
         ("E9 baseline + code is MIXED (no crash)",
          seq(jedit("kit/migration/GATE_BASELINE.json", lambda d: {**d, "total": 7}), write("layer1/z.py", "z = 1\n")), 1, "MIXED"),
         ("E10 required-set-only change is listed",
          jedit("kit/migration/REQUIRED_CENTRAL_488bbf9.json", lambda d: {"required": d["required"][1:]}), 0, "required set: +0 −1"),
-        ("E11 malformed rulings JSON is reported, not fatal", write("kit/migration/RULINGS.json", "{not json"), 0, "unreadable JSON"),
-        ("E12 rulings of the wrong type are reported, not fatal", write("kit/migration/RULINGS.json", "[1, 2]"), 0, "malformed RULINGS.json"),
+        ("E11 malformed rulings JSON is reported and refused, no crash", write("kit/migration/RULINGS.json", "{not json"), 1, "could not be judged"),
+        ("E12 rulings of the wrong type are reported and refused, no crash", write("kit/migration/RULINGS.json", "[1, 2]"), 1, "rulings must be an object"),
         ("E7 benign new file on a main with 0 defects", write("layer1/new_tool.py", "def zz():\n    return 1\n"), 0, "RATCHET: PASS")):
     c = _cand(_t, mut)
     rc, out = _main(_RT, ["--repo", c])
@@ -985,8 +983,8 @@ for label, mut, want, needle in (
         ("J2 the same under .github/workflows with code (MIXED) is reported, not a crash",
          seq(write(".github/workflows/deep.json", "[" * 200000 + "]" * 200000), write("layer1/z.py", "z = 1\n")), 1,
          "MODE: MIXED"),
-        ("J3 a deeply nested RULINGS.json (RULING) is reported, not a crash",
-         write("kit/migration/RULINGS.json", "[" * 200000 + "]" * 200000), 0, "MODE: RULING"),
+        ("J3 a deeply nested RULINGS.json (RULING) is reported and refused, no crash",
+         write("kit/migration/RULINGS.json", "[" * 200000 + "]" * 200000), 1, "could not be judged"),
         ("S6 a bare .github/actions entry that is a symlink, with code, is MIXED",
          seq(lambda c: os.symlink("../layer1", os.path.join(c, ".github/actions")), write("layer1/z.py", "z = 1\n")), 1,
          "MODE: MIXED"),
@@ -1277,7 +1275,7 @@ for label, mut, want_rc, want_lines in (
         ("E4 ruling + code", seq(write("kit/migration/RULINGS.json", '{"HG": {}}\n'), write("layer1/z.py", "z = 1\n")), 1,
          ["MODE: MIXED", "RATCHET: FAIL — governing inputs changed together with other files"]),
         ("E5 ruling only", write("kit/migration/RULINGS.json", '{"HG-9": {"covers": []}}\n'), 0,
-         ["MODE: RULING", "CHANGED kit/migration/RULINGS.json", "RATCHET: RULING PR — nothing evaluated"])):
+         ["MODE: RULING", "CHANGED kit/migration/RULINGS.json", "RULING EFFECT: defects 0 → 0", "RATCHET: RULING PR — no requirement regressed or churned"])):
     c = _cand(_t, mut)
     rc, out = _main(_RT, ["--repo", c])
     lines_ = out.splitlines()
@@ -1936,13 +1934,13 @@ for label, mut, want, needle in (
          lambda c: (_pk_place(c), jedit("kit/migration/PACKAGES.json", lambda d: {**d, "ruling": "x"})(c)), 1, "MIXED"),
         ("P25 a PACKAGES.json edit alone is a RULING PR, itemised", jedit("kit/migration/PACKAGES.json", lambda d: {**d, "ruling": "x"}), 0,
          "package index: 2 → 2 packages"),
-        ("P28 a package added to PACKAGES.json is listed by name (qualification X4)",
+        ("P28 a package that the register does not name is listed by name (qualification X4) and refused",
          jedit("kit/migration/PACKAGES.json", lambda d: {**d, "packages": d["packages"] + [{"name": "Pkg_N", "location": "n.zip",
-               "zip_sha256": "f" * 64, "members": [{"path": "n", "sha256": "f" * 64, "size": 1, "executable": False}]}]}), 0,
+               "zip_sha256": "f" * 64, "members": [{"path": "n", "sha256": "f" * 64, "size": 1, "executable": False}]}]}), 1,
          "package added: Pkg_N (1 members)"),
-        ("P28 a member changed in PACKAGES.json is counted",
+        ("P28 a member changed in PACKAGES.json is counted and refused",
          jedit("kit/migration/PACKAGES.json", lambda d: {**d, "packages": [dict(p, members=[dict(m, sha256="0" * 64) for m in p["members"]])
-                                                                          if p["name"] == "Pkg_B" else p for p in d["packages"]]}), 0,
+                                                                          if p["name"] == "Pkg_B" else p for p in d["packages"]]}), 1,
          "package changed: Pkg_B: members +0 −0 ~1"),
         ("P29 a package drop that deletes a passing flat copy fails (qualification X1)",
          lambda c: (_pk_place(c), os.remove(os.path.join(c, "layer1/data.json"))), 1, "flat placement(s) on current main removed"),
@@ -2280,6 +2278,65 @@ if os.path.exists(os.path.join(HERE, "fire.py")):
         FIREMOD.tempfile.mkdtemp = _mk
     check("FR20 the runner refuses a sibling folder whose name starts with the copy's name (qualification N2)",
           not _ok and "not a folder inside the package" in _why, _why); shutil.rmtree(_pd); shutil.rmtree(_wk, ignore_errors=True)
+
+# RJ (Human Gate, 2026-12-30, option C part 1): a RULING PR is judged by its effect. RJ01 and RJ02 are the two commits of PR #76.
+_BASE, _EXC, _REQ, _PKX = "kit/migration/GATE_BASELINE.json", "kit/migration/EXCLUSIONS.json", "kit/migration/REQUIRED_CENTRAL_488bbf9.json", "kit/migration/PACKAGES.json"
+_ART = _TBL + "::<artifact>"
+def _names(ident, body):                                        # a version ruling that names this body for this unit
+    return lambda c: _rulings(c, lambda d: {**d, "HG-V": {"covers": [], "versions": {ident: body}}})
+_st = lambda cls, *ev: {"class": cls, "evidence": list(ev)}
+def _bl_edit(fn):
+    return jedit(_BASE, lambda d: (lambda f: {**d, "failing": f, "total": len(f)})(fn(dict(d["failing"]))))
+def _rj(label, cand, want, *needles, main=None, trusted=None, absent=()):
+    t, RT, _ = (trusted or _trusted)(**({} if trusted else {"break_first": main}))
+    c = _cand(t, cand)
+    try:
+        rc, out = _main(RT, ["--repo", c])
+        lines_ = [l for l in out.splitlines() if l.startswith(("REGRESSION", "RULING EFFECT", "RATCHET"))]
+        check(f"RJ {label} -> exit {want}", rc == want and "MODE: RULING" in out and all(any(n in l for l in lines_) for n in needles)
+              and not any(n in l for n in absent for l in lines_) and ("RATCHET: FAIL — a ruling PR must not" in out) == (want == 1), " | ".join(lines_)[-500:])
+    finally:
+        shutil.rmtree(c); shutil.rmtree(t)
+_bad = _names(_SC, "b" * 64)                                    # main's own body is no longer the authorized one
+_known = {_SC: _st("F3", "pkg/core.py=" + _usha(CORE, "scale"))}
+_rj("01 a ruling that makes a satisfied unit fail (#76, first commit)", _bad, 1, "satisfied at baseline now fail, e.g. " + _SC, "total defects rose from 0 to 1", "defects 0 → 1")
+_rj("02 the same with a baseline that records the new defect as known (#76, second commit)", seq(_bad, _bl_edit(lambda f: {**f, **_known})), 1,
+    "satisfied at baseline now fail, e.g. " + _SC, "the new baseline forgives more than the old one: 1 requirement(s) satisfied", "baseline 0 → 1")
+_rj("03 that baseline alone", _bl_edit(lambda f: {**f, **_known}), 1, "the new baseline forgives more than the old one: 1 requirement(s) satisfied", absent=("now fail, e.g. " + _SC + " [F3]; total",))
+_drift = edit("pkg/core.py", OLD_SCALE, _NEW_SCALE)
+_rj("04 a ruling that names the version main has lowers the count", _names(_SC, _usha(CORE.replace(OLD_SCALE, _NEW_SCALE), "scale")), 0, "defects 1 → 0", "no requirement regressed or churned", main=_drift)
+_rj("05 the same with the baseline written after it", seq(_names(_SC, _usha(CORE.replace(OLD_SCALE, _NEW_SCALE), "scale")), _bl_edit(lambda f: {})), 0, "defects 1 → 0", "baseline 1 → 0", main=_drift)
+_rj("06 a ruling without effect", lambda c: _rulings(c, lambda d: {**d, "HG-N": {"covers": []}}), 0, "defects 0 → 0")
+_rj("07 one defect settled and another made: the total stays and it still fails", seq(_names(_SC, _usha(CORE.replace(OLD_SCALE, _NEW_SCALE), "scale")),
+    lambda c: _rulings(c, lambda d: {**d, "HG-W": {"versions": {"pkg/core.py::add": "b" * 64}}})), 1, "now fail, e.g. pkg/core.py::add", "defects 1 → 1", main=_drift)
+_e = {"identity": _ART, "ruling_id": "HG-X", "ruling_sha256": "a" * 64, "change_sha256": "c" * 64}
+_rj("08 a missing artifact is excluded by a ruling that does not exist: the defect only changes its class", write(_EXC, json.dumps([_e])), 1, "changed within their tier", main=rm(_TBL), absent=("total defects rose",))
+_rj("09 an exclusion under its ruling takes a defect out", seq(write(_EXC, json.dumps([_e])), lambda c: _rulings(c, lambda d: {**d, **_good_r})), 0, "defects 1 → 0", main=rm(_TBL))
+_rj("10 an exclusion that no ruling covers turns a satisfied requirement into a defect", write(_EXC, json.dumps([_e])), 1, "now fail, e.g. " + _ART)
+_rj("11 a baseline whose total is lower than its list", jedit(_BASE, lambda d: {**d, "total": 0}), 1, "states 0 defects and lists 1", main=rm(_TBL))
+_rj("12 a baseline that changes the evidence of a known defect", _bl_edit(lambda f: {_ART: _st("F4", "other")}), 1, "forgives more than the old one: 1 failing requirement(s) changed within", main=rm(_TBL))
+_rj("13 a baseline that puts a known defect in a worse tier", _bl_edit(lambda f: {_SC: _st("F2")}), 1, "forgives more than the old one: 1 failing requirement(s) moved to a worse tier", main=_drift)
+_rj("14 the baseline removed", rm(_BASE), 1, "GATE_BASELINE.json is missing")
+for _l, _m, _n in (("15 the rulings removed", rm(_RUL), "RULINGS.json is missing"), ("16 the rulings behind a link", lambda c: (os.remove(os.path.join(c, _RUL)), os.symlink("EXCLUSIONS.json", os.path.join(c, _RUL))), "RULINGS.json is missing or not a regular file"),
+                   ("17 the exclusions removed", rm(_EXC), "EXCLUSIONS.json is missing"), ("18 a ruling written twice", write(_RUL, '{"HG-A": {}, "HG-A": {}}'), "written twice"),
+                   ("19 a ruling with an empty field", write(_RUL, '{"HG-A": {"keep_paths": null}}'), "keep_paths must map"), ("20 the exclusions are no list", write(_EXC, "{}"), "exclusions must be a list")):
+    _rj(_l, _m, 1, "could not be judged", _n)
+_rj("21 the package index removed", rm(_PKX), 1, "PACKAGES.json is removed", trusted=_pk_trusted)
+def _pk_main():
+    t, RT, rc = _pk_trusted(); _pk_place(t, "Pkg_B", _PKB); return t, RT, rc
+_rj("22 an index under which a placed package is no longer exact", jedit(_PKX, lambda d: {**d, "packages": [dict(p, members=p["members"] + [{"path": "extra", "sha256": "e" * 64, "size": 1, "executable": False}])
+    if p["name"] == "Pkg_B" else p for p in d["packages"]]}), 1, "package folder: ", trusted=_pk_main)
+_rj("23 a package that main itself holds incomplete is not this PR's fault", jedit(_PKX, lambda d: {**d, "ruling": "x"}), 0, "no requirement regressed", trusted=lambda: (lambda x: (os.remove(os.path.join(x[0], G.PACKAGE_ROOT, "Pkg_B/other.txt")), build(x[0], {G.PACKAGE_ROOT + "Pkg_B/stray.txt": "s\n"}), x)[2])(_pk_main()))
+_only = seq(write("Makefile", "check:\n\tpython3 main.py && python3 -m pytest tests/test_core.py\n"), write(".github/workflows/run.yml", "jobs:\n  a:\n    steps:\n      - run: sh tools/run.sh\n"))
+_rj("24 a workflow removed that alone ran a required script", rm(".github/workflows/run.yml"), 1, "now fail, e.g. tools/run.sh::<script> [F7]", main=_only)
+_mark = os.path.join(tempfile.mkdtemp(), "ran")
+_rj("25 new gate code is never run, and the result says that it was not judged", write("kit/migration/migration_gate.py", f"open({_mark!r}, 'w').write('x')\nraise SystemExit(0)\n"), 0, "NOT EVALUATED: 1 changed code file(s)")
+_rj("26 new gate code does not carry a regressing ruling through", seq(_bad, write("kit/migration/migration_gate.py", f"open({_mark!r}, 'w').write('x')\n")), 1, "now fail, e.g. " + _SC, "NOT EVALUATED: 1 changed")
+check("RJ 25, 26 the candidate's gate code left no mark", not os.path.exists(_mark))
+_drop = jedit(_REQ, lambda d: {"required": [x for x in d["required"] if x["identity"] != _SC]})
+_rj("27 a new required set is said to be not judged", _drop, 0, "NOT EVALUATED: the required set changes")
+_rj("28 a required set without the unit does not hide the unit's regression", seq(_bad, _drop), 1, "now fail, e.g. " + _SC, "NOT EVALUATED: the required set changes")
+_rj("29 an ordinary ruling claims nothing about code or the required set", lambda c: _rulings(c, lambda d: {**d, "HG-N": {}}), 0, "defects 0 → 0", absent=("NOT EVALUATED",))
 
 n, bad = len(results), results.count(False)
 print(f"{n - bad}/{n} self-tests passed")
