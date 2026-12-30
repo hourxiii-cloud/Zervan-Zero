@@ -12,8 +12,12 @@ Modes
            lower it) — except MAINTENANCE (ruling D1): no file where a required unit is placed changed and the gate
            result is identical to main; its approval is the Human Gate's merge. At 0 defects the rule is
            "no regression" (ruling D2).
-  RULING   candidate changes governing files ONLY (plus the kit/SLIM_SHA256SUMS.txt lines for those files): nothing is evaluated; every change is listed (rulings, exclusions,
-           required set, baseline, gate code). Exit 0. Authority is the Human Gate's merge of that PR, not this job.
+  RULING   candidate changes governing files ONLY (plus the kit/SLIM_SHA256SUMS.txt lines for those files): every change is
+           listed (rulings, exclusions, required set, baseline, gate code), and its effect is evaluated: the trusted gate runs
+           on the candidate with the candidate's rulings, exclusions and package index. FAIL if a requirement newly fails,
+           moves to a worse tier or changes its evidence, or if a new baseline forgives more than the old one (see
+           judge_ruling()). New gate code and a new required set are listed, NOT evaluated. A PASS is not an approval:
+           authority is the Human Gate's merge of that PR, not this job.
   MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together,
            except as a TRANSITION.
   TRANSITION  a MIXED candidate that is exactly one change approved beforehand, file by file, by a ruling ON MAIN:
@@ -394,6 +398,46 @@ def transition(repo):
     return aid, problems, notes
 
 
+def judge_ruling(repo, gov):
+    """The effect of a RULING PR on the failing set. Returns (problems, notes). Only the candidate's data is used, never its
+    code. The required set is always main's: a ruling cannot be judged against a set that the same PR rewrites."""
+    problems, notes = [], []
+    here = lambda n: G.strict_json(os.path.join(HERE, n))
+    def there(n):
+        """The candidate's governing data: a regular file read within the size bound, no key written twice."""
+        q = os.path.join(repo, "kit/migration", n)
+        if fsha(q) is None:
+            raise ValueError(f"{n} is missing or not a regular file")
+        _read_small(q)
+        return G.strict_json(q)
+    required = here(INPUTS[0])
+    index = there(PACKAGES) if os.path.lexists(os.path.join(repo, "kit/migration", PACKAGES)) else None
+    if index is None and load_packages(HERE) is not None:
+        problems.append(f"{PACKAGES} is removed")
+    before = G.gate(required, here(INPUTS[1]), here(INPUTS[2]), TRUSTED_ROOT, load_packages(HERE))
+    after = G.gate(required, there(INPUTS[1]), there(INPUTS[2]), repo, index)
+    total = lambda rep: sum(rep["by_class"].values())
+    reg, forward = compare({"total": total(before), "sha256": {INPUTS[0]: ""}, "failing": state_map(before)}, after, "")
+    problems += reg
+    notes += forward + [f"defects {total(before)} → {total(after)}, judged by main's gate code and required set"]
+    problems += [f"package folder: {q}" for q in after["packages"]["failures"] if q not in before["packages"]["failures"]]
+    if "kit/migration/GATE_BASELINE.json" in gov:
+        old, new = here("GATE_BASELINE.json"), there("GATE_BASELINE.json")
+        rep = {"failures": [{"identity": i, "class": f["class"], "evidence": f["evidence"]} for i, f in new["failing"].items()],
+               "by_class": {"all": new["total"]}}
+        worse, _ = compare({**old, "sha256": {INPUTS[0]: ""}}, rep, "")
+        problems += [f"the new baseline forgives more than the old one: {q}" for q in worse]
+        if new["total"] != len(new["failing"]):
+            problems.append(f"the new baseline states {new['total']} defects and lists {len(new['failing'])}")
+        notes.append(f"baseline {old['total']} → {new['total']}")
+    code_files = [q for q in gov if q.endswith(".py")]
+    if code_files:
+        notes.append(f"NOT EVALUATED: {len(code_files)} changed code file(s), e.g. {code_files[:3]}")
+    if "kit/migration/" + INPUTS[0] in gov:
+        notes.append("NOT EVALUATED: the required set changes. No rule judges that yet; it rests on the Human Gate alone")
+    return problems, notes
+
+
 def regular_paths(root):
     """Every regular file of the tree (no links, folders or special files), by relative path."""
     return {p for p, q in tree_files(root).items() if ident(q)[0] == "file"}
@@ -717,8 +761,20 @@ def main(argv=None):
     if mode == "RULING":
         for l in describe_ruling_pr(a.repo, gov):
             print(l)
-        print("RATCHET: RULING PR — nothing evaluated. Every governing change is listed above. Authority: the Human "
-              "Gate's merge. Not cryptographically authenticated.")
+        try:
+            problems, notes = judge_ruling(a.repo, gov)
+        except Exception as e:           # the trusted job reports, it never crashes; an error is never a pass
+            problems, notes = [f"the effect of this ruling PR could not be judged: {type(e).__name__}: {str(e)[:200]}"], []
+        for n in notes:
+            print("RULING EFFECT:", n)
+        if problems:
+            for q in problems:
+                print("REGRESSION:", q)
+            print("RATCHET: FAIL — a ruling PR must not make a requirement fail, worsen or change its evidence. A ruling that "
+                  "corrects a satisfied unit goes with its correction as a TRANSITION.")
+            return 1
+        print("RATCHET: RULING PR — no requirement regressed or churned. Every governing change is listed above. Authority: the "
+              "Human Gate's merge. Not cryptographically authenticated.")
         return 0
     if mode == "NORMAL":
         try:
