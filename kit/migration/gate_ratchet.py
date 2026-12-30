@@ -14,7 +14,12 @@ Modes
            "no regression" (ruling D2).
   RULING   candidate changes governing files ONLY (plus the kit/SLIM_SHA256SUMS.txt lines for those files): nothing is evaluated; every change is listed (rulings, exclusions,
            required set, baseline, gate code). Exit 0. Authority is the Human Gate's merge of that PR, not this job.
-  MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together.
+  MIXED    candidate changes governing files AND anything else: FAIL. Rulings and code never travel together,
+           except as a TRANSITION.
+  TRANSITION  a MIXED candidate that is exactly one change approved beforehand, file by file, by a ruling ON MAIN:
+           one version ruling and the corrected unit it names, so that main goes from the old authorized version to the
+           new one in one step and the failing set stays identical (see transition()). Nothing in the candidate can
+           approve it. Everything else about MIXED is unchanged: FAIL.
   The changed set is derived by comparing the candidate tree with the trusted tree (B-R3-05); --changed is only
   cross-checked and reported when it omits files.
 Governing files (PR-10, Human Gate rulings HG-2026-12-24-G1 and -G2): besides the kit/migration inputs and gate code,
@@ -243,6 +248,150 @@ def fire_gaps(here, trusted_root, repo):
         if prob:
             out.append(prob)
     return out
+
+
+RULING_FIELDS = {"approved_by", "covers", "date", "sha256", "text", "versions"}
+APPROVAL_FIELDS = {"approved_by", "covers", "date", "sha256", "text", "transition"}
+TRANSITION_FIELDS = {"ruling_id", "ruling_sha256", "units", "files"}
+
+
+def canonical_sha256(value):
+    """SHA-256 of a JSON value in one fixed form: sorted keys, no spaces, UTF-8."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def approval_problem(aid, a):
+    """a is a ruling with a transition field. None when an approval says completely what it approves; otherwise what is missing."""
+    hexa = lambda x: isinstance(x, str) and G.HEX64.fullmatch(x) is not None
+    if set(a) != APPROVAL_FIELDS or a["covers"] != []:
+        return f"{aid}: an approval has exactly the fields {sorted(APPROVAL_FIELDS)}, with an empty covers"
+    if not all(isinstance(a[k], str) and a[k].strip() for k in ("approved_by", "date", "text")) or \
+            hashlib.sha256(a["text"].encode("utf-8")).hexdigest() != a["sha256"]:
+        return f"{aid}: approved_by, date and text must be text, and sha256 the hash of the text"
+    a = a["transition"]
+    if not isinstance(a, dict) or set(a) != TRANSITION_FIELDS:
+        return f"{aid}: transition has exactly the fields {sorted(TRANSITION_FIELDS)}"
+    if not isinstance(a["ruling_id"], str) or not a["ruling_id"].strip() or not hexa(a["ruling_sha256"]):
+        return f"{aid}: ruling_id must be text, ruling_sha256 a SHA-256 value"
+    if not isinstance(a["units"], dict) or not a["units"] or not all(
+            isinstance(u, dict) and set(u) == {"from", "to"} and hexa(u["from"]) and hexa(u["to"]) and u["from"] != u["to"]
+            for u in a["units"].values()):
+        return f"{aid}: units must map each identity to two different SHA-256 values, from and to"
+    if not isinstance(a["files"], dict) or not a["files"] or not all(
+            isinstance(f, dict) and set(f) == {"from", "to", "executable"} and hexa(f["to"]) and (f["from"] is None or hexa(f["from"]))
+            and f["from"] != f["to"] and isinstance(f["executable"], bool) for f in a["files"].values()):
+        return f"{aid}: files must map each path to from (null for a new file), to and executable"
+    return None
+
+
+def transition(repo):
+    """Is this MIXED candidate exactly one approved transition? Returns (approval id or None, problems, notes).
+
+    The approval is a ruling with a transition field in the trusted tree's RULINGS.json, so the Human Gate merged it before
+    and apart from the candidate; one that the candidate brings along approves nothing. All of these must hold:
+    T1  of the governing files only RULINGS.json changes (the checksum lines are judged under T5);
+    T2  RULINGS.json is main's plus exactly one ruling, and that ruling equals the approved one (SHA-256 of
+        its canonical JSON); it carries versions and nothing else that acts;
+    T3  every named unit is satisfied on main now, by the approved from-version: an existing defect cannot be excused;
+    T4  in the candidate every placed copy of it is the approved to-version;
+    T5  the changed files are exactly the approved ones, each from and to the approved bytes and mode, with exactly their
+        checksum lines; and by main's own rulings the candidate differs from main by exactly the named units;
+    T6  with the new ruling the failing identities, classes and evidence are the same as on main;
+    T7  every other protection of a NORMAL PR holds (packages, flat copies, FIRE record, break list).
+    T8  Anything else is MIXED and fails. No baseline is read or written."""
+    here = lambda n: os.path.join(HERE, n)
+    there = lambda n: os.path.join(repo, "kit/migration", n)
+    old = G.strict_json(here(INPUTS[2]))
+    approvals = {k: v for k, v in old.items() if "transition" in v}
+    if not approvals:
+        return None, ["main holds no approved transition"], []
+    bad = [q for q in (approval_problem(k, v) for k, v in sorted(approvals.items())) if q]
+    if bad:
+        return None, [f"an approval on main is malformed: {q}" for q in bad], []
+    changed = changed_files(repo)
+    rulings_path = "kit/migration/" + INPUTS[2]
+    gov = [q for q in changed if is_governing(q)]
+    if gov != [rulings_path]:
+        return None, [f"T1 governing files other than {INPUTS[2]} change, or it does not: {gov[:5]}"], []
+    kinds = lambda root, q: ident(os.path.join(root, q)) if os.path.lexists(os.path.join(root, q)) else None
+    for q in (rulings_path, SUMS):                              # a plain file with main's mode, read within the size bound
+        was, now = (i[0:1] + i[2:] if i else None for i in (kinds(TRUSTED_ROOT, q), kinds(repo, q)))
+        if now != was or now not in (("file", False), ("file", True)):
+            return None, [f"T1 {q} is missing, not a regular file, or has another mode"], []
+        _read_small(os.path.join(repo, q))
+    new = G.strict_json(there(INPUTS[2]))
+    if not isinstance(new, dict) or any(k not in new or new[k] != v for k, v in old.items()) or len(new) != len(old) + 1:
+        return None, ["T2 RULINGS.json is not main's plus exactly one new ruling"], []
+    rid = next(k for k in new if k not in old)
+    ruling = new[rid]
+    named = [k for k, v in approvals.items() if v["transition"]["ruling_id"] == rid]
+    if len(named) != 1:
+        return None, [f"T2 ruling {rid} is named by {len(named)} approvals on main, not by one"], []
+    aid, by, a = named[0], approvals[named[0]], approvals[named[0]]["transition"]
+    problems = []
+    if canonical_sha256(ruling) != a["ruling_sha256"]:
+        problems.append(f"T2 ruling {rid} is not the approved text and content")
+    if not isinstance(ruling, dict) or set(ruling) != RULING_FIELDS or ruling["covers"] != [] or \
+            ruling["versions"] != {i: u["to"] for i, u in a["units"].items()} or \
+            not isinstance(ruling["text"], str) or hashlib.sha256(ruling["text"].encode("utf-8")).hexdigest() != ruling["sha256"]:
+        problems.append(f"T2 ruling {rid} must carry the approved versions, an empty covers, the hash of its text and nothing else")
+    decided = {i for v in old.values() for i in (v.get("versions") or {})}
+    problems += [f"T3 {i} already has a version ruling on main" for i in sorted(set(a["units"]) & decided)]
+    if problems:
+        return aid, problems, []
+    load = lambda n: G.strict_json(here(n))
+    required, exclusions, packages = load(INPUTS[0]), load(INPUTS[1]), load_packages(HERE)
+    main_rep = G.gate(required, exclusions, old, TRUSTED_ROOT, packages)
+    under_old = G.gate(required, exclusions, old, repo, packages)
+    under_new = G.gate(required, exclusions, new, repo, packages)
+    rows = {r["identity"]: r for r in G.validate_required(required)}
+    before = {f["identity"] for f in main_rep["failures"]}
+    out = {e["identity"] for e in exclusions}
+    for i, u in sorted(a["units"].items()):
+        if i not in rows or i in out:
+            problems.append(f"T3 {i} is not a requirement that main judges")
+        elif i in before:
+            problems.append(f"T3 {i} is a defect on main; a transition cannot excuse it")
+        elif rows[i]["body_sha256"] != u["from"]:
+            problems.append(f"T3 {i}: main's authorized version is not the approved from-version")
+    after = {f["identity"] for f in under_new["failures"]}
+    for i in sorted(set(a["units"]) & after):
+        problems.append(f"T4 {i}: not every placed copy is the approved to-version, or it is not connected")
+    real = [q for q in changed if q not in (rulings_path, SUMS)]
+    if set(real) != set(a["files"]):
+        problems.append(f"T5 the changed files are not the approved ones: not approved {sorted(set(real) - set(a['files']))[:3]}, "
+                        f"not changed {sorted(set(a['files']) - set(real))[:3]}")
+    for q in sorted(set(real) & set(a["files"])):
+        f, was, now = a["files"][q], kinds(TRUSTED_ROOT, q), kinds(repo, q)
+        if (was is not None if f["from"] is None else was is None or was[:2] != ("file", f["from"])):
+            problems.append(f"T5 {q}: main does not hold the approved from-version")
+        if now != ("file", f["to"], f["executable"]):
+            problems.append(f"T5 {q}: not the approved to-version or mode")
+    lines = lambda root: set(_read_small(os.path.join(root, SUMS)).decode("utf-8").splitlines())
+    covered = [q for q in real + [rulings_path] if q.startswith(("kit/", "layer1/"))]
+    gone = {f"{fsha(os.path.join(TRUSTED_ROOT, q))}  {q}" for q in covered if kinds(TRUSTED_ROOT, q) is not None}
+    come = {f"{fsha(os.path.join(repo, q))}  {q}" for q in covered if kinds(repo, q) is not None}
+    if lines(TRUSTED_ROOT) - lines(repo) != gone or lines(repo) - lines(TRUSTED_ROOT) != come:
+        problems.append(f"T5 {SUMS} changes other lines than those of the approved files")
+    moved = {f["identity"] for f in under_old["failures"]}
+    if moved - before != set(a["units"]) or \
+            [f for f in under_old["failures"] if f["identity"] not in a["units"]] != main_rep["failures"]:
+        problems.append(f"T5 by main's rulings more or less than the named units differs: {sorted((moved ^ before) ^ set(a['units']))[:3]}")
+    if under_new["failures"] != main_rep["failures"] or under_new["packages"] != main_rep["packages"]:
+        problems.append(f"T6 the failing set is not identical to main: {len(main_rep['failures'])} -> {len(under_new['failures'])}, "
+                        f"e.g. {sorted(before ^ after)[:3]}")
+    if under_new["packages"]["failures"]:
+        problems.append("T7 a package folder is not complete and exact")
+    problems += [f"T7 FIRE record: {q}" for q in fire_gaps(HERE, TRUSTED_ROOT, repo)]
+    problems += [f"T7 a flat placement on main is removed: {q}" for q in removed_flat_copies(required, G.ROOTS, repo=repo)[:3]]
+    guard, notes = break_guard(repo, old)
+    problems += [f"T7 break list: {q}" for q in guard]
+    n = len(main_rep["failures"])
+    notes += [f"approval {aid} on main: {by['approved_by']}, {by['date']}", f"ruling {rid}: added → {json.dumps(ruling)[:400]}"]
+    notes += [f"unit {i}: {u['from'][:12]} → {u['to'][:12]}" for i, u in sorted(a["units"].items())]
+    notes += [f"file {q}: {(f['from'] or 'absent')[:12]} → {f['to'][:12]}" for q, f in sorted(a["files"].items())]
+    notes += [f"defects {n} → {len(under_new['failures'])}, the same identities, classes and evidence"] if not problems else []
+    return aid, problems, notes
 
 
 def regular_paths(root):
@@ -507,6 +656,14 @@ def _describe_one(repo, g):
                 if old.get(k) != new.get(k):
                     lines.append(f"  ruling {k}: {'added' if k not in old else 'removed' if k not in new else 'changed'}"
                                  f" → {json.dumps(new.get(k))[:400]}")
+                    if isinstance(new.get(k), dict) and "transition" in new[k]:
+                        lines.append(f"    transition approval: {approval_problem(k, new[k]) or 'complete'}")
+                        if not approval_problem(k, new[k]):
+                            v = new[k]["transition"]
+                            lines.append(f"    approves ruling {v['ruling_id']} ({v['ruling_sha256']})")
+                            lines += [f"    unit {i}: {u['from']} → {u['to']}" for i, u in sorted(v["units"].items())]
+                            lines += [f"    file {q}: {f['from']} → {f['to']}{' executable' if f['executable'] else ''}"
+                                      for q, f in sorted(v["files"].items())]
                     for ident, path in sorted(((new.get(k) or {}).get("placements") or {}).items()):
                         lines.append(f"    placement {ident}: judged at {path}")
         elif name == "EXCLUSIONS.json":
@@ -542,6 +699,18 @@ def main(argv=None):
     if mode == "MIXED":
         for l in describe_ruling_pr(a.repo, gov):
             print(l)
+        try:
+            aid, problems, notes = transition(a.repo)
+        except Exception as e:           # the trusted job reports, it never crashes; an error is never a pass
+            aid, problems, notes = None, [f"could not be judged: {type(e).__name__}: {str(e)[:200]}"], []
+        if aid is not None and not problems:
+            for n in notes:
+                print("TRANSITION:", n)
+            print(f"RATCHET: PASS — TRANSITION {aid}: exactly the change approved on main; no requirement regressed or churned. "
+                  "Not migration progress; approval is the Human Gate's merge.")
+            return 0
+        for q in problems:
+            print("NOT A TRANSITION:", q)
         print("RATCHET: FAIL — governing inputs changed together with other files. Put rulings / exclusions / "
               "required-set / gate changes in their own PR for the Human Gate.")
         return 1

@@ -297,5 +297,54 @@
   },
   "sha256": "fec3d6ba2561f84d3ce417a0c220225749abec79a5a843ba0411288c457e7f67",
   "text": "Human Gate ruling HG-2026-12-29-P2 (AJ, 2026-12-29; portability; AC-58-14): Central's Chunking/FastCDC/1/README.md, DETERMINISM.md and profile.json stand in Zero, byte for byte, under chunking/fastcdc/1/, the path that Zero's own documents name. Both spellings together would be one folder on a disk that ignores letter case. The lower-case path is the operational one. Central's spelling stays in the register and in the frozen packages. The frozen register REQUIRED_CENTRAL_488bbf9.json is not changed. The gate judges each artifact at the path in placements and nowhere else, by the same SHA-256 as before. This corrects where a file is judged. It is not an exclusion: a missing, altered, linked or misplaced file still fails. No other identity is covered, no file is moved or deleted, and nothing outside kit/migration/ changes except its lines in kit/SLIM_SHA256SUMS.txt."
+ },
+ "HG-2026-12-29-T1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-29",
+  "sha256": "f5eee8cc7204c99e66fe3140d9f3afd407e9f70ab9d9c1296f3a29c9366c0316",
+  "text": "Human Gate ruling HG-2026-12-29-T1, approval of one transition (AJ, 2026-12-29, option A, governed atomic transition; finding C-AC11-01): ruling HG-2026-12-29-V2 and the correction it names enter main together, in one merge. This approves exactly the ruling, the unit versions and the files listed here, from and to the listed bytes, and nothing else. It is used once: after the merge main no longer holds the from-versions. It changes nothing by itself and does not merge anything.",
+  "transition": {
+   "files": {
+    "docs/INSTANTIATE.md": {
+     "executable": false,
+     "from": "2eb8d91ddff2d704acf40ff29d29eed8b7d702dc688723dee58347897276b83a",
+     "to": "40aee20e8f63e3e683fc7a68b0d7d94b3a581ca5a9467c268ef1d5f1faae7b29"
+    },
+    "kit/QUALIFIED_TESTS.json": {
+     "executable": false,
+     "from": "fb8e5a6de61da7cfab124581456171f777bda6373757b808d5e5d702df9dc44b",
+     "to": "0177a7bf7ad25bc11f676a66cd24d152b3f6acc42804c211528fc5cf5499941b"
+    },
+    "kit/README.md": {
+     "executable": false,
+     "from": "265f75aeb2699a6ae9eefe830b86806f79a211f4e73141859777fdd8bc6ca244",
+     "to": "36f130b3c9ebc4528253fb42157c3f0f599160e1b3c3e521c4ba90bcb2ba0a30"
+    },
+    "kit/layer1/tests/test_ac11_contract_fail_closed.py": {
+     "executable": false,
+     "from": null,
+     "to": "b9a1e7dd2ced2ffdbdbdd0acb009642340f1f4326496642465f0a07db3c8667a"
+    },
+    "kit/layer1/tools/validate_human_gate_authority_semantics.py": {
+     "executable": false,
+     "from": "5945ecd97e0f3f703eacf7bf7196654b3d28dbe3ac623c5f1b5f80f1974ef57e",
+     "to": "d9bf00170f7fc37912f6f27dbd0555e5bf950d31a0af6332b423b483c288b6a5"
+    },
+    "kit/migration/README.md": {
+     "executable": false,
+     "from": "6c6febfe83e64d21f8fa30f4f5873c009497ca86cdcdbe14e3d5720c66cc6f3a",
+     "to": "fe4163bcc2d70b45f936545ec98d1062b3d15cf8ab467920361d543d306bc47b"
+    }
+   },
+   "ruling_id": "HG-2026-12-29-V2",
+   "ruling_sha256": "c2f7c5719b5a182a7643ce864829bd40c91ccd9e2cac0ecd3789121e83a8e902",
+   "units": {
+    "tools/validate_human_gate_authority_semantics.py::validate_human_gate_authority_transition": {
+     "from": "d575e89f7ec0cd6ec68c602fc02ec07d32e3610f1882593eb7d180cc08c52914",
+     "to": "3bb96e853b880ab6ee0b8944587273270403d55ddd65294f1eb2ff82ac5da02c"
+    }
+   }
+  }
  }
 }
