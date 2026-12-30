@@ -1,0 +1,48 @@
+{
+  "schema_version": "zervan://admission/leafcutterant/admission_declaration/1",
+  "generated_utc": "2026-12-30T18:00:00Z",
+  "mode_flags": {
+    "mode": "CONTROLLED",
+    "posture": "READ_ONLY",
+    "discovery": "DISABLED",
+    "mutation": "DISALLOWED",
+    "invention": "DISALLOWED",
+    "authority_inference": "DISALLOWED",
+    "fail_closed": "ENABLED"
+  },
+  "route_binding": {
+    "route_selected": "LEAFCUTTERANT_STAGING",
+    "admission_route_sha512": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "reason_codes": [
+      "MULTI_FILE_EVIDENCE_SET"
+    ]
+  },
+  "evidence_set": [
+    {
+      "filename": "sample_small_dataset.csv",
+      "byte_size": 187392,
+      "row_count": 4217,
+      "chunking_required": false
+    },
+    {
+      "filename": "sample_small_notes.txt",
+      "byte_size": 2048,
+      "chunking_required": false
+    }
+  ],
+  "threshold_used": "analysis_max_bytes_v1",
+  "chunking_required_any": false,
+  "chunking_required_all": false,
+  "evidence_type": "dataset",
+  "inputs": {
+    "thresholds_sha512": "168c5f7eb333f9939f4fb827c7c576116aaed71b71dbcb5ca9958fa5ced8a2c85fb334336c3c6e21628f94b3eba1552a49bfa2d6899f7d80e9da88334c5d08ea",
+    "active_channel_limits_sha512": "7086b8fd56f5435a627d5cb4e471761230df9b81390e3c5e09cb464fc044bd7c3d6ca788da4c6c6d3f1bec91b5e91d266b545f48c31d8f233f918d0ec8b7ba1e",
+    "admission_route_sha512": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "declared_by": "example",
+  "notes": "Example, not evidence. Successor in format of Central's no-chunk example. Two files, because one small file goes directly to Beagle. The two route hashes are zeros: an example has no route. integrity.declaration_sha512 is over this object without `integrity`.",
+  "integrity": {
+    "declaration_sha512": "b1cbe7fa1cdc5255745ef58d628b1cc28617f583cb77cb96aeb539bd049e19bb80ec3282ca7dc202016d65e3798166c1043cde32aca8323883af0de6d389e609",
+    "canonicalization_method_id": "zervan://crypto/canonicalization/envelope/1"
+  }
+}
