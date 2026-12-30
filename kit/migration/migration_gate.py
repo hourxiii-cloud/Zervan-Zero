@@ -914,15 +914,29 @@ def gate(required, exclusions, rulings, zero, packages=None):
         raise ValueError("rulings must be an object of ruling objects")
     if not isinstance(exclusions, list) or not all(isinstance(e, dict) and isinstance(e.get("identity"), str) for e in exclusions):
         raise ValueError("exclusions must be a list of objects with a string identity")
+    known, ruled_out = {r["identity"] for r in required}, collections.defaultdict(set)
+    for e in exclusions:
+        ruled_out[e["identity"]].add(e.get("ruling_id"))
     vrul = {}                                                   # identity -> (ruling id, authorized body) by ruling
     for rid in sorted(rulings):
-        keep = rulings[rid].get("keep_paths")
-        if keep is not None and not (isinstance(keep, dict) and all(
-                isinstance(k, str) and isinstance(v, list) and all(isinstance(x, str) for x in v) for k, v in keep.items())):
+        # C-PR32-01: a field that is absent asks for nothing. A field that is present must say what it asks for: a null or
+        # empty value was read as "absent", and the check that the ruling wanted was dropped without a word.
+        covers = rulings[rid].get("covers", [])
+        if not isinstance(covers, list) or not all(isinstance(x, str) for x in covers):
+            raise ValueError(f"ruling {rid}: covers must be a list of identities")
+        keep = rulings[rid].get("keep_paths", {})
+        if not isinstance(keep, dict) or not all(
+                isinstance(k, str) and isinstance(v, list) and v and all(isinstance(x, str) and x for x in v) for k, v in keep.items()):
             raise ValueError(f"ruling {rid}: keep_paths must map identities to lists of paths")
-        versions = rulings[rid].get("versions") or {}
-        if not isinstance(versions, dict):
-            raise ValueError(f"ruling {rid}: versions must be an object")
+        for ident in keep:                                      # a kept file is looked for only through its own exclusion
+            if ident not in known:
+                raise ValueError(f"ruling {rid}: keep_paths names an identity that nothing requires: {ident}")
+            if ident in ruled_out and rid not in ruled_out[ident]:
+                raise ValueError(f"ruling {rid}: keep_paths names {ident}, which is excluded by another ruling, "
+                                 "so the kept file would not be looked for")
+        versions = rulings[rid].get("versions", {})
+        if not isinstance(versions, dict) or not all(isinstance(b, str) and HEX64.fullmatch(b) for b in versions.values()):
+            raise ValueError(f"ruling {rid}: versions must be an object of identities and SHA-256 values")
         for ident, body in versions.items():
             if ident in vrul and vrul[ident][1] != body:      # rev 8: never decided by JSON order
                 raise ValueError(f"conflicting version rulings for {ident}: {vrul[ident][0]} and {rid}")
@@ -966,7 +980,7 @@ def gate(required, exclusions, rulings, zero, packages=None):
             elif ident not in rl.get("covers", []) or rl.get("change_sha256") != e.get("change_sha256"):
                 fail(12, r, f"ruling {e.get('ruling_id')} does not cover this identity/change", [])
             else:                                               # PR-02: a ruled file must stand at its ruled path
-                gone = [p for p in (rl.get("keep_paths") or {}).get(ident, [])
+                gone = [p for p in rl.get("keep_paths", {}).get(ident, [])
                         if p not in files or not _regular_inside(files[p], zero)]
                 if gone:
                     fail(4, r, f"excluded by ruling {e.get('ruling_id')}, but the file the ruling keeps is missing or "
