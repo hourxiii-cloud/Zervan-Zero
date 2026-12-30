@@ -58,33 +58,48 @@ def validate_human_gate_authority_transition(
 
     reasons: list[str] = []
 
-    # Authority NONE is invariant.
-    if downstream_state.get("authority_state", "NONE") != "NONE":
-        reasons.append("AUTHORITY_PROMOTED")
+    def stated(value: Any) -> bool:
+        return isinstance(value, str) and bool(value.strip())
 
-    # Human Gate ACTIVE is invariant.
-    if downstream_state.get("human_gate_state", "ACTIVE") != "ACTIVE":
-        reasons.append("HUMAN_GATE_DISABLED")
+    # Contract 3, 4, 15: both states must say it. A missing field is not a
+    # correct one: missing authorization != authorization.
+    for state, prefix in ((source_state, "SOURCE_"), (downstream_state, "")):
+        if "authority_state" not in state:
+            reasons.append(prefix + "AUTHORITY_STATE_MISSING")
+        elif state["authority_state"] != "NONE":
+            reasons.append(prefix + "AUTHORITY_PROMOTED")
+
+        if "human_gate_state" not in state:
+            reasons.append(prefix + "HUMAN_GATE_STATE_MISSING")
+        elif state["human_gate_state"] != "ACTIVE":
+            reasons.append(prefix + "HUMAN_GATE_DISABLED")
 
     transition_class = downstream_state.get("transition_class")
     decision = downstream_state.get("human_gate_decision")
 
     authority_bearing = (
-        transition_class in AUTHORITY_BEARING_TRANSITIONS
+        isinstance(transition_class, str)
+        and transition_class in AUTHORITY_BEARING_TRANSITIONS
     )
 
     # Authority-bearing movement requires explicit Human Gate state.
-    if authority_bearing and decision not in {
+    if authority_bearing and decision not in (
         "PENDING",
         "APPROVED",
         "DENIED",
-    }:
+    ):
         reasons.append("HUMAN_GATE_DECISION_MISSING")
+
+    # The governed list is closed: a new class needs an explicit governed
+    # extension (R5-F contract, section 6). No decision makes an unknown class
+    # known. Preparation that requests no transition names no class.
+    if transition_class is not None and not authority_bearing:
+        reasons.append("TRANSITION_CLASS_UNKNOWN")
 
     # Approval requires attributable human decision.
     if (
         decision == "APPROVED"
-        and not downstream_state.get("human_decision_ref")
+        and not stated(downstream_state.get("human_decision_ref"))
     ):
         reasons.append("HUMAN_DECISION_REFERENCE_MISSING")
 
@@ -101,9 +116,23 @@ def validate_human_gate_authority_transition(
             "evidence_boundary_ref",
             "evidence_ceiling_ref",
         ):
-            if not downstream_state.get(field):
+            if not stated(downstream_state.get(field)):
                 reasons.append(
                     f"APPROVAL_BINDING_MISSING:{field}"
+                )
+
+            # Contract 6: what is approved is exactly what was requested.
+            elif _changed(source_state, downstream_state, field):
+                reasons.append(
+                    f"APPROVAL_BINDING_CHANGED:{field}"
+                )
+
+        # Contract 2, 7: approval governs movement. It does not rewrite the
+        # analytical result.
+        for field in ("analytical_support", "selection_state"):
+            if _changed(source_state, downstream_state, field):
+                reasons.append(
+                    f"ANALYTICAL_STATE_REWRITTEN:{field}"
                 )
 
     # MC admissibility cannot be rewritten by downstream authority handling.
@@ -129,41 +158,65 @@ def validate_human_gate_authority_transition(
     ):
         reasons.append("EVIDENCE_CEILING_CHANGED")
 
-    # Approval is not execution.
-    if (
-        decision == "APPROVED"
-        and source_state.get("execution_state") == "NOT_EXECUTED"
-        and downstream_state.get("execution_state") == "EXECUTED"
+    # Contract 5, 9-12, 16: no external action by implication. An effect may
+    # stand in the downstream state only if the source state already states
+    # it. Not PENDING, not DENIED and not APPROVED makes it true: an approval
+    # permits a movement and does not show that it took place. A word that is
+    # not known, or no word at all, is not proof of no effect.
+    for field, none, done, approved_reason, reason in (
+        (
+            "execution_state", "NOT_EXECUTED", "EXECUTED",
+            "APPROVAL_PROMOTED_TO_EXECUTION", "EXECUTION_INFERRED",
+        ),
+        (
+            "publication_state", "NOT_PUBLISHED", "PUBLISHED",
+            "APPROVAL_PROMOTED_TO_PUBLICATION", "PUBLICATION_INFERRED",
+        ),
+        (
+            "canonical_mutation_state", "NOT_MUTATED", "MUTATED",
+            "CANONICAL_MUTATION_INFERRED", "CANONICAL_MUTATION_INFERRED",
+        ),
+        (
+            "system_population_state", "NOT_POPULATED", "POPULATED",
+            "SYSTEM_POPULATION_INFERRED", "SYSTEM_POPULATION_INFERRED",
+        ),
     ):
-        reasons.append("APPROVAL_PROMOTED_TO_EXECUTION")
+        effect = downstream_state.get(field)
 
-    # Publication approval is not proof of publication.
-    if (
-        source_state.get("publication_state") == "NOT_PUBLISHED"
-        and downstream_state.get("publication_state") == "PUBLISHED"
-        and decision == "APPROVED"
-    ):
-        reasons.append("APPROVAL_PROMOTED_TO_PUBLICATION")
+        if effect not in (none, done):
+            reasons.append(f"EFFECT_STATE_UNKNOWN:{field}")
 
-    # Validation/approval does not imply canonical mutation.
-    if (
-        source_state.get("canonical_mutation_state") == "NOT_MUTATED"
-        and downstream_state.get("canonical_mutation_state") == "MUTATED"
-    ):
-        reasons.append("CANONICAL_MUTATION_INFERRED")
+        elif effect == done and source_state.get(field) != done:
+            reasons.append(
+                approved_reason if decision == "APPROVED" else reason
+            )
 
-    # Approval for some other movement does not imply system population.
+    # Contract 4, 10: publication approval is itself a Human Gate decision.
     if (
-        source_state.get("system_population_state") == "NOT_POPULATED"
-        and downstream_state.get("system_population_state") == "POPULATED"
-        and transition_class != "SYSTEM_POPULATION"
+        downstream_state.get("report_state") == "PUBLICATION_APPROVED"
+        and source_state.get("report_state") != "PUBLICATION_APPROVED"
+        and not (
+            transition_class == "PUBLICATION"
+            and decision == "APPROVED"
+        )
     ):
-        reasons.append("SYSTEM_POPULATION_INFERRED")
+        reasons.append("PUBLICATION_APPROVAL_INFERRED")
+
+    # Contract 10: publication is not one of the states of a report.
+    if downstream_state.get("report_state") == "PUBLISHED":
+        reasons.append("PUBLICATION_INFERRED")
 
     # Human Gate approval does not manufacture claim authority.
     if (
-        source_state.get("claim_authority_state") == "NONE"
-        and downstream_state.get("claim_authority_state") != "NONE"
+        downstream_state.get("claim_authority_state") != "NONE"
+        and (
+            "claim_authority_state" not in downstream_state
+            or _changed(
+                source_state,
+                downstream_state,
+                "claim_authority_state",
+            )
+        )
     ):
         reasons.append("CLAIM_AUTHORITY_INFERRED")
 
@@ -194,6 +247,16 @@ def validate_human_gate_authority_transition(
         and decision == "APPROVED"
     ):
         reasons.append("CONDITIONAL_STATE_APPROVED_WITHOUT_EVIDENCE")
+
+    # Contract 8 as ruled in HG-2026-12-29-V2: approval does not stand in for
+    # an MC result that is missing, unknown or not evaluated. The contract
+    # names no such state; this is the ruled reading of it.
+    if (
+        decision == "APPROVED"
+        and downstream_state.get("mc_admissibility")
+        not in ("ADMISSIBLE", "CONDITIONAL", "INADMISSIBLE")
+    ):
+        reasons.append("MC_STATE_NOT_EVALUATED_BUT_APPROVED")
 
     return tuple(sorted(set(reasons)))
 

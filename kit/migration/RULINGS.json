@@ -346,5 +346,15 @@
     }
    }
   }
+ },
+ "HG-2026-12-29-V2": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-29",
+  "sha256": "e8d375cea32d9ef8d6bfbdd1125d7f04bed2633b3f27b15acc6fa585b1103805",
+  "text": "Human Gate ruling HG-2026-12-29-V2 (AJ, 2026-12-29; Seat C proposal, option A; finding C-AC11-01): the authorized version of one unit is Zero's corrected version, not Central's: tools/validate_human_gate_authority_semantics.py::validate_human_gate_authority_transition, in kit/layer1/tools/validate_human_gate_authority_semantics.py (corrected file SHA-256 d9bf00170f7fc37912f6f27dbd0555e5bf950d31a0af6332b423b483c288b6a5; Central's file 5945ecd97e0f3f703eacf7bf7196654b3d28dbe3ac623c5f1b5f80f1974ef57e). Central's version does not meet its own contract, contracts/activation/HUMAN_GATE_AUTHORITY_SEMANTIC_ENFORCEMENT.md. It accepts a record that does not state its authority or its Human Gate (sections 4 and 15), an execution or a publication while the Human Gate decision is PENDING or DENIED and a system population under any decision (sections 5, 9, 10 and 12), a transition class outside the governed list (section 5; contracts/pipeline/RAVEN_HUMAN_GATE_PUBLICATION_ACTION_BOUNDARY.md, R5-F, section 6), an approval whose bindings differ from the request (section 6), an approval whose decision reference or bindings are blank or not text (sections 5 and 6), and an approval that changes the analytical support or selection (sections 2 and 7). The corrected version refuses all of these. The contracts are not changed. Readings fixed by this ruling, because the contracts do not say them word for word: (1) an approval permits a movement and never shows that it took place, so an execution, publication, canonical mutation or system population may stand in the later record only if the earlier record already states it; (2) the twelve transition classes are a closed list, an unknown class is refused under every decision, and NOT_REQUIRED is not a Human Gate decision; (3) an MC result that is missing, unknown or not evaluated cannot be approved. AC-11 does not ask for a reference on a DENIED decision; R5-F does, in its own check. This ruling does not harmonize the two. This ruling and the correction enter main together, in one transition approved beforehand by ruling HG-2026-12-29-T1; the defect count stays 74 throughout. It replaces the text HG-2026-12-29-V1 of pull request 76, which was never merged. This ruling authorizes the exact unit body listed in versions and nothing else: any other body, Central's included, is counted as a defect. It covers no other unit, gives no authority to the system, approves no transition and changes no code. Copies of Central's file inside kit/layer1/packages/ are frozen history and stay byte-exact. Central's version, hash and locations stay in REQUIRED_CENTRAL_488bbf9.json; nothing is deleted.",
+  "versions": {
+   "tools/validate_human_gate_authority_semantics.py::validate_human_gate_authority_transition": "3bb96e853b880ab6ee0b8944587273270403d55ddd65294f1eb2ff82ac5da02c"
+  }
  }
 }
