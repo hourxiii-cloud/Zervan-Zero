@@ -754,6 +754,40 @@ for bad in ({_X: "data/table.bin"}, [1], {_X: [3]}):
     except Exception as e:
         ok, msg = False, repr(e)
     check(f"R9-03 malformed keep_paths {bad!r} -> ValueError naming keep_paths", ok, msg)
+# KP (C-PR32-01): a ruling field that is present but empty of meaning is refused; it used to be read as absent, and the check that
+# the ruling asked for was dropped. Every case runs through the gate as it is really started.
+_kd = tempfile.mkdtemp(); build(_kd, FILES); json.dump(required(_kd), open(os.path.join(_kd, "q.json"), "w"))
+os.remove(os.path.join(_kd, "data/table.bin"))                  # the kept file is gone: a dropped check would show as PASS
+def _kcli(rulings, excl=(_good_e,)):
+    json.dump(rulings, open(os.path.join(_kd, "r.json"), "w")); json.dump(list(excl), open(os.path.join(_kd, "e.json"), "w"))
+    c_ = subprocess.run([sys.executable, "-B", G.__file__, "--required", os.path.join(_kd, "q.json"), "--rulings", os.path.join(_kd, "r.json"),
+                         "--exclusions", os.path.join(_kd, "e.json"), "--zero", _kd], capture_output=True, text=True)
+    return c_.returncode, c_.stdout, c_.stderr
+_base = _good_r["HG-X"]
+_kc = _kcli({"HG-X": {**_base, "keep_paths": {_X: ["data/table.bin"]}}})
+check("KP01 a valid keep_paths is enforced: the missing kept file fails the gate", _kc[0] == 1 and '"F4 ' in _kc[1], _kc[1][-200:] + _kc[2][-200:])
+_kc = _kcli({"HG-X": _base})
+check("KP02 no keep_paths field asks for nothing", _kc[0] == 0 and '"result": "PASS"' in _kc[1], _kc[1][-200:] + _kc[2][-200:])
+check("KP02 an empty object asks for nothing", _kcli({"HG-X": {**_base, "keep_paths": {}, "versions": {}}}) == _kc)
+_OTHER = "contracts/meter.schema.json::<artifact>"
+for _f, _want, _bads in (
+        ("keep_paths", "keep_paths must map", (None, [], [1], "", "x", 0, 3, False, True, {_X: None}, {_X: []}, {_X: ""}, {_X: "data/table.bin"},
+                                               {_X: [""]}, {_X: [None]}, {_X: ["data/table.bin", 3]}, {_X: {}})),
+        ("keep_paths", "nothing requires", ({"data/tabel.bin::<artifact>": ["data/table.bin"]}, {"": ["data/table.bin"]})),
+        ("versions", "versions must be", (None, [], [1], "", "x", 0, 3, False, True, {_X: None}, {_X: ""}, {_X: "abc"}, {_X: "A" * 64},
+                                          {_X: "a" * 64 + "\n"}, {_X: ["a" * 64]})),
+        ("covers", "covers must be", (None, "", _X, 0, True, {}, {_X: 1}, [None], [3], [_X, 3]))):
+    for _bad in _bads:
+        _kc = _kcli({"HG-X": {**_base, _f: _bad}})
+        check(f"KP03 {_f} = {json.dumps(_bad)[:60]} stops the gate (exit 2)", _kc[0] == 2 and _want in _kc[2] and "HG-X" in _kc[2], str(_kc)[-250:])
+_kc = _kcli({"HG-X": _base, "HG-Y": {"sha256": "b" * 64, "covers": [], "keep_paths": {_X: ["data/table.bin"]}}})
+check("KP04 a kept file named by a ruling other than the one that excludes it stops the gate", _kc[0] == 2 and "excluded by another ruling" in _kc[2], str(_kc)[-250:])
+_kc = _kcli({"HG-X": {**_base, "keep_paths": {_X: ["data/table.bin"]}}}, excl=())
+check("KP05 without the exclusion the requirement itself is judged, so nothing is lost", _kc[0] == 1 and '"F4 ' in _kc[1], str(_kc)[-250:])
+_ke = G.strict_json(os.path.join(_here, "EXCLUSIONS.json"))
+check("KP06 the shipped rulings meet the rules: every kept file belongs to an exclusion of its own ruling",
+      sorted(len(r["keep_paths"]) for r in _rl.values() if "keep_paths" in r) == [2, 3]
+      and all(i in {e["identity"] for e in _ke if e["ruling_id"] == k} for k, r in _rl.items() for i in r.get("keep_paths", {})))
 rep_ = run(req_edit=lambda req: [r.update(kind="contract") for r in req if r["path"] == "contracts/meter.schema.json"],
            mutate=rm("contracts/meter.schema.json"))
 check("contract kind missing -> F8", {f["class"][:3].strip() for f in rep_["failures"]} == {"F8"})
