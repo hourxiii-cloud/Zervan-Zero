@@ -1286,6 +1286,156 @@ for label, mut, want_rc, want_lines in (
     shutil.rmtree(c)
 shutil.rmtree(_t)
 
+# TR (HG-2026-12-29-T1, conditions T1 to T8 agreed with Seat B): a MIXED PR passes only as exactly one transition approved on main
+_NEW_SCALE = "def scale(x, k):\n    if k is None:\n        raise ValueError('k')\n    return x * k\n"
+_SC, _TBL, _RUL, _SUM = "pkg/core.py::scale", "data/table.bin", "kit/migration/RULINGS.json", "kit/SLIM_SHA256SUMS.txt"
+_usha = lambda text, q: G.enumerate_defs(text.encode())[q][0]
+_canon = lambda v: sha(json.dumps(v, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
+def _sums(root, keep=lambda p: True):
+    rel = sorted(p for p in (os.path.relpath(os.path.join(d, f), root) for top in ("kit", "layer1") for d, _, fs in os.walk(os.path.join(root, top)) for f in fs)
+                 if p != _SUM and "__pycache__" not in p and keep(p))
+    open(os.path.join(root, _SUM), "w").write("".join(f"{sha(open(os.path.join(root, p), 'rb').read())}  {p}\n" for p in rel))
+def _rulings(root, fn):
+    p_ = os.path.join(root, _RUL); d_ = json.load(open(p_)); d_ = fn(d_) or d_; open(p_, "w").write(json.dumps(d_))
+def _apply(root):                                               # the intended change: one unit, one governed note, one new file
+    edit("pkg/core.py", OLD_SCALE, _NEW_SCALE)(root); build(root, {"kit/note.md": "new\n", "layer1/more.py": "more = 1\n"})
+def _ruling(ident=_SC, to=None, text="the corrected scale", **more):
+    return {"approved_by": "HG", "covers": [], "date": "d", "sha256": sha(text), "text": text, "versions": {ident: to or _usha(CORE.replace(OLD_SCALE, _NEW_SCALE), "scale")}, **more}
+def _approval(files, ruling=None, units=None, **more):
+    r_ = ruling or _ruling()
+    return {"approved_by": "HG", "covers": [], "date": "d", "sha256": sha("approve"), "text": "approve",
+            "transition": {"ruling_id": "HG-V", "ruling_sha256": _canon(r_), "units": units or {_SC: {"from": _usha(CORE, "scale"), "to": r_["versions"][_SC]}}, "files": files}, **more}
+_plain = lambda a, b, x=False: {"from": None if a is None else sha(a), "to": sha(b), "executable": x}
+_FILES = {"pkg/core.py": _plain(CORE, CORE.replace(OLD_SCALE, _NEW_SCALE)), "kit/note.md": _plain("old\n", "new\n"), "layer1/more.py": _plain(None, "more = 1\n")}
+def _tr(cand=None, main=None, ruling=None, approve=None, files=None, units=None, resum=True, approvals=None, apply=_apply, late=None, main_late=None):
+    """One main with one known defect and one approval, one candidate; both are changed as the case says."""
+    r_ = ruling or _ruling()
+    def m(t):
+        rm(_TBL)(t); build(t, {"kit/note.md": "old\n"})
+        if main: main(t)
+        a_ = approvals if approvals is not None else {"HG-T": (approve or (lambda a: a))(_approval(files or _FILES, r_, units))}
+        _rulings(t, lambda d: {**d, **a_}); _sums(t)
+    t, RT, _ = _trusted(break_first=m); _sums(t)               # after the baseline is written
+    if main_late: main_late(t)
+    try:
+        def c_(c):
+            apply(c); _rulings(c, lambda d: {**d, "HG-V": r_})
+            if cand: cand(c)
+            if resum: _sums(c)
+            if late: late(c)
+        c = _cand(t, c_)
+        rc, out = _main(RT, ["--repo", c]); shutil.rmtree(c)
+        return rc, out
+    finally:
+        shutil.rmtree(t)
+def _refused(label, want, **k):
+    rc, out = _tr(**k)
+    check(f"TR refused: {label}", rc == 1 and f"NOT A TRANSITION: " in out and any(want in l for l in out.splitlines() if l.startswith("NOT A TRANSITION")) and "RATCHET: FAIL — governing inputs changed" in out,
+          f"exit {rc}: " + " | ".join(l for l in out.splitlines() if l.startswith(("NOT A", "RATCHET")))[-420:])
+_rc, _out = _tr()
+check("TR the approved transition passes, 1 → 1 defect, itemised", _rc == 0 and "RATCHET: PASS — TRANSITION HG-T" in _out and "defects 1 → 1, the same identities" in _out
+      and "MODE: MIXED" in _out and all(x in _out for x in ("unit pkg/core.py::scale", "file kit/note.md", "file layer1/more.py: absent", f"file kit/note.md: {sha('old' + chr(10))[:12]} → ", "ruling HG-V: added", "approval HG-T on main: HG, d")), _out[-600:])
+_gone = lambda k: (lambda d: {a: b for a, b in d.items() if a != k})
+_exec = lambda p: (lambda c: os.chmod(os.path.join(c, p), 0o755))
+def _sym(p):
+    return lambda c: (os.rename(os.path.join(c, p), os.path.join(c, "x.real")), os.symlink(os.path.join(c, "x.real"), os.path.join(c, p)))
+def _line(fn):
+    def f(c):
+        p_ = os.path.join(c, _SUM); t_ = open(p_).read(); open(p_, "w").write(fn(t_))
+    return f
+for _p, _t_ in (("kit/migration/gate_ratchet.py", "# x\n"), ("kit/migration/GATE_BASELINE.json", "{}"), ("kit/migration/EXCLUSIONS.json", "[ ]\n"),
+                (".github/workflows/w.yml", "x: 1\n"), ("requirements.txt", "x\n")):
+    _refused(f"T1 {_p} changes too", "T1 governing files", cand=write(_p, _t_))
+_refused("T1 no ruling comes with it, only another governing file", "T1 governing files", cand=seq(lambda c: _rulings(c, _gone("HG-V")), write("requirements.txt", "x\n")))
+_refused("T1 RULINGS.json made executable", "T1 kit/migration/RULINGS.json", cand=_exec(_RUL))
+_refused("T1 RULINGS.json is a link", "T1 kit/migration/RULINGS.json", late=_sym(_RUL))
+_refused("T1 the checksum file is a link", "T1 kit/SLIM_SHA256SUMS.txt", late=_sym(_SUM))
+_refused("T1 the checksum file is gone", "T1 kit/SLIM_SHA256SUMS.txt", late=rm(_SUM))
+_refused("T1 main itself has no checksum file", "T1 kit/SLIM_SHA256SUMS.txt", main_late=rm(_SUM))
+_refused("T1 on main and in the candidate the checksum file is a link", "T1 kit/SLIM_SHA256SUMS.txt", main_late=_sym(_SUM), late=lambda c: (os.remove(os.path.join(c, _SUM)), os.symlink("elsewhere", os.path.join(c, _SUM))), resum=False)
+_refused("T2 the rulings file is a number", "T2 RULINGS.json is not", late=write(_RUL, "3"))
+_refused("T2 main holds no approval", "holds no approved transition", approvals={})
+_refused("T2 the candidate brings its own approval", "holds no approved transition", approvals={}, cand=lambda c: _rulings(c, lambda d: {**d, "HG-T": _approval(_FILES)}))
+_refused("T2 two approvals for one ruling", "named by 2 approvals", approvals={"HG-T": _approval(_FILES), "HG-U": _approval(_FILES)})
+_refused("T2 the approval names another ruling", "named by 0 approvals", approve=lambda a: {**a, "transition": {**a["transition"], "ruling_id": "HG-W"}})
+_refused("T2 a second ruling comes along", "T2 RULINGS.json is not", cand=lambda c: _rulings(c, lambda d: {**d, "HG-Z": {"covers": []}}))
+_refused("T2 a ruling on main is changed", "T2 RULINGS.json is not", cand=lambda c: _rulings(c, lambda d: {**d, "HG-T": {}}))
+_refused("T2 a ruling on main is dropped", "T2 RULINGS.json is not", cand=lambda c: _rulings(c, _gone("HG-T")))
+_refused("T2 the ruling is not the approved one", "T2 ruling HG-V is not the approved", cand=lambda c: _rulings(c, lambda d: {**d, "HG-V": _ruling(text="other")}))
+for _l, _r in (("covers", _ruling(covers=[_TBL + "::<artifact>"])), ("keep_paths", _ruling(keep_paths={})), ("placements", _ruling(placements={})), ("break_repoints", _ruling(break_repoints=[])),
+               ("a transition of its own", _ruling(transition={})), ("a wrong hash of its text", _ruling(sha256="0" * 64)), ("a text that is no text", {**_ruling(), "text": 3})):
+    _refused(f"T2 the approved ruling carries {_l}", "must carry the approved versions", ruling=_r)
+_refused("T2 the ruling and the approval name different versions", "must carry the approved versions", units={_SC: {"from": _usha(CORE, "scale"), "to": "d" * 64}})
+for _l, _f in (("a field too many", lambda a: {**a, "x": 1}), ("no text", lambda a: {**a, "text": " ", "sha256": sha(" ")}), ("a wrong hash of its text", lambda a: {**a, "sha256": "0" * 64}),
+               ("covers", lambda a: {**a, "covers": ["x"]}), ("a null transition", lambda a: {**a, "transition": None}),
+               ("no units", lambda a: {**a, "transition": {**a["transition"], "units": {}}}), ("no files", lambda a: {**a, "transition": {**a["transition"], "files": {}}}),
+               ("a transition field missing", lambda a: {**a, "transition": _gone("files")(a["transition"])}), ("a blank ruling_id", lambda a: {**a, "transition": {**a["transition"], "ruling_id": ""}}),
+               ("a short hash", lambda a: {**a, "transition": {**a["transition"], "ruling_sha256": "ab"}}),
+               ("a unit that does not change", lambda a: {**a, "transition": {**a["transition"], "units": {_SC: {"from": "a" * 64, "to": "a" * 64}}}}),
+               ("a file without a mode", lambda a: {**a, "transition": {**a["transition"], "files": {"kit/note.md": {"from": None, "to": "a" * 64}}}}),
+               ("a number for approved_by", lambda a: {**a, "approved_by": 3}), ("a number for ruling_id", lambda a: {**a, "transition": {**a["transition"], "ruling_id": 3}}),
+               *((f"{_n} = {json.dumps(_v)[:50]}", lambda a, _n=_n, _v=_v: {**a, "transition": {**a["transition"], _n: _v}}) for _n, _v in (
+                   ("units", ["x"]), ("files", ["x"]), ("units", {_SC: 3}), ("files", {"kit/note.md": 3}), ("units", {_SC: {"from": "a" * 64, "to": "b" * 64, "x": 1}}),
+                   ("units", {_SC: {"from": "a", "to": "b" * 64}}), ("units", {_SC: {"from": "a" * 64, "to": "b"}}), ("files", {"kit/note.md": {"from": 3, "to": "a" * 64, "executable": False}}),
+                   ("files", {"kit/note.md": {"from": "a" * 64, "to": "a" * 64, "executable": False}}), ("files", {"kit/note.md": {"from": None, "to": "a" * 64, "executable": "no"}}))),
+               ("a file that is deleted", lambda a: {**a, "transition": {**a["transition"], "files": {**_FILES, "kit/note.md": {"from": sha("old\n"), "to": None, "executable": False}}}})):
+    _refused(f"T2 the approval has {_l}", "an approval on main is malformed", approve=_f)
+_refused("T3 the unit is a defect on main", "is a defect on main", main=edit("pkg/core.py", OLD_SCALE, OLD_SCALE.replace("x * k", "k * x")), apply=lambda c: build(c, {"pkg/core.py": CORE.replace(OLD_SCALE, _NEW_SCALE), "kit/note.md": "new\n", "layer1/more.py": "more = 1\n"}))
+_refused("T3 the unit already has a ruling on main", "already has a version ruling", main=lambda t: _rulings(t, lambda d: {**d, "HG-O": {"versions": {_SC: _usha(CORE, "scale")}}}))
+_refused("T3 the from-version is not main's", "not the approved from-version", units={_SC: {"from": "e" * 64, "to": _usha(CORE.replace(OLD_SCALE, _NEW_SCALE), "scale")}})
+_un = _ruling(ident="nope.py::f"); _un["versions"][_SC] = "f" * 64
+_refused("T3 a unit nobody requires", "T3 nope.py::f is not a requirement", ruling=_un, units={i: {"from": "a" * 64, "to": b} for i, b in _un["versions"].items()})
+_refused("T3 the unit is excluded on main", "is not a requirement that main judges", main=write("kit/migration/EXCLUSIONS.json", json.dumps([{"identity": _SC}])))
+_refused("T4 the correction is missing", "T4 pkg/core.py::scale", apply=lambda c: build(c, {"kit/note.md": "new\n", "layer1/more.py": "more = 1\n"}))
+_refused("T5 ...and by main's own rulings nothing moved", "T5 by main's rulings", apply=lambda c: build(c, {"kit/note.md": "new\n", "layer1/more.py": "more = 1\n"}))
+_refused("T4 a second placed copy keeps the old version", "T4 pkg/core.py::scale", main=lambda t: build(t, {"layer1/pkg/core.py": CORE}))
+_refused("T5 one more file", "T5 the changed files are not the approved", cand=write("layer1/extra.py", "e = 1\n"))
+_refused("T5 an approved file does not change", "T5 the changed files are not the approved", cand=write("kit/note.md", "old\n"))
+_refused("T5 an approved file has other content", "T5 kit/note.md: not the approved to-version", cand=write("kit/note.md", "newer\n"))
+_refused("T5 an approved file is made executable", "T5 layer1/more.py: not the approved to-version", cand=_exec("layer1/more.py"))
+_refused("T5 an approved file is a link", "T5 kit/note.md: not the approved to-version", late=_sym("kit/note.md"))
+_refused("T5 main moved: the file is no longer the approved from-version", "T5 kit/note.md: main does not hold", main=write("kit/note.md", "moved on\n"))
+_refused("T5 main no longer has the file", "T5 kit/note.md: main does not hold", main=rm("kit/note.md"))
+_refused("T5 a file approved as new stands on main", "T5 layer1/more.py: main does not hold", main=write("layer1/more.py", "more = 0\n"))
+_refused("T5 a checksum line of another file changes", "T5 kit/SLIM", resum=True, late=_line(lambda t: t.replace(t.splitlines()[0], "0" * 64 + t.splitlines()[0][64:])))
+_refused("T5 a checksum line of another file is dropped", "T5 kit/SLIM", late=_line(lambda t: "".join(t.splitlines(True)[1:])))
+_refused("T5 a checksum line is left out", "T5 kit/SLIM", late=_line(lambda t: "".join(l for l in t.splitlines(True) if "layer1/more.py" not in l)))
+_refused("T5 the checksums are not updated", "T5 kit/SLIM", resum=False)
+_two = CORE.replace(OLD_SCALE, _NEW_SCALE).replace("return a + b", "return b + a")
+check("TR fixture: the second unit really changes", _two != CORE.replace(OLD_SCALE, _NEW_SCALE))
+_refused("T5, T6 the approved file changes a second unit that the ruling does not name", "T6 the failing set is not identical", cand=write("pkg/core.py", _two), files={**_FILES, "pkg/core.py": _plain(CORE, _two)})
+_refused("T5 ...and the difference by main's own rulings is named", "T5 by main's rulings", cand=write("pkg/core.py", _two), files={**_FILES, "pkg/core.py": _plain(CORE, _two)})
+_refused("T6 another defect is fixed in passing", "T6 the failing set is not identical", cand=write(_TBL, FILES[_TBL]), files={**_FILES, _TBL: _plain(None, FILES[_TBL])})
+_refused("T6 another defect changes its evidence", "T6 the failing set is not identical", cand=write(_TBL, "wrong\n"), files={**_FILES, _TBL: _plain(None, "wrong\n")})
+_refused("T5 ...and by main's own rulings that is a difference too", "T5 by main's rulings", cand=write(_TBL, "wrong\n"), files={**_FILES, _TBL: _plain(None, "wrong\n")})
+_px, _pn = "kit/layer1/packages/P/x.txt", "kit/layer1/packages/P/n.txt"      # x.txt is required, n.txt only belongs to the package
+_pi = json.dumps({"schema": G.PACKAGES_SCHEMA, "root": G.PACKAGE_ROOT, "central_commit": "c" * 40, "ruling": "HG-2026-12-25-P1", "packages": [
+    {"name": "P", "location": "o.zip!P.zip", "zip_sha256": "a" * 64, "members": [{"path": q, "sha256": sha(b), "size": 2, "executable": False} for q, b in (("n.txt", "n\n"), ("x.txt", "x\n"))]}]})
+def _pm(note):
+    row = {"identity": "x.txt::<artifact>", "path": "x.txt", "qualname": "<artifact>", "kind": "artifact", "owner": "fixture", "body_sha256": sha("x\n"),
+           "artifact": True, "executable": False, "superseded_sha256": [], "central_location": "o.zip!P.zip!x.txt"}
+    return lambda t: (build(t, {"kit/migration/PACKAGES.json": _pi, _px: "x\n", _pn: note}),
+                      jedit("kit/migration/REQUIRED_CENTRAL_488bbf9.json", lambda d: {"required": d["required"] + [row]})(t))
+_rc, _out = _tr(main=_pm("n\n"))
+check("TR a complete package on main does not stand in the way", _rc == 0 and "TRANSITION HG-T" in _out, _out[-300:])
+_refused("T6 a package file changes, although approved", "T6 the failing set is not identical", main=_pm("n\n"), cand=write(_pn, "m\n"), files={**_FILES, _pn: _plain("n\n", "m\n")})
+_refused("T7 a package folder is incomplete on main already", "T7 a package folder is not complete", main=_pm("m\n"))
+_bl = '"""break list"""\nV = []\nS = []\n'
+_refused("T7 the break list is cut, although approved", "T7 break list", main=_breaks(), cand=write("kit/deploy/inversions/mutations.py", _bl), files={**_FILES, "kit/deploy/inversions/mutations.py": _plain('"""break list"""\n' + _BL, _bl)})
+_refused("T7 a package folder without a FIRE entry, although approved", "T7 FIRE record", cand=write("kit/layer1/packages/P/x.txt", "x\n"), files={**_FILES, "kit/layer1/packages/P/x.txt": _plain(None, "x\n")})
+_refused("T7 a flat placement removed", "T7 a flat placement", cand=rm("contracts/meter.schema.json"))
+_refused("T8 the rulings file is not JSON", "could not be judged", late=write(_RUL, "{not json"))
+_refused("T8 the ruling is no object", "T2 ruling HG-V", cand=lambda c: _rulings(c, lambda d: {**d, "HG-V": 3}))
+def _used(t):                                                   # main after the merge: the same approval is spent
+    _apply(t); _rulings(t, lambda d: {**d, "HG-V": _ruling()})
+_refused("T8 the approval is used a second time", "T2 RULINGS.json is not", main=_used, cand=write("layer1/again.py", "a = 1\n") , apply=lambda c: _rulings(c, lambda d: {**d, "HG-Q": 1, "HG-R": 2}))
+_t, _RT, _rc = _trusted()
+c = _cand(_t, write(_RUL, json.dumps({"HG-T": _approval(_FILES), "HG-B": {**_approval(_FILES), "sha256": "0" * 64}})))
+_rc, _out = _main(_RT, ["--repo", c])
+check("TR an approval alone is a RULING PR; every unit and file is listed, and a malformed one is named", _rc == 0 and "MODE: RULING" in _out and "transition approval: complete" in _out
+      and f"unit {_SC}: " in _out and "file layer1/more.py: None → " in _out and "HG-B: approved_by, date and text must be text" in _out, _out[-900:])
+shutil.rmtree(c); shutil.rmtree(_t)
+
 # R8-02 (Human Gate requirement): while defects remain, every PR must lower the count
 _t, _RT, _rc = _trusted(break_first=rm("data/table.bin"))
 c = _cand(_t)
