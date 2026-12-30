@@ -33,9 +33,12 @@ verified.
 CI: `migration-gate-trusted.yml` (pull_request_target) runs the BASE branch's gate and inputs against the PR's files,
 which are parsed, never executed. The changed set is derived by comparing the two trees (a supplied list is only
 cross-checked). A PR that changes governing files together with anything else fails (MIXED); a PR
-that changes only governing files is listed, not evaluated (RULING) — its authority is the Human Gate's merge, which
-is not cryptographically authenticated. `migration-gate.yml` runs the PR's own copy (informational) and, on push to
-`main`, the trusted SELF run. The gate is red by design until the last migration PR lands. A NORMAL PR is judged
+that changes only governing files is a RULING PR: every change is listed, and main's gate runs on it with its rulings,
+exclusions and package index. It fails if a requirement newly fails, gets worse or changes its evidence, or if a new
+baseline forgives more than the old one. New gate code and a new required set are named as not evaluated. Its authority is
+the Human Gate's merge, which is not cryptographically authenticated. `migration-gate.yml` runs the PR's own copy of the
+gate and its self-test; `gate` is a required check since the Human Gate decision of 2026-12-30. On push to
+`main` it is the trusted SELF run. The gate is red by design until the last migration PR lands. A NORMAL PR is judged
 against CURRENT `main` — the base tree, evaluated in the same run with the same gate and inputs — not against the
 stored baseline, so no PR can undo progress an earlier PR made. While `main` has defects, a NORMAL PR FAILS unless it
 lowers the count, or passes as MAINTENANCE (ruling D1, below); at 0 defects nothing can go lower and the rule becomes
@@ -51,5 +54,5 @@ approval is the Human Gate's merge. **D2** — at 0 defects the rule is "no regr
 (`layer1/VERSION_REFERENCES.json`, `.gitignore`, `layer1/.gitignore`) must stay regular files at those paths, or the
 identity fails again (F4). Human Gate rulings of 2026-12-21 and 2026-12-23, recorded in the gate by PR-05: **R1** and **R4** exclude the units of items ruled not carried into Zero (R4's install/apply/promote/export/deploy/catch-and-ingest scripts as the units absent from Zero); **R2**, **R3** and **V1** authorize versions (`versions`), and V1 also excludes one superseded unit. The full texts are in `RULINGS.json`; the 2026-12-21 originals are in `RULINGS_2026-12-21.json`.
 This protects `main` only if branch protection requires the `trusted-gate` check (the job in `migration-gate-trusted.yml`) and
-requires branches to be up to date before merging (the comparison is with the PR's base commit). On `main` it requires
-`trusted-gate` and `verify` (SLIM, the job in `slim-verify.yml`).
+requires branches to be up to date before merging (the comparison is with the PR's base commit). The checks that `main`
+requires are listed in `deploy/AUTHORITY.json`.

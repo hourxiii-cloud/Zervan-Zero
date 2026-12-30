@@ -70,3 +70,6 @@ S += [('N2 branch deletion allowed (PR-09 review)', '        if (p.get("allow_de
 # PR-17 (Seat B finding on PR-16): package-fire is mandatory (Human Gate ruling HG-2026-12-25-F1).
 V += [('package-fire not mandatory (PR-17)', '"deploy-inversions", "package-fire")', '"deploy-inversions")')]
 S += [('package-fire not mandatory (PR-17)', '"deploy-inversions", "package-fire")', '"deploy-inversions")')]
+# PR-40 (Human Gate decision 2026-12-30, option C, after the red gate of PR #76): gate is mandatory.
+V += [('gate not mandatory (PR-40)', '("gate", "trusted-gate",', '("trusted-gate",')]
+S += [('gate not mandatory (PR-40)', '("gate", "trusted-gate",', '("trusted-gate",')]

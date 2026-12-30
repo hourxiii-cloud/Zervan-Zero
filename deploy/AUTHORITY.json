@@ -24,6 +24,7 @@
     "repository": "hourxiii-cloud/Zervan-Zero",
     "protected_branch": "main",
     "required_checks": [
+      "gate",
       "trusted-gate",
       "verify",
       "envelope-state",
