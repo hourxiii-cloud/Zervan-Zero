@@ -478,8 +478,9 @@ def package_lines(rep):
 
 
 def register_gaps(rep):
-    """Package files that a ruling calls unregistered (in_packages): open until the register is reconciled, so always printed."""
-    return [f"REGISTER GAP (open): {x} belongs to no requirement" for x in rep.get("unregistered") or []]
+    """Package files at a place that the register does not record (in_packages: copy, unregistered). Open until the register is
+    reconciled, so always printed."""
+    return [f"REGISTER GAP (open): not recorded in the register: {x}" for x in rep.get("unregistered") or []]
 
 
 def compare(base, rep, req_hash):

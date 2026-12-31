@@ -907,13 +907,19 @@ def own_places(r, packages):
 def in_packages_of(required, rulings, taken, excluded, packages):
     """Identities that a ruling (field `in_packages`) judges in their packages: files of one name in several Central packages. The
     register has no package name in its paths, so it took them for versions of one file. Returns {identity: {place: (word, of)}}.
-    The ruling accounts for EVERY place of that path in the package index, by one of four words:
+    The ruling accounts for EVERY place of that path in the package index, by one of five words:
       version <SHA-256>       one of the register's versions of this identity. Each version needs at least one place
-      requirement <identity>  the file of another requirement, which happens to have the same name
+      requirement <identity>  another requirement, which the register records at exactly this place
       excluded <identity>     the same, for a requirement that a Human Gate ruling excludes
-      unregistered <SHA-256>  no requirement has it. That is a gap in the register: it stays reported as open and is never settled here
-    What the ruling says is only checked for sense here. gate() proves each word against the bytes in Zero."""
+      copy <identity>         the register records nothing at this place. The bytes are those of a requirement recorded elsewhere
+      unregistered <SHA-256>  the register records nothing at this place, and no requirement has these bytes
+    The same bytes do not make an owner (B-PR42-R1-01): two requirements can have them, so the recorded place decides. The last two
+    words name gaps in the register: they stay reported as open and are never settled here.
+    What the ruling says is checked against the register here. gate() proves each word against the bytes in Zero."""
     known, found = {r["identity"]: r for r in required}, {}
+    at = collections.defaultdict(set)                           # (is it a file, recorded Central location) -> identities
+    for r in required:
+        at[r["artifact"], r.get("central_location")].add(r["identity"])
     for rid in sorted(rulings):
         if "in_packages" not in rulings[rid]:                   # absent is fine; present as null is malformed
             continue
@@ -938,12 +944,20 @@ def in_packages_of(required, rulings, taken, excluded, packages):
                 raise ValueError(f"{bad}: a place without a disposition, or a disposition without a place: {sorted(gap)[0]}")
             said = {p: tuple((d + " ").split(" ", 1)) for p, d in places.items()}
             said = {p: (w, of.removesuffix(" ")) for p, (w, of) in said.items()}
+            zips = {p["name"]: p["location"] for p in packages["packages"]}
             for p, (word, of) in said.items():
+                name, member = p.split("/", 1)
+                here = at[r["artifact"], zips[name] + "!" + member] - {ident}
                 if not (word == "version" and of in r["ambiguous_candidates"]
-                        or word == "requirement" and of in known and of != ident and of not in excluded
+                        or word == "requirement" and of in known and of not in excluded
                         or word == "excluded" and of in excluded
+                        or word == "copy" and of in known and of != ident
                         or word == "unregistered" and HEX64.fullmatch(of)):
                     raise ValueError(f"{bad}: {p}: not a disposition: {places[p]!r}")
+                if word in ("requirement", "excluded") and of not in here:
+                    raise ValueError(f"{bad}: {p}: the register does not record {of} at this place")
+                if word in ("version", "copy", "unregistered") and here:
+                    raise ValueError(f"{bad}: {p}: the register records {min(here)} at this place")
             if {of for word, of in said.values() if word == "version"} != set(r["ambiguous_candidates"]):
                 raise ValueError(f"{bad}: a version of the register has no place")
             found[ident] = said
@@ -1083,10 +1097,10 @@ def gate(required, exclusions, rulings, zero, packages=None):
                 h = PACKAGE_ROOT + p
                 have = "ABSENT" if h not in files else fsha(h) if r["artifact"] else (get_units(h).get("<module>") or ["ABSENT"])[0]
                 owners = whose[r["artifact"], have]
-                if not (of in owners if word in ("requirement", "excluded") else have == of and (word == "version" or not owners)):
+                if not (have == of and (word == "version" or not owners) if word in ("version", "unregistered") else of in owners):
                     wrong.append(f"{h}={have}")
-                elif word == "unregistered":
-                    gaps.append(h)
+                elif word in ("copy", "unregistered"):
+                    gaps.append(h + (f" (the bytes of {of})" if word == "copy" else ""))
             if wrong:
                 fail(3, r, "a package copy is not what the ruling calls it, or a copy stands outside the packages", wrong)
             continue

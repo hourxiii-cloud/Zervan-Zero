@@ -2366,7 +2366,7 @@ def _ip_req(edit_=None):
                 "kind": "artifact" if art else "module", "artifact": art, "body_sha256": body, "central_location": f"o.zip!{loc}",
                 **({"ambiguous_candidates": cand} if cand else {})}
     q = [one(_IN, "Pkg_1.zip!N.json", cand=[sha(_N[1]), sha(_N[2])]), one(_IV, "Pkg_2.zip!Top/v.py", cand=[_mod(_V1), _mod(_V2)]),
-         one("t.txt::<artifact>", "Pkg_3.zip!b/t.txt", sha("t\n")), one(_IO, "Pkg_4.zip!N.json", sha(_N[3])),
+         one("t.txt::<artifact>", "Pkg_3.zip!b/t.txt", sha("t\n")), one("a/N.json::<artifact>", "Pkg_3.zip!a/N.json", sha(_N[1])), one(_IO, "Pkg_4.zip!N.json", sha(_N[3])),
          one(_IX, "Pkg_5.zip!N.json", sha(_N[4])), one("z.txt::<artifact>", "Pkg_6.zip!z.txt", sha("z\n"))]
     if edit_:
         edit_({x["identity"]: x for x in q})
@@ -2399,7 +2399,7 @@ _c = _ip(rulings=0)
 check("IP01 without the ruling both are defects (F3), and no gap is reported", {k: v[0] for k, v in _c.items()} == {_IN: 3, _IV: 3} and "unregistered" not in _ip.rep, str(_c))
 _c = _ip()
 check("IP02 with it both are satisfied, and the unregistered file is reported as open", _c == {} and _ip.rep["unregistered"] == [_K + "Pkg_6/N.json"], str(_c))
-check("IP02 ...and the ratchet prints it", f"REGISTER GAP (open): {_K}Pkg_6/N.json belongs to no requirement" in _RT.package_lines(_ip.rep)
+check("IP02 ...and the ratchet prints it", f"REGISTER GAP (open): not recorded in the register: {_K}Pkg_6/N.json" in _RT.package_lines(_ip.rep)
       and not any("REGISTER GAP" in x for x in _RT.package_lines({**_ip.rep, "unregistered": []})))
 def _gaps_shown():                                              # a RULING PR that names a gap says so, and does not fail for it
     keep = _RT.G.gate, _RT.HERE
@@ -2416,7 +2416,7 @@ def _gaps_shown():                                              # a RULING PR th
 
 _ip()
 _c = _gaps_shown()
-check("IP02 ...and a ruling PR shows it", f"REGISTER GAP (open): {_K}Pkg_6/N.json belongs to no requirement" in _c[1], str(_c))
+check("IP02 ...and a ruling PR shows it", f"REGISTER GAP (open): not recorded in the register: {_K}Pkg_6/N.json" in _c[1], str(_c))
 check("IP03 the ruling reaches only what it names", set(_ip(({_IN: _PLN},))) == {_IV} and set(_ip(({_IV: _PLV},))) == {_IN})
 for _l, _m, _i, _want in (
         ("a version is altered", _at(_K + "Pkg_1/N.json", "9"), _IN, [f"{_K}Pkg_1/N.json=" + sha("9")]),
@@ -2458,21 +2458,51 @@ for _l, _want, _k in (
         ("a place without a disposition", "a place without a disposition", {"given": ({_IN: {p: d for p, d in _PLN.items() if p != "Pkg_6/N.json"}},)}),
         ("a place that is in no package", "a disposition without a place: Pkg_9/N.json", {"given": ({_IN: {**_PLN, "Pkg_9/N.json": "unregistered " + sha("x")}},)}),
         ("a place that is not its own", "a disposition without a place: Pkg_3/a/N.json", {"given": ({_IN: {**_PLN, "Pkg_3/a/N.json": "version " + sha(_N[1])}},)}),
-        ("a version called another requirement's file", "has no place", {"given": _word("requirement " + _IO)}),
+        ("a version called another requirement's file", "does not record", {"given": _word("requirement " + _IO)}),
+        ("a version called a copy", "has no place", {"given": _word("copy " + _IO)}),
+        ("this identity called the owner of a version", "does not record", {"given": _word("requirement " + _IN)}),
         ("a version called unregistered", "has no place", {"given": _word("unregistered " + sha(_N[1]))}),
         *((f"the disposition {_d[:44]!r}", "not a disposition", {"given": _word(_d, _p)}) for _d, _p in (
             ("version " + "0" * 64, "Pkg_1/N.json"), ("version", "Pkg_1/N.json"), ("", "Pkg_6/N.json"), ("unknown", "Pkg_6/N.json"), ("Unregistered", "Pkg_6/N.json"),
-            ("unregistered " + _IO, "Pkg_6/N.json"), ("unregistered", "Pkg_6/N.json"), ("unregistered " + "A" * 64, "Pkg_6/N.json"), ("copy " + sha(_N[1]), "Pkg_6/N.json"), ("requirement nope::<artifact>", "Pkg_4/N.json"), ("requirement " + _IN, "Pkg_4/N.json"),
+            ("unregistered " + _IO, "Pkg_6/N.json"), ("unregistered", "Pkg_6/N.json"), ("unregistered " + "A" * 64, "Pkg_6/N.json"), ("copy " + sha(_N[1]), "Pkg_6/N.json"), ("requirement nope::<artifact>", "Pkg_4/N.json"), ("copy nope::<artifact>", "Pkg_6/N.json"), ("copy " + _IN, "Pkg_6/N.json"), ("copy", "Pkg_6/N.json"),
             ("requirement " + _IX, "Pkg_5/N.json"), ("excluded " + _IO, "Pkg_4/N.json"), ("excluded nope", "Pkg_5/N.json"), ("requirement", "Pkg_4/N.json")))):
     _c = _ip(**_k)
     check(f"IP07 refused: {_l}", isinstance(_c, str) and _want in _c, str(_c))
-for _l, _d, _p in (("another requirement's file is given to the wrong one", "requirement t.txt::<artifact>", "Pkg_4/N.json"), ("an unregistered file is given to a requirement", "requirement " + _IO, "Pkg_6/N.json"),
-                   ("another requirement's file is called unregistered", "unregistered " + sha(_N[3]), "Pkg_4/N.json"), ("an excluded requirement's file is called unregistered", "unregistered " + sha(_N[4]), "Pkg_5/N.json"),
-                   ("an unregistered file is called excluded", "excluded " + _IX, "Pkg_6/N.json"), ("an unregistered file is called a version", "version " + sha(_N[1]), "Pkg_6/N.json")):
+_rec, _not = "the register records", "the register does not record"
+for _l, _d, _p, _want in (
+        ("another requirement's file is given to the wrong one", "requirement t.txt::<artifact>", "Pkg_4/N.json", f"{_not} t.txt::<artifact>"),
+        ("an unrecorded file is given to a requirement", "requirement " + _IO, "Pkg_6/N.json", f"{_not} {_IO}"),
+        ("another requirement's file is called unregistered", "unregistered " + sha(_N[3]), "Pkg_4/N.json", f"{_rec} {_IO}"),
+        ("another requirement's file is called a copy", "copy t.txt::<artifact>", "Pkg_4/N.json", f"{_rec} {_IO}"),
+        ("another requirement's file is called a copy of itself", "copy " + _IO, "Pkg_4/N.json", f"{_rec} {_IO}"),
+        ("another requirement's file is called a version", "version " + sha(_N[1]), "Pkg_4/N.json", f"{_rec} {_IO}"),
+        ("an excluded requirement's file is called unregistered", "unregistered " + sha(_N[4]), "Pkg_5/N.json", f"{_rec} {_IX}"),
+        ("an unrecorded file is called excluded", "excluded " + _IX, "Pkg_6/N.json", f"{_not} {_IX}")):
     _c = _ip(_word(_d, _p))
-    check(f"IP08 {_l}: a defect", isinstance(_c, dict) and _c.get(_IN, (0, 0)) == (3, [f"{_K}{_p}=" + sha(_IPK[_p[:5]][_p[6:]])]), str(_c))
-_c = _ip(_word("requirement " + _IV, "Pkg_4/N.json"), edit_=lambda q: q[_IV].update(ambiguous_candidates=[sha(_N[3]), _mod(_V2)]))
+    check(f"IP08 refused: {_l}", isinstance(_c, str) and _want in _c, str(_c))
+_c = _ip(_word("version " + sha(_N[1]), "Pkg_6/N.json"))
+check("IP08 an unregistered file is called a version: a defect", _c.get(_IN) == (3, [f"{_K}Pkg_6/N.json=" + sha(_N[5])]), str(_c))
+# B-PR42-R1-01, ownership ambiguity: two requirements have the same bytes. The recorded place decides, not the bytes.
+_TW = "loose/N.json::<artifact>"
+_twin = lambda q: q["a/N.json::<artifact>"].update(identity=_TW, path="loose/N.json", central_location="loose/N.json", body_sha256=sha(_N[3]))
+_c = _ip(edit_=_twin)
+check("IP13 a twin with the same bytes changes nothing for the right owner", isinstance(_c, dict) and _IN not in _c, str(_c))
+_c = _ip(_word("requirement " + _TW, "Pkg_4/N.json"), edit_=_twin)
+check("IP13 ...and the twin is refused as the owner", isinstance(_c, str) and f"{_not} {_TW}" in _c, str(_c))
+_c = _ip(_word("copy " + _TW, "Pkg_4/N.json"), edit_=_twin)
+check("IP13 ...and the place cannot be called a copy of the twin", isinstance(_c, str) and f"{_rec} {_IO}" in _c, str(_c))
+# B-PR42-R1-01, provenance continuity: a place that the register does not record, with bytes that it records elsewhere.
+_cp6 = _word("copy " + _IO, "Pkg_6/N.json")
+_c = _ip(_cp6, mutate=_at(_K + "Pkg_6/N.json", _N[3]))
+check("IP14 an explicit mapping to the recorded place satisfies, and stays open", _IN not in _c and _ip.rep["unregistered"] == [f"{_K}Pkg_6/N.json (the bytes of {_IO})"], str(_c))
+_c = _ip(_cp6)
+check("IP14 ...but not with other bytes", _c.get(_IN) == (3, [f"{_K}Pkg_6/N.json=" + sha(_N[5])]), str(_c))
+_c = _ip(_word("unregistered " + sha(_N[3]), "Pkg_6/N.json"), mutate=_at(_K + "Pkg_6/N.json", _N[3]))
+check("IP14 ...and such bytes cannot be called unregistered: their requirement must be named", isinstance(_c, dict) and _IN in _c, str(_c))
+_c = _ip(_word("copy " + _IV, "Pkg_6/N.json"), edit_=lambda q: q[_IV].update(ambiguous_candidates=[sha(_N[5]), _mod(_V2)]))
 check("IP09 a file is not given to module code that happens to have its hash", isinstance(_c, dict) and _IN in _c, str(_c))
+_c = _ip(edit_=lambda q: q["z.txt::<artifact>"].update(identity="v2.py::<module>", artifact=False, qualname="<module>", kind="module", central_location="o.zip!Pkg_6.zip!N.json"))
+check("IP09 module code recorded at a file's place does not own the file", isinstance(_c, dict) and _IN not in _c, str(_c))
 _two = "Six/N.json::<artifact>"
 _req2 = lambda q: q["z.txt::<artifact>"].update(identity=_two, path="Six/N.json", central_location="o.zip!Pkg_6.zip!N.json", body_sha256="", ambiguous_candidates=[sha(_N[5]), "f" * 64])
 _c = _ip(_word("requirement " + _two, "Pkg_6/N.json"), edit_=_req2)
