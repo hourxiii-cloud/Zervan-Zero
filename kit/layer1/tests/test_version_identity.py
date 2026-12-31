@@ -89,6 +89,23 @@ class SlimZeroCorrectionTests(unittest.TestCase):
         self.assertEqual([x for x in found if not x[0]],
                          [(False, "v461", "FUTURE_VERSION_REFERENCE"), (False, "v99", "FUTURE_VERSION_REFERENCE")])
 
+    def test_version_disagreement_is_reported_by_the_validator(self):
+        """Central's test of this name only compares two strings and never asks the validator."""
+        import shutil
+        import subprocess
+        import tempfile
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        metadata = json.loads((ROOT / "VERSION.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("VERSION", "VERSION_AUTHORITY.md", "VERSION_REFERENCES.json"):
+                shutil.copyfile(ROOT / name, root / name)
+            subprocess.run(["git", "init", "-q", folder], check=True, capture_output=True)
+            for stated, reported in ((version, False), ("vTemporal.40.0.0", True)):
+                (root / "VERSION.json").write_text(json.dumps(dict(metadata, version=stated)), encoding="utf-8")
+                found = any(e.startswith("VERSION and VERSION.json disagree") for e in module.validate(root))
+                self.assertEqual(found, reported, stated)
+
     def test_check_mode_is_read_only(self):
         import subprocess
         import sys

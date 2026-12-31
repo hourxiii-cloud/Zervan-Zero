@@ -1818,6 +1818,7 @@
   "test_version_identity.SlimZeroCorrectionTests.test_ruled_token_is_exempt_in_its_file",
   "test_version_identity.SlimZeroCorrectionTests.test_ruled_token_is_not_exempt_in_another_file",
   "test_version_identity.SlimZeroCorrectionTests.test_ruled_token_is_not_exempt_when_the_file_changes",
+  "test_version_identity.SlimZeroCorrectionTests.test_version_disagreement_is_reported_by_the_validator",
   "test_version_identity.VersionIdentityTests.test_candidate_is_not_canonical",
   "test_version_identity.VersionIdentityTests.test_current_release_is_selected_by_version_json",
   "test_version_identity.VersionIdentityTests.test_dynamic_classifier_tracks_current_parent_and_history",

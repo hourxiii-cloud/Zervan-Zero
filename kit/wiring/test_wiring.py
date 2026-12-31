@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the 51 files restored from Central are used for, and what is still open (Human Gate decisions D-1 to D-5, 2026-12-30).
+"""What the 55 files restored from Central are used for, and what is still open (Human Gate decisions D-1 to D-5, 2026-12-30).
 
     python3 -I -B kit/wiring/test_wiring.py [<assembled layer>]             # started by verify_slim.py
 
@@ -31,7 +31,7 @@ C08, C10, C11 = ("contracts/integrity/HISTORICAL_FIDELITY_PROOF.md", "contracts/
 V10, V11 = "tools/validate_evidence_ceiling_semantics.py", "tools/validate_human_gate_authority_semantics.py"
 ANT, REGISTRY, WRITER = "Admission/LeafcutterAnt/", "compiler/operators/operator_registry.json", "proof_record.py"
 FREEZE, POLICY, CDC, V478 = "schema/envelopes/freeze_manifest.md", "crypto/policies/", "chunking/fastcdc/1/", "staged/v47.8_abcd/"
-OWN_FILES = {"WIRING.tsv", "REFERENCES.tsv", "RESTORED_FILES.tsv", "REQUIRED.json", "VERIFY.txt", "proof_record.py", "examples", "PYTHON_NAMES_FASTCDC", "packages"}
+OWN_FILES = {"WIRING.tsv", "REFERENCES.tsv", "RESTORED_FILES.tsv", "REQUIRED.json", "VERIFY.txt", "proof_record.py", "examples", "PYTHON_NAMES_FASTCDC", "PACKAGE_ZIPS.json", "packages"}
 STAGED = ("CLEAN_INITIALIZATION_REQUIREMENTS.md", "IN_CHANNEL_CANON_RESET_REQUIREMENTS.md")
 SAME = (("make s5 002.py", "tools/make_s5_002.py"),
         ("canonical/v47.8/pipe-cavern-v47_3.html", "change_requests/v47.8/source/pipe-cavern-v47_3.html"))
@@ -404,6 +404,48 @@ def references(root: Path) -> str:
     return ""
 
 
+RECEIPTS = ("candidate/azimuth/CR-001/qualified/INTAKE_RECEIPT.json", "canonical/azimuth/CR001_GOVERNANCE_RECORD.md",
+            "staged/v47.8_abcd/COUNT_DOMAIN_ARITHMETIC_ADDENDUM.json", "verification/v48.1.3/CR_2026_10_15_V4813_GOLD_PROMOTION_RECEIPT.json")
+ADMISSION = "canonical/azimuth/AZIMUTH_CR001_REV3_ADMISSION.json"
+GOLD = "ZERVAN_CR_2026_10_15_v4813_GOLD_CLEAN_FULL_FREEZE.zip"
+
+
+def receipts(root: Path) -> str:
+    """W-14 the four records of 2026-12-31: the claims that Zero can check are true. The rest of their text is history and is not judged"""
+    intake, addendum, gold = (load(root, RECEIPTS[n]) for n in (0, 2, 3))
+    zips, admission, manifest = load(root, "PACKAGE_ZIPS.json"), load(root, ADMISSION), load(root, V478 + "ASSEMBLY_MANIFEST.json")
+    if [p["revision"] for p in intake["packages"]] != ["rev1", "rev2", "rev3"]:
+        return "the intake receipt does not list rev1 to rev3"
+    for p in intake["packages"]:
+        name = p["filename"].removesuffix(".zip")
+        if zips.get(name) != p["sha256"]:
+            return f"{p['revision']}: not the ZIP of {name}"
+    source = hashlib.sha256((root / admission["source"]["path"]).read_bytes()).hexdigest()
+    if not source == admission["source"]["sha256"] == intake["packages"][2]["sha256"]:
+        return "rev3: the admitted source is another ZIP"
+    now = (root / RECEIPTS[1]).read_text(encoding="utf-8").split("## Historical developmental record")[0]
+    for label_, key in (("Object", "object"), ("Standing", "standing"), ("Human Gate decision", "human_gate_decision"), ("Baseline", "baseline"), ("Authority", "authority")):
+        if re.findall(rf"^{label_}: (.+)$", now, re.M) != [admission[key]]:
+            return f"the governance record and the admission differ: {label_}"
+    a, c = addendum["source_archive"], addendum["calculation"]
+    if (a["bytes"], a["sha256"], a["sha512"]) != (manifest["final_bytes"], manifest["final_sha256"], manifest["final_sha512"]):
+        return "the addendum names another archive than the manifest"
+    if c["occupied"] + c["vacant"] != 124 ** 3 or c["capacity"] != f"124^3 = {124 ** 3:,}" or f"= {124 ** 3 + 1:,}" not in c["possible_integer_count_values"]:
+        return "the count-domain arithmetic is wrong"
+    data, t = (root / GOLD).read_bytes(), gold["transport_artifact"]
+    if (t["path"], t["sha256"], t["sha512"]) != (GOLD, hashlib.sha256(data).hexdigest(), hashlib.sha512(data).hexdigest()):
+        return "the GOLD receipt names another ZIP"
+    if gold["version"] != (root / "VERSION").read_text(encoding="utf-8").strip():
+        return "the GOLD receipt is for another release"
+    for key in ("admission", "decision_record"):
+        if not (root / gold[key]).is_file():
+            return f"the GOLD receipt names a file that is not there: {gold[key]}"
+    for name, record in ((RECEIPTS[0], intake), (RECEIPTS[2], addendum), (RECEIPTS[3], gold)):
+        if (record["authority"], record["human_gate"]) != ("NONE", "ACTIVE"):
+            return f"{name}: authority or Human Gate differs"
+    return ""
+
+
 def first_byte(p: Path) -> None:
     data = p.read_bytes()
     p.write_bytes((b"1" if data[:1] == b"0" else b"0") + data[1:])
@@ -482,8 +524,8 @@ CONSUMER = {"test_restored_files": "kit/tools/test_restored_files.py", "test_wir
 STATE = {"RF files": "KEPT, NEVER RUN", "RF manifests": "VERIFIED BY OWN RECORDS", "RF freeze": "VERIFIED BY OWN RECORDS", "WR part": "VERIFIED BY OWN RECORDS",
          "WR ac08": "WRITER BUILT, NO CALLER", "WR ac10": "MISMATCH OPEN", "WR ac11": "MISMATCH OPEN", "WR policy": "POLICY MISSING",
          "WR declarations": "HISTORY; SUCCESSOR IN kit/wiring/examples", "WR operators": "DESCRIBED, NOT BUILT", "WR freeze_schema": "DESCRIBED, NOT BUILT",
-         "WR chunker": "DESCRIBED, NOT BUILT"}
-# Code that names one of the 51. None of it uses the file: the assembler is never run, and validate.py reads the canonical pair.
+         "WR chunker": "DESCRIBED, NOT BUILT", "WR receipts": "NAMED CLAIMS CHECKED"}
+# Code that names one of the 55. None of it uses the file: the assembler is never run, and validate.py reads the canonical pair.
 NAMED_BY = {"staged/v47.8_abcd/ASSEMBLY_MANIFEST.json": {"staged/v47.8_abcd/assemble_abcd.py"}, "staged/v47.8_abcd/PART.json": {"staged/v47.8_abcd/assemble_abcd.py"},
             **{f"staged/incident_response/{n}": {"freeze/middleware/revision2/verification/middleware_revision2/validate.py",
                                                 "verification/middleware_revision2/validate.py"} for n in STAGED}}
@@ -511,6 +553,8 @@ def origin(root: Path, path: str, check: str) -> str:
         return V478 + "ASSEMBLY_MANIFEST.json"
     if check == "WR part":
         return "nothing: that check is for PART.json"
+    if check == "WR receipts":
+        return dict(zip(RECEIPTS, ("the package index of Zero", ADMISSION, V478 + "ASSEMBLY_MANIFEST.json", GOLD))).get(path, "nothing: not one of the four records")
     return {"WR ac08": C08, "WR ac10": C10, "WR ac11": C11, "WR declarations": ANT + "admission_declaration.schema.json"}.get(check, "itself")
 
 
@@ -540,12 +584,12 @@ def row(root: Path, r: list[str]) -> str:
 
 
 def table(root: Path) -> str:
-    """W-01 the table: exactly the 51 restored files, and each point of each row is proven by running it"""
+    """W-01 the table: exactly the 55 restored files, and each point of each row is proven by running it"""
     listed = [l.split("\t") for l in (root / "WIRING.tsv").read_text(encoding="utf-8").splitlines()[1:]]
     want = {l.split("\t")[0]: l.split("\t")[3] for l in (root / "RESTORED_FILES.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     want |= {CDC + u["path"].rsplit("/", 1)[-1]: u["body_sha256"] for u in load(root, "REQUIRED.json")}
     if [(r[0], r[1]) for r in listed] != list(want.items()):
-        return "not the 51 files of Central, each once and in order"
+        return "not the 55 files of Central, each once and in order"
     for r in listed:
         if len(r) != 10:
             return f"{r[0]}: not ten points"
@@ -563,7 +607,7 @@ def table(root: Path) -> str:
 
 
 CHECKS = {"table": table, "ac08": ac08, "ac10": ac10, "ac11": ac11, "declarations": declarations, "operators": operators, "policy": policy,
-          "freeze_schema": freeze_schema, "chunker": chunker, "pairs": pairs, "part": part, "references": references}
+          "freeze_schema": freeze_schema, "chunker": chunker, "pairs": pairs, "part": part, "references": references, "receipts": receipts}
 
 
 def main() -> int:
@@ -594,6 +638,8 @@ def main() -> int:
         shutil.copy2(KIT / "RESTORED_FILES.tsv", copy / "RESTORED_FILES.tsv")
         required = json.loads((KIT / "migration/REQUIRED_CENTRAL_488bbf9.json").read_text(encoding="utf-8"))["required"]
         (copy / "REQUIRED.json").write_text(json.dumps([u for u in required if u["path"].startswith("Chunking/FastCDC/1/")]), encoding="utf-8")
+        index = json.loads((KIT / "migration/PACKAGES.json").read_text(encoding="utf-8"))["packages"]
+        (copy / "PACKAGE_ZIPS.json").write_text(json.dumps({p["name"]: p["zip_sha256"] for p in index}), encoding="utf-8")
         job, steps = ((KIT.parent / n).read_text(encoding="utf-8") for n in (".github/workflows/slim-verify.yml", "kit/verify_slim.py"))
         started = "kit/verify_slim.py" in job and all(f'"{n}"' in steps for n in ("test_wiring.py", "test_restored_files.py"))
         (copy / "VERIFY.txt").write_text(job if started else "", encoding="utf-8")
@@ -663,18 +709,40 @@ def DAMAGE() -> tuple:
     ex = "examples/admission_declaration.example.{}.json".format
     last = "chunking/fastcdc/1/profile.json\t"
     return (
-        ("table", "WIRING.tsv", swap(last, "chunking/fastcdc/1/other.json\t"), "not the 51 files"),
-        ("table", "WIRING.tsv", lambda p: p.write_text(p.read_text() + p.read_text().splitlines()[-1] + "\n"), "not the 51 files"),
+        ("table", "WIRING.tsv", swap(last, "chunking/fastcdc/1/other.json\t"), "not the 55 files"),
+        ("table", "WIRING.tsv", lambda p: p.write_text(p.read_text() + p.read_text().splitlines()[-1] + "\n"), "not the 55 files"),
         ("table", "WIRING.tsv", swap("\tverify\tno\t", "\tverify\tyes\t"), "called functional"),
         ("table", "WIRING.tsv", swap("\tDOCUMENT\n", "\tDOCUMENT\tx\n"), "not ten points"),
-        ("table", "RESTORED_FILES.tsv", swap("0eb5dfb8", "0eb5dfb9"), "not the 51 files"),
-        ("table", "REQUIRED.json", swap("7ae52a91", "7ae52a92"), "not the 51 files"),
+        ("table", "RESTORED_FILES.tsv", swap("0eb5dfb8", "0eb5dfb9"), "not the 55 files"),
+        ("table", "REQUIRED.json", swap("7ae52a91", "7ae52a92"), "not the 55 files"),
         ("table", "tools/new_user.py", put("open('schemas/integrity/historical_fidelity_proof.schema.json')\n"), "code names it: ['tools/new_user.py']"),
         ("table", "VERIFY.txt", put("other"), "not run by verify"),
         ("table", WRITER, lambda p: p.write_text(p.read_text().replace("def write(", "def other(") + "\n\nwrite = other\n"), "does not use it by way of"),
         ("table", SKYFALL_SPEC, first_byte, "RF manifests fails"),
         ("table", C08, swap("- proof identifier;\n", ""), "WR ac08 fails"),
         ("table", EMPTY[0], put("x\n"), "WR references fails: compiler/operators/README.md is not empty"),
+        ("receipts", RECEIPTS[1], swap("Standing: CANONICAL_CONCEPTUAL", "Standing: OPERATIONAL"), "the governance record and the admission differ: Standing"),
+        ("receipts", RECEIPTS[1], swap("Human Gate decision: APPROVE", "Human Gate decision: DENY"), "differ: Human Gate decision"),
+        ("receipts", RECEIPTS[1], swap("Object: AZIMUTH_CR001_REV3", "Object: AZIMUTH_CR001_REV2"), "differ: Object"),
+        ("receipts", RECEIPTS[1], swap("Baseline: vTemporal.48.1.3", "Baseline: vTemporal.47.8.0"), "differ: Baseline"),
+        ("receipts", RECEIPTS[1], swap("Authority: NONE", "Authority: FULL"), "differ: Authority"),
+        ("receipts", RECEIPTS[1], swap("Standing: CANON", "Standing: X\nStanding: CANON"), "differ: Standing"),
+        ("receipts", RECEIPTS[0], swap("73e24f16", "73e24f17"), "rev3: not the ZIP"),
+        ("receipts", RECEIPTS[0], swap('"rev2",\n      "file', '"rev4",\n      "file'), "does not list rev1 to rev3"),
+        ("receipts", RECEIPTS[0], swap('"authority": "NONE"', '"authority": "FULL"'), "authority or Human Gate differs"),
+        ("receipts", RECEIPTS[2], swap("599800", "599801"), "arithmetic is wrong"),
+        ("receipts", RECEIPTS[2], swap('"124^3 = 1,906,624"', '"124^3 = 1,906,625"'), "arithmetic is wrong"),
+        ("receipts", RECEIPTS[2], swap("inclusive = 1,906,625", "inclusive = 1,906,624"), "arithmetic is wrong"),
+        ("receipts", RECEIPTS[2], swap("8032b690", "8032b691"), "another archive"),
+        ("receipts", RECEIPTS[2], swap("56464957", "56464958"), "another archive"),
+        ("receipts", RECEIPTS[2], swap('"human_gate": "ACTIVE"', '"human_gate": "OFF"'), "authority or Human Gate differs"),
+        ("receipts", RECEIPTS[3], swap("719ccbf2", "719ccbf3"), "another ZIP"),
+        ("receipts", RECEIPTS[3], swap("vTemporal.48.1.3", "vTemporal.48.1.4"), "another release"),
+        ("receipts", RECEIPTS[3], swap("GOLD_ADMISSION", "GOLD_ADMITTED"), "a file that is not there"),
+        ("receipts", RECEIPTS[3], swap("GOLD_HUMAN_GATE_DECISION", "GOLD_DECISION"), "a file that is not there"),
+        ("receipts", RECEIPTS[3], swap('"authority": "NONE"', '"authority": "FULL"'), "authority or Human Gate differs"),
+        ("receipts", GOLD, first_byte, "another ZIP"),
+        ("receipts", "canonical/azimuth/AZIMUTH_CR001_REV3_CANONICAL_SOURCE.zip", first_byte, "the admitted source is another ZIP"),
         ("ac08", AC08, Path.unlink, "no schema, no record"),
         ("ac08", AC08, swap('"const": "NONE"', '"type": "string"'), "accepted with authority_state"),
         ("ac08", AC08, swap('"const": "ACTIVE"', '"type": "string"'), "accepted with human_gate_state"),

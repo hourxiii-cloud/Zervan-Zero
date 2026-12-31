@@ -17,9 +17,9 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 | `migration/` | Central → Zero migration gate, self-test, ratchet, required set and baseline (PR-01); see `migration/README.md` |
 | `LEFT_ON_MAIN.txt` | The 59 Layer 1 files that nothing opened or cited on 2026-12-19. Kept as the record of that day |
 | `LAYOUT_INVENTORY.tsv` | Where each of those 59 files stands now, and 11 more that the list had missed |
-| `RESTORED_FILES.tsv` | The 48 Central files put back on 2026-12-29: path, mode, size, SHA-256, Git object ID, state, and which check uses it. This restores placement and adds no behavior: none is functionally connected. What each is used for is in `wiring/` |
-| `tools/test_restored_files.py` | Compares the 48 with Central's, uses the ones that can be used (Azimuth and Skyfall manifests, the Skyfall checker, the v47.8 freeze, the JSON files), and repeats every check on damaged copies |
-| `wiring/` | What the 51 files restored from Central are used for: one row for each, the AC-08 record writer, two new admission examples, and the points that are open. See `wiring/README.md` |
+| `RESTORED_FILES.tsv` | The 52 Central files put back, 48 on 2026-12-29 and 4 on 2026-12-31: path, mode, size, SHA-256, Git object ID, state, and which check uses it. This restores placement and adds no behavior: none is functionally connected. What each is used for is in `wiring/` |
+| `tools/test_restored_files.py` | Compares the 52 with Central's, uses the ones that can be used (Azimuth and Skyfall manifests, the Skyfall checker, the v47.8 freeze, the JSON files), and repeats every check on damaged copies |
+| `wiring/` | What the 55 files restored from Central are used for: one row for each, the AC-08 record writer, two new admission examples, and the points that are open. See `wiring/README.md` |
 | `tools/check_names.py` | Fails when two paths differ only in letter case, in the repository or in the assembled layer: they would be one file on most Macs and Windows PCs |
 | `tools/verify_zero.py` | Frozen-package verifier against the R8 manifest (one line changed: repository root is two folders up) |
 | `tools/ci_gate.py` | PQC qualification gate used by CI (unchanged) |

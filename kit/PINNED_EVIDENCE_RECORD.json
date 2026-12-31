@@ -3321,6 +3321,44 @@
    "reference": null,
    "recomputed_by": "candidate/skyfall/v48.1.3/skyfall_buffer_leap_clean_frozen_v48_1_3/validate_buffer_leap.py",
    "reason": "Computed result, not a file: the Skyfall state hash. The script given recomputes it; kit/tools/test_restored_files.py runs it and compares the whole output, on every run: status PASS, equal."
+  },
+  {
+   "record": "candidate/azimuth/CR-001/qualified/INTAKE_RECEIPT.json",
+   "key": "/packages[0]/sha256",
+   "sha256": "2b4877a0a01c235b0637fb20da7e7f636b616f1fdd1a67296c18d46df464deb9",
+   "state": "MISSING",
+   "reference": "AZIMUTH_CR001_CLEAN_FULL_FREEZE.zip",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:AZIMUTH_CR001_CLEAN_FULL_FREEZE.zip",
+   "reason": "The receipt names the package by its file name alone. The ZIP itself is not in this tree; its members are, byte for byte, in the package folder of that name, and the package index records this ZIP hash."
+  },
+  {
+   "record": "candidate/azimuth/CR-001/qualified/INTAKE_RECEIPT.json",
+   "key": "/packages[1]/sha256",
+   "sha256": "6ab57ee7f1c1d18d0ccdccd6ea5585dcb4b4f06aa4276beebb81143ce8f16a5e",
+   "state": "MISSING",
+   "reference": "AZIMUTH_CR001_REV2_CLEAN_FULL_FREEZE.zip",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:AZIMUTH_CR001_REV2_CLEAN_FULL_FREEZE.zip",
+   "reason": "The receipt names the package by its file name alone. The ZIP itself is not in this tree; its members are, byte for byte, in the package folder of that name, and the package index records this ZIP hash."
+  },
+  {
+   "record": "candidate/azimuth/CR-001/qualified/INTAKE_RECEIPT.json",
+   "key": "/packages[2]/sha256",
+   "sha256": "73e24f16c075b496bc6c959046c9d92c615b4fb80cbf81429ccbe9aa28ce6246",
+   "state": "MISSING",
+   "reference": "AZIMUTH_CR001_REV3_CANDIDATE.zip",
+   "bytes_in_tree": "canonical/azimuth/AZIMUTH_CR001_REV3_CANONICAL_SOURCE.zip",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:AZIMUTH_CR001_REV3_CANDIDATE.zip",
+   "reason": "The receipt names the package by its file name alone. The same bytes stand in this tree under the name given."
+  },
+  {
+   "record": "staged/v47.8_abcd/COUNT_DOMAIN_ARITHMETIC_ADDENDUM.json",
+   "key": "/source_archive/sha256",
+   "sha256": "d1e695fe054e13a072fbe49b05b32bc982aa1add9de38b5c079424e00bb52768",
+   "state": "MISSING",
+   "reference": "staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "recomputed_by": "kit/tools/test_restored_files.py",
+   "bytes_in_archive_repository": "Zervan-Central 488bbf9:staged/v47.8_abcd/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE.zip",
+   "reason": "The archive itself is not in this tree, but its four parts are: part A in staged/v47.8_abcd, B to D in packages Zervan_v47_8_GitHub_Upload_B to _D. Joined in memory in order by the test given, on every run: equal."
   }
  ],
  "historical_pins": "kit/historical_pins/<Central commit>/<path>: byte-exact copies of the superseded versions that 4 historical pins name, copied from the Central archive on 2026-12-19 so every pinned byte is inside Zero. Not part of the Layer 1 tree.",
