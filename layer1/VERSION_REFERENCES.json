@@ -2917,6 +2917,12 @@
       "classification": "HISTORICAL_V42_FAMILY"
     },
     {
+      "path": "candidate/azimuth/CR-001/qualified/INTAKE_RECEIPT.json",
+      "line": 3,
+      "token": "vTemporal.48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
       "path": "candidate/azimuth/CR-001/qualified/rev1/AZIMUTH_CR001_FULL_FREEZE.md",
       "line": 5,
       "token": "vTemporal.48.1.3",
@@ -8284,6 +8290,24 @@
       "path": "canonical/azimuth/AZIMUTH_CR001_REV3_HUMAN_GATE.md",
       "line": 5,
       "token": "vTemporal.48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "canonical/azimuth/CR001_GOVERNANCE_RECORD.md",
+      "line": 3,
+      "token": "vTemporal.48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "canonical/azimuth/CR001_GOVERNANCE_RECORD.md",
+      "line": 25,
+      "token": "v48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "canonical/azimuth/CR001_GOVERNANCE_RECORD.md",
+      "line": 66,
+      "token": "v48.1.3",
       "classification": "CURRENT_NATIVE_VERSION"
     },
     {
@@ -232063,6 +232087,18 @@
       "classification": "HISTORICAL_V47_FAMILY"
     },
     {
+      "path": "staged/v47.8_abcd/COUNT_DOMAIN_ARITHMETIC_ADDENDUM.json",
+      "line": 2,
+      "token": "v1",
+      "classification": "HISTORICAL_V1_FAMILY"
+    },
+    {
+      "path": "staged/v47.8_abcd/COUNT_DOMAIN_ARITHMETIC_ADDENDUM.json",
+      "line": 10,
+      "token": "v47",
+      "classification": "HISTORICAL_V47_FAMILY"
+    },
+    {
       "path": "staged/v47.8_abcd/FREEZE_RECEIPT.json",
       "line": 2,
       "token": "v1",
@@ -235162,6 +235198,36 @@
       "path": "verification/v48.1.3/ARCHITECTURE_FRICTION_CLOSURE_RECEIPT.json",
       "line": 3,
       "token": "vTemporal.48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "verification/v48.1.3/CR_2026_10_15_V4813_GOLD_PROMOTION_RECEIPT.json",
+      "line": 2,
+      "token": "v2",
+      "classification": "HISTORICAL_V2_FAMILY"
+    },
+    {
+      "path": "verification/v48.1.3/CR_2026_10_15_V4813_GOLD_PROMOTION_RECEIPT.json",
+      "line": 3,
+      "token": "v4813",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "verification/v48.1.3/CR_2026_10_15_V4813_GOLD_PROMOTION_RECEIPT.json",
+      "line": 4,
+      "token": "vTemporal.48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "verification/v48.1.3/CR_2026_10_15_V4813_GOLD_PROMOTION_RECEIPT.json",
+      "line": 14,
+      "token": "v48.1.3",
+      "classification": "CURRENT_NATIVE_VERSION"
+    },
+    {
+      "path": "verification/v48.1.3/CR_2026_10_15_V4813_GOLD_PROMOTION_RECEIPT.json",
+      "line": 15,
+      "token": "v48.1.3",
       "classification": "CURRENT_NATIVE_VERSION"
     },
     {

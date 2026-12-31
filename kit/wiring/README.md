@@ -1,10 +1,12 @@
-# kit/wiring: what the 51 restored files are used for
+# kit/wiring: what the 55 restored files are used for
 
-On 2026-12-29, 51 files came back from Central: the 48 in `kit/RESTORED_FILES.tsv` and the 3 FastCDC files. This folder records what
+On 2026-12-29, 51 files came back from Central: 48 of the 52 in `kit/RESTORED_FILES.tsv` and the 3 FastCDC files. On 2026-12-31
+four records followed: the AZIMUTH intake receipt and governance record, the v47.8 count-domain addendum and the GOLD promotion
+receipt. The claims in them that Zero can check are checked. The rest of their text is history and is not judged. This folder records what
 each one is for, connects what can be connected truthfully, and names what is still open. No restored file was changed, and no
 check of Layer 1 was changed.
 
-**None of the 51 is functional: no code that Zero runs needs one of them to do its job.** They are checked, which is evidence and
+**None of the 55 is functional: no code that Zero runs needs one of them to do its job.** They are checked, which is evidence and
 not use. The one new part that needs a restored file to work is the AC-08 record writer, and nothing calls it yet.
 
 | File | Purpose |

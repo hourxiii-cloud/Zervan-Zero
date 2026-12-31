@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The 48 Central files put back on 2026-12-29 (kit/RESTORED_FILES.tsv): each is Central's file, and those that can be used are used.
+"""The 52 Central files put back, 48 on 2026-12-29 and 4 on 2026-12-31 (kit/RESTORED_FILES.tsv): each is Central's file, and those that can be used are used.
 
     python3 -I -B kit/tools/test_restored_files.py [<assembled layer>]      # started by verify_slim.py
 
@@ -28,7 +28,7 @@ MANIFESTS = {AZIMUTH + "rev1/SHA256SUMS": 1, AZIMUTH + "rev2/AZIMUTH_CR001_REV2/
 SCHEMAS = ("schemas/activation/evidence_ceiling_semantic_enforcement.schema.json",
            "schemas/activation/human_gate_authority_semantic_enforcement.schema.json",
            "schemas/integrity/historical_fidelity_proof.schema.json")
-COUNT = 48
+COUNT = 52
 
 
 def rows() -> list[list[str]]:
@@ -154,7 +154,7 @@ def main() -> int:
                 shutil.copy2(source, copy / path, follow_symlinks=False)
         for name, f in CHECKS.items():
             got = f(copy)
-            check(f"RF {name}: {' '.join((f.__doc__ or 'the 48 files are exactly those of Central').split())[:110]}", got == "", got)
+            check(f"RF {name}: {' '.join((f.__doc__ or 'the 52 files are exactly those of Central').split())[:110]}", got == "", got)
         if not all(results):
             print(f"{sum(results)}/{len(results)} checks passed")
             return 1
