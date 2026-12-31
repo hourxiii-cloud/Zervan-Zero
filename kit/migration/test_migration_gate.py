@@ -2338,6 +2338,189 @@ _rj("27 a new required set is said to be not judged", _drop, 0, "NOT EVALUATED: 
 _rj("28 a required set without the unit does not hide the unit's regression", seq(_bad, _drop), 1, "now fail, e.g. " + _SC, "NOT EVALUATED: the required set changes")
 _rj("29 an ordinary ruling claims nothing about code or the required set", lambda c: _rulings(c, lambda d: {**d, "HG-N": {}}), 0, "defects 0 → 0", absent=("NOT EVALUATED",))
 
+# ---------------------------------------------------------------- PR-42: files of one name in several packages (in_packages)
+_N = {k: '{"n": %d}\n' % k for k in range(1, 6)}
+_V1, _V2 = "x = 1\n", "x = 2\n"
+_IPK = {"Pkg_1": {"N.json": _N[1], "v.py": _V1}, "Pkg_2": {"Top/N.json": _N[2], "Top/v.py": _V2},
+        "Pkg_3": {"a/N.json": _N[1], "b/t.txt": "t\n"},           # a/N.json: two top folders, so not N.json's own place
+        "Pkg_4": {"N.json": _N[3], "u.txt": "u\n"}, "Pkg_5": {"N.json": _N[4], "w.txt": "w\n"}, "Pkg_6": {"N.json": _N[5], "z.txt": "z\n"}}
+_IN, _IV, _IO, _IX = "N.json::<artifact>", "v.py::<module>", "Four/N.json::<artifact>", "Five/N.json::<artifact>"
+_mod = lambda b: G.enumerate_defs(b.encode())["<module>"][0]
+_PLN = {"Pkg_1/N.json": "version " + sha(_N[1]), "Pkg_2/Top/N.json": "version " + sha(_N[2]), "Pkg_4/N.json": "requirement " + _IO,
+        "Pkg_5/N.json": "excluded " + _IX, "Pkg_6/N.json": "unregistered " + sha(_N[5])}
+_PLV = {"Pkg_1/v.py": "version " + _mod(_V1), "Pkg_2/Top/v.py": "version " + _mod(_V2)}
+_IPR = {_IN: _PLN, _IV: _PLV}
+_IEX = {"identity": _IX, "ruling_id": "HG-X", "ruling_sha256": "a" * 64, "change_sha256": "b" * 64}
+
+
+def _ip_index():
+    return {"schema": G.PACKAGES_SCHEMA, "root": G.PACKAGE_ROOT, "packages": [
+        {"name": n, "location": f"o.zip!{n}.zip", "zip_sha256": "a" * 64, "members": [
+            {"path": p, "sha256": sha(b), "size": len(b), "executable": False} for p, b in f.items()]} for n, f in _IPK.items()]}
+
+
+def _ip_req(edit_=None):
+    def one(ident, loc, body="", cand=None):
+        q, art = ident.split("::")[1], ident.endswith("<artifact>")
+        return {"owner": "fixture", "superseded_sha256": [], "executable": False, "identity": ident, "path": ident.split("::")[0], "qualname": q,
+                "kind": "artifact" if art else "module", "artifact": art, "body_sha256": body, "central_location": f"o.zip!{loc}",
+                **({"ambiguous_candidates": cand} if cand else {})}
+    q = [one(_IN, "Pkg_1.zip!N.json", cand=[sha(_N[1]), sha(_N[2])]), one(_IV, "Pkg_2.zip!Top/v.py", cand=[_mod(_V1), _mod(_V2)]),
+         one("t.txt::<artifact>", "Pkg_3.zip!b/t.txt", sha("t\n")), one("a/N.json::<artifact>", "Pkg_3.zip!a/N.json", sha(_N[1])), one(_IO, "Pkg_4.zip!N.json", sha(_N[3])),
+         one(_IX, "Pkg_5.zip!N.json", sha(_N[4])), one("z.txt::<artifact>", "Pkg_6.zip!z.txt", sha("z\n"))]
+    if edit_:
+        edit_({x["identity"]: x for x in q})
+    return q
+
+
+def _ip(given=None, mutate=None, more=None, edit_=None, index=True, excl=(), rulings=None):
+    root = tempfile.mkdtemp()
+    try:
+        for n, f in _IPK.items():
+            build(root, {f"{G.PACKAGE_ROOT}{n}/{p}": b for p, b in f.items()})
+        if mutate:
+            mutate(root)
+        rl = {"HG-X": {"sha256": "a" * 64, "covers": [_IX], "change_sha256": "b" * 64}, **(more or {})}
+        if rulings is None:
+            rl["HG-I"] = {"in_packages": _IPR if given is None else given[0]}
+        rep = G.gate(_ip_req(edit_), [_IEX, *excl], rl, root, _ip_index() if index else None)
+        _ip.rep = rep
+        return {f["identity"]: (G.CLASSES.index(f["class"]) + 1, f["evidence"]) for f in rep["failures"]}
+    except ValueError as e:
+        return str(e)
+    finally:
+        shutil.rmtree(root)
+
+
+_at = lambda p, b: lambda r: build(r, {p: b})
+_out = lambda p: lambda r: os.remove(os.path.join(r, p))
+_K = G.PACKAGE_ROOT
+_c = _ip(rulings=0)
+check("IP01 without the ruling both are defects (F3), and no gap is reported", {k: v[0] for k, v in _c.items()} == {_IN: 3, _IV: 3} and "unregistered" not in _ip.rep, str(_c))
+_c = _ip()
+check("IP02 with it both are satisfied, and the unregistered file is reported as open", _c == {} and _ip.rep["unregistered"] == [_K + "Pkg_6/N.json"], str(_c))
+check("IP02 ...and the ratchet prints it", f"REGISTER GAP (open): not recorded in the register: {_K}Pkg_6/N.json" in _RT.package_lines(_ip.rep)
+      and not any("REGISTER GAP" in x for x in _RT.package_lines({**_ip.rep, "unregistered": []})))
+def _gaps_shown():                                              # a RULING PR that names a gap says so, and does not fail for it
+    keep = _RT.G.gate, _RT.HERE
+    _RT.G.gate, _RT.HERE = lambda *a, **k: {**_ip.rep}, _here
+    root = tempfile.mkdtemp()
+    try:
+        for n in ("EXCLUSIONS.json", "RULINGS.json"):
+            build(root, {"kit/migration/" + n: "{}"})
+        return _RT.judge_ruling(root, [])
+    finally:
+        _RT.G.gate, _RT.HERE = keep
+        shutil.rmtree(root)
+
+
+_ip()
+_c = _gaps_shown()
+check("IP02 ...and a ruling PR shows it", f"REGISTER GAP (open): not recorded in the register: {_K}Pkg_6/N.json" in _c[1], str(_c))
+check("IP03 the ruling reaches only what it names", set(_ip(({_IN: _PLN},))) == {_IV} and set(_ip(({_IV: _PLV},))) == {_IN})
+for _l, _m, _i, _want in (
+        ("a version is altered", _at(_K + "Pkg_1/N.json", "9"), _IN, [f"{_K}Pkg_1/N.json=" + sha("9")]),
+        ("a version is gone", _out(_K + "Pkg_2/Top/N.json"), _IN, [f"{_K}Pkg_2/Top/N.json=ABSENT"]),
+        ("two versions have changed places", seq(_at(_K + "Pkg_1/N.json", _N[2]), _at(_K + "Pkg_2/Top/N.json", _N[1])), _IN,
+         [f"{_K}Pkg_1/N.json=" + sha(_N[2]), f"{_K}Pkg_2/Top/N.json=" + sha(_N[1])]),
+        ("the other requirement's file is altered", _at(_K + "Pkg_4/N.json", "9"), _IN, [f"{_K}Pkg_4/N.json=" + sha("9")]),
+        ("the excluded requirement's file is altered", _at(_K + "Pkg_5/N.json", "9"), _IN, [f"{_K}Pkg_5/N.json=" + sha("9")]),
+        ("the unregistered file is altered", _at(_K + "Pkg_6/N.json", "9"), _IN, [f"{_K}Pkg_6/N.json=" + sha("9")]),
+        ("the unregistered file is gone", _out(_K + "Pkg_6/N.json"), _IN, [f"{_K}Pkg_6/N.json=ABSENT"]),
+        ("the unregistered file is one that a requirement has", _at(_K + "Pkg_6/N.json", _N[3]), _IN, [f"{_K}Pkg_6/N.json=" + sha(_N[3])]),
+        ("the unregistered file is a version of this very identity", _at(_K + "Pkg_6/N.json", _N[1]), _IN, [f"{_K}Pkg_6/N.json=" + sha(_N[1])]),
+        ("module code is altered", _at(_K + "Pkg_2/Top/v.py", "x = 9\n"), _IV, [f"{_K}Pkg_2/Top/v.py=" + _mod("x = 9\n")]),
+        ("module code no longer parses", _at(_K + "Pkg_1/v.py", "x = (\n"), _IV, [f"{_K}Pkg_1/v.py=ABSENT"]),
+        ("a right copy stands outside the packages, in layer1", _at("layer1/N.json", _N[1]), _IN, ["layer1/N.json=outside the packages"]),
+        ("a wrong copy stands outside the packages, in kit/layer1", _at("kit/layer1/v.py", "x = 7\n"), _IV, ["kit/layer1/v.py=outside the packages"]),
+        ("a copy stands at the root", _at("N.json", _N[2]), _IN, ["N.json=outside the packages"])):
+    _c = _ip(mutate=_m)
+    if "Pkg_4" in str(_want):
+        _c = {k: v for k, v in _c.items() if k != _IO} if isinstance(_c, dict) else _c     # that requirement fails too, as before
+    check(f"IP04 {_l}: this one is a defect", _c == {_i: (3, sorted(_want))}, str(_c))
+_c = _ip(mutate=lambda r: (os.rename(os.path.join(r, _K + "Pkg_2/Top/N.json"), os.path.join(r, "z")), os.symlink("../../../../../z", os.path.join(r, _K + "Pkg_2/Top/N.json"))))
+check("IP05 a link to the right bytes does not count", isinstance(_c, dict) and set(_c) == {_IN}, str(_c))
+for _bad in (None, [], {}, "", "x", 0, 1, True, [_IN], {_IN: None}, {_IN: []}, {_IN: "version"}, {_IN: {**_PLN, "Pkg_1/N.json": None}}, {_IN: {**_PLN, "Pkg_1/N.json": ["version"]}}):
+    _c = _ip((_bad,))
+    check(f"IP06 malformed in_packages {json.dumps(_bad)[:60]} is refused", isinstance(_c, str) and "must map identities to objects" in _c, str(_c))
+_word = lambda d, p="Pkg_1/N.json": ({_IN: {**_PLN, p: d}},)
+for _l, _want, _k in (
+        ("an unknown identity", "not a requirement with several versions", {"given": ({"nope::<artifact>": _PLN},)}),
+        ("a requirement with one version", "not a requirement with several versions", {"given": ({_IO: {}},)}),
+        ("a requirement with one candidate", "not a requirement with several versions", {"edit_": lambda q: q[_IN].update(ambiguous_candidates=[sha(_N[1])])}),
+        ("a function", "neither a file nor module-level code", {"edit_": lambda q: q[_IV].update(qualname="f", kind="def")}),
+        ("an executable", "must be executable", {"edit_": lambda q: q[_IN].update(executable=True)}),
+        ("the same identity in two rulings", "already decided", {"more": {"HG-J": {"in_packages": {_IN: _PLN}}}}),
+        ("an identity with a version ruling", "already decided", {"more": {"HG-J": {"versions": {_IN: sha(_N[1])}}}}),
+        ("an identity with a placement", "already decided", {"more": {"HG-J": {"placements": {_IN: "n.json"}}}}),
+        ("an identity that is excluded", "already decided", {"excl": [{**_IEX, "identity": _IN}]}),
+        ("no package index", "needs the package index", {"index": False}),
+        ("a place without a disposition", "a place without a disposition", {"given": ({_IN: {p: d for p, d in _PLN.items() if p != "Pkg_6/N.json"}},)}),
+        ("a place that is in no package", "a disposition without a place: Pkg_9/N.json", {"given": ({_IN: {**_PLN, "Pkg_9/N.json": "unregistered " + sha("x")}},)}),
+        ("a place that is not its own", "a disposition without a place: Pkg_3/a/N.json", {"given": ({_IN: {**_PLN, "Pkg_3/a/N.json": "version " + sha(_N[1])}},)}),
+        ("a version called another requirement's file", "does not record", {"given": _word("requirement " + _IO)}),
+        ("a version called a copy", "has no place", {"given": _word("copy " + _IO)}),
+        ("this identity called the owner of a version", "does not record", {"given": _word("requirement " + _IN)}),
+        ("a version called unregistered", "has no place", {"given": _word("unregistered " + sha(_N[1]))}),
+        *((f"the disposition {_d[:44]!r}", "not a disposition", {"given": _word(_d, _p)}) for _d, _p in (
+            ("version " + "0" * 64, "Pkg_1/N.json"), ("version", "Pkg_1/N.json"), ("", "Pkg_6/N.json"), ("unknown", "Pkg_6/N.json"), ("Unregistered", "Pkg_6/N.json"),
+            ("unregistered " + _IO, "Pkg_6/N.json"), ("unregistered", "Pkg_6/N.json"), ("unregistered " + "A" * 64, "Pkg_6/N.json"), ("copy " + sha(_N[1]), "Pkg_6/N.json"), ("requirement nope::<artifact>", "Pkg_4/N.json"), ("copy nope::<artifact>", "Pkg_6/N.json"), ("copy " + _IN, "Pkg_6/N.json"), ("copy", "Pkg_6/N.json"),
+            ("requirement " + _IX, "Pkg_5/N.json"), ("excluded " + _IO, "Pkg_4/N.json"), ("excluded nope", "Pkg_5/N.json"), ("requirement", "Pkg_4/N.json")))):
+    _c = _ip(**_k)
+    check(f"IP07 refused: {_l}", isinstance(_c, str) and _want in _c, str(_c))
+_rec, _not = "the register records", "the register does not record"
+for _l, _d, _p, _want in (
+        ("another requirement's file is given to the wrong one", "requirement t.txt::<artifact>", "Pkg_4/N.json", f"{_not} t.txt::<artifact>"),
+        ("an unrecorded file is given to a requirement", "requirement " + _IO, "Pkg_6/N.json", f"{_not} {_IO}"),
+        ("another requirement's file is called unregistered", "unregistered " + sha(_N[3]), "Pkg_4/N.json", f"{_rec} {_IO}"),
+        ("another requirement's file is called a copy", "copy t.txt::<artifact>", "Pkg_4/N.json", f"{_rec} {_IO}"),
+        ("another requirement's file is called a copy of itself", "copy " + _IO, "Pkg_4/N.json", f"{_rec} {_IO}"),
+        ("another requirement's file is called a version", "version " + sha(_N[1]), "Pkg_4/N.json", f"{_rec} {_IO}"),
+        ("an excluded requirement's file is called unregistered", "unregistered " + sha(_N[4]), "Pkg_5/N.json", f"{_rec} {_IX}"),
+        ("an unrecorded file is called excluded", "excluded " + _IX, "Pkg_6/N.json", f"{_not} {_IX}")):
+    _c = _ip(_word(_d, _p))
+    check(f"IP08 refused: {_l}", isinstance(_c, str) and _want in _c, str(_c))
+_c = _ip(_word("version " + sha(_N[1]), "Pkg_6/N.json"))
+check("IP08 an unregistered file is called a version: a defect", _c.get(_IN) == (3, [f"{_K}Pkg_6/N.json=" + sha(_N[5])]), str(_c))
+# B-PR42-R1-01, ownership ambiguity: two requirements have the same bytes. The recorded place decides, not the bytes.
+_TW = "loose/N.json::<artifact>"
+_twin = lambda q: q["a/N.json::<artifact>"].update(identity=_TW, path="loose/N.json", central_location="loose/N.json", body_sha256=sha(_N[3]))
+_c = _ip(edit_=_twin)
+check("IP13 a twin with the same bytes changes nothing for the right owner", isinstance(_c, dict) and _IN not in _c, str(_c))
+_c = _ip(_word("requirement " + _TW, "Pkg_4/N.json"), edit_=_twin)
+check("IP13 ...and the twin is refused as the owner", isinstance(_c, str) and f"{_not} {_TW}" in _c, str(_c))
+_c = _ip(_word("copy " + _TW, "Pkg_4/N.json"), edit_=_twin)
+check("IP13 ...and the place cannot be called a copy of the twin", isinstance(_c, str) and f"{_rec} {_IO}" in _c, str(_c))
+# B-PR42-R1-01, provenance continuity: a place that the register does not record, with bytes that it records elsewhere.
+_cp6 = _word("copy " + _IO, "Pkg_6/N.json")
+_c = _ip(_cp6, mutate=_at(_K + "Pkg_6/N.json", _N[3]))
+check("IP14 an explicit mapping to the recorded place satisfies, and stays open", _IN not in _c and _ip.rep["unregistered"] == [f"{_K}Pkg_6/N.json (the bytes of {_IO})"], str(_c))
+_c = _ip(_cp6)
+check("IP14 ...but not with other bytes", _c.get(_IN) == (3, [f"{_K}Pkg_6/N.json=" + sha(_N[5])]), str(_c))
+_c = _ip(_word("unregistered " + sha(_N[3]), "Pkg_6/N.json"), mutate=_at(_K + "Pkg_6/N.json", _N[3]))
+check("IP14 ...and such bytes cannot be called unregistered: their requirement must be named", isinstance(_c, dict) and _IN in _c, str(_c))
+_c = _ip(_word("copy " + _IV, "Pkg_6/N.json"), edit_=lambda q: q[_IV].update(ambiguous_candidates=[sha(_N[5]), _mod(_V2)]))
+check("IP09 a file is not given to module code that happens to have its hash", isinstance(_c, dict) and _IN in _c, str(_c))
+_c = _ip(edit_=lambda q: q["z.txt::<artifact>"].update(identity="v2.py::<module>", artifact=False, qualname="<module>", kind="module", central_location="o.zip!Pkg_6.zip!N.json"))
+check("IP09 module code recorded at a file's place does not own the file", isinstance(_c, dict) and _IN not in _c, str(_c))
+_two = "Six/N.json::<artifact>"
+_req2 = lambda q: q["z.txt::<artifact>"].update(identity=_two, path="Six/N.json", central_location="o.zip!Pkg_6.zip!N.json", body_sha256="", ambiguous_candidates=[sha(_N[5]), "f" * 64])
+_c = _ip(_word("requirement " + _two, "Pkg_6/N.json"), edit_=_req2)
+check("IP10 a requirement with several versions owns each of them", isinstance(_c, dict) and _IN not in _c, str(_c))
+_c = _ip(_word("requirement " + _two, "Pkg_6/N.json"), edit_=_req2, more={"HG-J": {"versions": {_two: "f" * 64}}})
+check("IP10 ...and only the ruled one after a version ruling", isinstance(_c, dict) and _IN in _c, str(_c))
+_cp = _cli({"in_packages": None})
+check("IP11 the gate itself stops (exit 2) on a null in_packages", _cp.returncode == 2 and "in_packages" in _cp.stderr, _cp.stderr[-120:])
+# What the shipped rulings say about package ownership, against the register's own record of where each version was found.
+_loc = {p["name"]: p["location"] for p in G.strict_json(os.path.join(_here, "PACKAGES.json"))["packages"]}
+_seen = {a["identity"]: a["candidates"] for a in G.strict_json(os.path.join(_here, "REGISTER_REPORT_488bbf9.json"))["ambiguous"]}
+_says = lambda i, p, d: _loc[p.split("/")[0]] + "!" + p.split("/", 1)[1] in _seen[i][d.split(" ")[1]]["locations"]
+_own = [(i, p, d) for r in _rl.values() for i, v in r.get("in_packages", {}).items() for p, d in v.items() if d.startswith("version ")]
+check("IP12 each version stands where the register found it", all(_says(*x) for x in _own), str([x for x in _own if not _says(*x)][:2]))
+_any = next((i, v) for i, c in _seen.items() for v, k in c.items() if any(l.rsplit("!", 1)[0] in _loc.values() for l in k["locations"]))
+_n, _m = next((n, l.rsplit("!", 1)[1]) for l in _seen[_any[0]][_any[1]]["locations"] for n, z in _loc.items() if l.rsplit("!", 1)[0] == z)
+check("IP12 ...and that test tells a right place from a wrong one", _says(_any[0], f"{_n}/{_m}", "version " + _any[1]) and not _says(_any[0], f"{_n}/x{_m}", "version " + _any[1]))
+
 n, bad = len(results), results.count(False)
 print(f"{n - bad}/{n} self-tests passed")
 sys.exit(1 if bad else 0)
