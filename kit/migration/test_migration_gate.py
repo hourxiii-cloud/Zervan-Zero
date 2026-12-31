@@ -784,8 +784,79 @@ _kc = _kcli({"HG-X": {**_base, "keep_paths": {_X: ["data/table.bin"]}}}, excl=()
 check("KP05 without the exclusion the requirement itself is judged, so nothing is lost", _kc[0] == 1 and '"F4 ' in _kc[1], str(_kc)[-250:])
 _ke = G.strict_json(os.path.join(_here, "EXCLUSIONS.json"))
 check("KP06 the shipped rulings meet the rules: every kept file belongs to an exclusion of its own ruling",
-      sorted(len(r["keep_paths"]) for r in _rl.values() if "keep_paths" in r) == [2, 3]
+      {"HG-2026-12-22-D3": 2, "HG-2026-12-28-R1": 3}.items() <= {k: len(r["keep_paths"]) for k, r in _rl.items() if "keep_paths" in r}.items()
+      and all(r["keep_paths"] for r in _rl.values() if "keep_paths" in r)
       and all(i in {e["identity"] for e in _ke if e["ruling_id"] == k} for k, r in _rl.items() for i in r.get("keep_paths", {})))
+# KE (B-THE47-01): a ruling may say in which exact form a kept file stands (keep_exact). Until then only its presence was looked at: a
+# corrupted README or VERSION, and a kept script made executable, passed. Every case runs through the gate as it is really started.
+_ed = tempfile.mkdtemp(); build(_ed, FILES); json.dump(required(_ed), open(os.path.join(_ed, "q.json"), "w"))
+_ea, _eb = "data/table.bin", "layer1/data/table.bin"            # one identity, two kept files: the root's and the layer's, as VERSION has
+os.makedirs(os.path.join(_ed, "layer1/data")); open(os.path.join(_ed, _eb), "w").write("the layer's own\n")
+_form = lambda p, mode="100644": hashlib.sha256(open(os.path.join(_ed, p), "rb").read()).hexdigest() + " " + mode
+_fa, _fb = _form(_ea), _form(_eb)
+_keep = {_X: [_ea, _eb]}
+def _ke_run(exact, keep=_keep, mutate=None, excl=(_good_e,), **more):
+    """The gate on a fresh copy of the tree: (exit code, output, error output). exact=_ea: the ruling has no such field."""
+    d = tempfile.mkdtemp(); shutil.copytree(_ed, d, dirs_exist_ok=True)
+    if mutate:
+        mutate(d)
+    r_ = {"HG-X": {**_base, **({} if keep is None else {"keep_paths": keep}), **({} if exact is _ea else {"keep_exact": exact}), **more}}
+    json.dump(r_, open(os.path.join(d, "r.json"), "w")); json.dump(list(excl), open(os.path.join(d, "e.json"), "w"))
+    c_ = subprocess.run([sys.executable, "-B", G.__file__, "--required", os.path.join(d, "q.json"), "--rulings", os.path.join(d, "r.json"),
+                         "--exclusions", os.path.join(d, "e.json"), "--zero", d], capture_output=True, text=True)
+    shutil.rmtree(d)
+    return c_.returncode, c_.stdout, c_.stderr
+def _ke_link(p, to):
+    def f(d):
+        q = os.path.join(d, p); os.remove(q); os.symlink(to if to.startswith("/") else os.path.join(d, to), q)
+    return f
+def _ke_swap(d):
+    a, b = os.path.join(d, _ea), os.path.join(d, _eb); os.rename(a, a + "~"); os.rename(b, a); os.rename(a + "~", b)
+_put = lambda p, text: lambda d: open(os.path.join(d, p), "w").write(text)
+_mode = lambda p, m: lambda d: os.chmod(os.path.join(d, p), m)
+_whole = {_X: {_ea: [_fa], _eb: [_fb]}}
+_kc = _ke_run(_whole)
+check("KE01 kept files in the ruled form pass", _kc[0] == 0 and '"result": "PASS"' in _kc[1], str(_kc)[-300:])
+for _l, _m, _cls, _names in (
+        ("the root file is altered", _put(_ea, "other\n"), "F3 ", [_ea]), ("the layer's file is altered", _put(_eb, "other\n"), "F3 ", [_eb]),
+        ("the root file is emptied", _put(_ea, ""), "F3 ", [_ea]), ("both are altered", seq(_put(_ea, "x"), _put(_eb, "y")), "F3 ", [_ea, _eb]),
+        ("the root file is a copy of the layer's", lambda d: shutil.copyfile(os.path.join(d, _eb), os.path.join(d, _ea)), "F3 ", [_ea]),
+        ("the layer's file is a copy of the root's", lambda d: shutil.copyfile(os.path.join(d, _ea), os.path.join(d, _eb)), "F3 ", [_eb]),
+        ("the two change places", _ke_swap, "F3 ", [_ea, _eb]), ("the root file is made executable", _mode(_ea, 0o755), "F3 ", [_ea]),
+        ("only its owner may run it", _mode(_eb, 0o744), "F3 ", [_eb]), ("the root file is missing", lambda d: os.remove(os.path.join(d, _ea)), "F4 ", [_ea]),
+        ("a link to the other kept file", _ke_link(_ea, _eb), "F4 ", [_ea]), ("a link to nothing", _ke_link(_eb, "/nowhere"), "F4 ", [_eb]),
+        ("a folder in its place", lambda d: (os.remove(os.path.join(d, _ea)), os.mkdir(os.path.join(d, _ea))), "F4 ", [_ea])):
+    _kc = _ke_run(_whole, mutate=_m)
+    _fl = json.loads(_kc[1])["failures"] if _kc[1] else []
+    check(f"KE02 refused, by name: {_l}", _kc[0] == 1 and len(_fl) == 1 and _fl[0]["identity"] == _X and _fl[0]["class"].startswith(_cls)
+          and sorted({e.split("=")[0].split(":")[0] for e in _fl[0]["evidence"]}) == sorted(_names), str(_kc)[-300:])
+_kc = _ke_run({_X: {_ea: [_form(_ea, "100755")], _eb: [_fb]}})
+check("KE03 a file that must be executable and is not is refused", _kc[0] == 1 and '"F3 ' in _kc[1], str(_kc)[-300:])
+_kc = _ke_run({_X: {_ea: [_form(_ea, "100755")], _eb: [_fb]}}, mutate=_mode(_ea, 0o755))
+check("KE03 ...and passes when it is", _kc[0] == 0, str(_kc)[-300:])
+_next = hashlib.sha256(b"the next edition\n").hexdigest() + " 100644"
+_two = {_X: {_ea: [_fa, _next], _eb: [_fb]}}
+check("KE04 a ruling can name the next form beside the present one: today's file passes", _ke_run(_two)[0] == 0)
+check("KE04 ...the approved next file passes", _ke_run(_two, mutate=_put(_ea, "the next edition\n"))[0] == 0)
+check("KE04 ...and any other does not", _ke_run(_two, mutate=_put(_ea, "the next edition!\n"))[0] == 1)
+check("KE04 ...nor the approved file at the other place", _ke_run(_two, mutate=_put(_eb, "the next edition\n"))[0] == 1)
+check("KE05 without keep_exact only presence is judged, as before", _ke_run(_ea, mutate=_put(_ea, "other\n"))[0] == 0)
+check("KE05 an empty keep_exact asks for nothing", _ke_run({}, mutate=_put(_ea, "other\n"))[0] == 0)
+for _l, _bad, _kp, _want in (
+        *((f"keep_exact = {json.dumps(b)[:50]}", b, _keep, "keep_exact must") for b in (None, [], "", 0, True, {_X: None}, {_X: {}}, {_X: []}, {_X: _fa},
+          {_X: {_ea: None, _eb: [_fb]}}, {_X: {_ea: [], _eb: [_fb]}}, {_X: {_ea: _fa, _eb: [_fb]}}, {_X: {_ea: [None], _eb: [_fb]}}, {**_whole, _OTHER: {}}, {_X: {_ea: {_fa: 1}, _eb: [_fb]}}, {_X: {_ea: [3], _eb: [_fb]}})),
+        *((f"form {f!r}"[:70], {_X: {_ea: [_fa, f], _eb: [_fb]}}, _keep, "keep_exact must") for f in ("", _fa[:64], _fa[:64] + " ", _fa[:63] + " 100644", _fa.upper(),
+          _fa + "\n", " " + _fa, _fa[:64] + " 100600", _fa[:64] + " 120000", _fa[:64] + "  100644", _fa)),
+        ("one kept file without a form", {_X: {_ea: [_fa]}}, _keep, "exactly the files"), ("a form for a file that is not kept", {_X: {_ea: [_fa], _eb: [_fb], "x": [_fa]}}, _keep, "exactly the files"),
+        ("a form and no keep_paths", _whole, None, "exactly the files"), ("a form for an identity that is not kept", {**_whole, _OTHER: {_ea: [_fa]}}, _keep, "exactly the files"),
+        ("an identity that nothing requires", {**_whole, "data/tabel.bin::<artifact>": {_ea: [_fa]}}, _keep, "exactly the files")):
+    _kc = _ke_run(_bad, keep=_kp)
+    check(f"KE06 stops the gate (exit 2): {_l}", _kc[0] == 2 and _want in _kc[2] and "HG-X" in _kc[2], str(_kc)[-250:])
+for _f in ("keep_exakt", "keep_exact ", "Keep_exact", "keeps", "version", ""):
+    _kc = _ke_run(_ea, **{_f: _whole})
+    check(f"KE07 a field that no rule reads stops the gate instead of being ignored: {_f!r}", _kc[0] == 2 and "no rule reads" in _kc[2], str(_kc)[-250:])
+_kc = _ke_run(_whole, excl=(), mutate=_put(_ea, "other\n"))
+check("KE08 without the exclusion the requirement itself is judged, so nothing is lost", _kc[0] == 1 and _X in _kc[1], str(_kc)[-250:])
 rep_ = run(req_edit=lambda req: [r.update(kind="contract") for r in req if r["path"] == "contracts/meter.schema.json"],
            mutate=rm("contracts/meter.schema.json"))
 check("contract kind missing -> F8", {f["class"][:3].strip() for f in rep_["failures"]} == {"F8"})
@@ -2297,6 +2368,34 @@ def _rj(label, cand, want, *needles, main=None, trusted=None, absent=()):
               and not any(n in l for n in absent for l in lines_) and ("RATCHET: FAIL — a ruling PR must not" in out) == (want == 1), " | ".join(lines_)[-500:])
     finally:
         shutil.rmtree(c); shutil.rmtree(t)
+# KE09 (B-THE47-01) the whole way of a kept file, through the ratchet: it cannot change by itself, and a Human Gate ruling can let it change.
+_now, _new = FILES[_TBL], "the next edition\n"
+def _kept(*texts, exact=True, keep=True):
+    """The root file is excluded under HG-K, which keeps it in the forms of these texts."""
+    f_ = [hashlib.sha256(x.encode()).hexdigest() + " 100644" for x in texts]
+    def f(c):
+        _rulings(c, lambda d: {**d, "HG-K": {"covers": [_ART], "sha256": "a" * 64, "change_sha256": "b" * 64, **({"keep_paths": {_ART: [_TBL]}} if keep else {}),
+                                             **({"keep_exact": {_ART: {_TBL: f_}}} if exact else {})}})
+        jedit(_EXC, lambda d: [x for x in d if x["identity"] != _ART] + [{"identity": _ART, "ruling_id": "HG-K", "ruling_sha256": "a" * 64, "change_sha256": "b" * 64}])(c)
+    return f
+for _l, _m0, _mu, _want, _needles in (
+        ("a PR that changes the kept file is refused", _kept(_now), write(_TBL, _new), 1, ("MODE: NORMAL", "REGRESSION", "now fail, e.g. " + _ART)),
+        ("a PR that makes it executable is refused", _kept(_now), lambda c: os.chmod(os.path.join(c, _TBL), 0o755), 1, ("MODE: NORMAL", "now fail, e.g. " + _ART)),
+        ("a PR that changes the file and the ruling together is refused", _kept(_now), seq(_kept(_now, _new), write(_TBL, _new)), 1, ("MODE: MIXED",)),
+        ("a ruling that no longer accepts the file as it stands is refused", _kept(_now), _kept(_new), 1, ("MODE: RULING", "form no longer accepted", "now fail, e.g. " + _ART)),
+        ("a ruling adds the next form, and the report shows it", _kept(_now), _kept(_now, _new), 0, ("MODE: RULING", "form accepted: " + hashlib.sha256(_new.encode()).hexdigest())),
+        ("then the file changes to that form", _kept(_now, _new), write(_TBL, _new), 0, ("MODE: NORMAL", "RATCHET: PASS")),
+        ("...and to no other", _kept(_now, _new), write(_TBL, _new + "#"), 1, ("MODE: NORMAL", "now fail, e.g. " + _ART)),
+        ("a ruling that gives the protection up says so", _kept(_now), _kept(_now, exact=False), 0, ("MODE: RULING", "PROTECTION REMOVED: " + _TBL + " of " + _ART + " is kept in any form")),
+        ("...and so does one that no longer keeps the file at all", _kept(_now), _kept(_now, exact=False, keep=False), 0, ("MODE: RULING", "PROTECTION REMOVED: " + _TBL + " of " + _ART + " is no longer kept"))):
+    t, RT, _ = _trusted(break_first=_m0)
+    c = _cand(t, _mu)
+    try:
+        rc, out = _main(RT, ["--repo", c])
+        check(f"KE09 {_l} -> exit {_want}", rc == _want and all(n in out for n in _needles), out[-700:])
+    finally:
+        shutil.rmtree(c); shutil.rmtree(t)
+
 _bad = _names(_SC, "b" * 64)                                    # main's own body is no longer the authorized one
 _known = {_SC: _st("F3", "pkg/core.py=" + _usha(CORE, "scale"))}
 _rj("01 a ruling that makes a satisfied unit fail (#76, first commit)", _bad, 1, "satisfied at baseline now fail, e.g. " + _SC, "total defects rose from 0 to 1", "defects 0 → 1")
