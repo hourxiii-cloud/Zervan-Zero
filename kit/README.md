@@ -33,7 +33,7 @@ Zervan runs from `layer1/` without anything in this folder. This folder proves i
 | `qualification/run_r8_crate_audit.py` | Rust crate audit of PQC R8's native vault: 47-package inventory, checksums, RustSec advisories, yanked status, licenses; unsafe counts recorded |
 | `qualification/DEV-1_DISPOSITION.md` | Human Gate disposition of PQC R8 DEV-1: A1.5 scope narrowing met by termination and a new handshake, accepted permanently |
 | `qualification/run_dev1_auth_refresh.py`, `qualification/test_dev1_auth_refresh.py` | DEV-1 evidence: T-DEV1-01..09 on a verified copy of frozen PQC R8, plus a mutation check of the 0x04 branch |
-| `historical_pins/` | Byte-exact copies of the 4 superseded versions that historical pins name (from the Central archive) |
+| `historical_pins/` | Byte-exact copies of the 4 superseded versions that historical pins name (from the Central archive). `f8c437c/` and `466d333/`, added on 2026-12-30, hold earlier versions of three files, each under the Central commit it comes from: the 5.6 definitions, the v48.1.3 canonical entry and its component registry. No pin names them. They are kept so that choosing the later version loses nothing |
 | `PINNED_EVIDENCE_RECORD.json` | Pins that do not resolve to current bytes, each with its reason and where the pinned bytes are |
 | `vectors/` | NIST ACVP and Wycheproof vectors used by the PQC qualification (unchanged) |
 
