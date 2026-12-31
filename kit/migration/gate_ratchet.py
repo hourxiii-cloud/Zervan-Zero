@@ -714,6 +714,13 @@ def _describe_one(repo, g):
                             lines += [f"    unit {i}: {u['from']} → {u['to']}" for i, u in sorted(v["units"].items())]
                             lines += [f"    file {q}: {f['from']} → {f['to']}{' executable' if f['executable'] else ''}"
                                       for q, f in sorted(v["files"].items())]
+                    forms = [{(i, q, x) for i, v in ((d.get(k) or {}).get("keep_exact") or {}).items() for q, f in v.items() for x in f} for d in (old, new)]
+                    lines += [f"    kept file {q} of {i}: form no longer accepted: {x}" for i, q, x in sorted(forms[0] - forms[1])]
+                    lines += [f"    kept file {q} of {i}: form accepted: {x}" for i, q, x in sorted(forms[1] - forms[0])]
+                    kept = [{(i, q) for i, v in ((d.get(k) or {}).get("keep_paths") or {}).items() for q in v} for d in (old, new)]
+                    lines += [f"    PROTECTION REMOVED: {q} of {i} is no longer kept" for i, q in sorted(kept[0] - kept[1])]
+                    lines += [f"    PROTECTION REMOVED: {q} of {i} is kept in any form" for i, q in
+                              sorted({f[:2] for f in forms[0]} - {f[:2] for f in forms[1]} - (kept[0] - kept[1]))]
                     for ident, path in sorted(((new.get(k) or {}).get("placements") or {}).items()):
                         lines.append(f"    placement {ident}: judged at {path}")
         elif name == "EXCLUSIONS.json":

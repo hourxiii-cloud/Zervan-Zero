@@ -11,6 +11,8 @@ A required unit passes only when, in the Zero tree under test:
              verified (F7 label).
 A ruling may correct where an artifact is judged ("placements", see placements_of): never what it must contain.
 A ruling may judge files of one name in several packages each in its own package ("in_packages", see in_packages_of).
+A ruling that excludes a unit may keep its files ("keep_paths": they must be there) and name every form in which each may stand
+("keep_exact": SHA-256 and mode). To change such a file, a RULING PR first adds the new form beside the old one, then the file changes.
 Exclusions need a ruling entry consistent with the change. Consistency is not authentication: the ratchet only takes
 rulings from the trusted (base) revision, so a candidate PR cannot add its own (see gate_ratchet.py).
 
@@ -34,6 +36,9 @@ PACKAGE_ROOT = "kit/layer1/packages/"           # HG-2026-12-25-P1: Central pack
 PACKAGES_SCHEMA = "ZERVAN-CENTRAL-PACKAGES-v1"
 PACKAGE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.()+,-]*$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+FORM = re.compile(r"[0-9a-f]{64} 100(?:644|755)")    # one exact form of a kept file: its SHA-256 and its Git mode
+RULING_FIELDS = {"approved_by", "date", "text", "sha256", "covers", "change_sha256", "keep_paths", "keep_exact", "versions", "placements",
+                 "in_packages", "break_repoints", "transition", "hash_meaning"}
 CODE_EXT = (".py", ".sh")
 TEXT_SCAN_EXT = (".py", ".sh", ".yml", ".yaml")
 REQ_KEYS = ("identity", "path", "qualname", "kind", "owner", "body_sha256", "artifact")
@@ -994,6 +999,8 @@ def gate(required, exclusions, rulings, zero, packages=None):
     for rid in sorted(rulings):
         # C-PR32-01: a field that is absent asks for nothing. A field that is present must say what it asks for: a null or
         # empty value was read as "absent", and the check that the ruling wanted was dropped without a word.
+        for field in sorted(set(rulings[rid]) - RULING_FIELDS):  # a misspelt field would be ignored, and its check dropped with it
+            raise ValueError(f"ruling {rid}: no rule reads the field {field!r}")
         covers = rulings[rid].get("covers", [])
         if not isinstance(covers, list) or not all(isinstance(x, str) for x in covers):
             raise ValueError(f"ruling {rid}: covers must be a list of identities")
@@ -1007,6 +1014,14 @@ def gate(required, exclusions, rulings, zero, packages=None):
             if ident in ruled_out and rid not in ruled_out[ident]:
                 raise ValueError(f"ruling {rid}: keep_paths names {ident}, which is excluded by another ruling, "
                                  "so the kept file would not be looked for")
+        exact = rulings[rid].get("keep_exact", {})              # B-THE47-01: the forms in which a kept file may stand
+        if not isinstance(exact, dict) or not all(isinstance(v, dict) and v and all(
+                isinstance(f, list) and f and all(isinstance(x, str) and FORM.fullmatch(x) for x in f) and len(set(f)) == len(f) for f in v.values()) for v in exact.values()):
+            raise ValueError(f"ruling {rid}: keep_exact must map identities to objects of paths, each with a list of "
+                             "'<SHA-256> 100644' or '<SHA-256> 100755'")
+        for ident, forms in exact.items():
+            if set(forms) != set(keep.get(ident, [])):
+                raise ValueError(f"ruling {rid}: keep_exact must name exactly the files that keep_paths keeps for {ident}")
         versions = rulings[rid].get("versions", {})
         if not isinstance(versions, dict) or not all(isinstance(b, str) and HEX64.fullmatch(b) for b in versions.values()):
             raise ValueError(f"ruling {rid}: versions must be an object of identities and SHA-256 values")
@@ -1064,6 +1079,12 @@ def gate(required, exclusions, rulings, zero, packages=None):
                 if gone:
                     fail(4, r, f"excluded by ruling {e.get('ruling_id')}, but the file the ruling keeps is missing or "
                                "not a regular file: " + ", ".join(gone), [f"{p}:kept_file_present=False" for p in gone])
+                    continue
+                stands = {p: f"{fsha(p)} {'100755' if os.stat(files[p]).st_mode & 0o100 else '100644'}"
+                          for p in rl.get("keep_exact", {}).get(ident, {})}
+                other = [f"{p}={form}" for p, form in stands.items() if form not in rl["keep_exact"][ident][p]]
+                if other:
+                    fail(3, r, f"excluded by ruling {e.get('ruling_id')}, but a file that the ruling keeps is not in a form that it names", other)
             continue
         if ident in vrul:                                       # Human Gate version ruling (e.g. HG R2)
             r = {**r, "body_sha256": vrul[ident][1], "ambiguous_candidates": None}
