@@ -540,5 +540,127 @@
   "sha256": "f17b8488a8dd1a1be62b8537d6af38408257655daa84885410cb8ba17b7e45e2",
   "text": "Human Gate ruling HG-2026-12-30-X1 (Seat C proposal; content read on Seat B's direction): two files are not carried into Zero: \"l //\" and tatus --short. Both have the SHA-256 f1aaab94ce30f41c2c6aa8a898f9ad4eada8dccc9eaec8cdc86909d3d4a22aa6. They are the help text of the terminal program less, byte for byte the output of `less --help` in version 590, saved under a mistyped command. They hold nothing of Zervan. Central keeps tatus --short at 488bbf9. Its authority is the Human Gate's merge of the pull request that carries it. Until then it is a proposal.",
   "change_sha256": "1d36e9c745d3775f0de84356a2e2b1891e7808264b771abfe047f2c49e913d8b"
+ },
+ "HG-2026-12-31-V1": {
+  "approved_by": "Human Gate (AJ)",
+  "date": "2026-12-31",
+  "text": "Human Gate ruling HG-2026-12-31-V1 (Seat C proposal, reviewed by Seat B): the authorized version of 25 units is the one that Zero holds. Central's other versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json and REGISTER_REPORT_488bbf9.json, and the package copies stay byte for byte. Six are the version of Central's own main at 488bbf9. (V-1) Four files of v42.5.1. The register names commit 5ec681b, which stands only on the branch candidate/v42.5.1-temporal-compute. Its three documents are main's with one block written a second time, and its manifest still says PENDING where main's says PASS and APPROVED. (V-2) call/INITIATION_STATEMENT_V42_5_4.md and canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md: Central main's last version, commit bf8c82d of 2026-10-04. Nineteen are Zero's corrected version, because Central's has a defect that must not come back. (V-3) candidate/v40/runtime/transition_writer.py, LedgerSerializationLock and its __enter__ and __exit__: under six competing writers Central's lock let a second writer in, and Zero's did not (measured by Seat C and by Seat B). (V-4) tools/pmc_admit.sh: two admissions in one second wrote one record; now each has its own. (V-5) tools/validate_authority_transition.py, module code and validate: it did not know the contracts' own wording and refused valid contracts. It still refuses another authority or Human Gate state. (V-6) tools/validate_ring5.py, module code: it rewrote the inventory that it checks; now it only reads it. (V-7) observers/integration/OBSERVER_INTEGRATION_INDEX.json: it names chunking/fastcdc/1/, the path of ruling HG-2026-12-29-P2. (V-8) scripts/validate_active_release_authority.py, module code: it now also refuses a version inventory of another release. (V-9) tools/validate_version_identity.py (classify, git_files, main, validate), tools/regenerate_version_references.py (module code, main) and tests/test_version_identity.py (module code, VersionIdentityTests, test_candidate_is_not_canonical, test_repository_version_identity): the Version-Reference Authority Correction approved on 2026-12-19, commit 51a0378, with the one token of HG-2026-12-27-V1. This ruling names versions. It changes no file and does not say that a unit works in every use. Its authority is the Human Gate's merge of the pull request that carries it. Until then it is a proposal.",
+  "sha256": "487279e55370df521a74ebde2a45a04b472e885ea0bd985b8a8029f185a7f576",
+  "covers": [],
+  "versions": {
+   "call/INITIATION_STATEMENT_V42_5_4.md::<artifact>": "eecf4c0e3d3111fe4c8f25ecd9efdc9e781b181bfdacba86ea161cfcf91a58cb",
+   "candidate/v40/runtime/transition_writer.py::LedgerSerializationLock": "8def8487e688431e326a8272fccf16436865cf55feb7f5441947ce0b0b5e7464",
+   "candidate/v40/runtime/transition_writer.py::LedgerSerializationLock.__enter__": "e5e94fbbaeab44c3719e051514a1fbf372aeccec1d0c99ae6c9b1c59f3baea51",
+   "candidate/v40/runtime/transition_writer.py::LedgerSerializationLock.__exit__": "9327b33791aa87a4bd376a07ba9519f2b385fa9eb9174c9bcaedde6f43f2bbcd",
+   "candidate/v42.5.1/MANIFEST.json::<artifact>": "e2eb441b13aa67d10c35e5d0660f78a73c973d0c5d05fa45e3fa0adb0168115e",
+   "candidate/v42.5.1/TEMPORAL_COMPUTE_CANONICAL_IMPLEMENTATION.md::<artifact>": "2cb68280ee4821279d85c3340c55d7caaa7b4a6d4edaf5197a5a3c9621c20204",
+   "canonical/ZERVAN_v42_5_4_CANONICAL_ENTRY.md::<artifact>": "e52d5a471398b7303b1f7a2657fc840ee0888c9c0b0cef8b5766cf523fa29374",
+   "change_requests/CR_v42_5_1_TEMPORAL_COMPUTE_RUNTIME_INDEPENDENT_CONTINUITY.md::<artifact>": "30fe901bad50fd22bbc16c2d18aa7bb59407be7ffad965c80a6f033ab3e325c1",
+   "observers/integration/OBSERVER_INTEGRATION_INDEX.json::<artifact>": "c30737a37714ad322e16bf821dbec46afb47275a3af5ce9a236d09da2fa22a32",
+   "scripts/validate_active_release_authority.py::<module>": "d3cf0c4f63e505dca67001276d9cec10687a7d1ff09a6f69044956b8b2ca1db8",
+   "tests/test_version_identity.py::<module>": "31c1930c6956dafe0bbf8f461396c06f1c7b84e83648c2863481f7cbc2ef9350",
+   "tests/test_version_identity.py::VersionIdentityTests": "495d0bb9bf0f2aedc0333cba9f2704656d6b658dd6c6bf1f93641357fa737ec5",
+   "tests/test_version_identity.py::VersionIdentityTests.test_candidate_is_not_canonical": "9713ea96177d718010993ed1c634aa7538bd2160d4e94bb21f3a5f60f398f1bf",
+   "tests/test_version_identity.py::VersionIdentityTests.test_repository_version_identity": "833aa89608e52521d7b2383519ffdc7467eb0f70b3aaf28d10c8c76bca70cf57",
+   "tools/pmc_admit.sh::<script>": "8c1763344c35b5aaab63c58e92f4c69a39e055d6d0166e5ae0deb3844481d019",
+   "tools/regenerate_version_references.py::<module>": "3a0591b67aafa5e2d8038a5af0b8e8fea44c8c492303085f2336befb0495eae8",
+   "tools/regenerate_version_references.py::main": "b3e88e94a63ac7cc08da98ec64f1bc2ab29892f7e4093a508c018e8899402b26",
+   "tools/validate_authority_transition.py::<module>": "86047abcdac7a97436868e8db196ac1ada604bcf2e200d68acd23cb49f842fca",
+   "tools/validate_authority_transition.py::validate": "cbfdc1fc314b0f649688720bd1bc9cc5d6557c8583f8946677189d38d2cb6d67",
+   "tools/validate_ring5.py::<module>": "ff99e21d800a210cbe617df3fec4639e923efae1e3294e229abe89b6af45efa1",
+   "tools/validate_version_identity.py::classify": "ccd29523cc075d0e419e80e2bb20dfca75bbef778cbad882abe0f4e8bbad1e15",
+   "tools/validate_version_identity.py::git_files": "70afa0f9fe169a0813ee23e65085d64c58e0063367980fb858733d5f5b0d04d3",
+   "tools/validate_version_identity.py::main": "cfb2370083edc65926d042c991bf20401d5decb29f6b863f5ca852f40370cb19",
+   "tools/validate_version_identity.py::validate": "e275318d489ba799e8b9bcba08c8c6f1a8aecf06ef44340edd01cba12eca4fba",
+   "verification/v42.5.1/V42_5_1_VALIDATION_PLAN.md::<artifact>": "f994ec16a8b123d35ba43ad63ec42cfd06b2cfe5f50e16a50a1e48392fc6701c"
+  }
+ },
+ "HG-2026-12-31-X1": {
+  "approved_by": "Human Gate (AJ)",
+  "date": "2026-12-31",
+  "text": "Human Gate ruling HG-2026-12-31-X1 (Seat C proposal, reviewed by Seat B, with its amendments for X-5, X-6 and X-8): 18 units are excluded from the migration count. Nothing is deleted. Central's versions, hashes and locations stay in REQUIRED_CENTRAL_488bbf9.json. Seat B found no excluded unit to be a missing active capability. (X-1) Eight units that Central itself replaced. validate_schema, _resolve_local_ref, _schema_type_matches, _is_date_time and SchemaValidationError of tests/test_v40_candidate_continuity.py: replaced in commit 65f56d3 by the units of the same names in candidate/v40/runtime/schema_validation.py. sha256 of candidate/v40/tools/validate_operational_contract.py: replaced in 880ffae by sha512 and git_blob. test_contract_is_bound_to_current_canonical_head of tests/test_v40_candidate_controls.py: renamed in 880ffae to test_active_contract_is_bound_to_current_canonical_head. run_python of tools/validate_activation.py: replaced in 2b04708 by run_command. (X-2) test_baseline_identity_unchanged and test_candidate_is_removable_surface of candidate/v42/tests/test_v42_regression.py: true only before the promotion of v42. Replaced in 898f2a5 by test_promoted_identity and test_promoted_surface_preserves_candidate_lineage. They stay in the package ZERVAN_v42_CANDIDATE_IMPLEMENTATION_PACKAGE. (X-3) classify of tools/regenerate_version_references.py: the tool uses classify of tools/validate_version_identity.py, so there is one classifier. (X-4) test_version_disagreement_is_detectable of tests/test_version_identity.py: it compares two strings and never asks the validator. test_version_disagreement_is_reported_by_the_validator does. Central's test stays in the package Full_Worktree_Capture_2026-10-10. (X-5) Two finished one-time repair scripts of Central are history and are not placed in Zero, where they could be started by mistake. zervan_authority_fix.py, SHA-256 44a8e820e3ebadd6186bfdf59c9c070520558faaefeb36be442661d463f6cf22, added in commit ee6f9bc and still at 488bbf9: it writes over VERSION_AUTHORITY.md and over the release-authority validator with an older one. fix_spider_r2_persona_standing.sh, SHA-256 80e55048bb97a1390e3fe94459e595b25386f015c469bee94469119854115c28, added in ce78251 and removed by its own run in e7e8e3f: it pushes to Central's main. Both are kept in Central's history at these commits. (X-6) promote_v42_5_1_to_main.sh: a finished one-time promotion that pushes to main. It stays in Zero byte for byte and not executable. That protects against starting it by mistake; it is not a barrier against someone who means to. Nothing in Zero may run it or call it. (X-7) .github/workflows/validate-release-authority.yml: its two steps, scripts/validate_active_release_authority.py and make check, are steps of kit/verify_slim.py, which the required check verify runs. They must stay there. (X-8) README.md and VERSION: the gate looks for each at the root and in layer1/. The root's are Zero's own and say what release Zero is; the others are Layer 1's and say what canon release it carries. They have different purposes and neither is changed to satisfy a count. keep_paths names the files that must stay, and keep_exact the exact form, SHA-256 and Git mode, in which each must stand. To change one, a ruling first adds the new form beside the old one, and the file changes in a later pull request. Its authority is the Human Gate's merge of the pull request that carries it. Until then it is a proposal.",
+  "sha256": "6725d31700cfa8b581fe6136709a7dbf5db550be0a88b248f54859a5921f01ec",
+  "covers": [
+   ".github/workflows/validate-release-authority.yml::<artifact>",
+   "README.md::<artifact>",
+   "VERSION::<artifact>",
+   "candidate/v40/tools/validate_operational_contract.py::sha256",
+   "candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_baseline_identity_unchanged",
+   "candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_candidate_is_removable_surface",
+   "fix_spider_r2_persona_standing.sh::<script>",
+   "promote_v42_5_1_to_main.sh::<script>",
+   "tests/test_v40_candidate_continuity.py::SchemaValidationError",
+   "tests/test_v40_candidate_continuity.py::_is_date_time",
+   "tests/test_v40_candidate_continuity.py::_resolve_local_ref",
+   "tests/test_v40_candidate_continuity.py::_schema_type_matches",
+   "tests/test_v40_candidate_continuity.py::validate_schema",
+   "tests/test_v40_candidate_controls.py::OperationalContractTests.test_contract_is_bound_to_current_canonical_head",
+   "tests/test_version_identity.py::VersionIdentityTests.test_version_disagreement_is_detectable",
+   "tools/regenerate_version_references.py::classify",
+   "tools/validate_activation.py::run_python",
+   "zervan_authority_fix.py::<module>"
+  ],
+  "change_sha256": "348293ad48dfe2d8ed2681a9a5792aa281ac2b278fc5928dd3c1cd408b50a876",
+  "hash_meaning": "sha256 = SHA-256 of this ruling's text (UTF-8); change_sha256 = SHA-256 of the compact JSON list of covered identities. They are not signatures. keep_exact binds the bytes and the mode of the kept files.",
+  "keep_paths": {
+   "README.md::<artifact>": [
+    "README.md",
+    "layer1/README.md"
+   ],
+   "VERSION::<artifact>": [
+    "VERSION",
+    "layer1/VERSION"
+   ],
+   "candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_baseline_identity_unchanged": [
+    "kit/layer1/packages/ZERVAN_v42_CANDIDATE_IMPLEMENTATION_PACKAGE/candidate/v42/tests/test_v42_regression.py"
+   ],
+   "candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_candidate_is_removable_surface": [
+    "kit/layer1/packages/ZERVAN_v42_CANDIDATE_IMPLEMENTATION_PACKAGE/candidate/v42/tests/test_v42_regression.py"
+   ],
+   "promote_v42_5_1_to_main.sh::<script>": [
+    "layer1/promote_v42_5_1_to_main.sh"
+   ],
+   "tests/test_version_identity.py::VersionIdentityTests.test_version_disagreement_is_detectable": [
+    "kit/layer1/packages/Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/tests/test_version_identity.py"
+   ]
+  },
+  "keep_exact": {
+   "README.md::<artifact>": {
+    "README.md": [
+     "3cfec30af48f20b68c44f8c54dab1ff2553d6793a2799b9ddaf008a568b90bb1 100644"
+    ],
+    "layer1/README.md": [
+     "c98aa21cb86f8ab1eb30581d599c107da2d41892135389952ac9dc72559f6498 100644"
+    ]
+   },
+   "VERSION::<artifact>": {
+    "VERSION": [
+     "c496b3651e2598c0f89884722e74bfb7eafe15e2415e66d5e9429edd234cf14a 100644"
+    ],
+    "layer1/VERSION": [
+     "a4239042d59f82b3f395b85eacdebde27e59c3a52d7f61e2ef0d4e38b17150ad 100644"
+    ]
+   },
+   "candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_baseline_identity_unchanged": {
+    "kit/layer1/packages/ZERVAN_v42_CANDIDATE_IMPLEMENTATION_PACKAGE/candidate/v42/tests/test_v42_regression.py": [
+     "932e13f5468d1b30d8eba3b039ef25e4766b333129fc5b2e313b9b545224acdc 100644"
+    ]
+   },
+   "candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests.test_candidate_is_removable_surface": {
+    "kit/layer1/packages/ZERVAN_v42_CANDIDATE_IMPLEMENTATION_PACKAGE/candidate/v42/tests/test_v42_regression.py": [
+     "932e13f5468d1b30d8eba3b039ef25e4766b333129fc5b2e313b9b545224acdc 100644"
+    ]
+   },
+   "promote_v42_5_1_to_main.sh::<script>": {
+    "layer1/promote_v42_5_1_to_main.sh": [
+     "1a89b31a46b8efdc3f2403d4768208d76f97292fd67d3b32bf2810a37d90d9e8 100644"
+    ]
+   },
+   "tests/test_version_identity.py::VersionIdentityTests.test_version_disagreement_is_detectable": {
+    "kit/layer1/packages/Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/source/branch_snapshots/candidate_qualified_math_conversion/tests/test_version_identity.py": [
+     "b30b92128315302b8635f265ea8f98963690f8e35dff3eb1483c2a2a54d5d912 100644"
+    ]
+   }
+  }
  }
 }
