@@ -356,5 +356,189 @@
   "versions": {
    "tools/validate_human_gate_authority_semantics.py::validate_human_gate_authority_transition": "3bb96e853b880ab6ee0b8944587273270403d55ddd65294f1eb2ff82ac5da02c"
   }
+ },
+ "HG-2026-12-30-N1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-30",
+  "sha256": "52f66c5f557bdb0636bc4844ae07aa8ca234a81ce274c450f9d22f32d5f3b772",
+  "text": "Human Gate ruling HG-2026-12-30-N1 (Seat C proposal, amended by Seat B under B-PR42-01 and -02): 20 identities are files of one name in several Central packages, not versions of one file. The register has no package name in its paths. None of their recorded locations is outside a package. No version is chosen over another: each of the 87 versions is kept and is judged in its own package. in_packages accounts for all 110 places of these names in the package index: 90 hold a version of the identity, 13 hold another requirement that the register records at exactly that place, 2 are recorded for no requirement but hold the bytes of one that is recorded elsewhere, and 5 are recorded for no requirement and hold bytes that none has, each named with its hash. The 2 copies: Zervan_v47_8_GitHub_Upload_A/FREEZE_RECEIPT.json is the receipt inside upload job A, which the register records at staged/v47.8_abcd/FREEZE_RECEIPT.json, where the files of that job stand loose in Central. Zervan_v42_1_Sundial_Staged_Implementation_Package/MANIFEST.json has a twin in the same package, candidate/v42_1/SUNDIAL_MANIFEST.json, which is the one the register records. These 2 and the 5 stay OPEN as finding C-REG-01 and are not settled by this ruling. The 5: Zervan_Middleware_Canon_Push/MANIFEST.json, Zervan_v42_1_1_Canonical_Validator_Update_Package 2/MANIFEST.json, v42.4_FINAL_CLOSURE_PACKAGE/MANIFEST.json, v42.4_NULL_SPACE_THOUGHT_FULL_CR/MANIFEST.json, v42_3_Qualified_Relational_Maneuver_IMPLEMENTATION_PACKAGE/MANIFEST.json. The bytes of all of them are in Zero and the package check covers them. Its authority is the Human Gate's merge of the pull request that carries it. Until then it is a proposal.",
+  "in_packages": {
+   "BENCHMARK_REPORT.json::<artifact>": {
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff/BENCHMARK_REPORT.json": "version 6b8514de56063c8404ff885526a34d65832214ce2ea52d998d472bdf2904131f",
+    "Zervan_v46_No_Compression_Out_Code_Economy/BENCHMARK_REPORT.json": "version 807e598ab351f937986ae6f59c868743e142c6dda16d0a3616128f01af838acf"
+   },
+   "CODE_ECONOMY_REPORT.md::<artifact>": {
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff/CODE_ECONOMY_REPORT.md": "version 1f36c3b4af973061e727c9dd9b02786196fe08ebfdf076115534c4b84d1b3918",
+    "Zervan_v46_No_Compression_Out_Code_Economy/CODE_ECONOMY_REPORT.md": "version f064398ba8c2b32a99cf3dfbd055d95ea80fd73a2c7bc34c6484ccc7c9d27b0c"
+   },
+   "FREEZE_MANIFEST.json::<artifact>": {
+    "Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/FREEZE_MANIFEST.json": "requirement Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/FREEZE_MANIFEST.json::<artifact>",
+    "Hostile_Code_Clean_Room_Boundary_v1_Freeze/FREEZE_MANIFEST.json": "version 6d6f69836a07aaa28ae933eae5e369554d7a4f91a08f304677446f854837d230",
+    "Temporal_CR_Freeze_Crosswalk/FREEZE_MANIFEST.json": "version 05407a9226c8f8675adb37126dcd5f590e644bdf284be9124c4c8854d7097837",
+    "Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json": "version 62951248cb52a3fd0150394b100519d8cf47e67625ae04e0a715160b4b358479",
+    "Zervan_v46_124_Submask_Return_Clean_Full_Freeze/FREEZE_MANIFEST.json": "version 85e9e3a6fb0d95f6e402ed213b2c2f983558e584b2fa67255caad8850c3a12cf",
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze/FREEZE_MANIFEST.json": "version 3b4d9f5ca1bc219b1bab349e1360a3815bd86bc1f12acbb0c9fcab915323920b",
+    "Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json": "version 0a4fdc46ee3f99914337a3e3f46b007a128a84623ca44d2c014c5521632c18c0",
+    "Zervan_v46_Clean_Full_Freeze(1)/FREEZE_MANIFEST.json": "version e63aebc75ae4670b94a67e228e1065bbc15ce0971752a3a95d73e17963f482d2",
+    "Zervan_v46_No_Compression_Out_Code_Economy_Clean_Full_Freeze/FREEZE_MANIFEST.json": "version 33fe5f4e9a164262d4d33e98b4dc7ba9bac0d06d04d7065b10c24f73f9d3029f",
+    "Zervan_v46_Spider_Interrelation_Clean_Full_Freeze(1)/FREEZE_MANIFEST.json": "version e7282a0a77b930c4bbe2d121f6a3e44cb5f5a8471a6f2046a78db779519abf8d",
+    "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_MANIFEST.json": "version c601dbcb86a0dfddd8a7e506e65917ad361f829a4615fc636be0060cd39e5d4b",
+    "v46_1_submask_freeze/FREEZE_MANIFEST.json": "version 287fadc7af10fd6d7ca39acb02a5af0ea9eae9db38dd590a721f0db1ad2c3b11"
+   },
+   "FREEZE_RECEIPT.json::<artifact>": {
+    "Hostile_Code_Clean_Room_Boundary_v1_Freeze/FREEZE_RECEIPT.json": "version a583736922164b4af6722a3d1617e07a3ce0f5713b796d8072ffaa57722c2d69",
+    "Temporal_CR_Freeze_Crosswalk/FREEZE_RECEIPT.json": "version 874afea318f75a055fae6d058cabd6e972b06aa66ff95f467943e77325277baa",
+    "Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/FREEZE_RECEIPT.json": "requirement Zervan_Architecture_Friction_CR_CLEAN_FULL_FREEZE/FREEZE_RECEIPT.json::<artifact>",
+    "Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE/FREEZE_RECEIPT.json": "version 90fbd1186b9e77ef71b45396e007c4b9e2f366321d4064706c3150e767831893",
+    "Zervan_v46_124_Submask_Return_Clean_Full_Freeze/FREEZE_RECEIPT.json": "version 4a5166b710494f07e87f188af3083228f445a108b52593384db8743a3c3836b3",
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze/FREEZE_RECEIPT.json": "version 63e16ed9e285e087ed78a74739aebb1e979d6871363690f0d3abc67e38c0f0d6",
+    "Zervan_v46_Clean_Full_Freeze(1)/FREEZE_RECEIPT.json": "version f6fee3d7316e6e1e35c66e8d223b22f7920e1c6ca8f4f3c132e1af83544f1bf1",
+    "Zervan_v46_No_Compression_Out_Code_Economy_Clean_Full_Freeze/FREEZE_RECEIPT.json": "version 4c841fabdf2815f8504823ac1a3816d048008a24178bf0aceb6c6e4af2cd4e9f",
+    "Zervan_v46_Spider_Interrelation_Clean_Full_Freeze(1)/FREEZE_RECEIPT.json": "version f093da34eb132d1c1cf074b3ecf738736515552ead97fc17dc16e0a1b374dbe8",
+    "Zervan_v47_8_GitHub_Upload_A/FREEZE_RECEIPT.json": "copy staged/v47.8_abcd/FREEZE_RECEIPT.json::<artifact>",
+    "v46_1_submask_freeze/FREEZE_RECEIPT.json": "version c4fcaa45f518a84937f8c57dd4ca4ae45a3eac045eda717f54d75099f602e46b"
+   },
+   "FREEZE_RECORD.json::<artifact>": {
+    "Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/FREEZE_RECORD.json": "requirement Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/FREEZE_RECORD.json::<artifact>",
+    "Hostile_Code_Clean_Room_Boundary_v1_Freeze/FREEZE_RECORD.json": "version 80f42e4dd0bdf4fe196db6ef41b8b9fd35c7960a997b825f8c04505e03a6e1c0",
+    "Temporal_CR_Freeze_Crosswalk/FREEZE_RECORD.json": "version 8feebeae1a274d37de6f4e88ecf8f6b24d4b4e69b3f1759ef97e8c6a86f02500",
+    "Zervan_Temporal_Reconciliation_v46_Saved_Evidence_CLEAN_FULL_FREEZE/FREEZE_RECORD.json": "version 8274988b02fbbad5b06ed417b0bf2091cfcc16e0e535cfa72a4bbeeb00da6c21",
+    "Zervan_v46_124_Submask_Return_Clean_Full_Freeze/FREEZE_RECORD.json": "version 3b8ae7bd2e1711b390c6124521766a103d5ddac4ad4aed6e4a93b06c6aa53319",
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze/FREEZE_RECORD.json": "version d98d899cc24aec591bd78be8e40a865bf94df4c1807195905584715842c8157a",
+    "Zervan_v46_1_Timebound_Canon_Integration_Preflight_CLEAN_FULL_FREEZE/FREEZE_RECORD.json": "version 8bab164502a8ea624c6b88ced538b87708938628f1ce27983ed26abe1edb4cf9",
+    "Zervan_v46_Clean_Full_Freeze(1)/FREEZE_RECORD.json": "version b5a006cecf91e45849faf6cf0e669c4125fe4e2ddb4a6e1e136a35e2d77bb09a",
+    "Zervan_v46_No_Compression_Out_Code_Economy_Clean_Full_Freeze/FREEZE_RECORD.json": "version baba544ac566d27cbb84271254ee821585792acc3686f4f0a8d210e4ea01cf60",
+    "Zervan_v46_Spider_Interrelation_Clean_Full_Freeze(1)/FREEZE_RECORD.json": "version d16b4b26f8321c99e66bf01b2acb697043bb7bbfede1afc706ed22ca6ec49ba0",
+    "Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json": "requirement Zervan_v47_2_Acoustic_Cavern_Clean_Full_Freeze/FREEZE_RECORD.json::<artifact>",
+    "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/FREEZE_RECORD.json": "version a2b859b475b1c0d8d601e925451c2fe7caff9199941f87c384d2329af61a6ea1",
+    "v46_1_submask_freeze/FREEZE_RECORD.json": "version 561a94858fbdea310f3f7507883239a4b6075cc22bd9ff595371601dc847bce5"
+   },
+   "MANIFEST.json::<artifact>": {
+    "ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/MANIFEST.json": "requirement ZERVAN_v42_2_0_DIRECT_MAIN_CANONICAL_APPLICATION/MANIFEST.json::<artifact>",
+    "Zervan_Architecture_Friction_CR_Stage_Qualified/Zervan_Architecture_Friction_CR_Stage_Qualified/MANIFEST.json": "requirement Zervan_Architecture_Friction_CR_Stage_Qualified/MANIFEST.json::<artifact>",
+    "Zervan_CR_Retrieved_Geometry_Family/Zervan_CR_Retrieved_Geometry_Family/MANIFEST.json": "requirement Zervan_CR_Retrieved_Geometry_Family/MANIFEST.json::<artifact>",
+    "Zervan_Clean_Room_Canon_Update_v42.5.2/Zervan_Clean_Room_Canon_Update_v42.5.2/MANIFEST.json": "requirement Zervan_Clean_Room_Canon_Update_v42.5.2/MANIFEST.json::<artifact>",
+    "Zervan_Incident_Response_CR_Package_v42.5.2/Zervan_Incident_Response_CR_Package/MANIFEST.json": "requirement Zervan_Incident_Response_CR_Package/MANIFEST.json::<artifact>",
+    "Zervan_Middleware_Canon_Push/MANIFEST.json": "unregistered e3658d97aa14d61793138898a37b8836f861ff66d564e7f1465af81ce6b85537",
+    "Zervan_v42_1_1_Canonical_Integration_Package/Zervan_v42_1_1_Canonical_Integration_Package/MANIFEST.json": "requirement Zervan_v42_1_1_Canonical_Integration_Package/MANIFEST.json::<artifact>",
+    "Zervan_v42_1_1_Canonical_Validator_Update_Package 2/MANIFEST.json": "unregistered 6a793b2a0e6e13b71b8fa0d349c7b3f1fbced1a163f039067652f1f4e3325d94",
+    "Zervan_v42_1_Staged_Patch/Zervan_v42_1_Staged_Patch/MANIFEST.json": "requirement Zervan_v42_1_Staged_Patch/MANIFEST.json::<artifact>",
+    "Zervan_v42_1_Sundial_Staged_Implementation_Package/MANIFEST.json": "copy candidate/v42_1/SUNDIAL_MANIFEST.json::<artifact>",
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff/MANIFEST.json": "version 14b0789a4a373dfc223e21a0a679b163823cdd4fe0a76a7dfe76eb5da0646ffe",
+    "Zervan_v46_Canonical_Candidate(1)/MANIFEST.json": "version b2a2fdb7e3101915b47f0826298d59cdeacdff2ed777bbbfb0946148bd23f97f",
+    "Zervan_v46_Current_Canon_Integration_Review/MANIFEST.json": "version 365e09606c10fda004ea9816249c17f342437f91b2d173f34fb597f611c125da",
+    "Zervan_v46_No_Compression_Out_Code_Economy/MANIFEST.json": "version 695c8040d03709a5d1350e32f10b93c217210f7ca97dc5f86165fd3075420664",
+    "Zervan_v46_Spider_Interrelation_Rewrite_Stage/MANIFEST.json": "version 0fa97dcc482a46e8c85c222dbc5e1e9766dd85f6faf881dc5b58bb7fffb58820",
+    "Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/MANIFEST.json": "version 3f8b2f726242e337f0da9d3a141e32a0efa0b566795fda1079e3fe46001ad48f",
+    "Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/MANIFEST.json": "version 30065a600541461ba5ee177f4fe98c21b91c339a092a852992fb9f1bebad39f6",
+    "Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/MANIFEST.json": "version cf2f69e0f07007ce29bc4ae2482cc5918c5c77996e574a4c5cbc375b42c8f2df",
+    "Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/MANIFEST.json": "version 5834102a9f7b964f71046cbb36f1990900f9492ae48820ab271a87e9b8e0fbea",
+    "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/MANIFEST.json": "version fb56edd8fe96801aac35b55a6174d3a273424b4a442fb880dd1416ae8243732d",
+    "v42.4_FINAL_CLOSURE_PACKAGE/MANIFEST.json": "unregistered 9291307dccf1d0958633553ad7dc8970ec05d5783e3d0af5d0c8a3a234c9a9f6",
+    "v42.4_NULL_SPACE_THOUGHT_FULL_CR/MANIFEST.json": "unregistered fbc2547830785c358308d84163a87dec0a77cc0da1f008469fb54fd58f190790",
+    "v42_3_Qualified_Relational_Maneuver_IMPLEMENTATION_PACKAGE/MANIFEST.json": "unregistered c0d1ceea0d7805f5bf4e8ffd088760a76a5fd0fc35fd43fb3b0f28d6064bf24a"
+   },
+   "NO_COMPRESSION_OUT.md::<artifact>": {
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff/NO_COMPRESSION_OUT.md": "version 6ea462eb1e8cefb7145516dee8926b41229762305e6695fa36416acf1954bce3",
+    "Zervan_v46_No_Compression_Out_Code_Economy/NO_COMPRESSION_OUT.md": "version f62573857e222f7d6f93ac6bd14af1f27ad333bd20788b80f04a07a99e5749aa"
+   },
+   "OBJECT.md::<artifact>": {
+    "Zervan_v46_124_Submask_Return_Clean_Full_Freeze/OBJECT.md": "version 478b0705d1834f6bfb9dd1c9071168aa60204c19f8ea210047994adb1aac9fa3",
+    "v46_1_submask_freeze/OBJECT.md": "version 43ad83fd2ed51c52d37486332cdc96701e79fb93729af54269f18edebdd514f3"
+   },
+   "OPTIMIZATION_RECEIPT.json::<artifact>": {
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff/OPTIMIZATION_RECEIPT.json": "version 2c4aa2d9bf7dbde1659cb1a75abb1ae5a8819d243ca9badaf2c780e80419c768",
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze/OPTIMIZATION_RECEIPT.json": "version 2c4aa2d9bf7dbde1659cb1a75abb1ae5a8819d243ca9badaf2c780e80419c768",
+    "Zervan_v46_No_Compression_Out_Code_Economy/OPTIMIZATION_RECEIPT.json": "version b9a62b1d820e2927cba9cd4394b9f4ae27f1f52b91ea17d3aa8eb61ace2fe417"
+   },
+   "STAGING_DELTA/CANON_PREP_SUMMARY.md::<artifact>": {
+    "Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md": "version 5a95c76467cb50dad67ff3a3cbef193ef5b38dc1be942a74c93d465470922a6c",
+    "Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md": "version 0ad9a3cf401b1850a54dba5188d081fa1a0681e2ae937c3f0ae161129bb4bbfe",
+    "Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/CANON_PREP_SUMMARY.md": "version 6a21eccb819db9cd134f0c0f106a403c78b06c9f9b64d91763c0071cd72050c2",
+    "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/CANON_PREP_SUMMARY.md": "version 233d4870c128e4d4a4f1edbc237d1244205ee8374f76bdcaf113f59a4a12113b"
+   },
+   "STAGING_DELTA/ONE_PUSH_HANDOFF.md::<artifact>": {
+    "Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md": "version e68beb4488f9f4734b3d54ad4d18ab8c488a2f99a3e0d2d4508ee223895a02d4",
+    "Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md": "version e9aad9ce35668eeefea20e1e6cfa979cc913da7f592fbfab201bf19ef503e657",
+    "Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md": "version f707e54fdb54f0bfa7e76b5ffbb51a03ff4ffd9af07aae6cf5935def1cb94697",
+    "Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/STAGING_DELTA/ONE_PUSH_HANDOFF.md": "version 410e0385096fdacae08f172f990ca12cda04ee342f6f713cb0a15ec2e36260e3",
+    "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/STAGING_DELTA/ONE_PUSH_HANDOFF.md": "version e8757ca2662d36523216c40f0d23ca7a7251b55625536c555b0c14740037104b"
+   },
+   "VALIDATION.json::<artifact>": {
+    "Zervan_v47_3_One_Push_Review_Handoff_Candidate/Zervan_v47_3_One_Push_Review_Handoff_Candidate/VALIDATION.json": "version b9d8930778c69b12b8487772cb86893b7c6bb8dc41e63dfdacd721b9e70b6220",
+    "Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/VALIDATION.json": "version a3bfc92f785f0f915a1722cb0c2654afcf071918da4db569a896a0d01f4a6c39",
+    "Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/VALIDATION.json": "version 16b967efe591427c7b9091c370852da288ae849866df7469ab4932a9c413b1a0",
+    "Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/VALIDATION.json": "version c5af9c1d09bff848d3ec4f54586cf1735c3b5f667b13ad873969be0dbbea247b",
+    "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/VALIDATION.json": "version c623cec67343873416548e8cc244751923f12e94431b8b7fe760881eddc1aeb9"
+   },
+   "blueprint.json::<artifact>": {
+    "Zervan_v46_Canonical_Candidate(1)/blueprint.json": "version 4234ed2eb0b4bf613bb40878cc6320cb67cb350f3c84cfd78d48b1631c2cae3e",
+    "source_original/blueprint.json": "version 52406ff075ff5bd796067a8b219b37c56e4a643499dcf3805314b3dfaaf45f46"
+   },
+   "tests/EXHAUSTIVE_EQUIVALENCE.json::<artifact>": {
+    "Zervan_v46_124_Submask_Return_Clean_Full_Freeze/tests/EXHAUSTIVE_EQUIVALENCE.json": "version a1420d8fee709d913e9490caada51430aa738b31f01e40b4b9ec3d4b00ef2225",
+    "v46_1_submask_freeze/tests/EXHAUSTIVE_EQUIVALENCE.json": "version b00483d59e99e4beb4f7c6ffe2c0ee452088968006d98287d94713dec46ce043"
+   },
+   "tests/PARENT_TESTS.txt::<artifact>": {
+    "Zervan_v46_124_Submask_Return_Clean_Full_Freeze/tests/PARENT_TESTS.txt": "version 528f743bd41b13657a29438ba3e5c236e321d350c6e6f5c6261fc025b584d0b1",
+    "v46_1_submask_freeze/tests/PARENT_TESTS.txt": "version 3d8e6a5990d4422c815f30e04892ea6b08c2f03a12094e98aaf13ec218bde812"
+   },
+   "tests/REPLAY_RESULT.txt::<artifact>": {
+    "Zervan_v46_124_Submask_Return_Clean_Full_Freeze/tests/REPLAY_RESULT.txt": "version bdb1fe4c87bbdc48097198f6539d47f0d5f7d28def41549c4ca81c168c3b9b31",
+    "v46_1_submask_freeze/tests/REPLAY_RESULT.txt": "version de220b57ea015aff9e7fb9c75104c91a43fad6074d2f5f41b36d8582d9d9c02b"
+   },
+   "verification/validate_package.py::<module>": {
+    "Spider_R2_Full_Persona_Correction_Candidate/spider_persona_r2_package/verification/validate_package.py": "requirement spider_persona_r2_package/verification/validate_package.py::<module>",
+    "Zervan_v47_5_One_Push_Canon_Review_Candidate_PREVIOUS/Zervan_v47_5_One_Push_Canon_Review_Candidate/verification/validate_package.py": "version c020e84e30c90d367a28b24ee13cf907675c4f2f7c99db40fe5974a8ec7dee14",
+    "Zervan_v47_6_One_Push_Canon_Review_Candidate/Zervan_v47_6_One_Push_Canon_Review_Candidate/verification/validate_package.py": "version c020e84e30c90d367a28b24ee13cf907675c4f2f7c99db40fe5974a8ec7dee14",
+    "Zervan_v47_7_One_Push_Canon_Review_Candidate/Zervan_v47_7_One_Push_Canon_Review_Candidate/verification/validate_package.py": "version da1feeaa16ef2682e952361f9d336fd19973c11379860bf09969cd066e5a4c3e",
+    "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT/verification/validate_package.py": "version da1feeaa16ef2682e952361f9d336fd19973c11379860bf09969cd066e5a4c3e"
+   },
+   "verify_equivalence.py::<module>": {
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff/verify_equivalence.py": "version 01191ae7ece30a465f83f9f9b1f24ad821b9e6d06fc1ab3b4982ff2e5de8a3c9",
+    "Zervan_v46_No_Compression_Out_Code_Economy/verify_equivalence.py": "version 50fec69e0da293b86398965c6afa75cacc7b3e13b6c37e1dad6b9ca17adf209e"
+   },
+   "verify_freeze.py::<module>": {
+    "Full_Worktree_Capture_2026-10-10/Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/verify_freeze.py": "requirement Zervan_Flow_Submask_Worktree_Clean_Full_Freeze_2026-10-10/verify_freeze.py::<module>",
+    "Hostile_Code_Clean_Room_Boundary_v1_Freeze/verify_freeze.py": "version 610fad6386e801fbf4a8b3a4b442b960cb559d34bdff8b1119b9e58268767482",
+    "Zervan_v46_124_Submask_Return_Clean_Full_Freeze/verify_freeze.py": "version 97bd309e77635c4d021231421719911089b13555e15f185714253363890bb688",
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff_Clean_Full_Freeze/verify_freeze.py": "version ec53b84b465e2cfe496989f913d231670a7384ebb1b013deb48da011ff9b248f",
+    "Zervan_v46_Clean_Full_Freeze(1)/verify_freeze.py": "version 58d7f867c652e4cfea4e1918501bec53e88552780a1dda053521b8c9ad3306d8",
+    "Zervan_v46_No_Compression_Out_Code_Economy_Clean_Full_Freeze/verify_freeze.py": "version ec79ea6092d303bd64fa770781b820a5ad7f93ceb95f4b77b979eb0825112f7c",
+    "Zervan_v46_Spider_Interrelation_Clean_Full_Freeze(1)/verify_freeze.py": "version 5c4e707f0781465668c0aceddcb838e11b02764a8df7217d1a303802bc9e633e",
+    "Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/Zervan_v47_8_One_Push_Canon_Review_Candidate_COMPACT_CLEAN_FULL_FREEZE/verify_freeze.py": "version 7a72c89c24632759fcf289dc036cce1dbdb338105b440d77bb26dc771d0968dc",
+    "v46_1_submask_freeze/verify_freeze.py": "version ad15add59e8b649407091e4085ba36220d164dc7e1ea52adc952b54917c12d71"
+   },
+   "verify_package.py::<module>": {
+    "Zervan_v46_1_No_Compression_Out_Immutable_Handoff/verify_package.py": "version 35d44b73e2f666a8722eb006db6a6fa669be482f4454d42b30d0e0869b751f76",
+    "Zervan_v46_No_Compression_Out_Code_Economy/verify_package.py": "version 62aa51bdee2e567181a86049ff0e6642f84e9422d4d137e17785eba564127d5f"
+   }
+  }
+ },
+ "HG-2026-12-30-V1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [],
+  "date": "2026-12-30",
+  "sha256": "c2236994cc2648e8fa137efc2c85f29125307cef4c5f2bb5172c9b2b5ba61583",
+  "text": "Human Gate ruling HG-2026-12-30-V1 (Seat C proposal, compared line by line on Seat B's direction): of five identities with two versions each, the version that stands in Zero is the authorized one. It is Central's loose copy at 488bbf9 in each case. (1) ZERVAN_5_6_CANONICAL_DEFINITIONS.md: Central commit c073f41, 2026-07-02. The other, 4d190d0d270b957e0d8faa403f22d362e36a51de75ccd074f18bca86cd477a2b (commit f8c437c, 38 minutes earlier), has seven more lines in its list of invariants: CREATIVE as lens and domain, and Eagle, Mole, Duck, Wildflower, Mockingbird and Platypus as primary observers. The authorized version names the six as canonical primary observers in its own section, and two v40 contracts pin its hash. This ruling demotes no observer and removes no capability: CREATIVE stays both an observer lens and a top-level load-order domain, as layer1/INVENTORY.md and layer1/Accelerator/LLM_INIT.md state. (2) candidate/v42/CANDIDATE_MANIFEST.json: the promoted v42 manifest (commit 898f2a5). The other, 621908b420f529507f788cdd1f5a8087bfe2957867e2a43119aa09dc23425cf1, is the candidate's manifest before promotion; they differ in the test file's hash and the manifest ID. It stays in the package ZERVAN_v42_CANDIDATE_IMPLEMENTATION_PACKAGE. (3) candidate/v42/tests/test_v42_regression.py, class CandidateV42RegressionTests: the promoted test, which expects vTemporal.42.0. The other, b2db7214aca32b4e72b26562cf25f9bec4d561ef01303736cfe790e070e5ebd0, expects vTemporal.41.0 and a candidate not yet promoted. It stays in the same package. (4) canonical/ZERVAN_v48_1_3_CANONICAL_ENTRY.md: commit 859deee. The other, ac9256cb65c02fb2584aeb52b2145d011256f04141546a9a173dd1a6b9d2fadf (commit 466d333), is its earlier state; the authorized one only adds two sections and removes nothing. (5) canonical/v48.1.3/COMPONENT_REGISTRY.json: commit 859deee. The other, 57191106aa3322603c1dbad3826dcfcd590071e83641662e6a821d0d49405919 (commit 466d333), is its earlier state; the authorized one adds the GOLD record and has the present hash of FLOW_MATH_ADMISSION.json. The other versions of (1), (4) and (5) are not in a package. They are kept byte for byte in kit/historical_pins/f8c437c/ and kit/historical_pins/466d333/. Its authority is the Human Gate's merge of the pull request that carries it. Until then it is a proposal.",
+  "versions": {
+   "ZERVAN_5_6_CANONICAL_DEFINITIONS.md::<artifact>": "0d0be5ca21b02d749b6494ed803b861d68e8f2e748e0b43b5a8235569bed0e3d",
+   "candidate/v42/CANDIDATE_MANIFEST.json::<artifact>": "11987b604ab7f426719a925c714a8cc8eabe9ac3d7e94b779eb7400439a152d9",
+   "candidate/v42/tests/test_v42_regression.py::CandidateV42RegressionTests": "1f29a85f83487591850f4913e20e0c1961ddc43674e60459856da544c1854092",
+   "canonical/ZERVAN_v48_1_3_CANONICAL_ENTRY.md::<artifact>": "20058f979bfe67bcdfb20db7928698d918c09c3027a30f98704e130bec73c1ce",
+   "canonical/v48.1.3/COMPONENT_REGISTRY.json::<artifact>": "bb133d964c480755947bdab0d38d173f3cc68a772727ea31d898258477bcb12c"
+  }
+ },
+ "HG-2026-12-30-X1": {
+  "approved_by": "Human Gate (AJ)",
+  "covers": [
+   "\"l //\"::<artifact>",
+   "tatus --short::<artifact>"
+  ],
+  "date": "2026-12-30",
+  "sha256": "f17b8488a8dd1a1be62b8537d6af38408257655daa84885410cb8ba17b7e45e2",
+  "text": "Human Gate ruling HG-2026-12-30-X1 (Seat C proposal; content read on Seat B's direction): two files are not carried into Zero: \"l //\" and tatus --short. Both have the SHA-256 f1aaab94ce30f41c2c6aa8a898f9ad4eada8dccc9eaec8cdc86909d3d4a22aa6. They are the help text of the terminal program less, byte for byte the output of `less --help` in version 590, saved under a mistyped command. They hold nothing of Zervan. Central keeps tatus --short at 488bbf9. Its authority is the Human Gate's merge of the pull request that carries it. Until then it is a proposal.",
+  "change_sha256": "1d36e9c745d3775f0de84356a2e2b1891e7808264b771abfe047f2c49e913d8b"
  }
 }

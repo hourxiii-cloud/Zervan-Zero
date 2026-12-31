@@ -1,5 +1,11 @@
 [
  {
+  "change_sha256": "1d36e9c745d3775f0de84356a2e2b1891e7808264b771abfe047f2c49e913d8b",
+  "identity": "\"l //\"::<artifact>",
+  "ruling_id": "HG-2026-12-30-X1",
+  "ruling_sha256": "f17b8488a8dd1a1be62b8537d6af38408257655daa84885410cb8ba17b7e45e2"
+ },
+ {
   "change_sha256": "3e7aaeb8cf74beb24a0b713648eac9de4e924ddb943a025addb810ab52b447c8",
   "identity": ".gitignore::<artifact>",
   "ruling_id": "HG-2026-12-22-D3",
@@ -196,6 +202,12 @@
   "identity": "spider_persona_r2_package/integration/record_publication.py::git",
   "ruling_id": "HG-2026-12-21-R4",
   "ruling_sha256": "79983432ddf291d05a18aaa77d20f06fb8641229feff95416db36f73efede6aa"
+ },
+ {
+  "change_sha256": "1d36e9c745d3775f0de84356a2e2b1891e7808264b771abfe047f2c49e913d8b",
+  "identity": "tatus --short::<artifact>",
+  "ruling_id": "HG-2026-12-30-X1",
+  "ruling_sha256": "f17b8488a8dd1a1be62b8537d6af38408257655daa84885410cb8ba17b7e45e2"
  },
  {
   "change_sha256": "3b1127e69a5b1300b1e3b4488db36872d4475916998a77db5335086270fc319e",
