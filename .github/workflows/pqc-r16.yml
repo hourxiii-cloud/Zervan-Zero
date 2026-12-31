@@ -2,6 +2,7 @@
 name: pqc-r16-existing-regression
 on:
   push:
+    branches: [main]
     paths: ["kit/qualification/**", ".github/workflows/pqc-r16.yml", "candidates/pqc-r8/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
   pull_request:
     paths: ["kit/qualification/**", ".github/workflows/pqc-r16.yml", "candidates/pqc-r8/**", "core/**", "layer1/**", "kit/layer1/**", "kit/tools/**", "kit/vectors/**", "kit/verify_slim.py", "kit/*.json", "kit/*.txt", "kit/historical_pins/**", "requirements.txt"]
